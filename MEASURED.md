@@ -204,3 +204,7 @@ Predictions before runs, corrections kept. Every claim needs a number.
 
 ## 2025-10-27 - Wiring started
 - Trace programs parsed and ready to wire into camina decisions
+
+## 2025-10-27 - Wiring progressing
+- Trace wired as alternative in test framework
+- Continuing to integrate into camina logic
