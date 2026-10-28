@@ -199,3 +199,7 @@ path = "src/bin/camina_trace_gait.rs"
 [[bin]]
 name = "phase4_measure"
 path = "src/bin/phase4_measure.rs"
+
+[[bin]]
+name = "phase5_prep"
+path = "src/bin/phase5_prep.rs"

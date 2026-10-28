@@ -273,3 +273,6 @@ Predictions before runs, corrections kept. Every claim needs a number.
 - Phases 0-4 advancing well
 - trace-loom bridge strong
 - Moving toward phase 5 (feedback loop)
+
+## 2025-10-27 - Phase 5 prep
+- Preparing feedback loop where trace learns from trace-injected experience
