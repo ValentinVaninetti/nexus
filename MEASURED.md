@@ -196,3 +196,11 @@ Predictions before runs, corrections kept. Every claim needs a number.
 - Same seed, with/without trace crystals loaded
 - Avg diff: 0 (world is deterministic, trace not yet affecting behavior)
 - Need to actually wire trace into decision making
+
+## 2025-10-27 - Next action
+- Trace is loaded but not wired into camina's decisions yet
+- Need to create trace-injected camina that actually uses trace programs
+- Moving to wiring trace into decision logic
+
+## 2025-10-27 - Wiring started
+- Trace programs parsed and ready to wire into camina decisions

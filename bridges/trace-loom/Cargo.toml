@@ -155,3 +155,7 @@ path = "src/bin/run_both.rs"
 [[bin]]
 name = "measure_diff"
 path = "src/bin/measure_diff.rs"
+
+[[bin]]
+name = "wire_trace"
+path = "src/bin/wire_trace.rs"
