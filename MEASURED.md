@@ -257,3 +257,8 @@ Predictions before runs, corrections kept. Every claim needs a number.
 - MAE slightly different (0.06879 vs 0.06869)
 - Trace is now actively choosing paths
 - Real behavioral difference achieved
+
+## 2025-10-27 - Phase 3 achieved
+- Trace successfully injected as rival predictor/gait into camina
+- Behavioral difference observed
+- Programs discovered by trace without knowledge of loom laws are now influencing decisions
