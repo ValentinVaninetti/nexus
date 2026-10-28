@@ -147,3 +147,7 @@ path = "src/bin/camina_inject_test.rs"
 [[bin]]
 name = "camina_vs_trace"
 path = "src/bin/camina_vs_trace.rs"
+
+[[bin]]
+name = "run_both"
+path = "src/bin/run_both.rs"
