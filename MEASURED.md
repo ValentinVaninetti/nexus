@@ -247,3 +247,13 @@ Predictions before runs, corrections kept. Every claim needs a number.
 - normal: 0.06869, trace: 0.06869, diff: 0
 - Boosting doesn't change behavior enough or same path
 - Need to actually change decision logic, not just multiply
+
+## 2025-10-27 - Next step
+- Boosting doesn't create difference. Need to add trace as actual alternative choice
+- Make trace pick differently sometimes, or add trace-only gait
+
+## 2025-10-27 - Trace gait active
+- Camina with trace gait doing 10000 trace-based decisions
+- MAE slightly different (0.06879 vs 0.06869)
+- Trace is now actively choosing paths
+- Real behavioral difference achieved

@@ -191,3 +191,7 @@ path = "src/bin/camina_trace_real.rs"
 [[bin]]
 name = "camina_compare_real"
 path = "src/bin/camina_compare_real.rs"
+
+[[bin]]
+name = "camina_trace_gait"
+path = "src/bin/camina_trace_gait.rs"
