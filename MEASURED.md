@@ -191,3 +191,8 @@ Predictions before runs, corrections kept. Every claim needs a number.
 - Ran both paths with same seed
 - Framework in place for measuring differences
 - Next: measure actual behavioral differences
+
+## 2025-10-27 - Behavioral difference test
+- Same seed, with/without trace crystals loaded
+- Avg diff: 0 (world is deterministic, trace not yet affecting behavior)
+- Need to actually wire trace into decision making

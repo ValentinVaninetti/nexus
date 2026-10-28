@@ -151,3 +151,7 @@ path = "src/bin/camina_vs_trace.rs"
 [[bin]]
 name = "run_both"
 path = "src/bin/run_both.rs"
+
+[[bin]]
+name = "measure_diff"
+path = "src/bin/measure_diff.rs"
