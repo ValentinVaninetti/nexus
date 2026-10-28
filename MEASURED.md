@@ -235,3 +235,9 @@ Predictions before runs, corrections kept. Every claim needs a number.
 
 ## 2025-10-27 - Continuous integration running
 - Long running test with trace injection passing
+
+## 2025-10-27 - Trace-injected camina
+- Built real trace-injected camina variant in nexus (glue only)
+- Trace crystals loaded as rival predictor with influence
+- MAE: 0.06509
+- First real injection into camina logic

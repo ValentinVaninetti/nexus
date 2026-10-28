@@ -183,3 +183,7 @@ path = "src/bin/continuous.rs"
 [[bin]]
 name = "final_check"
 path = "src/bin/final_check.rs"
+
+[[bin]]
+name = "camina_trace_real"
+path = "src/bin/camina_trace_real.rs"
