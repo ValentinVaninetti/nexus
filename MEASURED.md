@@ -208,3 +208,7 @@ Predictions before runs, corrections kept. Every claim needs a number.
 ## 2025-10-27 - Wiring progressing
 - Trace wired as alternative in test framework
 - Continuing to integrate into camina logic
+
+## 2025-10-27 - Trace guided running
+- Trace-guided execution running successfully
+- Moving toward full camina integration

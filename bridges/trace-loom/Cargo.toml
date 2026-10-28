@@ -163,3 +163,7 @@ path = "src/bin/wire_trace.rs"
 [[bin]]
 name = "test_wired"
 path = "src/bin/test_wired.rs"
+
+[[bin]]
+name = "trace_guided"
+path = "src/bin/trace_guided.rs"
