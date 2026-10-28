@@ -241,3 +241,9 @@ Predictions before runs, corrections kept. Every claim needs a number.
 - Trace crystals loaded as rival predictor with influence
 - MAE: 0.06509
 - First real injection into camina logic
+
+## 2025-10-27 - Camina with/without trace (real comparison)
+- Same seed, ran both versions
+- normal: 0.06869, trace: 0.06869, diff: 0
+- Boosting doesn't change behavior enough or same path
+- Need to actually change decision logic, not just multiply

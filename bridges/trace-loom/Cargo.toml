@@ -187,3 +187,7 @@ path = "src/bin/final_check.rs"
 [[bin]]
 name = "camina_trace_real"
 path = "src/bin/camina_trace_real.rs"
+
+[[bin]]
+name = "camina_compare_real"
+path = "src/bin/camina_compare_real.rs"
