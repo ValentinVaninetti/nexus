@@ -1,0 +1,9 @@
+[submodule "trace"]
+	path = trace
+	url = ../trace
+[submodule "loom"]
+	path = loom
+	url = ../loom
+[submodule "dissent"]
+	path = dissent
+	url = ../dissent

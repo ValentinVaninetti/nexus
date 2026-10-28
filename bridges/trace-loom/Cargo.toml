@@ -1,0 +1,129 @@
+[package]
+name = "trace-loom-bridge"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+traza = { path = "../../../trace" }
+telar = { path = "../../../loom" }
+anyhow = "1"
+
+[[bin]]
+name = "export_observations"
+path = "src/bin/export_observations.rs"
+
+[[bin]]
+name = "bridge_learn"
+path = "src/bin/bridge_learn.rs"
+
+[[bin]]
+name = "bridge_custom"
+path = "src/bin/bridge_custom.rs"
+
+[[bin]]
+name = "bridge_learn2"
+path = "src/bin/bridge_learn2.rs"
+
+[[bin]]
+name = "bridge_learn3"
+path = "src/bin/bridge_learn3.rs"
+
+[[bin]]
+name = "bridge_run"
+path = "src/bin/bridge_run.rs"
+
+[[bin]]
+name = "export_causal"
+path = "src/bin/export_causal.rs"
+
+[[bin]]
+name = "gen_dispersed"
+path = "src/bin/gen_dispersed.rs"
+
+[[bin]]
+name = "gen_true_causal"
+path = "src/bin/gen_true_causal.rs"
+
+[[bin]]
+name = "gen_exam_style"
+path = "src/bin/gen_exam_style.rs"
+
+[[bin]]
+name = "make_exam"
+path = "src/bin/make_exam.rs"
+
+[[bin]]
+name = "run_custom"
+path = "src/bin/run_custom.rs"
+
+[[bin]]
+name = "custom_runner"
+path = "src/bin/custom_runner.rs"
+
+[[bin]]
+name = "gen_prop"
+path = "src/bin/gen_prop.rs"
+
+[[bin]]
+name = "make_true_bridge"
+path = "src/bin/make_true_bridge.rs"
+
+[[bin]]
+name = "inject_test"
+path = "src/bin/inject_test.rs"
+
+[[bin]]
+name = "test_predict"
+path = "src/bin/test_predict.rs"
+
+[[bin]]
+name = "try_inject"
+path = "src/bin/try_inject.rs"
+
+[[bin]]
+name = "measure_power"
+path = "src/bin/measure_power.rs"
+
+[[bin]]
+name = "test_generalization"
+path = "src/bin/test_generalization.rs"
+
+[[bin]]
+name = "apply_trace"
+path = "src/bin/apply_trace.rs"
+
+[[bin]]
+name = "run_trace_on_loom"
+path = "src/bin/run_trace_on_loom.rs"
+
+[[bin]]
+name = "final_bridge"
+path = "src/bin/final_bridge.rs"
+
+[[bin]]
+name = "parallel_predictor"
+path = "src/bin/parallel_predictor.rs"
+
+[[bin]]
+name = "better_mapping"
+path = "src/bin/better_mapping.rs"
+
+[[bin]]
+name = "inject_agent"
+path = "src/bin/inject_agent.rs"
+
+[[bin]]
+name = "compare_behavior"
+path = "src/bin/compare_behavior.rs"
+
+[[bin]]
+name = "deep_inject"
+path = "src/bin/deep_inject.rs"
+
+[[bin]]
+name = "monitor_power"
+path = "src/bin/monitor_power.rs"
+
+[[bin]]
+name = "feedback_loop"
+path = "src/bin/feedback_loop.rs"
