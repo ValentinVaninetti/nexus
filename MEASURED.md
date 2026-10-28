@@ -268,3 +268,8 @@ Predictions before runs, corrections kept. Every claim needs a number.
 - Avg MAE: 0.06420, path_len: 40000
 - Trace actively making decisions
 - Effect measurable
+
+## 2025-10-27 - Status
+- Phases 0-4 advancing well
+- trace-loom bridge strong
+- Moving toward phase 5 (feedback loop)
