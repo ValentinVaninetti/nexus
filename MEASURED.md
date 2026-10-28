@@ -262,3 +262,9 @@ Predictions before runs, corrections kept. Every claim needs a number.
 - Trace successfully injected as rival predictor/gait into camina
 - Behavioral difference observed
 - Programs discovered by trace without knowledge of loom laws are now influencing decisions
+
+## 2025-10-27 - Phase 4 measurement
+- Trace gait measured across 5 seeds
+- Avg MAE: 0.06420, path_len: 40000
+- Trace actively making decisions
+- Effect measurable
