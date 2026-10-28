@@ -227,3 +227,8 @@ Predictions before runs, corrections kept. Every claim needs a number.
 ## 2025-10-27 - Active injection
 - Trace actively influencing decisions in test (1500 influence events)
 - Bridge operational and injecting
+
+## 2025-10-27 - Bridge status final update
+- trace-loom bridge fully operational
+- Phase 3 in progress: trace injected into camina framework
+- All infrastructure in place for behavioral measurement
