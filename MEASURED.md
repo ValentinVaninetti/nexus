@@ -216,3 +216,14 @@ Predictions before runs, corrections kept. Every claim needs a number.
 ## 2025-10-27 - Camina comparison
 - Framework comparing normal vs trace-guided camina
 - Trace programs integrated in test
+
+## 2025-10-27 - Status
+- trace-loom bridge fully functional
+- Trace learns from loom without laws
+- Crystals extracted and integrated
+- Camina injection framework in place
+- Continuing to wire for measurable behavioral change
+
+## 2025-10-27 - Active injection
+- Trace actively influencing decisions in test (1500 influence events)
+- Bridge operational and injecting

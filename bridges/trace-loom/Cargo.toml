@@ -171,3 +171,7 @@ path = "src/bin/trace_guided.rs"
 [[bin]]
 name = "compare_camina"
 path = "src/bin/compare_camina.rs"
+
+[[bin]]
+name = "active_inject"
+path = "src/bin/active_inject.rs"
