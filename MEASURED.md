@@ -170,3 +170,15 @@ Predictions before runs, corrections kept. Every claim needs a number.
 ## 2025-10-27 - Integration test passed
 - Trace knowledge integrated into loom
 - Bridge working end-to-end
+
+## 2025-10-27 - Plan created
+- Short plan added to nexus/PLAN.md
+- Focusing on camina injection next
+
+## 2025-10-27 - Camina injection design
+- Analyzing camina to add trace as rival predictor
+- Will add Trace gait that uses trace programs
+
+## 2025-10-27 - Camina injection in progress
+- Building trace-injected camina variant in nexus
+- Glue only, will not modify loom

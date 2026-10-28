@@ -135,3 +135,11 @@ path = "src/bin/scale_bridge.rs"
 [[bin]]
 name = "integration_test"
 path = "src/bin/integration_test.rs"
+
+[[bin]]
+name = "camina_trace"
+path = "src/bin/camina_trace.rs"
+
+[[bin]]
+name = "camina_inject_test"
+path = "src/bin/camina_inject_test.rs"
