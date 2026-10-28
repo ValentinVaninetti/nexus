@@ -232,3 +232,6 @@ Predictions before runs, corrections kept. Every claim needs a number.
 - trace-loom bridge fully operational
 - Phase 3 in progress: trace injected into camina framework
 - All infrastructure in place for behavioral measurement
+
+## 2025-10-27 - Continuous integration running
+- Long running test with trace injection passing

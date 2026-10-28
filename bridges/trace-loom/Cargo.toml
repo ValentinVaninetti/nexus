@@ -175,3 +175,7 @@ path = "src/bin/compare_camina.rs"
 [[bin]]
 name = "active_inject"
 path = "src/bin/active_inject.rs"
+
+[[bin]]
+name = "continuous"
+path = "src/bin/continuous.rs"
