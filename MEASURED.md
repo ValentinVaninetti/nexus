@@ -158,3 +158,7 @@ Predictions before runs, corrections kept. Every claim needs a number.
 - Crystals extracted and injected
 - Feedback loop active
 - Ready to scale up integration
+
+## 2025-10-27 - Scaling up
+- Bridge scaled to 50+ worlds
+- Trace-loom integration strengthening

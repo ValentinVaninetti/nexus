@@ -127,3 +127,7 @@ path = "src/bin/monitor_power.rs"
 [[bin]]
 name = "feedback_loop"
 path = "src/bin/feedback_loop.rs"
+
+[[bin]]
+name = "scale_bridge"
+path = "src/bin/scale_bridge.rs"
