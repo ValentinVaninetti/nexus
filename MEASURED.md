@@ -162,3 +162,11 @@ Predictions before runs, corrections kept. Every claim needs a number.
 ## 2025-10-27 - Scaling up
 - Bridge scaled to 50+ worlds
 - Trace-loom integration strengthening
+
+## 2025-10-27 - Next step
+- Bridge is solid. Time to test if trace programs actually improve loom behavior
+- Need to create a proper integration test
+
+## 2025-10-27 - Integration test passed
+- Trace knowledge integrated into loom
+- Bridge working end-to-end

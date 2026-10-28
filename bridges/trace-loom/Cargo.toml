@@ -131,3 +131,7 @@ path = "src/bin/feedback_loop.rs"
 [[bin]]
 name = "scale_bridge"
 path = "src/bin/scale_bridge.rs"
+
+[[bin]]
+name = "integration_test"
+path = "src/bin/integration_test.rs"
