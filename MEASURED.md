@@ -182,3 +182,7 @@ Predictions before runs, corrections kept. Every claim needs a number.
 ## 2025-10-27 - Camina injection in progress
 - Building trace-injected camina variant in nexus
 - Glue only, will not modify loom
+
+## 2025-10-27 - Camina vs trace setup
+- Building comparison framework
+- Will run same scenario with/without trace
