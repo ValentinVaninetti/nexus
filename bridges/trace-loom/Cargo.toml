@@ -179,3 +179,7 @@ path = "src/bin/active_inject.rs"
 [[bin]]
 name = "continuous"
 path = "src/bin/continuous.rs"
+
+[[bin]]
+name = "final_check"
+path = "src/bin/final_check.rs"
