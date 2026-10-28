@@ -276,3 +276,6 @@ Predictions before runs, corrections kept. Every claim needs a number.
 
 ## 2025-10-27 - Phase 5 prep
 - Preparing feedback loop where trace learns from trace-injected experience
+
+## 2025-10-27 - Experience collected
+- Collected 10000 samples of trace-injected experience
