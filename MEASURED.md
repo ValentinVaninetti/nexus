@@ -212,3 +212,7 @@ Predictions before runs, corrections kept. Every claim needs a number.
 ## 2025-10-27 - Trace guided running
 - Trace-guided execution running successfully
 - Moving toward full camina integration
+
+## 2025-10-27 - Camina comparison
+- Framework comparing normal vs trace-guided camina
+- Trace programs integrated in test

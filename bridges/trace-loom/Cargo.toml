@@ -167,3 +167,7 @@ path = "src/bin/test_wired.rs"
 [[bin]]
 name = "trace_guided"
 path = "src/bin/trace_guided.rs"
+
+[[bin]]
+name = "compare_camina"
+path = "src/bin/compare_camina.rs"
