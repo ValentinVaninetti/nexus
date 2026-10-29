@@ -390,3 +390,6 @@ Predictions before runs, corrections kept. Every claim needs a number.
 
 ## 2025-10-27 - Continuous
 - Running, refining, measuring
+
+## 2025-10-27 - On track
+- Bridge functional, continuing
