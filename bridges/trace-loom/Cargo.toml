@@ -232,3 +232,7 @@ chrono = "0.4"
 [[bin]]
 name = "validate_all"
 path = "src/bin/validate_all.rs"
+
+[[bin]]
+name = "keep_going"
+path = "src/bin/keep_going.rs"
