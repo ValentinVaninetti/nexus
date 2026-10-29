@@ -339,3 +339,7 @@ Predictions before runs, corrections kept. Every claim needs a number.
 ## 2025-10-27 - Long run analysis
 - Trace gait consistently active, making different choices
 - Behavioral difference persists across runs
+
+## 2025-10-27 - Persistent bridge
+- Bridge running persistently, all systems operational
+- Trace discovers, injects, learns - full cycle active
