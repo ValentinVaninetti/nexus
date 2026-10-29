@@ -11,7 +11,7 @@ fn main() -> anyhow::Result<()> {
         ("feedback", "../../runs/phase5.txt"),
     ];
     let mut ok = 0;
-    for (name, path) in checks {
+    for (name, path) in &checks {
         if Path::new(path).exists() {
             println!("{}: OK", name);
             ok += 1;
