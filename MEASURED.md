@@ -448,3 +448,6 @@ Predictions before runs, corrections kept. Every claim needs a number.
 
 ## 2025-10-27 - Ongoing
 - Bridge active, refining
+
+## 2025-10-27 - Refining
+- Continuing trace-camina integration refinement
