@@ -215,3 +215,7 @@ path = "src/bin/feedback_feed.rs"
 [[bin]]
 name = "status_report"
 path = "src/bin/status_report.rs"
+
+[[bin]]
+name = "phase6_refine"
+path = "src/bin/phase6_refine.rs"

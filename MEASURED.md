@@ -297,3 +297,8 @@ Predictions before runs, corrections kept. Every claim needs a number.
 - Injected into camina, behavior changes
 - Feedback loop closed
 - Ready for further experiments or next direction
+
+## 2025-10-27 - Phase 6: Competitive refinement
+- Trace runs as competitor every 4 steps
+- Testing weights 0.5-1.5
+- Behavior differs under competitive mode
