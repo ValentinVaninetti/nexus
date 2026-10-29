@@ -363,3 +363,6 @@ Predictions before runs, corrections kept. Every claim needs a number.
 
 ## 2025-10-27 - Continuando
 - Todo sigue funcionando, seguimos iterando
+
+## 2025-10-27 - Dale
+- Bridge running, trace active, learning, injecting
