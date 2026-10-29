@@ -223,3 +223,8 @@ path = "src/bin/phase6_refine.rs"
 [[bin]]
 name = "learn_from_result"
 path = "src/bin/learn_from_result.rs"
+
+[[bin]]
+name = "auto_cycle"
+path = "src/bin/auto_cycle.rs"
+chrono = "0.4"
