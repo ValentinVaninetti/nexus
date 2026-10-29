@@ -244,3 +244,7 @@ path = "src/bin/persistent.rs"
 [[bin]]
 name = "continua"
 path = "src/bin/continua.rs"
+
+[[bin]]
+name = "collect_eas"
+path = "src/bin/collect_eas.rs"

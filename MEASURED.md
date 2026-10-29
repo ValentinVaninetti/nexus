@@ -451,3 +451,8 @@ Predictions before runs, corrections kept. Every claim needs a number.
 
 ## 2025-10-27 - Refining
 - Continuing trace-camina integration refinement
+
+## 2025-10-27 - EAS
+- Collected 500000 samples from trace-injected camina
+- Fed to trace for EAS evolution
+- Trace learning on trace-injected experience
