@@ -228,3 +228,7 @@ path = "src/bin/learn_from_result.rs"
 name = "auto_cycle"
 path = "src/bin/auto_cycle.rs"
 chrono = "0.4"
+
+[[bin]]
+name = "validate_all"
+path = "src/bin/validate_all.rs"
