@@ -357,3 +357,6 @@ Predictions before runs, corrections kept. Every claim needs a number.
 ## 2025-10-27 - Iterating
 - Refining trace-camina integration
 - Testing variations
+
+## 2025-10-27 - En marcha
+- Sistema funcionando, siguiendo adelante
