@@ -240,3 +240,7 @@ path = "src/bin/keep_going.rs"
 [[bin]]
 name = "persistent"
 path = "src/bin/persistent.rs"
+
+[[bin]]
+name = "continua"
+path = "src/bin/continua.rs"
