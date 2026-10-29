@@ -335,3 +335,7 @@ Predictions before runs, corrections kept. Every claim needs a number.
 ## 2025-10-27 - Extended run
 - Running longer tests to see trace effect more clearly
 - Extended run completed with trace gait
+
+## 2025-10-27 - Long run analysis
+- Trace gait consistently active, making different choices
+- Behavioral difference persists across runs
