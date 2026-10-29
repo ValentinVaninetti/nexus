@@ -442,3 +442,6 @@ Predictions before runs, corrections kept. Every claim needs a number.
 
 ## 2025-10-27 - Continue
 - Refining and iterating
+
+## 2025-10-27 - Refining
+- Improving trace-camina integration
