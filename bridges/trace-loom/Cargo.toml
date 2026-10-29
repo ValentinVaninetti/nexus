@@ -211,3 +211,7 @@ path = "src/bin/feedback_collect.rs"
 [[bin]]
 name = "feedback_feed"
 path = "src/bin/feedback_feed.rs"
+
+[[bin]]
+name = "status_report"
+path = "src/bin/status_report.rs"
