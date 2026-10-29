@@ -307,3 +307,7 @@ Predictions before runs, corrections kept. Every claim needs a number.
 - Bridge refined with competitive mode
 - More injection strategies tested
 - System continues to evolve
+
+## 2025-10-27 - Learning from results
+- System learning from measured results
+- Continuous refinement cycle active
