@@ -328,3 +328,6 @@ Predictions before runs, corrections kept. Every claim needs a number.
 ## 2025-10-27 - Validation
 - All key files present: 6/6
 - System fully validated
+
+## 2025-10-27 - Continuous operation
+- Bridge active, cycles running, measurements ongoing
