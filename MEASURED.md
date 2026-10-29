@@ -375,3 +375,6 @@ Predictions before runs, corrections kept. Every claim needs a number.
 
 ## 2025-10-27 - Active iteration
 - Continuing to refine trace-loom integration
+
+## 2025-10-27 - Continuous
+- Bridge active, iterating, measuring
