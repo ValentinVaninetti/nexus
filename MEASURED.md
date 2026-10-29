@@ -402,3 +402,6 @@ Predictions before runs, corrections kept. Every claim needs a number.
 
 ## 2025-10-27 - Seguimos
 - All systems operational
+
+## 2025-10-27 - Running
+- Trace-loom bridge operational
