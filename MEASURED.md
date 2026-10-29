@@ -353,3 +353,7 @@ Predictions before runs, corrections kept. Every claim needs a number.
 ## 2025-10-27 - Continúa
 - Bridge fully functional, trace influencing camina, feedback loop closed
 - Continuing to iterate
+
+## 2025-10-27 - Iterating
+- Refining trace-camina integration
+- Testing variations
