@@ -207,3 +207,7 @@ path = "src/bin/phase5_prep.rs"
 [[bin]]
 name = "feedback_collect"
 path = "src/bin/feedback_collect.rs"
+
+[[bin]]
+name = "feedback_feed"
+path = "src/bin/feedback_feed.rs"

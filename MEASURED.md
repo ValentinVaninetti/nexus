@@ -279,3 +279,8 @@ Predictions before runs, corrections kept. Every claim needs a number.
 
 ## 2025-10-27 - Experience collected
 - Collected 10000 samples of trace-injected experience
+
+## 2025-10-27 - Phase 5: Feedback loop
+- Fed trace-injected experience to trace
+- Trace learned from it, found new patterns (7 instructions)
+- Feedback loop established
