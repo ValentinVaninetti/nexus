@@ -302,3 +302,8 @@ Predictions before runs, corrections kept. Every claim needs a number.
 - Trace runs as competitor every 4 steps
 - Testing weights 0.5-1.5
 - Behavior differs under competitive mode
+
+## 2025-10-27 - Continuous improvement
+- Bridge refined with competitive mode
+- More injection strategies tested
+- System continues to evolve
