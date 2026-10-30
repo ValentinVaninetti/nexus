@@ -466,3 +466,8 @@ Predictions before runs, corrections kept. Every claim needs a number.
 - CPU virtual arbiter + multi-opcode commanding trace->camina
 - Influence feedback to trace for evolution (obedience/trajectory delta)
 - Several brains blended, actor online
+
+## 2025-10-30 - Actor master
+- camina_actor_master: trace as actor via CPU virtual arbiter (several brains)
+- Multi-opcode commanding, influence feedback to trace EAS
+- Closed loop operational, all measured in nexus (glue only)
