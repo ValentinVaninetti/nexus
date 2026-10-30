@@ -461,3 +461,8 @@ Predictions before runs, corrections kept. Every claim needs a number.
 - camina_live_ctrl using distilled commanding crystals
 - Trace commands camina via CPU virtual arbiter (several brains)
 - Predictor->actor, comandable, influence-driven
+
+## 2025-10-30 - Closed loop
+- CPU virtual arbiter + multi-opcode commanding trace->camina
+- Influence feedback to trace for evolution (obedience/trajectory delta)
+- Several brains blended, actor online

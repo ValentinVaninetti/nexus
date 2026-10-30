@@ -1,0 +1,25 @@
+=== CLOSED LOOP: TRACE ACTOR ===
+MODE: several_brains + cpu_virtual_arbiter
+seed=1 GO_KITCHEN delta_v=12500 OBEY
+seed=1 GO_BEDROOM delta_v=0 MISS
+seed=1 GO_STUDY delta_v=0 MISS
+seed=1 GO_BATH delta_v=0 MISS
+seed=42 GO_KITCHEN delta_v=12500 OBEY
+seed=42 GO_BEDROOM delta_v=0 MISS
+seed=42 GO_STUDY delta_v=0 MISS
+seed=42 GO_BATH delta_v=0 MISS
+seed=123 GO_KITCHEN delta_v=12500 OBEY
+seed=123 GO_BEDROOM delta_v=0 MISS
+seed=123 GO_STUDY delta_v=0 MISS
+seed=123 GO_BATH delta_v=0 MISS
+seed=777 GO_KITCHEN delta_v=12500 OBEY
+seed=777 GO_BEDROOM delta_v=0 MISS
+seed=777 GO_STUDY delta_v=0 MISS
+seed=777 GO_BATH delta_v=0 MISS
+seed=1337 GO_KITCHEN delta_v=12500 OBEY
+seed=1337 GO_BEDROOM delta_v=0 MISS
+seed=1337 GO_STUDY delta_v=0 MISS
+seed=1337 GO_BATH delta_v=0 MISS
+OBEDIENCE 5/20 = 0.250
+FEEDBACK: trace_evolve_for_influence
+STATUS: ACTOR_ONLINE
