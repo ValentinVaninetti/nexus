@@ -1,0 +1,1 @@
+LIVE order=GO_STUDY seed=777 path=13029407078406950233 changes=30000 k=0 b=0 s=15000 ba=0 l=15000 h=0

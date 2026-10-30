@@ -456,3 +456,8 @@ Predictions before runs, corrections kept. Every claim needs a number.
 - Collected 500000 samples from trace-injected camina
 - Fed to trace for EAS evolution
 - Trace learning on trace-injected experience
+
+## 2025-10-30 - Live control
+- camina_live_ctrl using distilled commanding crystals
+- Trace commands camina via CPU virtual arbiter (several brains)
+- Predictor->actor, comandable, influence-driven
