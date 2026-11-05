@@ -501,3 +501,9 @@ Predictions before runs, corrections kept. Every claim needs a number.
 - Self difiere 10/10 seeds vs base en eval (trayectoria cambia) — glue en nexus, trace/loom intactos
 - No es que trace se modifique internamente aun; es evolucion por experiencia sobre su salida
 - Paso hacia: motor de auto-modificacion real dentro de trace guiado por experiencia
+
+## 2025-10-30 - Trace evolve diverse (anticolapso, nexus)
+- Cristales trace + ajuste por experiencia + penalidad colapso (>70% en 1 sala)
+- Self: diff 12/12 eval, rooms=3, top%=50, pen=0 (vs base 1 sala visible)
+- Mejora vs colapso previo (2 salas/oscilacion) pero diversidad aun limitada (3/13)
+- nexus glue, sin orden, sin tocar trace/loom. no conciencia.

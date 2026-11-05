@@ -1,0 +1,22 @@
+=== TRACE EVOLVE DIVERSE2: cristales=73 + anticolapso ===
+BASE q=0.00 div=26.11 pen=0.00 diff=0
+gen 0 q=0.00 div=26.11 pen=0.00 diff=3 fit=134.43 ops=6
+gen 1 q=0.00 div=26.11 pen=0.00 diff=3 fit=134.43 ops=6
+gen 2 q=0.00 div=33.76 pen=0.00 diff=3 fit=165.04 ops=7
+gen 3 q=0.00 div=33.76 pen=0.00 diff=3 fit=165.04 ops=7
+gen 4 q=0.00 div=33.76 pen=0.00 diff=3 fit=165.04 ops=7
+EVAL base q=0.00 div=104.43 pen=0.00 diff=0 | self q=0.00 div=135.04 pen=0.00 diff=12
+seed=1 changed=true rooms=3 top%=50 base:l1000k0b0s0ba0 self:l997k0b0s0ba0
+seed=7 changed=true rooms=3 top%=50 base:l1000k0b0s0ba0 self:l997k0b0s0ba0
+seed=21 changed=true rooms=3 top%=50 base:l1000k0b0s0ba0 self:l997k0b0s0ba0
+seed=42 changed=true rooms=3 top%=50 base:l1000k0b0s0ba0 self:l997k0b0s0ba0
+seed=69 changed=true rooms=3 top%=50 base:l1000k0b0s0ba0 self:l997k0b0s0ba0
+seed=123 changed=true rooms=3 top%=50 base:l1000k0b0s0ba0 self:l997k0b0s0ba0
+seed=256 changed=true rooms=3 top%=50 base:l1000k0b0s0ba0 self:l997k0b0s0ba0
+seed=777 changed=true rooms=3 top%=50 base:l1000k0b0s0ba0 self:l997k0b0s0ba0
+seed=1024 changed=true rooms=3 top%=50 base:l1000k0b0s0ba0 self:l997k0b0s0ba0
+seed=1337 changed=true rooms=3 top%=50 base:l1000k0b0s0ba0 self:l997k0b0s0ba0
+seed=2024 changed=true rooms=3 top%=50 base:l1000k0b0s0ba0 self:l997k0b0s0ba0
+seed=4096 changed=true rooms=3 top%=50 base:l1000k0b0s0ba0 self:l997k0b0s0ba0
+SELF ops=[11, 27, 48, 27, 70, 34, 17] w=[-1.2218039599721138, 2.1389814188815155, 2.075244311633636, 0.8853253751910792, 2.3066903894224677, 1.0366636108351857, -2.001093442201895, -1.2935336100691726, 2.0645655356553902, 2.1513363771451877, -2.170722302794818, -0.00751395546603828, -1.8975710694972885]
+NOTA: anticolapso. nexus glue. sin orden. no conciencia.
