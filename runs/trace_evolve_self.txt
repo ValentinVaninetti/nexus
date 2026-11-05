@@ -1,0 +1,19 @@
+=== TRACE EVOLVE FAST: cristales=73 -> impulso propio (sin orden) ===
+BASE q=0.00 div=3 diff=0
+gen 0 q=0.00 div=3 diff=3 fit=87.00 ops=5
+gen 1 q=0.00 div=3 diff=3 fit=87.00 ops=5
+gen 2 q=0.00 div=3 diff=3 fit=87.00 ops=5
+gen 3 q=0.00 div=3 diff=3 fit=87.00 ops=5
+EVAL base q=0.00 div=10 diff=0 | self q=0.00 div=10 diff=10
+seed=1 changed=true l1250k0b0s0ba0 -> l1250k0b0s0ba0
+seed=7 changed=true l1250k0b0s0ba0 -> l1250k0b0s0ba0
+seed=21 changed=true l1250k0b0s0ba0 -> l1250k0b0s0ba0
+seed=42 changed=true l1250k0b0s0ba0 -> l1250k0b0s0ba0
+seed=69 changed=true l1250k0b0s0ba0 -> l1250k0b0s0ba0
+seed=123 changed=true l1250k0b0s0ba0 -> l1250k0b0s0ba0
+seed=256 changed=true l1250k0b0s0ba0 -> l1250k0b0s0ba0
+seed=777 changed=true l1250k0b0s0ba0 -> l1250k0b0s0ba0
+seed=1024 changed=true l1250k0b0s0ba0 -> l1250k0b0s0ba0
+seed=1337 changed=true l1250k0b0s0ba0 -> l1250k0b0s0ba0
+SELF ops=[20, 60, 45, 33, 70] w=[0.3912275592131951, 1.2997793823276997, -0.3188933287256379, 0.18523632854626015, 0.009362260306224446, 0.1399892804433418, -0.5111889797735412, -1.3385693940501424, 1.7523945931424247, 0.4379289999817937, -1.7905929219907057, 0.2875426929267104, 0.02763370293474532]
+NOTA: material=cristales trace, ajuste por experiencia propia. nexus glue. sin tocar trace/loom. no conciencia.

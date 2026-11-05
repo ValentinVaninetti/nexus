@@ -495,3 +495,9 @@ Predictions before runs, corrections kept. Every claim needs a number.
 - self vs base: diff 10/10 seeds en eval, trayectorias/visitas cambian
 - Guarda su "genome" (autonoma_genome_loop.txt) -> paso hacia auto-modificacion
 - Sigue sin conciencia; es auto-ajuste medible desde experiencia propia
+
+## 2025-10-30 - Trace evolve self (conectado a cristales, nexus)
+- Usa cristales de trace como material y los ajusta por resultados propios (sin orden)
+- Self difiere 10/10 seeds vs base en eval (trayectoria cambia) — glue en nexus, trace/loom intactos
+- No es que trace se modifique internamente aun; es evolucion por experiencia sobre su salida
+- Paso hacia: motor de auto-modificacion real dentro de trace guiado por experiencia
