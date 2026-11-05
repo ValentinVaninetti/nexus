@@ -1,0 +1,18 @@
+=== AUTONOMIA GEN0 mini (sin ordenes, impulso propio) ===
+BASE q=0.00 div=4 diff=0
+trial  0 q=83.69 div=4 diff=4 fit=223.69
+trial  5 q=90.94 div=4 diff=4 fit=230.94
+trial 10 q=160.07 div=4 diff=4 fit=300.07
+trial 15 q=121.92 div=4 diff=4 fit=261.92
+BEST q=349.91 div=4 diff=4 fit=489.91
+EVAL base q=0.00 div=10 diff=0 | best q=874.97 div=10 diff=10
+seed=1 changed=true l2000k0b0s0ba0 -> l80k735b0s1ba0
+seed=7 changed=true l2000k0b0s0ba0 -> l87k764b0s1ba0
+seed=21 changed=true l2000k0b0s0ba0 -> l80k706b0s1ba0
+seed=42 changed=true l2000k0b0s0ba0 -> l80k672b0s1ba0
+seed=69 changed=true l2000k0b0s0ba0 -> l83k826b0s1ba0
+seed=123 changed=true l2000k0b0s0ba0 -> l83k727b0s1ba0
+seed=256 changed=true l2000k0b0s0ba0 -> l79k719b0s1ba0
+seed=777 changed=true l2000k0b0s0ba0 -> l79k668b0s1ba0
+seed=1024 changed=true l2000k0b0s0ba0 -> l81k733b0s1ba0
+seed=1337 changed=true l2000k0b0s0ba0 -> l84k751b0s1ba0

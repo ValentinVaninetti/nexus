@@ -483,3 +483,9 @@ Predictions before runs, corrections kept. Every claim needs a number.
 - Mismo comportamiento que loom-only en este setup
 - Conclusion: hoy trace no esta tomando decisiones propias con efecto medible; solo obedece cuando el glue empuja
 - Direccion: que trace elija/influya desde experiencia (fitness por resultados propios), sin orden externa
+
+## 2025-10-30 - Autonomia GEN0 (impulso propio, sin ordenes)
+- Busqueda en nexus de "genome" (impulso propio por sala) evaluado por experiencia propia
+- Sin orden externa: best difiere de base 10/10 seeds, trayectoria/visitas cambian
+- No es conciencia ni auto-modificacion: es primer paso de decision auto-generada medible
+- Direccion: cerrar bucle para que trace evolucione sus propios impulsos por resultados
