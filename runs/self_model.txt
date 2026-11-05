@@ -1,0 +1,6 @@
+=== SELF-MODEL (proto): predice su propia accion desde su estado ===
+Sin ordenes. nexus glue. no conciencia; mide auto-prediccion.
+TOTAL_MOVES=40000 SELF_PRED_CORRECT=39640 RATE=0.9910
+room1 correct=19820/20000 rate=0.991
+room11 correct=19820/20000 rate=0.991
+NOTA: proto modelo-de-si (predice su accion). no conciencia, si auto-referencia medible.
