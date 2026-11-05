@@ -1,0 +1,36 @@
+=== AUTONOMIA: decide por si misma? (sin ordenes) ===
+trace influye via cristales+arbiter, sin goal bias
+
+seed=1 loom_only path=13942261171334579673 ch=20000 | trace path=13942261171334579673 ch=20000 | path_diff=false vis_diff=false
+  visits loom  k=0 b=0 s=0 ba=0 l=10000
+  visits trace k=0 b=0 s=0 ba=0 l=10000
+seed=7 loom_only path=2574774604855674329 ch=20000 | trace path=2574774604855674329 ch=20000 | path_diff=false vis_diff=false
+  visits loom  k=0 b=0 s=0 ba=0 l=10000
+  visits trace k=0 b=0 s=0 ba=0 l=10000
+seed=21 loom_only path=18230490230582838745 ch=20000 | trace path=18230490230582838745 ch=20000 | path_diff=false vis_diff=false
+  visits loom  k=0 b=0 s=0 ba=0 l=10000
+  visits trace k=0 b=0 s=0 ba=0 l=10000
+seed=42 loom_only path=5251851467326653913 ch=20000 | trace path=5251851467326653913 ch=20000 | path_diff=false vis_diff=false
+  visits loom  k=0 b=0 s=0 ba=0 l=10000
+  visits trace k=0 b=0 s=0 ba=0 l=10000
+seed=69 loom_only path=1940125884734146009 ch=20000 | trace path=1940125884734146009 ch=20000 | path_diff=false vis_diff=false
+  visits loom  k=0 b=0 s=0 ba=0 l=10000
+  visits trace k=0 b=0 s=0 ba=0 l=10000
+seed=123 loom_only path=7725555555248276953 ch=20000 | trace path=7725555555248276953 ch=20000 | path_diff=false vis_diff=false
+  visits loom  k=0 b=0 s=0 ba=0 l=10000
+  visits trace k=0 b=0 s=0 ba=0 l=10000
+seed=256 loom_only path=5861969790974723545 ch=20000 | trace path=5861969790974723545 ch=20000 | path_diff=false vis_diff=false
+  visits loom  k=0 b=0 s=0 ba=0 l=10000
+  visits trace k=0 b=0 s=0 ba=0 l=10000
+seed=777 loom_only path=2680025793511196121 ch=20000 | trace path=2680025793511196121 ch=20000 | path_diff=false vis_diff=false
+  visits loom  k=0 b=0 s=0 ba=0 l=10000
+  visits trace k=0 b=0 s=0 ba=0 l=10000
+seed=1024 loom_only path=3607468477220029913 ch=20000 | trace path=3607468477220029913 ch=20000 | path_diff=false vis_diff=false
+  visits loom  k=0 b=0 s=0 ba=0 l=10000
+  visits trace k=0 b=0 s=0 ba=0 l=10000
+seed=1337 loom_only path=6032111772194735577 ch=20000 | trace path=6032111772194735577 ch=20000 | path_diff=false vis_diff=false
+  visits loom  k=0 b=0 s=0 ba=0 l=10000
+  visits trace k=0 b=0 s=0 ba=0 l=10000
+
+PATH_DIFF 0/10 VIS_DIFF 0/10
+NOTA: cambio de trayectoria != decision propia consciente; es influencia medible.

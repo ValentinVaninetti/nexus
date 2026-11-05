@@ -477,3 +477,9 @@ Predictions before runs, corrections kept. Every claim needs a number.
 - any goal bias added -> obedience 5/20 (KITCHEN only) in this setup
 - Conclusion: commanding today comes from glue goal bias, not from trace crystals by themselves
 - Next: find/evolve crystals that influence/command without strong goal bias
+
+## 2025-10-30 - Autonomia (sin ordenes, sin goal bias)
+- Con cristales de trace influyendo via arbiter pero sin ordenes: PATH_DIFF 0/10, VIS_DIFF 0/10
+- Mismo comportamiento que loom-only en este setup
+- Conclusion: hoy trace no esta tomando decisiones propias con efecto medible; solo obedece cuando el glue empuja
+- Direccion: que trace elija/influya desde experiencia (fitness por resultados propios), sin orden externa
