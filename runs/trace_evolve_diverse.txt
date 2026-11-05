@@ -1,25 +1,23 @@
-=== DIVERSE4S: cristales=73 anticolapso fuerte ===
-BASE div=24.05 pen=10.00 rooms=2.0
-gen 0 div=36.37 pen=9.60 rooms=4.0 fit=110.6
-gen 1 div=36.34 pen=9.44 rooms=4.0 fit=112.8
-gen 2 div=36.34 pen=9.44 rooms=4.0 fit=112.8
-gen 3 div=36.72 pen=7.12 rooms=4.0 fit=150.3
-gen 4 div=36.72 pen=7.12 rooms=4.0 fit=150.3
-gen 5 div=36.72 pen=7.12 rooms=4.0 fit=150.3
-gen 6 div=36.72 pen=7.12 rooms=4.0 fit=150.3
-gen 7 div=36.72 pen=7.12 rooms=4.0 fit=150.3
-EVAL rooms=4.0 div=36.72 pen=7.12
-seed=1 rooms=4 top%=49 sw=2500 Hall0 Liv2 Kit0 Work0 Bed1214 Bath0 Pan0 Stu0 Cor1214 Att0 Cel0 Por0 Shed70
-seed=7 rooms=4 top%=49 sw=2500 Hall0 Liv2 Kit0 Work0 Bed1214 Bath0 Pan0 Stu0 Cor1214 Att0 Cel0 Por0 Shed70
-seed=21 rooms=4 top%=49 sw=2500 Hall0 Liv2 Kit0 Work0 Bed1214 Bath0 Pan0 Stu0 Cor1214 Att0 Cel0 Por0 Shed70
-seed=42 rooms=4 top%=49 sw=2500 Hall0 Liv2 Kit0 Work0 Bed1214 Bath0 Pan0 Stu0 Cor1214 Att0 Cel0 Por0 Shed70
-seed=69 rooms=4 top%=49 sw=2500 Hall0 Liv2 Kit0 Work0 Bed1214 Bath0 Pan0 Stu0 Cor1214 Att0 Cel0 Por0 Shed70
-seed=123 rooms=4 top%=49 sw=2500 Hall0 Liv2 Kit0 Work0 Bed1214 Bath0 Pan0 Stu0 Cor1214 Att0 Cel0 Por0 Shed70
-seed=256 rooms=4 top%=49 sw=2500 Hall0 Liv2 Kit0 Work0 Bed1214 Bath0 Pan0 Stu0 Cor1214 Att0 Cel0 Por0 Shed70
-seed=777 rooms=4 top%=49 sw=2500 Hall0 Liv2 Kit0 Work0 Bed1214 Bath0 Pan0 Stu0 Cor1214 Att0 Cel0 Por0 Shed70
-seed=1024 rooms=4 top%=49 sw=2500 Hall0 Liv2 Kit0 Work0 Bed1214 Bath0 Pan0 Stu0 Cor1214 Att0 Cel0 Por0 Shed70
-seed=1337 rooms=4 top%=49 sw=2500 Hall0 Liv2 Kit0 Work0 Bed1214 Bath0 Pan0 Stu0 Cor1214 Att0 Cel0 Por0 Shed70
-seed=2024 rooms=4 top%=49 sw=2500 Hall0 Liv2 Kit0 Work0 Bed1214 Bath0 Pan0 Stu0 Cor1214 Att0 Cel0 Por0 Shed70
-seed=4096 rooms=4 top%=49 sw=2500 Hall0 Liv2 Kit0 Work0 Bed1214 Bath0 Pan0 Stu0 Cor1214 Att0 Cel0 Por0 Shed70
-STABLE(>=5 rooms, top<=60%)=0/12
-SELF ops=[12, 21, 32, 4, 21, 72, 24, 70, 5] w=[-4.657845590325525, -3.8363823179279146, 2.282386841944232, 1.9862871048038644, 5.049451345557839, -0.885816130760801, -2.9673937874335907, 1.4900967066016129, 3.5264117237560675, 1.9777655436096095, -3.9910297609245573, -2.234152747967184, -0.272179844201093]
+=== DIVERSE7S: phase+anti-ciclo fuerte (romper ciclo) ===
+BASE div=35.4 pen=180.0 rooms=2 top=50%
+gen 0 rooms=9.0 top=17% div=178.6 pen=0.0 fit=1965.0
+gen 1 rooms=10.0 top=18% div=200.0 pen=0.0 fit=2200.3
+gen 2 rooms=10.0 top=18% div=200.0 pen=0.0 fit=2200.3
+gen 3 rooms=10.0 top=18% div=200.0 pen=0.0 fit=2200.3
+gen 4 rooms=10.0 top=15% div=200.1 pen=0.0 fit=2201.4
+gen 5 rooms=10.0 top=15% div=200.4 pen=0.0 fit=2204.8
+gen 6 rooms=10.0 top=15% div=200.4 pen=0.0 fit=2204.8
+EVAL rooms=10.0 top=16% pen=0.0
+seed=1 rooms=10 top%=16 Hall0 Liv3 Kit126 Work189 Bed0 Bath142 Pan106 Stu0 Cor200 Att198 Cel152 Por146 Shed238
+seed=7 rooms=10 top%=14 Hall0 Liv3 Kit126 Work195 Bed0 Bath141 Pan104 Stu0 Cor206 Att217 Cel172 Por120 Shed216
+seed=21 rooms=10 top%=17 Hall0 Liv3 Kit120 Work189 Bed0 Bath143 Pan106 Stu0 Cor188 Att203 Cel154 Por142 Shed252
+seed=42 rooms=10 top%=15 Hall0 Liv3 Kit123 Work201 Bed0 Bath142 Pan103 Stu0 Cor206 Att219 Cel157 Por141 Shed205
+seed=69 rooms=10 top%=17 Hall0 Liv3 Kit109 Work194 Bed0 Bath153 Pan103 Stu0 Cor196 Att201 Cel149 Por138 Shed254
+seed=123 rooms=10 top%=16 Hall0 Liv3 Kit124 Work192 Bed0 Bath144 Pan105 Stu0 Cor199 Att206 Cel154 Por133 Shed240
+seed=256 rooms=10 top%=17 Hall0 Liv3 Kit122 Work200 Bed0 Bath138 Pan108 Stu0 Cor194 Att185 Cel157 Por140 Shed253
+seed=777 rooms=10 top%=14 Hall0 Liv3 Kit129 Work189 Bed0 Bath138 Pan115 Stu0 Cor213 Att201 Cel164 Por131 Shed217
+seed=1024 rooms=10 top%=16 Hall0 Liv3 Kit121 Work194 Bed0 Bath139 Pan105 Stu0 Cor191 Att210 Cel147 Por145 Shed245
+seed=1337 rooms=10 top%=14 Hall0 Liv3 Kit123 Work206 Bed0 Bath144 Pan106 Stu0 Cor200 Att216 Cel166 Por127 Shed209
+seed=2024 rooms=10 top%=17 Hall0 Liv3 Kit125 Work187 Bed0 Bath145 Pan109 Stu0 Cor201 Att195 Cel142 Por139 Shed254
+seed=4096 rooms=10 top%=16 Hall0 Liv3 Kit123 Work187 Bed0 Bath139 Pan109 Stu0 Cor197 Att204 Cel158 Por142 Shed238
+STABLE(>=9 top<=25%)=12/12 uniq_dist=12 
