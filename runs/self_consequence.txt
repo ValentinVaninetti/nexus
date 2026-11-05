@@ -1,0 +1,5 @@
+=== SELF-CONSEQUENCE (proto): predice consecuencia de su accion ===
+Predice si moverse a X mejora info-quality (delta>0). nexus glue. no conciencia.
+TOTAL=40000 CORRECT=34160 RATE=0.8540
+CONFIDENT(n>=3) TOTAL=39640 CORRECT=33920 RATE=0.8557
+NOTA: proto prediccion de consecuencia propia. nexus glue. no conciencia.
