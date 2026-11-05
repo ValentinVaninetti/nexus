@@ -1,0 +1,19 @@
+=== AUTONOMIA LOOP2: auto-ajuste por resultados propios ===
+START q=143.52 div=3 diff=3 fit=248.52
+gen 0 q=248.09 div=3 diff=3 fit=353.09
+gen 1 q=276.25 div=3 diff=3 fit=381.25
+gen 2 q=276.25 div=3 diff=3 fit=381.25
+gen 3 q=346.85 div=3 diff=3 fit=451.85
+gen 4 q=346.85 div=3 diff=3 fit=451.85
+EVAL base q=0.00 div=10 diff=0 | self q=1175.91 div=10 diff=10
+seed=1 changed=true l1500k0b0s0ba0 -> l14k0b0s0ba50
+seed=7 changed=true l1500k0b0s0ba0 -> l14k0b0s0ba50
+seed=21 changed=true l1500k0b0s0ba0 -> l13k0b0s0ba48
+seed=42 changed=true l1500k0b0s0ba0 -> l13k0b0s0ba49
+seed=69 changed=true l1500k0b0s0ba0 -> l14k0b0s0ba50
+seed=123 changed=true l1500k0b0s0ba0 -> l13k0b0s0ba48
+seed=256 changed=true l1500k0b0s0ba0 -> l14k0b0s0ba49
+seed=777 changed=true l1500k0b0s0ba0 -> l14k0b0s0ba50
+seed=1024 changed=true l1500k0b0s0ba0 -> l14k0b0s0ba48
+seed=1337 changed=true l1500k0b0s0ba0 -> l14k0b0s0ba49
+NOTA: auto-ajuste por resultados propios. No conciencia; paso hacia auto-modificacion.

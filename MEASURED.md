@@ -489,3 +489,9 @@ Predictions before runs, corrections kept. Every claim needs a number.
 - Sin orden externa: best difiere de base 10/10 seeds, trayectoria/visitas cambian
 - No es conciencia ni auto-modificacion: es primer paso de decision auto-generada medible
 - Direccion: cerrar bucle para que trace evolucione sus propios impulsos por resultados
+
+## 2025-10-30 - Autonomia LOOP (auto-ajuste por resultados propios)
+- Bucle en nexus: muta impulso propio y se queda con lo que mejora por experiencia (sin ordenes)
+- self vs base: diff 10/10 seeds en eval, trayectorias/visitas cambian
+- Guarda su "genome" (autonoma_genome_loop.txt) -> paso hacia auto-modificacion
+- Sigue sin conciencia; es auto-ajuste medible desde experiencia propia
