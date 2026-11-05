@@ -1,0 +1,6 @@
+=== SELF-MODEL 3: accion + consecuencia + error propio + sorpresa ===
+ACTION_PRED  total=45000 ok=44040 rate=0.9787
+CONSEQ_PRED  total=45000 ok=41376 rate=0.9195
+ERROR_PRED   total=45000 ok=43834 rate=0.9741
+SURPRISE events=4306 adjustments=4306 mean|bias|=0.0670
+NOTA: modelo-de-si proto (accion+consecuencia+error+sorpresa ajusta impulso). nexus glue. no conciencia.

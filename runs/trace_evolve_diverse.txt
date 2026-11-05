@@ -1,22 +1,25 @@
-=== TRACE EVOLVE DIVERSE3: cristales=73 anticolapso+novelty ===
-BASE q=0.00 div=35.11 pen=0.00 diff=0 avgRooms=2.0
-gen 0 q=0.00 div=35.11 pen=0.00 diff=3 rooms=2.0 fit=199.54
-gen 1 q=0.00 div=35.11 pen=0.00 diff=3 rooms=2.0 fit=199.54
-gen 2 q=0.00 div=35.11 pen=0.00 diff=3 rooms=2.0 fit=199.54
-gen 3 q=0.00 div=35.11 pen=0.00 diff=3 rooms=2.0 fit=199.54
-gen 4 q=0.00 div=35.11 pen=0.00 diff=3 rooms=2.0 fit=199.54
-gen 5 q=0.00 div=35.11 pen=0.00 diff=3 rooms=2.0 fit=199.54
-EVAL base rooms=2.0 pen=0.00 diff=0 | self rooms=2.0 pen=0.00 diff=12
-seed=1 changed=true rooms=2 top%=50 self:l1500k0b0s0ba0
-seed=7 changed=true rooms=2 top%=50 self:l1500k0b0s0ba0
-seed=21 changed=true rooms=2 top%=50 self:l1500k0b0s0ba0
-seed=42 changed=true rooms=2 top%=50 self:l1500k0b0s0ba0
-seed=69 changed=true rooms=2 top%=50 self:l1500k0b0s0ba0
-seed=123 changed=true rooms=2 top%=50 self:l1500k0b0s0ba0
-seed=256 changed=true rooms=2 top%=50 self:l1500k0b0s0ba0
-seed=777 changed=true rooms=2 top%=50 self:l1500k0b0s0ba0
-seed=1024 changed=true rooms=2 top%=50 self:l1500k0b0s0ba0
-seed=1337 changed=true rooms=2 top%=50 self:l1500k0b0s0ba0
-seed=2024 changed=true rooms=2 top%=50 self:l1500k0b0s0ba0
-seed=4096 changed=true rooms=2 top%=50 self:l1500k0b0s0ba0
-SELF ops=[0, 60, 54, 46, 47, 65, 68] w=[-2.0312448036467954, 1.3442013011897571, -0.4393497393885578, -2.4588425214297733, 0.9484318162331562, -2.0548520916491615, -2.7540216132121724, -2.3587140463620093, 1.5943162514218885, -1.2837308147582713, 0.7407551520081948, -0.7613533557902997, 2.0625500747230574]
+=== DIVERSE4S: cristales=73 anticolapso fuerte ===
+BASE div=24.05 pen=10.00 rooms=2.0
+gen 0 div=36.37 pen=9.60 rooms=4.0 fit=110.6
+gen 1 div=36.34 pen=9.44 rooms=4.0 fit=112.8
+gen 2 div=36.34 pen=9.44 rooms=4.0 fit=112.8
+gen 3 div=36.72 pen=7.12 rooms=4.0 fit=150.3
+gen 4 div=36.72 pen=7.12 rooms=4.0 fit=150.3
+gen 5 div=36.72 pen=7.12 rooms=4.0 fit=150.3
+gen 6 div=36.72 pen=7.12 rooms=4.0 fit=150.3
+gen 7 div=36.72 pen=7.12 rooms=4.0 fit=150.3
+EVAL rooms=4.0 div=36.72 pen=7.12
+seed=1 rooms=4 top%=49 sw=2500 Hall0 Liv2 Kit0 Work0 Bed1214 Bath0 Pan0 Stu0 Cor1214 Att0 Cel0 Por0 Shed70
+seed=7 rooms=4 top%=49 sw=2500 Hall0 Liv2 Kit0 Work0 Bed1214 Bath0 Pan0 Stu0 Cor1214 Att0 Cel0 Por0 Shed70
+seed=21 rooms=4 top%=49 sw=2500 Hall0 Liv2 Kit0 Work0 Bed1214 Bath0 Pan0 Stu0 Cor1214 Att0 Cel0 Por0 Shed70
+seed=42 rooms=4 top%=49 sw=2500 Hall0 Liv2 Kit0 Work0 Bed1214 Bath0 Pan0 Stu0 Cor1214 Att0 Cel0 Por0 Shed70
+seed=69 rooms=4 top%=49 sw=2500 Hall0 Liv2 Kit0 Work0 Bed1214 Bath0 Pan0 Stu0 Cor1214 Att0 Cel0 Por0 Shed70
+seed=123 rooms=4 top%=49 sw=2500 Hall0 Liv2 Kit0 Work0 Bed1214 Bath0 Pan0 Stu0 Cor1214 Att0 Cel0 Por0 Shed70
+seed=256 rooms=4 top%=49 sw=2500 Hall0 Liv2 Kit0 Work0 Bed1214 Bath0 Pan0 Stu0 Cor1214 Att0 Cel0 Por0 Shed70
+seed=777 rooms=4 top%=49 sw=2500 Hall0 Liv2 Kit0 Work0 Bed1214 Bath0 Pan0 Stu0 Cor1214 Att0 Cel0 Por0 Shed70
+seed=1024 rooms=4 top%=49 sw=2500 Hall0 Liv2 Kit0 Work0 Bed1214 Bath0 Pan0 Stu0 Cor1214 Att0 Cel0 Por0 Shed70
+seed=1337 rooms=4 top%=49 sw=2500 Hall0 Liv2 Kit0 Work0 Bed1214 Bath0 Pan0 Stu0 Cor1214 Att0 Cel0 Por0 Shed70
+seed=2024 rooms=4 top%=49 sw=2500 Hall0 Liv2 Kit0 Work0 Bed1214 Bath0 Pan0 Stu0 Cor1214 Att0 Cel0 Por0 Shed70
+seed=4096 rooms=4 top%=49 sw=2500 Hall0 Liv2 Kit0 Work0 Bed1214 Bath0 Pan0 Stu0 Cor1214 Att0 Cel0 Por0 Shed70
+STABLE(>=5 rooms, top<=60%)=0/12
+SELF ops=[12, 21, 32, 4, 21, 72, 24, 70, 5] w=[-4.657845590325525, -3.8363823179279146, 2.282386841944232, 1.9862871048038644, 5.049451345557839, -0.885816130760801, -2.9673937874335907, 1.4900967066016129, 3.5264117237560675, 1.9777655436096095, -3.9910297609245573, -2.234152747967184, -0.272179844201093]

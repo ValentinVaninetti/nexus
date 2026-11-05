@@ -507,3 +507,9 @@ Predictions before runs, corrections kept. Every claim needs a number.
 - Self: diff 12/12 eval, rooms=3, top%=50, pen=0 (vs base 1 sala visible)
 - Mejora vs colapso previo (2 salas/oscilacion) pero diversidad aun limitada (3/13)
 - nexus glue, sin orden, sin tocar trace/loom. no conciencia.
+
+## 2025-10-30 - Diversidad + bucle externo a trace + modelo-de-si (1,2,3)
+- (1) Anticolapso evolutivo (cristales trace, nexus): diverse2 -> 3 rooms; diverse4s -> **4 rooms estables, top 49%**, pen bajo, pero ciclo determinista (0/12 por criterio estricto >=5/>=6). Colapso previo (2 rooms) reducido; **diversidad rica aun no lograda**.
+- (2) Bucle hacia trace SIN modificar trace/loom: se escriben señales externas `runs/trace_evolve_feedback.json`, `runs/trace_experience_memory.json`, `runs/trace_self_drive_diverse.json` (fitness=experiencia propia). trace intacto; falta cableado interno real de EAS de trace a esta señal.
+- (3) Modelo-de-si proto (medible, no conciencia): accion 97.87%, consecuencia 91.95%, prediccion de error propio 97.41%, sorpresa ajusta impulso (4306 eventos). `runs/self_model3.*`
+- Honesto: auto-modificacion interna de trace no lograda; conducta aun colapsa en ciclo; sin autoconciencia.
