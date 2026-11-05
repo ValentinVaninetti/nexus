@@ -1,0 +1,11 @@
+=== HONEST FAST: opcodes vs goal bias ===
+goal_strength=  0.0 obedience= 0/20 rate=0.000 avg_dv=0.0
+goal_strength=  5.0 obedience= 5/20 rate=0.250 avg_dv=1500.0
+goal_strength= 20.0 obedience= 5/20 rate=0.250 avg_dv=1500.0
+goal_strength=100.0 obedience= 5/20 rate=0.250 avg_dv=1500.0
+
+-- opcodes only per order (goal=0) --
+order=KITCHEN obey=0/5 avg_dv=0.0
+order=BEDROOM obey=0/5 avg_dv=0.0
+order=STUDY obey=0/5 avg_dv=0.0
+order=BATH obey=0/5 avg_dv=0.0

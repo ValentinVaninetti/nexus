@@ -471,3 +471,9 @@ Predictions before runs, corrections kept. Every claim needs a number.
 - camina_actor_master: trace as actor via CPU virtual arbiter (several brains)
 - Multi-opcode commanding, influence feedback to trace EAS
 - Closed loop operational, all measured in nexus (glue only)
+
+## 2025-10-30 - Honest measure (opcodes vs goal bias)
+- goal_strength=0 (opcodes only): obedience 0/20, avg_dv 0.0 for all orders
+- any goal bias added -> obedience 5/20 (KITCHEN only) in this setup
+- Conclusion: commanding today comes from glue goal bias, not from trace crystals by themselves
+- Next: find/evolve crystals that influence/command without strong goal bias
