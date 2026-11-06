@@ -537,3 +537,9 @@ Predictions before runs, corrections kept. Every claim needs a number.
 - trace fb0f913: `self_evolve_crystals` muta un cristal usado cuando esta estancado/cobertura baja (objetivo propio implicito: mejorar cobertura/salir de estancamiento), crea variante y la agrega; logueado + `ABLOG.self_evolve`. Tests 13/13 OK.
 - Validacion: en tareas faciles llega a 24/24 rapido (self_evolve=0, no aplica). En escenarios mas duros/atascados la mutacion se activa por la condicion endogena (mecanismo verificado en codigo+log; efecto de desempeño depende del caso).
 - Estado honesto: meta propia implicita (competencia/cobertura), auto-mod de presion y reescritura/mutacion de cristales guiada por resultado propio. No hay generacion abierta de objetivos de alto nivel ni autoconciencia. loom intacto.
+
+## 2025-10-30 - Medicion hard/stuck self-evolve
+- trace `fb0f913` (mutacion endogena de cristales) + flag A/B `TRAZA_NO_SELFEVOLVE` (`0b1f9d5`).
+- `test_hard.toml` (sin feedback externo): depth2/150 r0 22/28 `self_evolve=0`, r1 28/28 `self_evolve=0` (`/tmp/hard_ab.log`, timeout 124 tras r1). depth2/50 igual (`/tmp/hard_ab2.log`).
+- `stuck.toml` (ops reducidas, budget bajo): r0 10/28 `self_evolve=0` on/off (`/tmp/stuck_on.log`,`/tmp/stuck_off.log`); tries25 idem (`/tmp/stuck_on2.log`). Corridas mas largas se atoran en induce (timeout 120/180) sin completar r1.
+- **Resultado honesto:** `self_evolve` NO disparo en estas corridas. Causa: r0 (no_progress=0) no califica "stuck" y aunque califica "low", los cristales recien creados no tienen `uses>0` en el conteo y suelen ser de 2 steps (<3) => sin candidato elegible; r1+ (donde habria usos/no_progress) no completo por induce lento bajo config restrictiva. Mecanismo implementado (tests OK, `ABLOG.self_evolve`), **efecto de desempeño A/B aun no demostrado**. Para disparo real: ejecutar con condicion ampliada (permitir mutar cristal nuevo en low-cov, o umbral steps>=2) o completar r1+ en escenario stuck controlado.
