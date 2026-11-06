@@ -513,3 +513,10 @@ Predictions before runs, corrections kept. Every claim needs a number.
 - (2) Bucle hacia trace SIN modificar trace/loom: se escriben señales externas `runs/trace_evolve_feedback.json`, `runs/trace_experience_memory.json`, `runs/trace_self_drive_diverse.json` (fitness=experiencia propia). trace intacto; falta cableado interno real de EAS de trace a esta señal.
 - (3) Modelo-de-si proto (medible, no conciencia): accion 97.87%, consecuencia 91.95%, prediccion de error propio 97.41%, sorpresa ajusta impulso (4306 eventos). `runs/self_model3.*`
 - Honesto: auto-modificacion interna de trace no lograda; conducta aun colapsa en ciclo; sin autoconciencia.
+
+## 2025-10-30 - Bucle real a trace (con OK usuario) + A/B parcial
+- diverse7s (nexus): rooms=10/13, top 14-17%, pen 0, STABLE 12/12, uniq 12 (rompe ciclo).
+- trace/src/bin/cycle.rs parcheado y COMMIT en trace (4fd80cc): consume `data_eas/experience_feedback.json` -> ajusta explore (self-experience; colapso +0.15, diverso -0.05). tests trace OK (13 passed).
+- runner nexus stagea feedback a `trace/data_eas/`. Con feedback se observó: `experience signal: mode=self-experience-diverse7 avg_rooms=10.00 pen=0.00 explore_boost=-0.05`.
+- A/B corrida EAS completa (con vs sin feedback) no concluyó en ventana acotada (cycle lento en este entorno); delta de desempeño EAS pendiente de medir.
+- Honesto: ajuste de presion de exploracion por señal externa; no evolucion autonoma de cristales dentro de trace; sin autoconciencia.
