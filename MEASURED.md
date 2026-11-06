@@ -582,3 +582,14 @@ Predictions before runs, corrections kept. Every claim needs a number.
   - conditioned: action 0.345, surprise 0.708, rooms 8
   - intrinsic: action 0.332, surprise 0.668, rooms 8
 - **Conclusion honesta:** la tension diversidad-exploracion vs auto-prediccion NO se resuelve con estos mecanismos (reponderar fitness, condicionar, regimenes+online). Ninguno supera `autonomy_competent` en ambas dimensiones. Seguir micro-iterando el mismo eje es bajo retorno. Recomendacion: aceptar `autonomy_competent` como hito de autonomia (diversidad estable + meta propia + cristales trace opcodes) y pasar a otra capacidad (p.ej. auto-reconocimiento de *capacidades/consecuencias* y limites, que si es medible y alcanzable) en vez de insistir en igualar la auto-prediccion del comportamiento colapsado.
+
+## 2025-10-30 - MEMORIA PERSISTENTE + METAS A LARGO PLAZO (nexus, always-on)
+- `camina_persistent_agent` (nexus/bridges/trace-loom, loom/trace intactos). Estado persistido entre invocaciones en `runs/persistent_memory.txt`: genoma (ops/w/stepw), modelo-de-si fallback (here,pod -> scores), visitas ACUMULADAS, historia de runs. Lock `runs/persistent_memory.lock` (evita carrera entre instancias; stale >60s se libera). Default continua; `reset` reinicia.
+- **Meta a largo plazo (persistente):** "habitar toda la casa de forma competente" = llenar salas MENOS visitadas segun memoria acumulada + diversidad estable + auto-prediccion. Fitness = goal_progress (bias a salas sub-visitadas) + gate diversidad + competencia (action/cons/surprise) + curiosidad.
+- **Hallazgo medido:** el bias de meta dentro del arbiter estaba *gated* por activacion de opcode (`hit`), asi que Work(3)/Study(7) nunca se visitaban (cobertura saturada 11/13). Al añadir el bias de meta **sin gate** (fuera del producto por `hit`), el agente persistente alcanzo **13/13 salas**.
+- **Validacion cruzar invocaciones (secuencial):** runs_before 0→3→6→9→12→15→18 (resumed=true). Progreso:
+  - tras runs 0-2: coverage 11/13, balance 1.00, competence 0.47, overall 0.77
+  - tras runs 12-14: coverage 13/13, balance 1.00, competence 0.59, overall 0.86
+  - tras runs 15-17: coverage 13/13, balance 1.00, competence 0.72, overall 0.91 (action run16=0.648, surprise 0.352, top 14-17%, 9-10 rooms)
+- Runs: `runs/persistent_agent.txt`, `runs/persistent_memory.txt`. Memoria **SIEMPRE**: carga al inicio, actualiza y guarda tras CADA run.
+- **Honesto:** persistencia y meta de largo plazo demostradas y medidas (memoria sobrevive proceso, objetivo acumula y se cumple). No es autoconciencia; el "goal" es objetivo propio implicito (competencia+cobertura) almacenado, no invencion libre de metas de alto nivel. Un lock evita corrupcion por ejecuciones concurrentes.

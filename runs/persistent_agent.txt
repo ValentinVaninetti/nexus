@@ -1,0 +1,9 @@
+=== PERSISTENT AGENT (nexus): memoria persistente SIEMPRE + metas a largo plazo ===
+session_start runs_before=15 resumed=true crystal_pool=112
+long_term_goal = habitar toda la casa de forma competente: llenar salas menos visitadas (memoria acumulada) + diversidad estable + auto-prediccion.
+run 15 fit=114.9 rooms=9 top=14% action=0.533 cons=0.717 surprise=0.467 div=140.7 visits_total=[2235, 1901, 822, 556, 916, 1171, 1178, 507, 546, 1118, 1642, 582, 1226]
+run 16 fit=120.2 rooms=9 top=17% action=0.648 cons=0.731 surprise=0.352 div=138.2 visits_total=[2235, 1902, 822, 671, 1028, 1283, 1289, 658, 685, 1118, 1709, 674, 1226]
+run 17 fit=108.4 rooms=10 top=17% action=0.490 cons=0.724 surprise=0.510 div=155.5 visits_total=[2235, 1903, 830, 817, 1140, 1395, 1401, 785, 748, 1118, 1779, 823, 1226]
+GOAL coverage=1.00 (13 /13 salas) balance=1.00 competence=0.72 overall=0.91
+MEMORY persisted: runs=18 rooms_known=13 file=../../runs/persistent_memory.txt
+NOTA: memoria persistente real (genoma, modelo-de-si, visitas acumuladas, historia) entre invocaciones; meta a largo plazo = cubrir salas menos visitadas con diversidad+competencia. nexus glue, loom/trace intactos. no conciencia.
