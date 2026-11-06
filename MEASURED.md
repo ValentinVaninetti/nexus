@@ -551,3 +551,8 @@ Predictions before runs, corrections kept. Every claim needs a number.
   - OFF (`/tmp/stuck_comp_off.log`,`/tmp/stuck_comp_off3.log`): **crystallize=3, self_evolve=0, covered 10/28**. Idéntico salvo el cristal auto-generado.
 - r1+ no completó en ventana (induce lento en config restrictiva) ⇒ **delta de cobertura en rondas siguientes no medido**.
 - **Honesto:** auto-modificación endógena REAL (genera/compone un cristal propio desde su estado de baja cobertura, meta implícita de competencia) — **demostrada en disparo y persistencia del cristal**. Aún no demostrado que mejore cobertura/objetivo en este caso (r0 igual 10/28). Sigue sin metas de alto nivel autogeneradas ni autoconciencia. loom intacto.
+
+## 2025-10-30 - (b) Fitness/seleccion por meta propia (trace 6a1143b)
+- `Memory.self_born_credit` (persistido) + en ciclo: cristales auto-generados reciben credito de seleccion (protegidos de eviccion unos rounds, `keep=true`, no elegibles para "drop least used") para que prueben valor segun el objetivo propio (subir cobertura). Se alinea con idle/evaporate. Tests 13/13.
+- Medicion (`stuck.toml`, depth1 tries15 noreuse 7 3 off): `self-evolve compose instr 2+0 -> (2 steps)`, r0 `crystallize=4 self_evolve=1 covered 10/28 evap 0` (`/tmp/stuck_fit_on.log`). r1+ no completo por induce lento (timeout).
+- **Honesto:** la meta propia ahora influye en **conservacion/seleccion** de piezas (fitness de supervivencia endogeno), ademas de crearlas — paso mas hacia autonomia interna. Delta de cobertura/utilidad aun no medido (falta r1+ completada). No metas de alto nivel libres ni autoconciencia.
