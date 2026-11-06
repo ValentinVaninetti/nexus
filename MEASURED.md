@@ -520,3 +520,9 @@ Predictions before runs, corrections kept. Every claim needs a number.
 - runner nexus stagea feedback a `trace/data_eas/`. Con feedback se observó: `experience signal: mode=self-experience-diverse7 avg_rooms=10.00 pen=0.00 explore_boost=-0.05`.
 - A/B corrida EAS completa (con vs sin feedback) no concluyó en ventana acotada (cycle lento en este entorno); delta de desempeño EAS pendiente de medir.
 - Honesto: ajuste de presion de exploracion por señal externa; no evolucion autonoma de cristales dentro de trace; sin autoconciencia.
+
+## 2025-10-30 - Auto-mod real en trace (cableada) + A/B acotado
+- trace commit 7c238a6 (sobre 4fd80cc): consume `data_eas/experience_feedback.json` y auto-ajusta presion (explore + sesgo cristalizacion + evaporacion agresiva) segun experiencia propia. tests 13/13 OK.
+- Con señal diversa (rooms 10, pen 0): `explore=-0.05 cryst_bias=0 drop_aggr=false`. Con señal colapso/off: `explore=+0.15 cryst_bias=1 drop_aggr=true`.
+- A/B acotado (copy.toml, depth3 tries800 1 round, mismo seed): ambos 0/12 cubiertos (tarea dura en 1 ronda). Con señal diversa: exploring 0/4, attempts 39000. Con colapso: exploring 0/5, attempts 40000 (delta en presupuesto de exploracion; sin delta de cobertura en esta ventana).
+- Limitacion honesta: no evolucion autonoma de cristales por experiencia dentro del motor de trace (solo presion/seleccion guiada por señal externa nexus). loom intacto.
