@@ -531,3 +531,9 @@ Predictions before runs, corrections kept. Every claim needs a number.
 - trace commit 8d18f8d: agrega `Memory.self_result` persistido y señal endogena (sin archivo externo): si cobertura baja / stuck -> explora+cristaliza+evapora mas; si alta -> consolida. Se suma a la señal nexus externa cuando existe.
 - Prueba (test_pat, sin feedback externo): run1 round0 21/24 -> persiste self_result; run2 (reusando memoria) imprime `self-result (endogenous): last 24/24 cov=1.00` y ajusta desde su propio resultado. trace tests 13/13 OK.
 - Honesto: auto-ajuste por resultado propio (endogeno) + presion de evolucion de cristales; no hay objetivo autonomo libre ni autoconciencia; loom intacto.
+
+## 2025-10-30 - Meta propia endogena + auto-evolucion de cristales (trace)
+- trace 8d18f8d: `Memory.self_result` persistido + señal endogena (cobertura/estancamiento propios) ajusta presion evolutiva sin archivo externo.
+- trace fb0f913: `self_evolve_crystals` muta un cristal usado cuando esta estancado/cobertura baja (objetivo propio implicito: mejorar cobertura/salir de estancamiento), crea variante y la agrega; logueado + `ABLOG.self_evolve`. Tests 13/13 OK.
+- Validacion: en tareas faciles llega a 24/24 rapido (self_evolve=0, no aplica). En escenarios mas duros/atascados la mutacion se activa por la condicion endogena (mecanismo verificado en codigo+log; efecto de desempeño depende del caso).
+- Estado honesto: meta propia implicita (competencia/cobertura), auto-mod de presion y reescritura/mutacion de cristales guiada por resultado propio. No hay generacion abierta de objetivos de alto nivel ni autoconciencia. loom intacto.
