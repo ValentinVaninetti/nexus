@@ -570,3 +570,15 @@ Predictions before runs, corrections kept. Every claim needs a number.
 - `camina_autonomy_conditioned`: op/regimen determinista + self-model condicionado a (estado, op propio) para ser predecible *dentro* de la exploracion.
 - EVAL 12 seeds: action 0.289 cond_action 0.345 cons 0.726 surprise 0.708 div 138.1 rooms 8.0 top 19% stable 12/12 diff 12/12 (Δcond -0.610 Δsurp +0.434 Δdiv +288.1). **Peor** que `autonomy_competent` (action 0.528, surprise 0.533, 11 rooms): el condicionamiento/regimen añadido fragmenta la politica y baja competencia; no resuelve la tension.
 - **Conclusion medida (robusta):** con meta endogena (sin obediencia) hay tension real — diversificar/explorar sube la sorpresa de la propia accion. `autonomy_competent` es el mejor balance hallado (diversidad estable 12/12 + competencia parcial). Resolver "diverso y tan auto-predecible como el colapsado" parece requerir otro mecanismo (p.ej. regimenes que comprometen mas largo + modelo-de-si aprendido online con consolidacion, o motivacion intrinseca curiosidad/competencia en ciclo), no solo reponderar fitness. No autoconciencia.
+
+## 2025-10-30 - Intrinseca (regimenes comprometidos + self-model online) — no supera competent
+- `camina_autonomy_intrinsic`: op fijo por bloque (BLOCK=45), bias con terminos constantes por bloque; self-model online con clave rica (op propio observable, fase, repeticion, share) y consolidacion (decay); meta intrinseca = competencia (predecir accion bajo regimen) + curiosidad (info) + gate diversidad.
+- EVAL 12 seeds: action 0.332 cons 0.738 surprise 0.668 div 140.5 rooms 8.0 top 20% stable 12/12 diff 12/12 (Δact -0.658 Δsurp +0.658 Δdiv +290.5). **Peor que `autonomy_competent`** (action 0.528, surprise 0.533, 11 rooms, 12/12).
+- Causa medida: el drive inyecta contexto (opv/fase/recent/over/share) que la clave compacta no captura; el argmax entre 12 salas con ese sesgo queda practicamente irrepetible, mientras BASE es determinista en (here,pod,dom) => 0.99. `regime_stab` mal definido (acciones consecutivas nunca coinciden) => 0, retirado del fitness.
+- **Sintesis Pareto (mejor balance hallado):**
+  - colapso/base: action 0.990, surprise 0.010, rooms 2
+  - bridge: action 0.218, surprise 0.797, rooms 13
+  - competent: action 0.528, surprise 0.533, rooms 11, stable 12/12  <-- mejor balance
+  - conditioned: action 0.345, surprise 0.708, rooms 8
+  - intrinsic: action 0.332, surprise 0.668, rooms 8
+- **Conclusion honesta:** la tension diversidad-exploracion vs auto-prediccion NO se resuelve con estos mecanismos (reponderar fitness, condicionar, regimenes+online). Ninguno supera `autonomy_competent` en ambas dimensiones. Seguir micro-iterando el mismo eje es bajo retorno. Recomendacion: aceptar `autonomy_competent` como hito de autonomia (diversidad estable + meta propia + cristales trace opcodes) y pasar a otra capacidad (p.ej. auto-reconocimiento de *capacidades/consecuencias* y limites, que si es medible y alcanzable) en vez de insistir en igualar la auto-prediccion del comportamiento colapsado.
