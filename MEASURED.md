@@ -526,3 +526,8 @@ Predictions before runs, corrections kept. Every claim needs a number.
 - Con señal diversa (rooms 10, pen 0): `explore=-0.05 cryst_bias=0 drop_aggr=false`. Con señal colapso/off: `explore=+0.15 cryst_bias=1 drop_aggr=true`.
 - A/B acotado (copy.toml, depth3 tries800 1 round, mismo seed): ambos 0/12 cubiertos (tarea dura en 1 ronda). Con señal diversa: exploring 0/4, attempts 39000. Con colapso: exploring 0/5, attempts 40000 (delta en presupuesto de exploracion; sin delta de cobertura en esta ventana).
 - Limitacion honesta: no evolucion autonoma de cristales por experiencia dentro del motor de trace (solo presion/seleccion guiada por señal externa nexus). loom intacto.
+
+## 2025-10-30 - Fitness endogeno (resultado propio) en trace
+- trace commit 8d18f8d: agrega `Memory.self_result` persistido y señal endogena (sin archivo externo): si cobertura baja / stuck -> explora+cristaliza+evapora mas; si alta -> consolida. Se suma a la señal nexus externa cuando existe.
+- Prueba (test_pat, sin feedback externo): run1 round0 21/24 -> persiste self_result; run2 (reusando memoria) imprime `self-result (endogenous): last 24/24 cov=1.00` y ajusta desde su propio resultado. trace tests 13/13 OK.
+- Honesto: auto-ajuste por resultado propio (endogeno) + presion de evolucion de cristales; no hay objetivo autonomo libre ni autoconciencia; loom intacto.
