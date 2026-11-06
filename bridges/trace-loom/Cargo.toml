@@ -248,3 +248,11 @@ path = "src/bin/continua.rs"
 [[bin]]
 name = "collect_eas"
 path = "src/bin/collect_eas.rs"
+
+[[bin]]
+name = "camina_autonomy_bridge"
+path = "src/bin/camina_autonomy_bridge.rs"
+
+[[bin]]
+name = "camina_autonomy_competent"
+path = "src/bin/camina_autonomy_competent.rs"

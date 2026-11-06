@@ -556,3 +556,12 @@ Predictions before runs, corrections kept. Every claim needs a number.
 - `Memory.self_born_credit` (persistido) + en ciclo: cristales auto-generados reciben credito de seleccion (protegidos de eviccion unos rounds, `keep=true`, no elegibles para "drop least used") para que prueben valor segun el objetivo propio (subir cobertura). Se alinea con idle/evaporate. Tests 13/13.
 - Medicion (`stuck.toml`, depth1 tries15 noreuse 7 3 off): `self-evolve compose instr 2+0 -> (2 steps)`, r0 `crystallize=4 self_evolve=1 covered 10/28 evap 0` (`/tmp/stuck_fit_on.log`). r1+ no completo por induce lento (timeout).
 - **Honesto:** la meta propia ahora influye en **conservacion/seleccion** de piezas (fitness de supervivencia endogeno), ademas de crearlas — paso mas hacia autonomia interna. Delta de cobertura/utilidad aun no medido (falta r1+ completada). No metas de alto nivel libres ni autoconciencia.
+
+## 2025-10-30 - Autonomia en bridge (nexus, approach correcto) meta endogena + self-model + cristales trace
+- `camina_autonomy_bridge` / `camina_autonomy_competent` (nexus/bridges/trace-loom, **loom y trace intactos**). Pool 112 opcodes = cristales de trace; arbiter CPU mezcla loom (probe) + trace (cristales). Meta **ENDOGENA auto-generada** (no obediencia): sorpresa/competencia auto-reconocida + info + diversidad; auto-modifica ops/w.
+- Eval 12 seeds:
+  - BASE: action 0.990 cons 0.757 surprise 0.243 div -150 rooms 2.0
+  - Bridge (meta dominada por diversidad): action 0.218 cons 0.799 surprise 0.797 div 237.7 rooms 13.0 top 17% stable 12/12 diff 12/12 (Δact -0.772 Δsurp +0.554 Δdiv +387.7) — diversidad fuerte, pero pierde auto-prediccion (trade-off medido).
+  - Competent (meta re-balanceada, gate diversidad + competencia): action 0.528 cons 0.879 surprise 0.533 div 171.2 rooms 11.0 top 18% stable 12/12 diff 12/12 (Δact -0.462 Δsurp +0.290 Δdiv +321.2) — **diversidad competente**: mantiene diversidad (11 rooms, estable 12/12) y sube competencia vs bridge (+0.310 action, -0.264 surprise) aunque aun debajo de base.
+- Runs: `bridges/trace-loom/runs/autonomy_bridge.*`, `autonomy_competent.*`.
+- **Honesto:** avance real alineado al objetivo (meta propia, cristales trace como opcodes, mezcla loom+trace, auto-mod, sin obediencia). No resuelve simultaneamente colapso→diversidad Y mantener la auto-prediccion de base (explorar/diversificar aumenta sorpresa de accion) — tension genuina. No metas de alto nivel libres ni autoconciencia. loom/trace sin modificar.
