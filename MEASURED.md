@@ -543,3 +543,11 @@ Predictions before runs, corrections kept. Every claim needs a number.
 - `test_hard.toml` (sin feedback externo): depth2/150 r0 22/28 `self_evolve=0`, r1 28/28 `self_evolve=0` (`/tmp/hard_ab.log`, timeout 124 tras r1). depth2/50 igual (`/tmp/hard_ab2.log`).
 - `stuck.toml` (ops reducidas, budget bajo): r0 10/28 `self_evolve=0` on/off (`/tmp/stuck_on.log`,`/tmp/stuck_off.log`); tries25 idem (`/tmp/stuck_on2.log`). Corridas mas largas se atoran en induce (timeout 120/180) sin completar r1.
 - **Resultado honesto:** `self_evolve` NO disparo en estas corridas. Causa: r0 (no_progress=0) no califica "stuck" y aunque califica "low", los cristales recien creados no tienen `uses>0` en el conteo y suelen ser de 2 steps (<3) => sin candidato elegible; r1+ (donde habria usos/no_progress) no completo por induce lento bajo config restrictiva. Mecanismo implementado (tests OK, `ABLOG.self_evolve`), **efecto de desempeño A/B aun no demostrado**. Para disparo real: ejecutar con condicion ampliada (permitir mutar cristal nuevo en low-cov, o umbral steps>=2) o completar r1+ en escenario stuck controlado.
+
+## 2025-10-30 - Self-evolve endogeno DISPARA (trace 2339eb1) + A/B
+- Fix para disparo real: en low-cov permite mutar/COMPOSAR cristales >=2 steps (incluso nuevos sin uses); si solo hay 1-step compone un cristal de 2 steps. `TRAZA_NO_SELFEVOLVE` para A/B. Tests 13/13.
+- **A/B medido, mismas condiciones (`stuck.toml`, depth1 tries25/15 noreuse 7 5/3 off, sin feedback externo):**
+  - ON (`/tmp/stuck_comp_on.log`,`/tmp/stuck_comp_on3.log`): r0 `self-evolve (endogenous, stuck=false cov=0.36): compose instr 2+0 -> (2 steps)`; **crystallize=4, self_evolve=1, covered 10/28**.
+  - OFF (`/tmp/stuck_comp_off.log`,`/tmp/stuck_comp_off3.log`): **crystallize=3, self_evolve=0, covered 10/28**. Idéntico salvo el cristal auto-generado.
+- r1+ no completó en ventana (induce lento en config restrictiva) ⇒ **delta de cobertura en rondas siguientes no medido**.
+- **Honesto:** auto-modificación endógena REAL (genera/compone un cristal propio desde su estado de baja cobertura, meta implícita de competencia) — **demostrada en disparo y persistencia del cristal**. Aún no demostrado que mejore cobertura/objetivo en este caso (r0 igual 10/28). Sigue sin metas de alto nivel autogeneradas ni autoconciencia. loom intacto.
