@@ -256,3 +256,7 @@ path = "src/bin/camina_autonomy_bridge.rs"
 [[bin]]
 name = "camina_autonomy_competent"
 path = "src/bin/camina_autonomy_competent.rs"
+
+[[bin]]
+name = "camina_autonomy_conditioned"
+path = "src/bin/camina_autonomy_conditioned.rs"
