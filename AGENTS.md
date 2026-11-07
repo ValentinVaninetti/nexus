@@ -1,0 +1,21 @@
+# Nexus — reglas para agentes
+
+## PRINCIPIO PERMANENTE (no negociable)
+**Persistencia y memoria SIEMPRE. Todo lo que hagamos tiene memoria.**
+Cada componente, binario, agente, experimento y fase debe:
+1. Cargar su estado previo al arrancar.
+2. Actualizarlo con cada experiencia.
+3. Guardarlo de forma durable (fichero versionado).
+4. Poder continuar entre invocaciones sin reiniciar.
+
+Nada de estado efímero como única fuente de verdad. Toda memoria se versiona y se
+documenta; toda medición registra el fichero/estado de memoria usado.
+
+## Reglas de trabajo
+- Glue only en `nexus/`. No tocar `~/lab/loom/`. Nunca mirar `loom/src/systems.rs`.
+- Predecir antes de ejecutar, medir después, anotar en `MEASURED.md`.
+- Bridge en `bridges/trace-loom/`.
+
+## Agentes con memoria persistente
+- `camina_persistent_agent` — memoria SIEMPRE + meta de largo plazo (cobertura/competencia). Memoria: `../../runs/persistent_memory.txt`.
+- `camina_persistent_goals` — memoria SIEMPRE + metas auto-revisadas + predecir-para-actuar + currículo + consolidación. Memoria: `../../runs/persistent_goals_memory.txt`. Flags: `reset`, `consolidate`, env `NEXUS_NO_PREDICT`, `NEXUS_NO_CURRICULUM`, `NEXUS_MEM_PATH`, `NEXUS_OUT`.

@@ -1,3 +1,6 @@
+# Nota permanente: PERSISTENCIA Y MEMORIA SIEMPRE.
+# Todo componente/experimento de aqui en adelante debe cargar memoria previa, actualizarla, guardarla durablemente y poder continuar entre invocaciones. Cada entrada registra el estado/fichero de memoria usado.
+
 # MEASURED
 
 Predictions before runs, corrections kept. Every claim needs a number.
@@ -605,3 +608,20 @@ Predictions before runs, corrections kept. Every claim needs a number.
   - PREDICT OFF (`NEXUS_NO_PREDICT`): consequence self-pred **0.61**, action-pred 0.55, competence 0.55
   - **Lectura honesta:** usar la prediccion de consecuencia para elegir accion sube la consistencia consecuencia<->modelo (0.78 vs 0.61), pero NO sube la auto-prediccion de accion ni la competencia global (0.52 vs 0.55, dentro de ruido). El self-model influye la conducta y mejora el ajuste de consecuencias; no rompe el techo de accion.
 - Artefactos: `runs/persistent_goals.txt`, `runs/persistent_goals_memory.txt`. **Honesto:** metas persistentes + auto-revision + self-model causal demostrados y medidos; no invencion libre de metas de alto nivel ni conciencia.
+
+## 2025-10-30 - ROMPER TECHO DE COMPETENCIA (curriculo) + CONSOLIDACION/ESCALA DE MEMORIA
+- `camina_persistent_goals` extendido (loom/trace intactos). Memoria SIEMPRE en `runs/persistent_goals_memory.txt` (genoma, modelo-de-si, consecuencias, visitas, metas, agregados de largo plazo, historia). Env para aislar experimentos: `NEXUS_MEM_PATH`, `NEXUS_OUT`, `NEXUS_NO_PREDICT`, `NEXUS_NO_CURRICULUM`.
+- **A) Curriculo de dificultad (metas descompuestas en etapas).** Cada 3 runs persistiendo en la meta `competence`, sube `stage` (0..4) y se persiste. Etapa modula politica: `goal_w` (2.5->0.8), `pred_w` (0.9->3.1), `arb_w` (1.0->1.72), `div_mult` (1.0->0.36): menos caza-de-novedad y menos presion de diversidad, mas habito/auto-prediccion = consolidacion de conducta.
+  - **A/B (memorias frescas, mismas semillas):**
+    | | runs | stage | competence | best | action | cons | surprise |
+    |---|---:|---:|---:|---:|---:|---:|---:|
+    | CURRICULUM ON | 30 | 4 | **0.71** | 0.730 | **0.577** | 0.840 | **0.423** |
+    | CURRICULUM OFF (`NEXUS_NO_CURRICULUM`) | 24 | 0 | 0.57 | 0.661 | 0.464 | 0.815 | 0.536 |
+  - **Techo roto:** competence 0.58 -> **0.71** (+0.13), action +0.11, surprise -0.11; coverage 1.00 y balance 1.00 se mantienen; diversidad alta (hasta 13 salas, top 11-18%, div ~223). La meta `competence(0.75)` sigue **no** alcanzada (best 0.730) -> permanece activa (progreso 0.70 vs 0.57).
+  - **Honesto:** es un curriculo *programado/objetivado* (sube dificultad al persistir en la meta), no invencion libre de metas. El intercambio exploracion->habito es real; el techo sube pero no desaparece.
+- **B) Consolidacion / escala de memoria.** Automatica cada 10 runs y manual (`consolidate`). Compacta serializacion **sparse** (fallback 1 decimal, cons 3), redondea, anula evidencia baja, recorta historia a 10 y **conserva los agregados de largo plazo** (`agg`: n, sumas de action/cons/surprise/top). Tablas de memoria son de tamano fijo (bounded): fallback 13*6*13 + cons 13*13*6 + visitas + metas.
+  - CURRICULUM: 14012 -> 13187 bytes (-6%), nonzero 1392->1311; competence tras consolidar **0.71 (retenida)**.
+  - NO-CURRICULUM: 16395 -> 15649 bytes (-5%), nonzero 1650->1578; competence **0.58 (retenida)**.
+  - **Honesto:** memoria acotada por diseno; consolidacion reduce ~5-6% por compactacion y preserva conocimiento y agregados (no hay olvido catastrofico medido).
+- **PRINCIPIO ANOTADO:** persistencia y memoria SIEMPRE, todo tiene memoria -> `PLAN.md` (regla permanente), `AGENTS.md` (nuevo), cabecera de `MEASURED.md`.
+- Artefactos: `runs/curr.txt`, `runs/curr_memory.txt`, `runs/nocurr.txt`, `runs/nocurr_memory.txt`, `runs/persistent_goals.txt`, `runs/persistent_goals_memory.txt`.

@@ -1,0 +1,11 @@
+=== PERSISTENT GOALS (nexus): memoria SIEMPRE + metas auto-revisadas + predecir-para-actuar + curriculo/consolidacion ===
+session_start runs_before=24 resumed=true stage=0 predict_to_act=true curriculum=false crystal_pool=112 mem=../../runs/nocurr_memory.txt
+run 24 goal=competence(0.75) prog=0.567 stage=0 fit=91.9 rooms=11 top=14% action=0.417 cons=0.851 surprise=0.583 div=188.2 visits_total=[2427, 1464, 2716, 1285, 1639, 1759, 2064, 962, 1574, 1775, 1638, 2017, 1180]
+run 25 goal=competence(0.75) prog=0.574 stage=0 fit=106.9 rooms=10 top=14% action=0.532 cons=0.791 surprise=0.468 div=170.3 visits_total=[2540, 1550, 2783, 1285, 1660, 1872, 2189, 962, 1688, 1775, 1669, 2134, 1293]
+run 26 goal=competence(0.75) prog=0.580 stage=0 fit=112.8 rooms=10 top=13% action=0.528 cons=0.877 surprise=0.472 div=170.9 visits_total=[2647, 1667, 2895, 1285, 1749, 1896, 2308, 962, 1790, 1775, 1700, 2222, 1404]
+ACTIVE GOAL 1 competence target=0.75 progress=0.580
+GOALS history: 0:coverage(1.00) -> 1:competence(0.75)
+METRICS coverage=1.00 balance=1.00 competence=0.58 surprise=0.528 stage=0 best_comp=0.661 comp_runs=26
+LONGTERM(n=27) action=0.467 cons=0.818 surprise=0.533 mem_bytes=19697
+MEMORY persisted: runs=27 file=../../runs/nocurr_memory.txt predict_to_act=true curriculum=false
+NOTA: persistencia y memoria SIEMPRE (genoma, modelo-de-si, consecuencias, visitas, metas, agregados, historia) + metas auto-revisadas + self-model guia accion + curriculo de dificultad + consolidacion/compactacion. nexus glue, loom/trace intactos. no conciencia.
