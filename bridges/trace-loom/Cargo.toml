@@ -268,3 +268,7 @@ path = "src/bin/camina_autonomy_intrinsic.rs"
 [[bin]]
 name = "camina_persistent_agent"
 path = "src/bin/camina_persistent_agent.rs"
+
+[[bin]]
+name = "camina_persistent_goals"
+path = "src/bin/camina_persistent_goals.rs"

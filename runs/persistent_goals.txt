@@ -1,0 +1,10 @@
+=== PERSISTENT GOALS (nexus): memoria persistente + metas auto-revisadas + predecir-para-actuar ===
+session_start runs_before=12 resumed=true predict_to_act=true crystal_pool=112
+run 12 goal=competence(0.75) prog=0.581 fit=103.7 rooms=11 top=17% action=0.574 cons=0.860 surprise=0.426 div=177.9 visits_total=[1133, 796, 1405, 596, 957, 961, 1096, 762, 585, 973, 767, 1086, 583]
+run 13 goal=competence(0.75) prog=0.586 fit=106.3 rooms=13 top=15% action=0.559 cons=0.851 surprise=0.441 div=208.3 visits_total=[1259, 814, 1516, 704, 1078, 982, 1219, 791, 593, 1107, 771, 1178, 588]
+run 14 goal=competence(0.75) prog=0.593 fit=99.7 rooms=12 top=14% action=0.439 cons=0.874 surprise=0.561 div=194.4 visits_total=[1368, 832, 1642, 707, 1133, 1095, 1322, 830, 706, 1107, 892, 1273, 593]
+ACTIVE GOAL 1 competence target=0.75 progress=0.593
+GOALS history: 0:coverage(1.00) -> 1:competence(0.75)
+METRICS coverage=1.00 balance=1.00 competence=0.59 surprise=0.516
+MEMORY persisted: runs=15 file=../../runs/persistent_goals_memory.txt predict_to_act=true
+NOTA: memoria SIEMPRE (genoma, modelo-de-si, consecuencias, visitas, metas, historia) + metas auto-revisadas desde metricas propias + self-model guia la accion (predecir-para-actuar). nexus glue, loom/trace intactos. no conciencia.

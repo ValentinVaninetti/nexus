@@ -593,3 +593,15 @@ Predictions before runs, corrections kept. Every claim needs a number.
   - tras runs 15-17: coverage 13/13, balance 1.00, competence 0.72, overall 0.91 (action run16=0.648, surprise 0.352, top 14-17%, 9-10 rooms)
 - Runs: `runs/persistent_agent.txt`, `runs/persistent_memory.txt`. Memoria **SIEMPRE**: carga al inicio, actualiza y guarda tras CADA run.
 - **Honesto:** persistencia y meta de largo plazo demostradas y medidas (memoria sobrevive proceso, objetivo acumula y se cumple). No es autoconciencia; el "goal" es objetivo propio implicito (competencia+cobertura) almacenado, no invencion libre de metas de alto nivel. Un lock evita corrupcion por ejecuciones concurrentes.
+
+## 2025-10-30 - METAS AUTO-REVISADAS + PREDECIR-PARA-ACTUAR (nexus, always-on)
+- `camina_persistent_goals` (nexus/bridges/trace-loom, loom/trace intactos). Extiende la memoria persistente con: **(a) objeto-meta explicito persistido** (id, metrica, target, progreso, historial) y **(b) self-model que guia la accion** (predecir-para-actuar).
+- **Memoria SIEMPRE ampliada** (`runs/persistent_goals_memory.txt`): genoma, modelo-de-si fallback, **tabla de consecuencias aprendidas** (COUNT*COUNT*PARTS), visitas acumuladas, **metas + activa**, historia. Lock `persistent_goals_memory.lock`. Continuar por defecto; `reset` reinicia. Env `NEXUS_NO_PREDICT=1` desactiva predecir-para-actuar (A/B).
+- **Metas auto-revisadas (desde metricas propias, no obediencia):** escalera `coverage(1.0) -> competence(0.75) -> low_surprise(0.65) -> balance(1.0) -> competence escalada`. Cuando el progreso alcanza el target, el agente **genera y persiste su siguiente submeta desde su propio estado**.
+- **Demostrado:** run0 coverage 0.77 -> run1 coverage 1.00 (13/13) -> **REVISE** automatico `coverage->competence(0.75)`; la meta revisada sigue activa entre invocaciones (resumed=true) y **dirige el fitness** en sesiones siguientes.
+- **Trayectoria larga (15 runs persistentes):** coverage 1.00, balance 1.00, competence 0.47->0.59, action pico 0.574, **cons (auto-prediccion de consecuencia) 0.86**, surprise ~0.52. La meta `competence(0.75)` **NO se alcanza** (progreso se estanca ~0.59) -> permanece activa. Techo honesto de competencia (coincide con la tension diversidad/auto-prediccion ya medida).
+- **A/B predecir-para-actuar (reset, 6 runs cada uno, mismas semillas):**
+  - PREDICT ON: consequence self-pred **0.78**, action-pred 0.52, competence 0.52
+  - PREDICT OFF (`NEXUS_NO_PREDICT`): consequence self-pred **0.61**, action-pred 0.55, competence 0.55
+  - **Lectura honesta:** usar la prediccion de consecuencia para elegir accion sube la consistencia consecuencia<->modelo (0.78 vs 0.61), pero NO sube la auto-prediccion de accion ni la competencia global (0.52 vs 0.55, dentro de ruido). El self-model influye la conducta y mejora el ajuste de consecuencias; no rompe el techo de accion.
+- Artefactos: `runs/persistent_goals.txt`, `runs/persistent_goals_memory.txt`. **Honesto:** metas persistentes + auto-revision + self-model causal demostrados y medidos; no invencion libre de metas de alto nivel ni conciencia.
