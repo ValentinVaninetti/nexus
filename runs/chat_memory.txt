@@ -1,0 +1,26 @@
+turn user hola
+turn bot No entiendo lenguaje libre: soy una politica con memoria, no un LLM. Probá «ayuda» para ver mis comandos.
+turn user estado
+turn bot Estoy tras 18 experiencias (etapa de curriculo 1). Salas conocidas 13/13 (100%). Mi meta activa es «competence» target 0.75, progreso 0.67.\nLargo plazo: accion 0.59, consecuencia 0.86, sorpresa 0.41, balance~1.00. Memoria: 15885 bytes.
+turn user recuerda que me gusta el te y las plantas
+turn bot Anotado en mi memoria persistente: «que me gusta el te y las plantas». Lo recordare en futuras sesiones.
+turn user que recuerdas
+turn bot Recuerdos persistentes (1):\n  1. que me gusta el te y las plantas\nTurnos de conversacion guardados: 7.
+turn user meta
+turn bot Meta activa «competence» target 0.75; progreso actual 0.67. Las metas se auto-revisan desde mi propio estado y persisten en memoria.
+turn user corre
+turn bot Avanzando (3 experiencias nuevas)...\nCONSOLIDATE(bytes 15931 -> 15100, nonzero 1572 -> 1529)\nrun 20 goal=competence(0.75) prog=0.692 stage=2 fit=116.5 rooms=11 top=17% action=0.663 cons=0.857 surprise=0.337 div=175.2 visits_total=[2053, 859, 2444, 723, 1686, 1585, 1888, 1340, 1204, 1542, 1381, 1508, 687]\nCURRICULUM stage 1 -> 2 (comp_runs=6 goal_w=1.60 pred_w=2.00 arb_w=1.36 div_mult=0.68)\nACTIVE GOAL 1 competence target=0.75 progress=0.692\nGOALS history: 0:coverage(1.00) -> 1:competence(0.75)\nMETRICS coverage=1.00 balance=1.00 competence=0.69 surprise=0.382 stage=2 best_comp=0.692 comp_runs=6\nLONGTERM(n=6) action=0.623 cons=0.864 surprise=0.377 mem_bytes=15192
+turn user estado
+turn bot Estoy tras 21 experiencias (etapa de curriculo 2). Salas conocidas 13/13 (100%). Mi meta activa es «competence» target 0.75, progreso 0.70.\nLargo plazo: accion 0.62, consecuencia 0.86, sorpresa 0.38, balance~1.00. Memoria: 15192 bytes.
+turn user salir
+turn bot Hasta luego. Guardo todo en memoria para la proxima.
+turn user que recuerdas
+turn bot Recuerdos persistentes (1):\n  1. que me gusta el te y las plantas\nTurnos de conversacion guardados: 17.
+turn user estado
+turn bot Estoy tras 21 experiencias (etapa de curriculo 2). Salas conocidas 13/13 (100%). Mi meta activa es «competence» target 0.75, progreso 0.70.\nLargo plazo: accion 0.62, consecuencia 0.86, sorpresa 0.38, balance~1.00. Memoria: 15192 bytes.
+turn user olvida te
+turn bot Hecho: olvide 1 recuerdo(s) que coincidian.
+turn user que recuerdas
+turn bot Aun no me has pedido recordar nada. Prueba: «recuerda que ...».
+turn user salir
+turn bot Hasta luego. Guardo todo en memoria para la proxima.

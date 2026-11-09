@@ -625,3 +625,11 @@ Predictions before runs, corrections kept. Every claim needs a number.
   - **Honesto:** memoria acotada por diseno; consolidacion reduce ~5-6% por compactacion y preserva conocimiento y agregados (no hay olvido catastrofico medido).
 - **PRINCIPIO ANOTADO:** persistencia y memoria SIEMPRE, todo tiene memoria -> `PLAN.md` (regla permanente), `AGENTS.md` (nuevo), cabecera de `MEASURED.md`.
 - Artefactos: `runs/curr.txt`, `runs/curr_memory.txt`, `runs/nocurr.txt`, `runs/nocurr_memory.txt`, `runs/persistent_goals.txt`, `runs/persistent_goals_memory.txt`.
+
+## 2025-10-30 - CHAT DE TERMINAL CON EL AGENTE (memoria de conversacion SIEMPRE)
+- `camina_chat` (nexus/bridges/trace-loom): REPL que permite **hablarle** al agente. No es un LLM: es una capa de dialogo honesta sobre el estado/politica REAL del agente persistente.
+- **Memoria SIEMPRE de conversacion** (`runs/chat_memory.txt`): guarda cada turno (user/bot) y los **recuerdos (facts)** del usuario. Al arrancar reanuda turnos+facts y los reporta. Demostrado: 1a invocacion 0 turnos -> 2a invocacion reanudo **16 turnos y 1 recuerdo**.
+- Comandos (entendidos por palabras clave, es/sin acentos): `estado` (experiencias, salas, meta/progreso, metricas de largo plazo, bytes de memoria), `meta` (meta activa + auto-revision), `corre` (avanza 3 experiencias ejecutando `camina_persistent_goals`), `recuerda que ...` (guarda fact persistente), `olvida ...`, `que recuerdas`, `consolida` (compacta memoria), `reset`, `ayuda`, `salir`.
+- **Demo medida:** charla reporto estado real 18 experiencias, meta `competence` 0.67/0.75, 13/13 salas; `corre` -> 21 experiencias, meta progreso 0.70, action 0.62, cons 0.86, sorpresa 0.38; `recuerda que me gusta el te y las plantas` persistio entre procesos; `olvida te` la borro y confirmo.
+- **Honesto:** "hablar" = mapear texto a comandos + plantillas desde el estado real; no hay comprension abierta ni consciencia. Lo persistente y medible es la conversacion, los recuerdos y el estado del agente.
+- Artefactos: `runs/chat_memory.txt`. Anotado en `AGENTS.md`.

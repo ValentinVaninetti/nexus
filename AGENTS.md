@@ -19,3 +19,4 @@ documenta; toda medición registra el fichero/estado de memoria usado.
 ## Agentes con memoria persistente
 - `camina_persistent_agent` — memoria SIEMPRE + meta de largo plazo (cobertura/competencia). Memoria: `../../runs/persistent_memory.txt`.
 - `camina_persistent_goals` — memoria SIEMPRE + metas auto-revisadas + predecir-para-actuar + currículo + consolidación. Memoria: `../../runs/persistent_goals_memory.txt`. Flags: `reset`, `consolidate`, env `NEXUS_NO_PREDICT`, `NEXUS_NO_CURRICULUM`, `NEXUS_MEM_PATH`, `NEXUS_OUT`.
+- `camina_chat` — chat de terminal con el agente (hablarle): estado/meta/corre/recuerda/olvida/consolida/reset. Memoria de conversacion: `../../runs/chat_memory.txt` (turnos + facts), persistente entre invocaciones.
