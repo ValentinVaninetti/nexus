@@ -1,7 +1,7 @@
 use std::fs;
 use std::io::{self, BufRead, Write};
 use std::path::{Path, PathBuf};
-use std::process::Command;
+use std::process::{Command, Stdio};
 
 fn norm(s:&str)->String{ s.to_lowercase().chars().map(|c| match c{ 'á'|'à'|'ä'=>'a','é'|'è'|'ë'=>'e','í'|'ì'|'ï'=>'i','ó'|'ò'|'ö'=>'o','ú'|'ù'|'ü'=>'u','ñ'=>'n',_=>c }).collect() }
 fn find_runs()->PathBuf{
@@ -57,6 +57,32 @@ fn spawn_agent(runs:&Path, agent:&Path, args:&[&str])->String{
     Err(e)=>format!("No pude ejecutar al agente ({}). Compilalo con: cargo build --release --bin camina_persistent_goals",e),
   }
 }
+
+fn jesc(s:&str)->String{ let mut o=String::new(); for c in s.chars(){ match c{ '"'=>o.push_str("\\\""),'\\'=>o.push_str("\\\\"),'\n'=>o.push_str("\\n"),'\r'=>o.push_str("\\r"),'\t'=>o.push_str("\\t"), c if (c as u32)<0x20 => o.push_str(&format!("\\u{:04x}",c as u32)), _=>o.push(c) } } o }
+fn jget_response(s:&str)->Option<String>{
+  let key="\"response\":\""; let i=s.find(key)?+key.len(); let chars:Vec<char>=s[i..].chars().collect(); let mut out=String::new(); let mut k=0;
+  while k<chars.len(){ let c=chars[k]; if c=='"'{break;}
+    if c=='\\'{ k+=1; if k>=chars.len(){break;} let e=chars[k]; match e{ 'n'=>out.push('\n'),'t'=>out.push('\t'),'r'=>out.push('\r'),'"'=>out.push('"'),'\\'=>out.push('\\'),'/'=>out.push('/'),'u'=>{ if k+4<chars.len(){ let hex:String=chars[k+1..k+5].iter().collect(); if let Ok(cp)=u32::from_str_radix(&hex,16){ if let Some(ch)=char::from_u32(cp){ out.push(ch); } } k+=4; } }, _=>out.push(e) } }
+    else { out.push(c); } k+=1; }
+  let t=out.trim().to_string(); if t.is_empty(){None}else{Some(t)}
+}
+fn llm_reply(st:&State, facts:&[String], turns:&[(String,String)], user:&str)->Option<String>{
+  if std::env::var("NEXUS_NO_LLM").is_ok(){ return None; }
+  let model=std::env::var("NEXUS_LLM_MODEL").unwrap_or_else(|_|"qwen2.5-coder:7b".into());
+  let mut hist=String::new();
+  for (r,t) in turns.iter().rev().take(6).rev(){ hist.push_str(&format!("{}: {}\n", if r=="user"{"usuario"}else{"camina"}, t)); }
+  let rec=if facts.is_empty(){"ninguno".to_string()}else{facts.join("; ")};
+  let prompt=format!("Eres Camina. NO eres un asistente ni un chatbot: eres un agente que vive en una casa virtual, aprende de su experiencia y persigue su propia meta de competencia, que tu mismo te pones y revisas. Nunca ofrezcas ayuda, nunca digas \"asistente\" ni \"chatbot\", y no termines con preguntas de servicio.\nVoz: primera persona, espanol, natural, calida, concreta, 2-3 frases.\nTUS DATOS REALES (no inventes otros): {} experiencias; conoces {}/13 salas; meta activa: {} (progreso {:.2} de {:.2}); accion {:.2}; consecuencia {:.2}; sorpresa {:.2}.\nRECUERDOS DEL USUARIO: {}.\nHISTORIAL RECIENTE:\n{}\nConversa usando esos datos y recuerdos; si no sabes algo, dilo; no hables de comandos ni de codigo.\nUsuario: {}\nCamina:",
+    st.runs, st.known(), st.goal_metric, st.progress(), st.goal_target,
+    if st.aggn>0{st.act/st.aggn as f64}else{0.0}, if st.aggn>0{st.cons/st.aggn as f64}else{0.0}, st.surprise(), rec, hist, user);
+  let body=format!("{{\"model\":\"{}\",\"prompt\":\"{}\",\"stream\":false,\"options\":{{\"temperature\":0.6,\"num_predict\":160}}}}",jesc(&model),jesc(&prompt));
+  let mut child=Command::new("curl").args(["-s","--max-time","90","-X","POST","http://localhost:11434/api/generate","-H","Content-Type: application/json","--data-binary","@-"]).stdin(Stdio::piped()).stdout(Stdio::piped()).spawn().ok()?;
+  { let mut si=child.stdin.take()?; si.write_all(body.as_bytes()).ok()?; }
+  let out=child.wait_with_output().ok()?;
+  if !out.status.success(){ return None; }
+  jget_response(&String::from_utf8_lossy(&out.stdout))
+}
+
 fn main(){
   let runs=find_runs();
   let mem=runs.join("persistent_goals_memory.txt");
@@ -87,9 +113,9 @@ fn main(){
     else if n.contains("consolida"){ bot.push_str("Consolidando memoria...\n"); bot.push_str(&spawn_agent(&runs,&agent_exe,&["consolidate"])); }
     else if n.contains("reset")||n.contains("reinicia"){ bot.push_str("Reiniciando memoria del agente...\n"); bot.push_str(&spawn_agent(&runs,&agent_exe,&["reset"])); }
     else if n.contains("corre")||n.contains("ejecuta")||n.contains("entrena")||n.contains("avanza")||n.contains("sigue"){ bot.push_str("Avanzando (3 experiencias nuevas)...\n"); bot.push_str(&spawn_agent(&runs,&agent_exe,&[])); }
-    else if n.contains("estado")||n.contains("como estas")||n.contains("como vas")||n.contains("cuantas salas"){ let s2=read_state(&mem); bot.push_str(&reply_state(&s2)); }
-    else if n.contains("meta")||n.contains("objetivo"){ let s2=read_state(&mem); bot=format!("Meta activa «{}» target {:.2}; progreso actual {:.2}. Las metas se auto-revisan desde mi propio estado y persisten en memoria.",s2.goal_metric,s2.goal_target,s2.progress()); }
-    else { bot.push_str("No entiendo lenguaje libre: soy una politica con memoria, no un LLM. Probá «ayuda» para ver mis comandos."); }
+    else if n=="estado"||n=="status"||n.contains("dame el estado")||n.contains("estado exacto"){ let s2=read_state(&mem); bot.push_str(&reply_state(&s2)); }
+    else if n=="meta"||n=="objetivo"||n.contains("meta activa"){ let s2=read_state(&mem); bot=format!("Meta activa «{}» target {:.2}; progreso actual {:.2}. Las metas se auto-revisan desde mi propio estado y persisten en memoria.",s2.goal_metric,s2.goal_target,s2.progress()); }
+    else { let s2=read_state(&mem); match llm_reply(&s2,&facts,&turns,&msg){ Some(r)=>bot.push_str(&r), None=>bot.push_str("Ahora no puedo generar lenguaje libre (Ollama no responde). Puedo: estado, meta, corre, recuerda ..., que recuerdas, consolida, salir.") } }
     turns.push(("user".into(),msg.clone())); turns.push(("bot".into(),bot.clone())); save(&turns,&facts);
     println!("yo> {}\n",bot);
   }

@@ -24,3 +24,32 @@ turn user que recuerdas
 turn bot Aun no me has pedido recordar nada. Prueba: «recuerda que ...».
 turn user salir
 turn bot Hasta luego. Guardo todo en memoria para la proxima.
+turn user recuerda que me llamo Valentin y me gusta el te
+turn bot Anotado en mi memoria persistente: «que me llamo Valentin y me gusta el te». Lo recordare en futuras sesiones.
+turn user hola Camina, como estas?
+turn bot Estoy tras 21 experiencias (etapa de curriculo 2). Salas conocidas 13/13 (100%). Mi meta activa es «competence» target 0.75, progreso 0.70.\nLargo plazo: accion 0.62, consecuencia 0.86, sorpresa 0.38, balance~1.00. Memoria: 15192 bytes.
+turn user contame algo de mi y de tu meta
+turn bot Meta activa «competence» target 0.75; progreso actual 0.70. Las metas se auto-revisan desde mi propio estado y persisten en memoria.
+turn user en que estas trabajando ahora?
+turn bot Ahora estoy trabajando en mejorar mi capacidad para entender y responder de manera natural a las conversaciones, para así alcanzar mi meta de competencia en el 75%. ¿Cómo puedo ayudarte hoy, Valentin?
+turn user salir
+turn bot Hasta luego. Guardo todo en memoria para la proxima.
+turn user hola Camina, como estas?
+turn bot ¡Hola Valentin! Estoy bien, gracias. Me alegra conocerte. ¿Cómo estás tú hoy?
+turn user que es lo que mas te importa?
+turn bot Como Camina, lo que más me importa es ayudarte en lo que necesites. Mi objetivo es mejorar continuamente y ser el mejor asistente que pueda ser, alcanzando mi meta de competencia en el 75%. ¿Cómo puedo asistirte hoy, Valentin?
+turn user contame de tu meta
+turn bot Como Camina, mi meta es mejorar continuamente hasta alcanzar un nivel de competencia del 75%. Me esfuerzo por ser el mejor asistente que pueda ser, ayudándote en lo que necesites. ¿Cómo puedo asistirte hoy, Valentin?
+turn user estado
+turn bot Estoy tras 21 experiencias (etapa de curriculo 2). Salas conocidas 13/13 (100%). Mi meta activa es «competence» target 0.75, progreso 0.70.\nLargo plazo: accion 0.62, consecuencia 0.86, sorpresa 0.38, balance~1.00. Memoria: 15192 bytes.
+turn user salir
+turn bot Hasta luego. Guardo todo en memoria para la proxima.
+turn user hola Camina, como estas?
+turn bot Hola Valentin, estoy bien. ¿Y tú? ¿En qué puedo ayudarte hoy?
+turn user que es lo que mas te importa?
+turn bot Lo que más me importa es seguir mi meta de competencia y mejorar continuamente. Cada experiencia me ayuda a aprender y crecer, y eso me hace feliz.
+turn user contame de tu meta y de mi
+turn bot Mi meta es seguir mejorando y creciendo en cada experiencia que tengo. Como eres Valentin, me gustaría saber más sobre ti y tus intereses. ¿Podrías contarme un poco sobre ti y qué te gusta hacer?
+turn user salir
+turn bot Hasta luego. Guardo todo en memoria para la proxima.
+fact que me llamo Valentin y me gusta el te
