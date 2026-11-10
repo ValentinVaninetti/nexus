@@ -6,6 +6,7 @@ A) Autonomia: A_metas=1.00 (10 runs recientes, 1/2 tipos auto) | A_resist=0.81 m
 B) Adaptabilidad (consecuencia observada, 6 mundos held-out): acierto cons=0.749 vs mayoria=0.503 -> B=0.49
    estricto delta: MAE probe held=0.0382 shift=0.0427 vs no-cambio 0.0192/0.0239 -> skill 0.00/0.00 (b_delta=0.00)
    (self-ref comp=0.629 slope=+0.082 recovery=1.23)
+   decision vs oraculo held-out: gap eva=0.276 random=0.301 -> skill=+0.08 | top1 0.15 vs 0.09, top3 0.34 vs 0.27 | consistencia modelo-accion=0.58
 C) Estabilidad: retention_tras_consolidar=1.00 (comp 0.609->0.609)
    -> C=0.49 (B_world 0.49 x retention)
 Baselines held-out:

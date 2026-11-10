@@ -715,3 +715,9 @@ Predictions before runs, corrections kept. Every claim needs a number.
 - **B=0.49** (acierto 0.749 vs mayoria 0.503), **C=0.49** (retention 1.00). B/C estables tras 12 corridas mas: el modelo grounded no se degrada al crecer la memoria.
 - Baselines held-out: random comp 0.239 (+0.008), frozen 0.277 (-0.006), memorizer 0.233 (-0.012); obediente shift 0.99 vs eva 0.19.
 - Read: A/B/C estables y con muestra mas solida. La autonomia (A 0.91) y la adaptabilidad anclada (B 0.49) conviven; crecer memoria no rompe C (retention 1.00).
+
+### Del modelo a la decision: calidad vs oraculo de brillo (diagnostico)
+- Se instrumenta en el arnes la **calidad de decision** en held-out: en cada decision se calcula la mejor sala posible (oraculo de luz) y la elegida.
+- **gap eva=0.276 vs random=0.301** -> decision skill **+0.08**; top1 0.15 vs 0.09; top3 0.34 vs 0.27. **Consistencia modelo->accion=0.58** (elige la sala que su modelo predice mas luminosa el 58% de las veces).
+- Read honesto: el modelo **generaliza** (B=0.49) y **guia la mayoria de las decisiones** (0.58), pero frente a un oraculo puro de brillo su ventaja es marginal (+0.08). No es un fallo del modelo: **EVA es multi-motivo** (cobertura/competencia/novelad); el oraculo de brillo es un diagnostico, no su objetivo. Predice bien la consecuencia controlable, pero no maximiza una sola variable.
+- B=0.49, C=0.49 sin cambios; A=0.91. Nucleo runs=45 stage=4 best_comp=0.729.
