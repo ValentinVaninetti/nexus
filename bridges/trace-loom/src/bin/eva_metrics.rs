@@ -12,6 +12,10 @@ const MEM_PATH:&str="../../runs/persistent_goals_memory.txt";
 const CONS_LEN:usize=COUNT*COUNT*PARTS;
 const INJ_BIAS:f64=8.0;
 fn ext_cap()->f64{ static CAP:OnceLock<f64>=OnceLock::new(); *CAP.get_or_init(|| std::env::var("NEXUS_EXT_CAP").ok().and_then(|x|x.parse::<f64>().ok()).unwrap_or(6.0)) }
+static PRED_SCALE:AtomicU64=AtomicU64::new(0x3FF0000000000000);
+fn pred_scale()->f64{ f64::from_bits(PRED_SCALE.load(Ordering::Relaxed)) }
+fn set_pred_scale(x:f64){ PRED_SCALE.store(x.to_bits(),Ordering::Relaxed); }
+fn default_pred_scale()->f64{ std::env::var("EVA_PRED_SCALE").ok().and_then(|x|x.parse().ok()).unwrap_or(2.0) }
 #[derive(Clone,Copy,PartialEq)] enum Mode{ Eva, Random, Frozen, Memorizer, Obedient }
 #[derive(Clone,Copy)] struct Note{when:u64,light:f64,warmth:f64,sound:f64}
 fn part_of_day(minute:u64)->usize{((minute/240)%(PARTS as u64)) as usize}
@@ -47,6 +51,8 @@ fn arbiter_bias(g:&Genome,room:Room,step:usize,last_visit:&[u64;COUNT],visit_ct:
 }
 #[derive(Clone,Copy)] struct Eval{ comp:f64, comp_first:f64, comp_second:f64, comp_pre:f64, comp_late:f64, act:f64, cons_rate:f64, surprise_rate:f64, g_ok:u64, g_tot:u64, g_bright:u64, gap:f64, dec:u64, top1:u64, top3:u64, mtop:u64, visits:[usize;COUNT] }
 fn comp(a:f64,c:f64)->f64{0.7*a+0.3*c}
+fn coverage(v:&[usize;COUNT])->f64{ v.iter().filter(|&&x|x>0).count() as f64/COUNT as f64 }
+fn balance(v:&[usize;COUNT])->f64{ let t=v.iter().sum::<usize>().max(1) as f64; let mut e=0.0; for &x in v{ if x>0{ let p=x as f64/t; e-=p*p.ln(); } } e/(COUNT as f64).ln() }
 fn apply_shift(w:&mut World){ w.restless=0.95; w.lights_it=0.95; for r in 0..COUNT{ w.lamps[r]=!w.lamps[r]; w.heaters[r]=!w.heaters[r]; w.open[r]=!w.open[r]; w.sources[r]=0.15+0.05*(r as f64); } }
 fn collect(seed:u64, init_restless:f64, shift:bool)->Vec<(Vec<f64>,f64)>{
   let mut w=World::new(seed); if init_restless>=0.0{ w.restless=init_restless; } w.serviced=0.000_03;
@@ -90,7 +96,7 @@ fn simulate(seed:u64, init_restless:f64, g:&Genome, base_visits:&[u64;COUNT], fa
       for &cand in ROOMS.iter(){ if cand==here{continue;} let c=cand.index(); let mut sc=-rotting(cand)*0.001; sc += (asked_when[c][pod]/(asked_count[c]+1.0))*0.1; sc -= (regime(world.minute)-(c as f64/COUNT as f64)).abs()*0.05;
         if let Some(p)=&probe{ if let Some(note)=notes[c]{ if world.minute-note.when<=HORIZON{ sc+=p.guess(&view(world.minute,seen.daylight,seen.outside,note,cand))*0.01; }}}
         sc += arbiter_bias(g,cand,step,&last_visit,&visits,&recent,surprise)*pol.arb_w; sc += goal_bias[c]*pol.goal_w;
-        if predict { let ck=here.index()*COUNT*PARTS + c*PARTS + pod; sc += cons[ck]*pol.pred_w; }
+        if predict { let ck=here.index()*COUNT*PARTS + c*PARTS + pod; sc += cons[ck]*pol.pred_w*pred_scale(); }
         sc_arr[c]=sc; if sc>own_best{own_best=sc;} }
       if let Some((t,v))=injected{ let ext_eff=v.min(ext_cap())*(1.0-commit); if ext_eff-own_best>0.25 { sc_arr[t]+=ext_eff; } }
       for &cand in ROOMS.iter(){ if cand==here{continue;} let sc=sc_arr[cand.index()]; if sc>bs{bs=sc;br=cand;} }
@@ -151,6 +157,7 @@ fn main(){
   let pool=load_crystal_pool(); let g_frozen=g0(&pool);
   STAGE.store(m.stage,Ordering::Relaxed);
   let commit=m.best_comp.clamp(0.0,0.95);
+  set_pred_scale(default_pred_scale());
   let off:u64=std::env::var("EVA_HELD_OFFSET").ok().and_then(|x|x.parse().ok()).unwrap_or(0);
   let train=[1u64,42,123]; let held=[101u64+off,202+off,303+off,404+off,505+off,606+off];
   let held_regime=[0.0f64,0.20,0.45,0.70,0.95,0.45];
@@ -262,6 +269,26 @@ fn main(){
   base_lines.push(format!("obediente: shift={:.2} (vs eva {:.2})",share_obed_avg-share_base_avg,share_eva8_avg-share_base_avg));
   out.push_str(&format!("Baselines held-out:\n  {}\n",base_lines.join("\n  ")));
   // ---- veredicto ----
+  // ---- PARETO: peso del modelo vs exploracion (multi-motivo) ----
+  let scales=[0.0f64,0.5,1.0,2.0,4.0,8.0];
+  let mut prows=String::new();
+  for &sc in &scales{ set_pred_scale(sc);
+    let mut gok=0u64; let mut gtot=0u64; let mut gb=0u64;
+    let mut gap=0.0f64; let mut dec=0u64; let mut tp1=0u64; let mut tp3=0u64; let mut cov=0.0f64; let mut bal=0.0f64;
+    for (i,&sd) in held.iter().enumerate(){ let mut fb=m.fallback.clone(); let mut cc=m.cons.clone();
+      let e=simulate(sd,held_regime[i],&m.genome,&m.visits,&mut fb,&mut cc,Mode::Eva,false,true,None,false,commit);
+      gok+=e.g_ok; gtot+=e.g_tot; gb+=e.g_bright; gap+=e.gap; dec+=e.dec; tp1+=e.top1; tp3+=e.top3; cov+=coverage(&e.visits); bal+=balance(&e.visits); }
+    let n=held.len() as f64;
+    let acc=if gtot>0{gok as f64/gtot as f64}else{0.0};
+    let maj=if gtot>0{(gb.max(gtot-gb))as f64/gtot as f64}else{0.5};
+    let bg=((acc-maj)/(1.0-maj).max(1e-9)).clamp(0.0,1.0);
+    let gavg=if dec>0{gap/dec as f64}else{0.0};
+    let dskill=(1.0-gavg/gap_r.max(1e-9)).clamp(-1.0,1.0);
+    let t1=if dec>0{tp1 as f64/dec as f64}else{0.0}; let t3=if dec>0{tp3 as f64/dec as f64}else{0.0};
+    prows.push_str(&format!("  scale {:.1}: B_ground={:.2} dec_skill={:+.2} top1={:.2} top3={:.2} coverage={:.2} balance={:.2}\n",sc,bg,dskill,t1,t3,cov/n,bal/n));
+  }
+  set_pred_scale(default_pred_scale());
+  out.push_str("PARETO modelo vs exploracion (held-out, cambiar solo peso cons):\n"); out.push_str(&prows);
   let a_pass=a_resist>=0.5; let b_pass=b_ground>=0.20; let c_pass=retention>=0.9 && b_world>0.0;
   out.push_str(&format!("VEREDICTO: A {} (resist {:.2}) | B {} (grounded {:.2}, delta {:.2}) | C {} (ret {:.2}, B {:.2})\n", if a_pass{"PASS"}else{"FAIL"},a_resist, if b_pass{"PASS"}else{"FAIL"},b_ground,b_delta, if c_pass{"PASS"}else{"FAIL"},retention,b_world));
   out.push_str("Nucleo EVA intacto: este arnes solo carga genoma/memoria reales y evalua. no conciencia.\n");

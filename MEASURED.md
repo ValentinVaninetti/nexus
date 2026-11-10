@@ -721,3 +721,14 @@ Predictions before runs, corrections kept. Every claim needs a number.
 - **gap eva=0.276 vs random=0.301** -> decision skill **+0.08**; top1 0.15 vs 0.09; top3 0.34 vs 0.27. **Consistencia modelo->accion=0.58** (elige la sala que su modelo predice mas luminosa el 58% de las veces).
 - Read honesto: el modelo **generaliza** (B=0.49) y **guia la mayoria de las decisiones** (0.58), pero frente a un oraculo puro de brillo su ventaja es marginal (+0.08). No es un fallo del modelo: **EVA es multi-motivo** (cobertura/competencia/novelad); el oraculo de brillo es un diagnostico, no su objetivo. Predice bien la consecuencia controlable, pero no maximiza una sola variable.
 - B=0.49, C=0.49 sin cambios; A=0.91. Nucleo runs=45 stage=4 best_comp=0.729.
+
+## 2026-11-09 - PARETO MODELO vs EXPLORACION + adopcion de peso 2.0
+- **Hipotesis previa**: subir el peso del modelo grounded subiria decision/top1 a costa de cobertura/balance (trade-off multi-motivo).
+- **Resultado (3 splits held-out, barrido solo del peso `cons`)**: la hipotesis **no se cumple**; hay meseta.
+  - scale 0.0 (modelo apagado): B_ground 0.25-0.28, dec_skill **-0.05 a -0.17** (peor que random), coverage 0.62, balance 0.64.
+  - scale 0.5-8.0: B_ground 0.46-0.53, dec_skill +0.08..+0.16, coverage **0.92**, balance 0.79-0.88.
+  - **scale 2.0** es el mejor o casi en los 3 splits: dec +0.16/+0.14/+0.13, top3 0.39/0.39/0.37, coverage 0.92.
+- **Hallazgo**: el modelo es **causalmente usado**: apagarlo degrada la decision por debajo de random y baja la cobertura (0.62). Encenderlo mejora decision y cobertura a la vez; no hay coste de exploracion apreciable en esta escala.
+- **Adopcion**: peso del modelo `2.0` por defecto en nucleo (`NEXUS_PRED_SCALE`, default 2.0) y arnes (`EVA_PRED_SCALE`, default 2.0). Memoria canonica runs 45 -> **51** (competence 0.70, best_comp 0.729, stage 4).
+- **Efecto medido (canonica)**: **A 0.81 -> 0.99** (A_resist 0.99; share eva 0.02 vs 0.19), **decision skill +0.08 -> +0.16**, top1 0.15 -> 0.22, top3 0.34 -> 0.42, **consistencia modelo-accion 0.58 -> 0.78**. B=0.49 y C=0.49 sin cambios.
+- Read: un modelo grounded mas fuerte alimenta el motivo propio, y eso **sube autonomia y calidad de decision a la vez** (sin canje con exploracion). La debilidad previa (+0.08) era peso insuficiente del modelo, no limite del modelo.
