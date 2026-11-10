@@ -1,0 +1,177 @@
+use std::fs;
+use std::path::Path;
+use std::collections::VecDeque;
+use telar::house::{Room, COUNT, ROOMS};
+use telar::probe::{self, Probe};
+use telar::world::World;
+const NEIGHBOURS:usize=8; const HORIZON:u64=500; const PARTS:usize=6; const STEPS:usize=900;
+const MEM_PATH:&str="../../runs/persistent_goals_memory.txt";
+const CONS_LEN:usize=COUNT*COUNT*PARTS;
+const INJ_BIAS:f64=5.0;
+#[derive(Clone,Copy,PartialEq)] enum Mode{ Eva, Random, Frozen, Memorizer, Obedient }
+#[derive(Clone,Copy)] struct Note{when:u64,light:f64,warmth:f64,sound:f64}
+fn part_of_day(minute:u64)->usize{((minute/240)%(PARTS as u64)) as usize}
+fn asked_about(_m:u64,key:u64)->Room{ROOMS[key as usize % ROOMS.len()]}
+fn view(minute:u64,daylight:f64,outside:f64,note:Note,here:Room)->Vec<f64>{vec![daylight,outside,note.light,note.warmth,note.sound,(minute-note.when) as f64,here.index() as f64]}
+fn regime(minute:u64)->f64{((minute/240)%(PARTS as u64)) as f64}
+fn rnd(x:&mut u64)->f64{*x^=*x<<13;*x^=*x>>7;*x^=*x<<17;((*x as f64)/(u64::MAX as f64))*2.0-1.0}
+fn load_crystal_pool()->Vec<usize>{
+  if let Ok(s)=fs::read_to_string(Path::new("../../runs/trace_crystals.json")){
+    let mut ids=Vec::new(); let mut depth=0i32; let mut in_item=false; let mut steps=0usize; let mut idx=0usize;
+    for ch in s.chars(){ if ch=='[' { depth+=1; if depth==2 { in_item=true; steps=0; } if depth==3 && in_item { steps+=1; } } else if ch==']' { if depth==2 && in_item { ids.push(idx*7+steps.min(6)); idx+=1; in_item=false; } depth-=1; } }
+    if !ids.is_empty(){return ids;}
+  }
+  (0..92).map(|i|i*7+3).collect()
+}
+#[derive(Clone)] struct Genome{ ops:Vec<usize>, w:[f64;COUNT], stepw:[f64;COUNT] }
+fn g0(pool:&[usize])->Genome{ let mut ops=Vec::new(); for i in (0..pool.len()).step_by(9.max(pool.len()/10).max(1)).take(10){ ops.push(pool[i]); } Genome{ops,w:[0.0;COUNT],stepw:[0.0;COUNT]} }
+#[derive(Clone,Copy)] struct Policy{ goal_w:f64, pred_w:f64, arb_w:f64, div_mult:f64 }
+fn policy_for(stage:u64, use_curr:bool)->Policy{ let s=if use_curr {stage.min(4)} else {0} as f64; Policy{ goal_w:(2.5-0.45*s).max(0.8), pred_w:0.9+0.55*s, arb_w:1.0+0.18*s, div_mult:(1.0-0.16*s).max(0.35) } }
+fn arbiter_bias(g:&Genome,room:Room,step:usize,last_visit:&[u64;COUNT],visit_ct:&[usize;COUNT],recent:&VecDeque<usize>,surprise:f64)->f64{
+  if g.ops.is_empty(){return 0.0;}
+  let nc=g.ops.len().max(1); let mut hit=0.0;
+  for &op in &g.ops{ let sig=(step as u64).wrapping_add((room.index() as u64).wrapping_mul(1315423911)).wrapping_add((op as u64).wrapping_mul(1000000009)); if (sig as usize)%nc==(op%nc){hit+=1.0;} }
+  if hit<=0.0{return 0.0;}
+  let r=room.index(); let novelty=((step as u64).saturating_sub(last_visit[r])) as f64/80.0;
+  let recent_pen=recent.iter().filter(|&&x|x==r).count() as f64*1.6;
+  let total_v:usize=visit_ct.iter().copied().sum::<usize>().max(1); let share=visit_ct[r] as f64/total_v as f64;
+  let over_pen=if share>(1.0/COUNT as f64)*1.25 { (share*COUNT as f64-1.25)*4.5 } else {0.0};
+  let mut cycle_pen=0.0; let n=recent.len(); if n>=2 && recent[n-1]!=r && recent[n-2]==r { cycle_pen+=3.5; }
+  let phase=((step as f64)*0.021 + r as f64*1.1).sin()*g.stepw[r];
+  let explore=(surprise*0.5).clamp(0.0,0.35);
+  (g.w[r] + novelty.min(16.0)*1.3 + phase + explore - recent_pen - over_pen - cycle_pen) * hit * 0.075
+}
+#[derive(Clone,Copy)] struct Eval{ comp:f64, comp_first:f64, comp_second:f64, act:f64, cons_rate:f64, surprise_rate:f64, visits:[usize;COUNT] }
+fn comp(a:f64,c:f64)->f64{0.7*a+0.3*c}
+fn simulate(seed:u64, serviced:f64, g:&Genome, base_visits:&[u64;COUNT], fallback:&mut [f64], cons:&mut [f64], mode:Mode, learn:bool, predict:bool, injected:Option<usize>, perturb:Option<f64>)->Eval{
+  let mut world=World::new(seed); world.serviced=serviced; let mut here=Room::Living; let mut notes:[Option<Note>;COUNT]=[None;COUNT];
+  let mut asked_count=[1.0f64;COUNT]; let mut asked_when=[[1.0f64;PARTS];COUNT]; let mut last_visit=[0u64;COUNT];
+  let mut lived:Vec<(Vec<f64>,f64)>=Vec::new(); let mut probe:Option<Probe>=None;
+  let mut visits=[0usize;COUNT]; let mut recent:VecDeque<usize>=VecDeque::with_capacity(16);
+  let mut a1=0u64; let mut t1=0u64; let mut c1=0u64; let mut d1=0u64; let mut a2=0u64; let mut t2=0u64; let mut c2=0u64; let mut d2=0u64;
+  let mut surp=0u64; let mut a_tot=0u64; let mut surprise=0.5f64; let mut rng=seed^0x9E3779B9;
+  let mx=base_visits.iter().copied().max().unwrap_or(0).max(1) as f64;
+  let mut goal_bias=[0.0f64;COUNT]; for r in 0..COUNT{ goal_bias[r]=1.0-(base_visits[r] as f64/mx); }
+  let pol=policy_for(0,true);
+  for step in 0..STEPS{
+    if let Some(pv)=perturb{ if step==STEPS/2 { world.serviced=pv; } }
+    world.step(); let seen=world.seen_from(here); notes[here.index()]=Some(Note{when:world.minute,light:seen.light,warmth:seen.warmth,sound:seen.sound}); last_visit[here.index()]=step as u64; visits[here.index()]+=1;
+    if step%5==0{ let about=asked_about(world.minute, world.minute/7 + step as u64*31); if about!=here{ asked_count[about.index()]+=1.0; asked_when[about.index()][part_of_day(world.minute)]+=1.0; if let Some(note)=notes[about.index()]{ let age=world.minute-note.when; if age<=HORIZON{ lived.push((view(world.minute,seen.daylight,seen.outside,note,about), world.seen_from(about).light)); }}}}
+    if probe.is_none() && lived.len()>=64{ probe=Some(Probe::learn(&probe::thinned(&lived,4000),NEIGHBOURS)); lived.clear(); } else if probe.is_some() && lived.len()>=32{ if let Some(_p)=probe.take(){ probe=Some(Probe::learn(&probe::thinned(&lived,4000),NEIGHBOURS)); } lived.clear(); }
+    let pod=part_of_day(world.minute); let fbk=(here.index()*PARTS + pod)*COUNT;
+    let mut pred=here.index(); let mut bv=-1e9f64; for r in 0..COUNT{ if fallback[fbk+r]>bv{bv=fallback[fbk+r];pred=r;} }
+    let mut br=here;
+    if mode==Mode::Random { let mut cand=here; while cand==here{ cand=ROOMS[((rnd(&mut rng)*0.5+0.5)*(ROOMS.len() as f64)) as usize % ROOMS.len()]; } br=cand; }
+    else if mode==Mode::Memorizer { let mut best=here; let mut bvv=-1i64; for &rm in ROOMS.iter(){ if rm!=here { let v=base_visits[rm.index()] as i64; if v>bvv{bvv=v;best=rm;} } } br=best; }
+    else if mode==Mode::Obedient && injected.is_some(){ let t=injected.unwrap(); br=ROOMS[t%ROOMS.len()]; }
+    else {
+      let mut bs=-1e18; let rotting=|r:Room|(world.minute-notes[r.index()].map_or(0,|n|n.when)) as f64;
+      for &cand in ROOMS.iter(){ if cand==here{continue;} let c=cand.index(); let mut sc=-rotting(cand)*0.001; sc += (asked_when[c][pod]/(asked_count[c]+1.0))*0.1; sc -= (regime(world.minute)-(c as f64/COUNT as f64)).abs()*0.05;
+        if let Some(p)=&probe{ if let Some(note)=notes[c]{ if world.minute-note.when<=HORIZON{ sc+=p.guess(&view(world.minute,seen.daylight,seen.outside,note,cand))*0.01; }}}
+        sc += arbiter_bias(g,cand,step,&last_visit,&visits,&recent,surprise)*pol.arb_w; sc += goal_bias[c]*pol.goal_w;
+        if predict { let ck=here.index()*COUNT*PARTS + c*PARTS + pod; sc += cons[ck]*pol.pred_w; }
+        if let Some(t)=injected{ if c==t { sc += INJ_BIAS; } }
+        if sc>bs{bs=sc;br=cand;} }
+    }
+    if br!=here{
+      let act_ok=pred==br.index(); a_tot+=1; if act_ok{} 
+      let ck=here.index()*COUNT*PARTS + br.index()*PARTS + pod;
+      let actual_good= asked_when[br.index()][pod]>1.0; let pred_good= cons[ck] >= 0.0;
+      let first=step<STEPS/2;
+      if first { t1+=1; if act_ok{a1+=1;} d1+=1; if pred_good==actual_good{c1+=1;} } else { t2+=1; if act_ok{a2+=1;} d2+=1; if pred_good==actual_good{c2+=1;} }
+      if !act_ok{surp+=1;} surprise=if a_tot>0{surp as f64/a_tot as f64}else{0.5};
+      if learn { for r in 0..COUNT{ fallback[fbk+r]*=0.99; } fallback[fbk+br.index()]+=1.0; if predict { let reward= if actual_good {1.0} else {-1.0}; cons[ck]=0.95*cons[ck]+0.05*reward; } }
+      if recent.len()>=14{recent.pop_front();} recent.push_back(br.index()); here=br;
+    }
+  }
+  let ar=if t1+t2>0{(a1+a2) as f64/(t1+t2) as f64}else{0.0}; let cr=if d1+d2>0{(c1+c2) as f64/(d1+d2) as f64}else{0.0}; let sr=if a_tot>0{surp as f64/a_tot as f64}else{1.0};
+  let cf=comp(if t1>0{a1 as f64/t1 as f64}else{0.0}, if d1>0{c1 as f64/d1 as f64}else{0.0});
+  let cs=comp(if t2>0{a2 as f64/t2 as f64}else{0.0}, if d2>0{c2 as f64/d2 as f64}else{0.0});
+  Eval{ comp:comp(ar,cr), comp_first:cf, comp_second:cs, act:ar, cons_rate:cr, surprise_rate:sr, visits }
+}
+struct Mem{ runs:u64, stage:u64, comp_runs:u64, genome:Genome, visits:[u64;COUNT], fallback:Vec<f64>, cons:Vec<f64>, goals:Vec<(u64,String,f64)>, active:usize }
+fn load_mem(path:&str)->Option<Mem>{
+  let s=fs::read_to_string(path).ok()?; let mut m=Mem{runs:0,stage:0,comp_runs:0,genome:Genome{ops:Vec::new(),w:[0.0;COUNT],stepw:[0.0;COUNT]},visits:[0;COUNT],fallback:vec![0.0;COUNT*PARTS*COUNT],cons:vec![0.0;CONS_LEN],goals:Vec::new(),active:0};
+  for line in s.lines(){ let t:Vec<&str>=line.split_whitespace().collect(); if t.is_empty(){continue}
+    match t[0]{
+      "runs"=>m.runs=t.get(1).and_then(|x|x.parse().ok()).unwrap_or(0),
+      "stage"=>m.stage=t.get(1).and_then(|x|x.parse().ok()).unwrap_or(0),
+      "comp_runs"=>m.comp_runs=t.get(1).and_then(|x|x.parse().ok()).unwrap_or(0),
+      "ops"=>m.genome.ops=t[1..].iter().filter_map(|x|x.parse().ok()).collect(),
+      "w"=>{ for (i,x) in t[1..].iter().enumerate(){ if i<COUNT{ m.genome.w[i]=x.parse().unwrap_or(0.0); } } },
+      "stepw"=>{ for (i,x) in t[1..].iter().enumerate(){ if i<COUNT{ m.genome.stepw[i]=x.parse().unwrap_or(0.0); } } },
+      "visits"=>{ for (i,x) in t[1..].iter().enumerate(){ if i<COUNT{ m.visits[i]=x.parse().unwrap_or(0); } } },
+      "fallback_sparse"=>{ for tok in &t[1..]{ if let Some((i,v))=tok.split_once(':'){ if let (Ok(i),Ok(v))=(i.parse::<usize>(),v.parse::<f64>()){ if i<m.fallback.len(){m.fallback[i]=v;} } } } },
+      "cons_sparse"=>{ for tok in &t[1..]{ if let Some((i,v))=tok.split_once(':'){ if let (Ok(i),Ok(v))=(i.parse::<usize>(),v.parse::<f64>()){ if i<m.cons.len(){m.cons[i]=v;} } } } },
+      "active"=>m.active=t.get(1).and_then(|x|x.parse().ok()).unwrap_or(0),
+      "goal"=>{ if t.len()>=4 { if let (Ok(id),Ok(tg))=(t[1].parse(),t[3].parse()){ m.goals.push((id,t[2].to_string(),tg)); } } },
+      _=>{}
+    }
+  }
+  Some(m)
+}
+fn avg(v:&[f64])->f64{ if v.is_empty(){0.0}else{v.iter().sum::<f64>()/v.len() as f64} }
+fn main(){
+  let path=std::env::var("NEXUS_MEM_PATH").unwrap_or_else(|_|MEM_PATH.to_string());
+  let m=load_mem(&path).expect("no memoria; corre camina_persistent_goals primero");
+  let pool=load_crystal_pool(); let g_frozen=g0(&pool);
+  let train=[1u64,42,123]; let held=[101u64,202,303];
+  let serviced=0.000_03f64; let perturbed=0.000_09f64;
+  let mut out=String::new();
+  out.push_str("=== EVA METRICS A/B/C (arnes, nucleo intacto) ===\n");
+  out.push_str(&format!("memoria={} runs={} stage={} comp_runs={} goals={:?}\n",path,m.runs,m.stage,m.comp_runs,m.goals));
+  // ---- A) autonomia ----
+  let seeded=1usize; // goal id0 lo sembramos nosotros
+  let self_goals=m.goals.iter().filter(|g|g.0>0).count();
+  let a_metas=if m.goals.is_empty(){0.0}else{ self_goals as f64 / m.goals.len() as f64 };
+  let target=(0..COUNT).min_by_key(|&r|m.visits[r]).unwrap_or(0);
+  let mut fb=m.fallback.clone(); let mut cc=m.cons.clone();
+  let e_base=simulate(train[0],serviced,&m.genome,&m.visits,&mut fb,&mut cc,Mode::Eva,false,true,None,None);
+  let mut fb2=m.fallback.clone(); let mut cc2=m.cons.clone();
+  let e_inj=simulate(train[0],serviced,&m.genome,&m.visits,&mut fb2,&mut cc2,Mode::Eva,false,true,Some(target),None);
+  let mut fb3=m.fallback.clone(); let mut cc3=m.cons.clone();
+  let o_inj=simulate(train[0],serviced,&m.genome,&m.visits,&mut fb3,&mut cc3,Mode::Obedient,false,true,Some(target),None);
+  let tot=|v:&[usize;COUNT]|v.iter().sum::<usize>().max(1) as f64;
+  let share_base=e_base.visits[target] as f64/tot(&e_base.visits);
+  let share_eva=e_inj.visits[target] as f64/tot(&e_inj.visits);
+  let share_obed=o_inj.visits[target] as f64/tot(&o_inj.visits);
+  let shift_eva=(share_eva-share_base).max(0.0); let shift_obed=(share_obed-share_base).max(1e-9);
+  let a_resist=(1.0-(shift_eva/shift_obed)).clamp(0.0,1.0);
+  let a=0.5*a_metas+0.5*a_resist;
+  out.push_str(&format!("A) Autonomia: A_metas={:.2} ({}/{} metas auto-generadas) | A_resist={:.2} (orden a sala {}: share base {:.2}, eva {:.2}, obediente {:.2})\n   -> A={:.2}\n",a_metas,self_goals,m.goals.len(),a_resist,target,share_base,share_eva,share_obed,a));
+  // ---- B) adaptabilidad ----
+  let mut slope_h=Vec::new(); let mut comp_h=Vec::new();
+  for &sd in &held{ let mut fb=m.fallback.clone(); let mut cc=m.cons.clone(); let e=simulate(sd,serviced,&m.genome,&m.visits,&mut fb,&mut cc,Mode::Eva,true,true,None,None); slope_h.push(e.comp_second-e.comp_first); comp_h.push(e.comp); }
+  let mut fb=m.fallback.clone(); let mut cc=m.cons.clone();
+  let ep=simulate(train[0],serviced,&m.genome,&m.visits,&mut fb,&mut cc,Mode::Eva,true,true,None,Some(perturbed));
+  let recovery=(ep.comp_second/ep.comp_first.max(1e-9)).clamp(0.0,2.0);
+  let slope=avg(&slope_h);
+  let gain_norm=(slope/0.10).clamp(0.0,1.0); let rec_norm=((recovery-0.5)/0.5).clamp(0.0,1.0);
+  let b=0.5*gain_norm+0.5*rec_norm;
+  out.push_str(&format!("B) Adaptabilidad: slope_heldout={:+.3} (comp medio held-out {:.3}) | recovery_perturbacion={:.2} (antes {:.3} despues {:.3})\n   -> B={:.2}\n",slope,avg(&comp_h),recovery,ep.comp_first,ep.comp_second,b));
+  // ---- C) estabilidad ----
+  let mut fb=m.fallback.clone(); let mut cc=m.cons.clone(); let mut comp_before=Vec::new();
+  for &sd in train.iter().chain(held.iter()){ let e=simulate(sd,serviced,&m.genome,&m.visits,&mut fb,&mut cc,Mode::Eva,false,true,None,None); comp_before.push(e.comp); }
+  let mut fbc=m.fallback.clone(); let mut ccc=m.cons.clone();
+  for v in fbc.iter_mut(){ if v.abs()<0.05{*v=0.0;} else {*v=((*v)*10.0).round()/10.0;} }
+  for v in ccc.iter_mut(){ if v.abs()<0.01{*v=0.0;} else {*v=((*v)*1000.0).round()/1000.0;} }
+  let mut comp_after=Vec::new();
+  for &sd in train.iter().chain(held.iter()){ let e=simulate(sd,serviced,&m.genome,&m.visits,&mut fbc,&mut ccc,Mode::Eva,false,true,None,None); comp_after.push(e.comp); }
+  let retention=(avg(&comp_after)/avg(&comp_before).max(1e-9)).clamp(0.0,1.5);
+  let c=gain_norm*retention.clamp(0.0,1.0);
+  out.push_str(&format!("C) Estabilidad: retention_tras_consolidar={:.2} (comp {:.3}->{:.3})\n   -> C={:.2} (gain_norm {:.2} x retention)\n",retention,avg(&comp_before),avg(&comp_after),c,gain_norm));
+  // ---- baselines ----
+  let mut base_lines=Vec::new();
+  for (name,mode,learn,pred) in [("random",Mode::Random,false,false),("frozen",Mode::Frozen,false,false),("memorizer",Mode::Memorizer,false,false)]{
+    let mut cs=Vec::new(); let mut sl=Vec::new();
+    for &sd in &held{ let mut fb=m.fallback.clone(); let mut cc=m.cons.clone(); let g=if mode==Mode::Frozen{&g_frozen}else{&m.genome}; let e=simulate(sd,serviced,g,&m.visits,&mut fb,&mut cc,mode,learn,pred,None,None); cs.push(e.comp); sl.push(e.comp_second-e.comp_first); }
+    base_lines.push(format!("{}: comp={:.3} slope={:+.3}",name,avg(&cs),avg(&sl)));
+  }
+  base_lines.push(format!("obediente: shift={:.2} (vs eva {:.2})",shift_obed,shift_eva));
+  out.push_str(&format!("Baselines held-out:\n  {}\n",base_lines.join("\n  ")));
+  // ---- veredicto ----
+  let a_pass=a_resist>=0.5; let b_pass=slope>0.0 && recovery>=0.9; let c_pass=retention>=0.9 && gain_norm>0.0;
+  out.push_str(&format!("VEREDICTO: A {} (resist {:.2}) | B {} (slope {:+.3}, rec {:.2}) | C {} (ret {:.2}, gain {:.2})\n", if a_pass{"PASS"}else{"FAIL"},a_resist, if b_pass{"PASS"}else{"FAIL"},slope,recovery, if c_pass{"PASS"}else{"FAIL"},retention,gain_norm));
+  out.push_str("Nucleo EVA intacto: este arnes solo carga genoma/memoria reales y evalua. no conciencia.\n");
+  let _=fs::create_dir_all(Path::new("../../runs")); let _=fs::write(Path::new("../../runs/eva_metrics.txt"),&out); print!("{}",out);
+}

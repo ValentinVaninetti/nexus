@@ -276,3 +276,7 @@ path = "src/bin/camina_persistent_goals.rs"
 [[bin]]
 name = "camina_chat"
 path = "src/bin/camina_chat.rs"
+
+[[bin]]
+name = "eva_metrics"
+path = "src/bin/eva_metrics.rs"

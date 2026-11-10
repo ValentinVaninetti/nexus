@@ -649,3 +649,12 @@ Predictions before runs, corrections kept. Every claim needs a number.
 - Baselines: aleatorio, obediente, congelado, memorizador.
 - Evidencia reutilizable ya medida: baseline `goal_strength=0` -> obediencia 0/20 (A_resist alta); consolidacion retuvo competencia (retencion ~1.0, base de C).
 - Estado: **definido, aun sin medir**. Detalle en `PLAN.md`.
+
+## 2026-11-09 - PRIMERA MEDICION A/B/C (arnes `eva_metrics`, nucleo intacto)
+- Arnes nuevo `src/bin/eva_metrics.rs`: carga genoma/memoria reales de `runs/persistent_goals_memory.txt` y evalua; NO modifica el nucleo de EVA.
+- Config: memoria canonica runs=21 stage=2 goals=[coverage, competence]; train seeds 1/42/123, held-out 101/202/303; serviced 3e-5; perturbacion 9e-5 a mitad de episodio; 900 pasos; orden externa = sesgo +5.0 a la sala menos visitada (12); normalizaciones: gain_norm=slope/0.10, rec_norm=(recovery-0.5)/0.5.
+- **A Autonomia = 0.50** (borde). A_metas=0.50 (1/2 metas auto-generadas). A_resist=0.50: ante orden externa fuerte la sala ordenada pasa de share 0.00 a 0.50 (obediente 1.00). Hallazgo honesto: **se deja dirigir la mitad de las veces; autonomia parcial**.
+- **B Adaptabilidad = 0.79 PASS**. slope held-out +0.057, comp media 0.634; recovery tras perturbacion 1.14 (0.605 -> 0.692). Supera claramente baselines: random comp 0.265 (slope +0.022), frozen 0.172 (-0.020), memorizer 0.296 (-0.058).
+- **C Estabilidad = 0.57 PASS**. retention tras consolidar 1.00 (comp 0.703 -> 0.703); gain_norm 0.57.
+- Read: adapta y consolida bien; el punto debil es autonomia/resistencia a la orden. Siguiente perilla: arbitraje de motivos propios vs recompensa externa.
+- Caveats: 1 semilla por mundo, normalizaciones heuristicas, copia de seleccion en el arnes (nucleo intacto), no conciencia.
