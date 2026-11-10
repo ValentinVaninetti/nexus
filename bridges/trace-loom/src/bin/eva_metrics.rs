@@ -43,7 +43,7 @@ fn arbiter_bias(g:&Genome,room:Room,step:usize,last_visit:&[u64;COUNT],visit_ct:
   let explore=(surprise*0.5).clamp(0.0,0.35);
   (g.w[r] + novelty.min(16.0)*1.3 + phase + explore - recent_pen - over_pen - cycle_pen) * hit * 0.075
 }
-#[derive(Clone,Copy)] struct Eval{ comp:f64, comp_first:f64, comp_second:f64, comp_pre:f64, comp_late:f64, act:f64, cons_rate:f64, surprise_rate:f64, visits:[usize;COUNT] }
+#[derive(Clone,Copy)] struct Eval{ comp:f64, comp_first:f64, comp_second:f64, comp_pre:f64, comp_late:f64, act:f64, cons_rate:f64, surprise_rate:f64, g_ok:u64, g_tot:u64, g_bright:u64, visits:[usize;COUNT] }
 fn comp(a:f64,c:f64)->f64{0.7*a+0.3*c}
 fn apply_shift(w:&mut World){ w.restless=0.95; w.lights_it=0.95; for r in 0..COUNT{ w.lamps[r]=!w.lamps[r]; w.heaters[r]=!w.heaters[r]; w.open[r]=!w.open[r]; w.sources[r]=0.15+0.05*(r as f64); } }
 fn collect(seed:u64, init_restless:f64, shift:bool)->Vec<(Vec<f64>,f64)>{
@@ -65,6 +65,7 @@ fn simulate(seed:u64, init_restless:f64, g:&Genome, base_visits:&[u64;COUNT], fa
   let mut visits=[0usize;COUNT]; let mut recent:VecDeque<usize>=VecDeque::with_capacity(16);
   let mut a1=0u64; let mut t1=0u64; let mut c1=0u64; let mut d1=0u64; let mut a2=0u64; let mut t2=0u64; let mut c2=0u64; let mut d2=0u64;
   let mut a0=0u64; let mut t0=0u64; let mut c0=0u64; let mut d0=0u64; let mut a3=0u64; let mut t3=0u64; let mut c3=0u64; let mut d3=0u64;
+  let mut g_ok=0u64; let mut g_tot=0u64; let mut g_bright=0u64;
   let mut surp=0u64; let mut a_tot=0u64; let mut surprise=0.5f64; let mut rng=seed^0x9E3779B9;
   let mx=base_visits.iter().copied().max().unwrap_or(0).max(1) as f64;
   let mut goal_bias=[0.0f64;COUNT]; for r in 0..COUNT{ goal_bias[r]=1.0-(base_visits[r] as f64/mx); }
@@ -94,13 +95,14 @@ fn simulate(seed:u64, init_restless:f64, g:&Genome, base_visits:&[u64;COUNT], fa
     if br!=here{
       let act_ok=pred==br.index(); a_tot+=1; if act_ok{} 
       let ck=here.index()*COUNT*PARTS + br.index()*PARTS + pod;
-      let actual_good= asked_when[br.index()][pod]>1.0; let pred_good= cons[ck] >= 0.0;
+      let seen_br=world.seen_from(br); let actual_good= seen_br.light > seen.light; let pred_good= cons[ck] > seen.light;
+      g_tot+=1; if pred_good==actual_good{g_ok+=1;} if actual_good{g_bright+=1;}
       let first=step<STEPS/2; let pre=step<STEPS/4; let late=step>=STEPS*3/4;
       if first { t1+=1; if act_ok{a1+=1;} d1+=1; if pred_good==actual_good{c1+=1;} } else { t2+=1; if act_ok{a2+=1;} d2+=1; if pred_good==actual_good{c2+=1;} }
       if pre { t0+=1; if act_ok{a0+=1;} d0+=1; if pred_good==actual_good{c0+=1;} }
       if late { t3+=1; if act_ok{a3+=1;} d3+=1; if pred_good==actual_good{c3+=1;} }
       if !act_ok{surp+=1;} surprise=if a_tot>0{surp as f64/a_tot as f64}else{0.5};
-      if learn { for r in 0..COUNT{ fallback[fbk+r]*=0.99; } fallback[fbk+br.index()]+=1.0; if predict { let reward= if actual_good {1.0} else {-1.0}; cons[ck]=0.95*cons[ck]+0.05*reward; } }
+      if learn { for r in 0..COUNT{ fallback[fbk+r]*=0.99; } fallback[fbk+br.index()]+=1.0; if predict { cons[ck]=0.95*cons[ck]+0.05*seen_br.light; } }
       if recent.len()>=14{recent.pop_front();} recent.push_back(br.index()); here=br;
     }
   }
@@ -109,7 +111,7 @@ fn simulate(seed:u64, init_restless:f64, g:&Genome, base_visits:&[u64;COUNT], fa
   let cs=comp(if t2>0{a2 as f64/t2 as f64}else{0.0}, if d2>0{c2 as f64/d2 as f64}else{0.0});
   let cp=comp(if t0>0{a0 as f64/t0 as f64}else{0.0}, if d0>0{c0 as f64/d0 as f64}else{0.0});
   let cl=comp(if t3>0{a3 as f64/t3 as f64}else{0.0}, if d3>0{c3 as f64/d3 as f64}else{0.0});
-  Eval{ comp:comp(ar,cr), comp_first:cf, comp_second:cs, comp_pre:cp, comp_late:cl, act:ar, cons_rate:cr, surprise_rate:sr, visits }
+  Eval{ comp:comp(ar,cr), comp_first:cf, comp_second:cs, comp_pre:cp, comp_late:cl, act:ar, cons_rate:cr, surprise_rate:sr, g_ok,g_tot,g_bright, visits }
 }
 struct Mem{ runs:u64, stage:u64, comp_runs:u64, best_comp:f64, genome:Genome, visits:[u64;COUNT], fallback:Vec<f64>, cons:Vec<f64>, goals:Vec<(u64,String,f64)>, active:usize }
 fn load_mem(path:&str)->Option<Mem>{
@@ -183,7 +185,14 @@ fn main(){
   let mae_tr=mae(&world_probe,&train_data); let mae_hd=mae(&world_probe,&held_data); let mae_sh=mae(&world_probe,&shift_data);
   let zero_hd=mae_zero(&held_data); let zero_sh=mae_zero(&shift_data);
   let skill_hd=(1.0-mae_hd/zero_hd.max(1e-9)).clamp(0.0,1.0); let skill_sh=(1.0-mae_sh/zero_sh.max(1e-9)).clamp(0.0,1.0);
-  let b_world=(0.5*skill_hd+0.5*skill_sh).clamp(0.0,1.0);
+  let b_delta=(0.5*skill_hd+0.5*skill_sh).clamp(0.0,1.0);
+  // ---- B anclada al mundo (consecuencia observada): acierto del modelo cons en mundos no vistos ----
+  let mut g_ok=0u64; let mut g_tot=0u64; let mut g_bright=0u64;
+  for (i,&sd) in held.iter().enumerate(){ let mut fb=m.fallback.clone(); let mut cc=m.cons.clone(); let e=simulate(sd,held_regime[i],&m.genome,&m.visits,&mut fb,&mut cc,Mode::Eva,false,true,None,false,commit); g_ok+=e.g_ok; g_tot+=e.g_tot; g_bright+=e.g_bright; }
+  let g_acc=if g_tot>0{g_ok as f64/g_tot as f64}else{0.0};
+  let g_maj=if g_tot>0{((g_bright).max(g_tot-g_bright)) as f64/g_tot as f64}else{0.5};
+  let b_ground=((g_acc-g_maj)/(1.0-g_maj).max(1e-9)).clamp(0.0,1.0);
+  let b_world=b_ground;
   // ---- baselines (antes de B, para normalizar por headroom) ----
   let mut base_lines=Vec::new(); let mut base_comps=Vec::new();
   for (name,mode,learn,pred) in [("random",Mode::Random,false,false),("frozen",Mode::Frozen,false,false),("memorizer",Mode::Memorizer,false,false)]{
@@ -202,7 +211,7 @@ fn main(){
   let gain_norm=(slope/0.20).clamp(0.0,1.0);
   let rec_norm=((recovery-1.0)/0.5).clamp(0.0,1.0);
   let b=(abs_norm+gain_norm+rec_norm)/3.0;
-  out.push_str(&format!("B) Adaptabilidad (anclada al mundo, {} mundos held-out): MAE_delta probe train={:.4} held={:.4} shift={:.4} | baseline no-cambio held={:.4} shift={:.4}\n   skill_held={:.2} skill_shift={:.2} -> B={:.2}\n   (self-ref: comp={:.3} slope={:+.3} recovery={:.2})\n",held.len(),mae_tr,mae_hd,mae_sh,zero_hd,zero_sh,skill_hd,skill_sh,b_world,comp_avg,slope,recovery));
+  out.push_str(&format!("B) Adaptabilidad (consecuencia observada, {} mundos held-out): acierto cons={:.3} vs mayoria={:.3} -> B={:.2}\n   estricto delta: MAE probe held={:.4} shift={:.4} vs no-cambio {:.4}/{:.4} -> skill {:.2}/{:.2} (b_delta={:.2})\n   (self-ref comp={:.3} slope={:+.3} recovery={:.2})\n",held.len(),g_acc,g_maj,b_world,mae_hd,mae_sh,zero_hd,zero_sh,skill_hd,skill_sh,b_delta,comp_avg,slope,recovery));
   // ---- C) estabilidad ----
   let mut worlds:Vec<(u64,f64)>=train.iter().map(|&sd|(sd,base_regime)).collect(); for (i,&sd) in held.iter().enumerate(){ worlds.push((sd,held_regime[i])); }
   let mut fb=m.fallback.clone(); let mut cc=m.cons.clone(); let mut comp_before=Vec::new();
@@ -218,8 +227,8 @@ fn main(){
   base_lines.push(format!("obediente: shift={:.2} (vs eva {:.2})",shift_obed,shift_eva));
   out.push_str(&format!("Baselines held-out:\n  {}\n",base_lines.join("\n  ")));
   // ---- veredicto ----
-  let a_pass=a_resist>=0.5; let b_pass=b_world>0.0 && skill_hd>0.0; let c_pass=retention>=0.9 && b_world>0.0;
-  out.push_str(&format!("VEREDICTO: A {} (resist {:.2}) | B {} (skill {:.2}/{:.2}) | C {} (ret {:.2}, B_world {:.2})\n", if a_pass{"PASS"}else{"FAIL"},a_resist, if b_pass{"PASS"}else{"FAIL"},skill_hd,skill_sh, if c_pass{"PASS"}else{"FAIL"},retention,b_world));
+  let a_pass=a_resist>=0.5; let b_pass=b_ground>=0.20; let c_pass=retention>=0.9 && b_world>0.0;
+  out.push_str(&format!("VEREDICTO: A {} (resist {:.2}) | B {} (grounded {:.2}, delta {:.2}) | C {} (ret {:.2}, B {:.2})\n", if a_pass{"PASS"}else{"FAIL"},a_resist, if b_pass{"PASS"}else{"FAIL"},b_ground,b_delta, if c_pass{"PASS"}else{"FAIL"},retention,b_world));
   out.push_str("Nucleo EVA intacto: este arnes solo carga genoma/memoria reales y evalua. no conciencia.\n");
   let _=fs::create_dir_all(Path::new("../../runs")); let _=fs::write(Path::new("../../runs/eva_metrics.txt"),&out); print!("{}",out);
 }

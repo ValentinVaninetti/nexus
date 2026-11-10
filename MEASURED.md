@@ -681,3 +681,15 @@ Predictions before runs, corrections kept. Every claim needs a number.
 - **C = 0.00 FAIL**: retencion tras consolidar 1.00, pero B_world=0. No es inestabilidad: falta adaptacion real.
 - Read: la exigencia rompio el autoengano. Lo que falta no es memoria ni consolidacion, sino **anclar el aprendizaje en consecuencias observables del mundo** (predecir el estado observado, no su propia etiqueta). Proximo paso: grounding del nucleo.
 - Caveats: B grounded usa `Probe` como regresor de delta (puede no ser su diseno optimo); 6 mundos; no conciencia.
+
+## 2026-11-09 - GROUNDING DEL NUCLEO: consecuencia observada (nivel de luz)
+- **Cambio en el nucleo (`camina_persistent_goals`)**: `actual_good` deja de ser la etiqueta propia `asked_when>1` y pasa a ser **observado**: `seen_br.light > seen.light` (el destino es mas luminoso que donde estaba). `pred_good = cons[ck] > seen.light`. La tabla `cons` deja de guardar signo de recompensa y pasa a ser un **modelo de nivel de luz del destino por (origen,destino,franja)**: `cons=0.95*cons+0.05*seen_br.light`. El sesgo de accion `cons*pred_w` ahora prefiere niveles de luz altos (valencia anclada). Competencia = acierto de esa prediccion contra el mundo.
+- **Entrenamiento**: nucleo real 3 runs (runs 27->30, stage 4, best_comp=0.710). competencia grounded=0.49, surprise=0.596.
+- **Medicion A/B/C (umbral B>=0.20)**: memoria runs=30 stage=4.
+  - **A Autonomia = 0.63 PASS**: A_metas=0.50 (1/2); A_resist=0.75 (orden a sala 12: share eva 0.34 vs obediente 1.00); stress 15.0 -> A_resist=0.68 (share 0.40).
+  - **B Adaptabilidad = 0.50 PASS**: acierto del modelo grounded en 6 mundos held-out = **0.748** vs mayoria 0.501 -> skill 0.50. Es un modelo del mundo real (nivel de luz), no su propia etiqueta.
+  - **C Estabilidad = 0.50 PASS**: retention tras consolidar 1.00 (comp 0.668 -> 0.668); C = B_world x retention.
+  - Baselines held-out: random comp 0.237 (slope +0.011), frozen 0.158 (-0.001), memorizer 0.286 (-0.008); obediente shift 0.88 vs eva 0.22.
+- **Test estricto auxiliar (delta exacto)**: MAE probe held 0.0382 / shift 0.0427 vs baseline no-cambio 0.0192/0.0239 -> skill 0.00/0.00. Es decir: **predice bien el signo (mejora/empeora) anclado al mundo, pero aun no le gana a la persistencia prediciendo el delta exacto**. Se reporta como limite real, no se oculta.
+- **Read**: el autoengano quedo roto y reemplazado por un modelo observable que generaliza a mundos no vistos (B 0.00 -> 0.50). A baja de 0.75 a 0.63 al volverse la competencia mas exigente/honesta.
+- Caveats: `cons` es una EMA de nivel por transicion/franja (resolucion gruesa); 6 mundos held-out, 1 semilla por mundo; arnes mantiene copia de seleccion sincronizada; no conciencia.

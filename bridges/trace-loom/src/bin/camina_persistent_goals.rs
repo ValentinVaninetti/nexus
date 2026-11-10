@@ -100,12 +100,12 @@ fn simulate(seed:u64,g:&Genome,use_self:bool,base_visits:&[u64;COUNT],fallback:&
     if br!=here{
       let act_ok=pred==br.index(); a_tot+=1; if act_ok{a_ok+=1;}
       let ck=here.index()*COUNT*PARTS + br.index()*PARTS + pod;
-      let actual_good= asked_when[br.index()][pod]>1.0;
-      let pred_good = cons[ck] >= 0.0;
+      let seen_br=world.seen_from(br); let actual_good= seen_br.light > seen.light;
+      let pred_good = cons[ck] > seen.light;
       c_tot+=1; if pred_good==actual_good{c_ok+=1;}
       if !act_ok{surp+=1;} surprise=if a_tot>0{surp as f64/a_tot as f64}else{0.5};
       if learn { for r in 0..COUNT{ fallback[fbk+r]*=0.99; } fallback[fbk+br.index()]+=1.0;
-        if predict { let reward= if actual_good {1.0} else {-1.0}; cons[ck]=0.95*cons[ck]+0.05*reward; } }
+        if predict { cons[ck]=0.95*cons[ck]+0.05*seen_br.light; } }
       trans[here.index()*COUNT+br.index()]+=1; if recent.len()>=14{recent.pop_front();} recent.push_back(br.index()); here=br;
     }
     if step>0 && step%200==0{ let tot=step as f64; let mut ent=0.0; for &v in &visits{ if v>0{ let p=v as f64/tot; ent-=p*p.ln(); } } info_gain+=(ent-prev_ent).max(0.0); prev_ent=ent; }
