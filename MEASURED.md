@@ -759,3 +759,10 @@ Predictions before runs, corrections kept. Every claim needs a number.
 - **Veredicto C** ahora exige retencion por episodio + **retencion tras adaptar (ret_adapt>=0.9)** + B>0.
 - **Adopcion**: memoria canonica = lineage con generalizacion en fitness (**runs=231**).
 - **Scoreboard final**: **A=1.00, B=0.52, C=0.52** (C2=1.00), decision +0.18, consistencia 0.72, memoria 15.3 KB, stage 4, best_comp 0.804.
+
+### Durabilidad post-generalizacion (+180 runs: 231 -> 411) — DRIFT RESIDUAL
+- **Estable**: best_comp 0.804 (plateau), stage 4, memoria **acotada 15.5 KB**, cobertura propia 1.00, balance 1.00.
+- **Drift residual**: **B 0.52 -> 0.42** (acierto del signo 0.775 -> 0.725), consistencia modelo->accion 0.72 -> 0.64. **La decision se mantiene +0.18**, A=1.00, C2=1.00 (ret_old 1.04; nuevo 0.632->0.670).
+- Lectura: `cons` sigue moviendose con la experiencia y degrada la calibracion de signo sin degradar la eleccion. El termino de generalizacion frena pero no elimina el drift de calibracion.
+- **Decision**: canonica = snapshot validado **runs=231** (B=0.52); la corrida **runs=411** se preserva como evidencia (`runs/persistent_goals_memory_411.txt`, `runs/persistent_goals_411.txt`).
+- **Siguiente palanca propuesta**: regularizar la actualizacion de `cons` (EMA mas lento 0.98/0.99, o anclaje al prior / actualizar solo con confianza) y re-medir B en horizonte largo.
