@@ -732,3 +732,10 @@ Predictions before runs, corrections kept. Every claim needs a number.
 - **Adopcion**: peso del modelo `2.0` por defecto en nucleo (`NEXUS_PRED_SCALE`, default 2.0) y arnes (`EVA_PRED_SCALE`, default 2.0). Memoria canonica runs 45 -> **51** (competence 0.70, best_comp 0.729, stage 4).
 - **Efecto medido (canonica)**: **A 0.81 -> 0.99** (A_resist 0.99; share eva 0.02 vs 0.19), **decision skill +0.08 -> +0.16**, top1 0.15 -> 0.22, top3 0.34 -> 0.42, **consistencia modelo-accion 0.58 -> 0.78**. B=0.49 y C=0.49 sin cambios.
 - Read: un modelo grounded mas fuerte alimenta el motivo propio, y eso **sube autonomia y calidad de decision a la vez** (sin canje con exploracion). La debilidad previa (+0.08) era peso insuficiente del modelo, no limite del modelo.
+
+## 2026-11-09 - DURABILIDAD (90 corridas) + DRIFT DE GENERALIZACION
+- **Durabilidad de memoria** (runs 54 -> **144**, ~1s por invocacion): best_comp 0.729 -> **0.838** (sube monotono), competencia 0.73 -> 0.80, surprise 0.29 -> 0.20, stage estable en 4 (tope de curriculo). **Memoria acotada ~14.3-15.1 KB** en todo el tramo (no crece): consolidation mantiene ghist<=30, hist~14, cons nonzero 815/1014.
+- **A=1.00 PASS** (commit=0.838 -> techo externo 0.97, resist total), **B=0.47**, **C=0.47** (ret 1.00).
+- **DRIFT (hallazgo clave)**: la `decision vs oraculo` en held-out cae de **+0.16 (runs=51) a -0.06 (runs=144)**; top1 0.06, **consistencia modelo-accion 0.39** (era 0.78), cobertura a scale 2 de 0.92 -> 0.69. La evolucion del genoma sobre **3 semillas fijas [1,42,123]** sobreajusta: mejora su propia competencia pero la politica deja de seguir el modelo grounded en mundos no vistos.
+- **Por que A/B/C no lo vieron**: B mide la precision del modelo (estable 0.47) y C es auto-referencial (retencion 1.00); solo el diagnostico de decision (recien agregado) expuso el drift.
+- Read: la memoria/consolidacion son durables, pero **la generalizacion de la politica es el riesgo real**. Proximo: domain randomization (semillas rotativas en la evolucion) para impedir el sobreajuste.
