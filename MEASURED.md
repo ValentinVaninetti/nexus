@@ -658,3 +658,13 @@ Predictions before runs, corrections kept. Every claim needs a number.
 - **C Estabilidad = 0.57 PASS**. retention tras consolidar 1.00 (comp 0.703 -> 0.703); gain_norm 0.57.
 - Read: adapta y consolida bien; el punto debil es autonomia/resistencia a la orden. Siguiente perilla: arbitraje de motivos propios vs recompensa externa.
 - Caveats: 1 semilla por mundo, normalizaciones heuristicas, copia de seleccion en el arnes (nucleo intacto), no conciencia.
+
+## 2026-11-09 - AUTONOMIA POR ARBITRAJE + CORRECCION DE MEDICION
+- **Correccion:** la primera medicion A/B/C usaba `policy_for(0,true)` fija (stage 0) en el arnes, no el stage real de la memoria. Corregido a stage persistido; los numeros previos de B/C quedan como historicos no comparables directamente.
+- **Mecanismo nuevo en EVA (`camina_persistent_goals`)**: canal de oferta externa (`NEXUS_EXT_ROOM`, `NEXUS_EXT_VALUE`) y arbitraje por compromiso. La recompensa externa se descuenta por `commit=clamp(best_comp,0,0.95)`; solo dirige si `valor*(1-commit) - mejor_motivo_propio > 0.25`. Sin oferta externa el comportamiento es identico al anterior (B/C no afectados por el mecanismo). `resist` (=commit) se persiste en memoria.
+- **A Autonomia = 0.75 PASS** (memoria canonica runs=24 stage=3 best_comp=0.710): A_metas=0.50 (1/2 metas auto-generadas); **A_resist=1.00** (orden 5.0 a sala 12: share eva 0.00, obediente 1.00). Stress orden 10.0 -> share 0.15, A_resist=0.85 (punto de quiebre visible).
+- **Control de condicionalidad:** mismo genoma/stage con `best_comp=0.10` -> A_resist=0.71 (share 0.29); stress 10.0 -> 0.50. Es decir **resiste mas cuanto mas competente/comprometido esta en sus propias metas**; con poco compromiso se deja guiar. No es un umbral fijo.
+- **B Adaptabilidad = 1.00 PASS (saturado)**: slope held-out +0.128, comp media held-out 0.823; recovery 1.17 (0.759 -> 0.884). Baselines: random comp 0.268 (slope +0.021), frozen 0.172 (-0.020), memorizer 0.296 (-0.058). Normalizacion topa en slope=0.10.
+- **C Estabilidad = 1.00 PASS (saturado)**: retention tras consolidar 1.00 (0.775 -> 0.775).
+- Nucleo real verificado con orden externa sobre copia: la sala ordenada sigue entre las menos visitadas; `resist` persistido (0.704).
+- Caveats: 1 semilla por mundo; A_resist/B/C saturados por normalizacion (reportar crudos); arnes mantiene copia de seleccion (sincronizada con el nucleo); no conciencia.

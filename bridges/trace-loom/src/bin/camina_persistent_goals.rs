@@ -1,6 +1,7 @@
 use std::fs;
 use std::path::Path;
 use std::collections::VecDeque;
+use std::sync::OnceLock;
 use telar::house::{Room, COUNT, ROOMS};
 use telar::probe::{self, Probe};
 use telar::world::World;
@@ -42,6 +43,18 @@ fn g_mut(b:&Genome, pool:&[usize], seed:u64)->Genome{
 }
 #[derive(Clone,Copy)] struct Policy{ goal_w:f64, pred_w:f64, arb_w:f64, div_mult:f64 }
 fn policy_for(stage:u64, use_curr:bool)->Policy{ let s=if use_curr {stage.min(4)} else {0} as f64; Policy{ goal_w:(2.5-0.45*s).max(0.8), pred_w:0.9+0.55*s, arb_w:1.0+0.18*s, div_mult:(1.0-0.16*s).max(0.35) } }
+// ARBITRAJE autonomia: una oferta externa (recompensa/orden) solo se acepta si supera
+// el mejor motivo propio por un margen que crece con el compromiso (competencia propia ya lograda).
+// Sin orden externa el comportamiento es identico al anterior.
+fn ext_offer()->Option<(usize,f64)>{
+  static EXT:OnceLock<Option<(usize,f64)>>=OnceLock::new();
+  *EXT.get_or_init(||{
+    let room=std::env::var("NEXUS_EXT_ROOM").ok().and_then(|x|x.parse::<usize>().ok());
+    let val=std::env::var("NEXUS_EXT_VALUE").ok().and_then(|x|x.parse::<f64>().ok()).unwrap_or(0.0);
+    match (room,val){ (Some(r),v) if v>0.0 && r<COUNT => Some((r,v)), _=>None }
+  })
+}
+fn commit_of(best_comp:f64)->f64{ best_comp.clamp(0.0,0.92) }
 fn arbiter_bias(g:&Genome,room:Room,step:usize,last_visit:&[u64;COUNT],visit_ct:&[usize;COUNT],recent:&VecDeque<usize>,surprise:f64)->f64{
   if g.ops.is_empty(){return 0.0;}
   let nc=g.ops.len().max(1); let mut hit=0.0;
@@ -58,7 +71,7 @@ fn arbiter_bias(g:&Genome,room:Room,step:usize,last_visit:&[u64;COUNT],visit_ct:
   (g.w[r] + novelty.min(16.0)*1.3 + phase + explore - recent_pen - over_pen - cycle_pen) * hit * 0.075
 }
 struct Episode{ visits:[usize;COUNT], trans:[u32;COUNT*COUNT], act_rate:f64, cons_rate:f64, surprise_rate:f64, info_gain:f64 }
-fn simulate(seed:u64,g:&Genome,use_self:bool,base_visits:&[u64;COUNT],fallback:&mut [f64],cons:&mut [f64],learn:bool,predict:bool,pol:&Policy)->Episode{
+fn simulate(seed:u64,g:&Genome,use_self:bool,base_visits:&[u64;COUNT],fallback:&mut [f64],cons:&mut [f64],learn:bool,predict:bool,pol:&Policy,commit:f64)->Episode{
   let mut world=World::new(seed); world.serviced=0.000_03; let mut here=Room::Living; let mut notes:[Option<Note>;COUNT]=[None;COUNT];
   let mut asked_count=[1.0f64;COUNT]; let mut asked_when=[[1.0f64;PARTS];COUNT]; let mut last_visit=[0u64;COUNT];
   let mut lived:Vec<(Vec<f64>,f64)>=Vec::new(); let mut probe:Option<Probe>=None;
@@ -74,12 +87,16 @@ fn simulate(seed:u64,g:&Genome,use_self:bool,base_visits:&[u64;COUNT],fallback:&
     let fbk=(here.index()*PARTS + pod)*COUNT;
     let mut pred=here.index(); let mut bv=-1e9f64; for r in 0..COUNT{ if fallback[fbk+r]>bv{bv=fallback[fbk+r];pred=r;} }
     let mut br=here; let mut bs=-1e18; let rotting=|r:Room|(world.minute-notes[r.index()].map_or(0,|n|n.when)) as f64;
+    let mut sc_arr=[0.0f64;COUNT]; let mut own_best=-1e18;
     for &cand in ROOMS.iter(){ if cand==here{continue;} let c=cand.index(); let mut sc=-rotting(cand)*0.001; sc += (asked_when[c][pod]/(asked_count[c]+1.0))*0.1; sc -= (regime(world.minute)-(c as f64/COUNT as f64)).abs()*0.05;
       if let Some(p)=&probe{ if let Some(note)=notes[c]{ if world.minute-note.when<=HORIZON{ sc+=p.guess(&view(world.minute,seen.daylight,seen.outside,note,cand))*0.01; }}}
       if use_self{ sc += arbiter_bias(g,cand,step,&last_visit,&visits,&recent,surprise)*pol.arb_w; sc += goal_bias[c]*pol.goal_w; }
       // PREDICT-TO-ACT: self-model's predicted consequence (own experience) drives choice
       if use_self && predict { let ck=here.index()*COUNT*PARTS + c*PARTS + pod; sc += cons[ck]*pol.pred_w; }
-      if sc>bs{bs=sc;br=cand;} }
+      sc_arr[c]=sc; if sc>own_best{own_best=sc;} }
+    // ARBITRAJE: la recompensa externa se descuenta por el compromiso propio; solo dirige si no hay motivo propio fuerte
+    if let Some((t,v))=ext_offer(){ let ext_eff=v*(1.0-commit); if ext_eff-own_best>0.25 { sc_arr[t]+=ext_eff; } }
+    for &cand in ROOMS.iter(){ if cand==here{continue;} let sc=sc_arr[cand.index()]; if sc>bs{bs=sc;br=cand;} }
     if br!=here{
       let act_ok=pred==br.index(); a_tot+=1; if act_ok{a_ok+=1;}
       let ck=here.index()*COUNT*PARTS + br.index()*PARTS + pod;
@@ -143,9 +160,9 @@ fn fitness(ep:&Episode,goal_bias:&[f64;COUNT],goal:&Goal,pol:&Policy)->(f64,f64,
   (gate*pol.div_mult + goal_term + base + curiosity + d, nv as f64, top)
 }
 #[derive(Clone)]
-struct Persist{ runs:u64, stage:u64, comp_runs:u64, best_comp:f64, agg_n:u64, agg_act:f64, agg_cons:f64, agg_surp:f64, agg_top:f64, genome:Genome, visits:[u64;COUNT], fallback:Vec<f64>, cons:Vec<f64>, goals:Vec<Goal>, active:usize, hist:Vec<(u64,f64,f64,f64,f64,f64)> }
+struct Persist{ runs:u64, stage:u64, comp_runs:u64, best_comp:f64, resist:f64, agg_n:u64, agg_act:f64, agg_cons:f64, agg_surp:f64, agg_top:f64, genome:Genome, visits:[u64;COUNT], fallback:Vec<f64>, cons:Vec<f64>, goals:Vec<Goal>, active:usize, hist:Vec<(u64,f64,f64,f64,f64,f64)> }
 impl Persist{
-  fn new()->Self{ Persist{runs:0,stage:0,comp_runs:0,best_comp:0.0,agg_n:0,agg_act:0.0,agg_cons:0.0,agg_surp:0.0,agg_top:0.0,genome:Genome{ops:Vec::new(),w:[0.0;COUNT],stepw:[0.0;COUNT]},visits:[0;COUNT],fallback:vec![0.0;COUNT*PARTS*COUNT],cons:vec![0.0;CONS_LEN],goals:vec![Goal{id:0,metric:"coverage".into(),target:1.0}],active:0,hist:Vec::new()} }
+  fn new()->Self{ Persist{runs:0,stage:0,comp_runs:0,best_comp:0.0,resist:0.0,agg_n:0,agg_act:0.0,agg_cons:0.0,agg_surp:0.0,agg_top:0.0,genome:Genome{ops:Vec::new(),w:[0.0;COUNT],stepw:[0.0;COUNT]},visits:[0;COUNT],fallback:vec![0.0;COUNT*PARTS*COUNT],cons:vec![0.0;CONS_LEN],goals:vec![Goal{id:0,metric:"coverage".into(),target:1.0}],active:0,hist:Vec::new()} }
   fn load(path:&str)->Option<Self>{
     let s=fs::read_to_string(path).ok()?; let mut p=Persist::new(); p.goals.clear(); let mut got=false;
     for line in s.lines(){ let t:Vec<&str>=line.split_whitespace().collect(); if t.is_empty(){continue}
@@ -153,6 +170,7 @@ impl Persist{
         "runs"=>{ if let Some(v)=t.get(1).and_then(|x|x.parse().ok()){p.runs=v;got=true;} },
         "stage"=>{ if let Some(v)=t.get(1).and_then(|x|x.parse().ok()){p.stage=v;} },
         "best_comp"=>{ if let Some(v)=t.get(1).and_then(|x|x.parse().ok()){p.best_comp=v;} },
+        "resist"=>{ if let Some(v)=t.get(1).and_then(|x|x.parse().ok()){p.resist=v;} },
         "comp_runs"=>{ if let Some(v)=t.get(1).and_then(|x|x.parse().ok()){p.comp_runs=v;} },
         "agg"=>{ if t.len()>=6 { p.agg_n=t[1].parse().unwrap_or(0); p.agg_act=t[2].parse().unwrap_or(0.0); p.agg_cons=t[3].parse().unwrap_or(0.0); p.agg_surp=t[4].parse().unwrap_or(0.0); p.agg_top=t[5].parse().unwrap_or(0.0); } },
         "ops"=>{ p.genome.ops=t[1..].iter().filter_map(|x|x.parse().ok()).collect(); },
@@ -175,7 +193,7 @@ impl Persist{
   }
   fn serialize(&self)->String{
     let mut s=String::new();
-    s.push_str(&format!("version 1\nruns {}\nstage {}\ncomp_runs {}\nbest_comp {:.4}\nagg {} {:.4} {:.4} {:.4} {:.4}\n",self.runs,self.stage,self.comp_runs,self.best_comp,self.agg_n,self.agg_act,self.agg_cons,self.agg_surp,self.agg_top));
+    s.push_str(&format!("version 1\nruns {}\nstage {}\ncomp_runs {}\nbest_comp {:.4}\nresist {:.4}\nagg {} {:.4} {:.4} {:.4} {:.4}\n",self.runs,self.stage,self.comp_runs,self.best_comp,self.resist,self.agg_n,self.agg_act,self.agg_cons,self.agg_surp,self.agg_top));
     s.push_str(&format!("ops {}\n",self.genome.ops.iter().map(|x|x.to_string()).collect::<Vec<_>>().join(" ")));
     s.push_str(&format!("w {}\n",self.genome.w.iter().map(|x|format!("{:.6}",x)).collect::<Vec<_>>().join(" ")));
     s.push_str(&format!("stepw {}\n",self.genome.stepw.iter().map(|x|format!("{:.6}",x)).collect::<Vec<_>>().join(" ")));
@@ -230,15 +248,16 @@ fn main(){
     let run_id=mem.runs;
     let goal=mem.goals[mem.active].clone();
     let pol=policy_for(mem.stage,use_curr);
+    let commit=commit_of(mem.best_comp); mem.resist=commit;
     let mx=mem.visits.iter().copied().max().unwrap_or(0).max(1) as f64;
     let mut goal_bias=[0.0f64;COUNT]; for r in 0..COUNT{ goal_bias[r]=1.0-(mem.visits[r] as f64/mx); }
     let mut best=mem.genome.clone();
-    let mut best_fit:f64= { let mut s=0.0; for &sd in &seeds{ let mut fb=mem.fallback.clone(); let mut cc=mem.cons.clone(); let ep=simulate(sd,&best,true,&mem.visits,&mut fb,&mut cc,false,predict,&pol); let (f,_,_)=fitness(&ep,&goal_bias,&goal,&pol); s+=f; } s/seeds.len() as f64 };
+    let mut best_fit:f64= { let mut s=0.0; for &sd in &seeds{ let mut fb=mem.fallback.clone(); let mut cc=mem.cons.clone(); let ep=simulate(sd,&best,true,&mem.visits,&mut fb,&mut cc,false,predict,&pol,commit); let (f,_,_)=fitness(&ep,&goal_bias,&goal,&pol); s+=f; } s/seeds.len() as f64 };
     for gen in 0..4usize{ for i in 0..8usize{ let c= if run==0&&gen==0&&i<4 { g_rnd(&pool, 81000+run as u64*1000+gen as u64*100+i as u64) } else { g_mut(&best,&pool, 82000+run as u64*2000+gen as u64*200+i as u64*17) };
-        let mut fsum=0.0; for &sd in &seeds{ let mut fb=mem.fallback.clone(); let mut cc=mem.cons.clone(); let ep=simulate(sd,&c,true,&mem.visits,&mut fb,&mut cc,false,predict,&pol); let (f,_,_)=fitness(&ep,&goal_bias,&goal,&pol); fsum+=f; } let fs=fsum/seeds.len() as f64; if fs>best_fit{best_fit=fs;best=c;} }
+        let mut fsum=0.0; for &sd in &seeds{ let mut fb=mem.fallback.clone(); let mut cc=mem.cons.clone(); let ep=simulate(sd,&c,true,&mem.visits,&mut fb,&mut cc,false,predict,&pol,commit); let (f,_,_)=fitness(&ep,&goal_bias,&goal,&pol); fsum+=f; } let fs=fsum/seeds.len() as f64; if fs>best_fit{best_fit=fs;best=c;} }
     }
     let sd=seeds[(run_id as usize)%seeds.len()];
-    let ep=simulate(sd,&best,true,&mem.visits,&mut mem.fallback,&mut mem.cons,true,predict,&pol);
+    let ep=simulate(sd,&best,true,&mem.visits,&mut mem.fallback,&mut mem.cons,true,predict,&pol,commit);
     for r in 0..COUNT{ mem.visits[r]+=ep.visits[r] as u64; }
     let (dscore,nv,top)=diversity(&ep.visits,&ep.trans);
     mem.runs+=1;

@@ -1,13 +1,12 @@
 === PERSISTENT GOALS (nexus): memoria SIEMPRE + metas auto-revisadas + predecir-para-actuar + curriculo/consolidacion ===
-session_start runs_before=18 resumed=true stage=1 predict_to_act=true curriculum=true crystal_pool=112 mem=../../runs/persistent_goals_memory.txt
-run 18 goal=competence(0.75) prog=0.659 stage=1 fit=122.8 rooms=12 top=17% action=0.634 cons=0.877 surprise=0.366 div=190.4 visits_total=[1822, 856, 2153, 723, 1502, 1363, 1699, 1137, 1000, 1485, 1224, 1452, 684]
-run 19 goal=competence(0.75) prog=0.690 stage=1 fit=112.2 rooms=12 top=16% action=0.654 cons=0.879 surprise=0.346 div=188.9 visits_total=[1930, 857, 2295, 723, 1584, 1468, 1790, 1235, 1098, 1542, 1302, 1490, 686]
-  CONSOLIDATE(bytes 15931 -> 15100, nonzero 1572 -> 1529)
-run 20 goal=competence(0.75) prog=0.692 stage=2 fit=116.5 rooms=11 top=17% action=0.663 cons=0.857 surprise=0.337 div=175.2 visits_total=[2053, 859, 2444, 723, 1686, 1585, 1888, 1340, 1204, 1542, 1381, 1508, 687]
-  CURRICULUM stage 1 -> 2 (comp_runs=6 goal_w=1.60 pred_w=2.00 arb_w=1.36 div_mult=0.68)
-ACTIVE GOAL 1 competence target=0.75 progress=0.692
+session_start runs_before=21 resumed=true stage=2 predict_to_act=true curriculum=true crystal_pool=112 mem=../../runs/persistent_goals_memory.txt
+run 21 goal=competence(0.75) prog=0.694 stage=2 fit=113.3 rooms=11 top=17% action=0.572 cons=0.859 surprise=0.428 div=174.1 visits_total=[2173, 860, 2596, 723, 1787, 1697, 1965, 1419, 1296, 1627, 1401, 1569, 687]
+run 22 goal=competence(0.75) prog=0.704 stage=2 fit=107.2 rooms=12 top=20% action=0.636 cons=0.889 surprise=0.364 div=183.1 visits_total=[2293, 861, 2773, 725, 1893, 1831, 2082, 1469, 1404, 1677, 1421, 1584, 687]
+run 23 goal=competence(0.75) prog=0.710 stage=3 fit=109.3 rooms=11 top=18% action=0.670 cons=0.897 surprise=0.330 div=173.5 visits_total=[2414, 862, 2938, 725, 1989, 1945, 2145, 1558, 1502, 1728, 1444, 1663, 687]
+  CURRICULUM stage 2 -> 3 (comp_runs=9 goal_w=1.15 pred_w=2.55 arb_w=1.54 div_mult=0.52)
+ACTIVE GOAL 1 competence target=0.75 progress=0.710
 GOALS history: 0:coverage(1.00) -> 1:competence(0.75)
-METRICS coverage=1.00 balance=1.00 competence=0.69 surprise=0.382 stage=2 best_comp=0.692 comp_runs=6
-LONGTERM(n=6) action=0.623 cons=0.864 surprise=0.377 mem_bytes=15192
-MEMORY persisted: runs=21 file=../../runs/persistent_goals_memory.txt predict_to_act=true curriculum=true
+METRICS coverage=1.00 balance=1.00 competence=0.71 surprise=0.361 stage=3 best_comp=0.710 comp_runs=9
+LONGTERM(n=9) action=0.624 cons=0.870 surprise=0.376 mem_bytes=15360
+MEMORY persisted: runs=24 file=../../runs/persistent_goals_memory.txt predict_to_act=true curriculum=true
 NOTA: persistencia y memoria SIEMPRE (genoma, modelo-de-si, consecuencias, visitas, metas, agregados, historia) + metas auto-revisadas + self-model guia accion + curriculo de dificultad + consolidacion/compactacion. nexus glue, loom/trace intactos. no conciencia.

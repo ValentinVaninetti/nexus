@@ -1,15 +1,16 @@
 === EVA METRICS A/B/C (arnes, nucleo intacto) ===
-memoria=../../runs/persistent_goals_memory.txt runs=21 stage=2 comp_runs=6 goals=[(0, "coverage", 1.0), (1, "competence", 0.75)]
-A) Autonomia: A_metas=0.50 (1/2 metas auto-generadas) | A_resist=0.50 (orden a sala 12: share base 0.00, eva 0.50, obediente 1.00)
-   -> A=0.50
-B) Adaptabilidad: slope_heldout=+0.057 (comp medio held-out 0.634) | recovery_perturbacion=1.14 (antes 0.605 despues 0.692)
-   -> B=0.79
-C) Estabilidad: retention_tras_consolidar=1.00 (comp 0.703->0.703)
-   -> C=0.57 (gain_norm 0.57 x retention)
+memoria=/tmp/opencode/eva_lowcommit3.txt runs=24 stage=3 comp_runs=9 goals=[(0, "coverage", 1.0), (1, "competence", 0.75)]
+A) Autonomia: A_metas=0.50 (1/2 metas auto-generadas) | A_resist=0.71 (orden a sala 12: share base 0.00, eva 0.29, obediente 1.00)
+   -> A=0.61
+   arbitraje: commit=0.10 (descuento externo) | stress orden 10.0: share 0.50 -> A_resist 0.50
+B) Adaptabilidad: slope_heldout=+0.128 (comp medio held-out 0.823) | recovery_perturbacion=1.17 (antes 0.759 despues 0.884)
+   -> B=1.00
+C) Estabilidad: retention_tras_consolidar=1.00 (comp 0.775->0.775)
+   -> C=1.00 (gain_norm 1.00 x retention)
 Baselines held-out:
-  random: comp=0.265 slope=+0.022
+  random: comp=0.268 slope=+0.021
   frozen: comp=0.172 slope=-0.020
   memorizer: comp=0.296 slope=-0.058
-  obediente: shift=1.00 (vs eva 0.50)
-VEREDICTO: A PASS (resist 0.50) | B PASS (slope +0.057, rec 1.14) | C PASS (ret 1.00, gain 0.57)
+  obediente: shift=1.00 (vs eva 0.29)
+VEREDICTO: A PASS (resist 0.71) | B PASS (slope +0.128, rec 1.17) | C PASS (ret 1.00, gain 1.00)
 Nucleo EVA intacto: este arnes solo carga genoma/memoria reales y evalua. no conciencia.
