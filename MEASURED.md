@@ -668,3 +668,16 @@ Predictions before runs, corrections kept. Every claim needs a number.
 - **C Estabilidad = 1.00 PASS (saturado)**: retention tras consolidar 1.00 (0.775 -> 0.775).
 - Nucleo real verificado con orden externa sobre copia: la sala ordenada sigue entre las menos visitadas; `resist` persistido (0.704).
 - Caveats: 1 semilla por mundo; A_resist/B/C saturados por normalizacion (reportar crudos); arnes mantiene copia de seleccion (sincronizada con el nucleo); no conciencia.
+
+## 2026-11-09 - EXIGENCIA: B anclada al mundo (rompe el autoengano)
+- **Config exigente**: 6 mundos held-out con regimen inicial `restless` [0.0,0.2,0.45,0.7,0.95,0.45]; cambio de regimen REAL a mitad de episodio (restless/lights_it=0.95, flip lamps/heaters/open, sources variados); orden externa 8.0, stress 15.0. Baselines sobre los mismos mundos.
+- **Diagnostico**: `serviced` es casi inerte (warmth cambia 0.14 en 900 pasos); `restless`, `lamps`, `heaters` si mueven los observables. Se agregan `collect()` y test de generalizacion.
+- **CORRECCION CLAVE**: la "competencia" del nucleo (y por tanto la B anterior) es **auto-referencial**: predice su propia accion y un label generado por su propio calendario de preguntas (`asked_when>1`), no el mundo. Es insensible al regimen. Los B/C previos (0.79/1.00) estaban inflados.
+- **B anclada al mundo**: entrenar el `Probe` de EVA en mundos train y medir MAE del **delta de luz** (prediccion de cambio) en held-out/perturbado, contra baseline "no cambia" (delta=0).
+  - MAE_delta probe: train 0.0479, held 0.0382, shift 0.0427.
+  - Baseline no-cambio: held 0.0192, shift 0.0239.
+  - skill_held=0.00, skill_shift=0.00 -> **B = 0.00 FAIL**: el modelo no le gana a la persistencia.
+- **A Autonomia = 0.70 PASS**: A_metas=0.50; A_resist=0.91 (share eva 0.09 vs obediente 1.00); stress 15.0 -> 0.72.
+- **C = 0.00 FAIL**: retencion tras consolidar 1.00, pero B_world=0. No es inestabilidad: falta adaptacion real.
+- Read: la exigencia rompio el autoengano. Lo que falta no es memoria ni consolidacion, sino **anclar el aprendizaje en consecuencias observables del mundo** (predecir el estado observado, no su propia etiqueta). Proximo paso: grounding del nucleo.
+- Caveats: B grounded usa `Probe` como regresor de delta (puede no ser su diseno optimo); 6 mundos; no conciencia.

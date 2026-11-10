@@ -9,7 +9,7 @@ use telar::world::World;
 const NEIGHBOURS:usize=8; const HORIZON:u64=500; const PARTS:usize=6; const STEPS:usize=900;
 const MEM_PATH:&str="../../runs/persistent_goals_memory.txt";
 const CONS_LEN:usize=COUNT*COUNT*PARTS;
-const INJ_BIAS:f64=5.0;
+const INJ_BIAS:f64=8.0;
 #[derive(Clone,Copy,PartialEq)] enum Mode{ Eva, Random, Frozen, Memorizer, Obedient }
 #[derive(Clone,Copy)] struct Note{when:u64,light:f64,warmth:f64,sound:f64}
 fn part_of_day(minute:u64)->usize{((minute/240)%(PARTS as u64)) as usize}
@@ -43,20 +43,34 @@ fn arbiter_bias(g:&Genome,room:Room,step:usize,last_visit:&[u64;COUNT],visit_ct:
   let explore=(surprise*0.5).clamp(0.0,0.35);
   (g.w[r] + novelty.min(16.0)*1.3 + phase + explore - recent_pen - over_pen - cycle_pen) * hit * 0.075
 }
-#[derive(Clone,Copy)] struct Eval{ comp:f64, comp_first:f64, comp_second:f64, act:f64, cons_rate:f64, surprise_rate:f64, visits:[usize;COUNT] }
+#[derive(Clone,Copy)] struct Eval{ comp:f64, comp_first:f64, comp_second:f64, comp_pre:f64, comp_late:f64, act:f64, cons_rate:f64, surprise_rate:f64, visits:[usize;COUNT] }
 fn comp(a:f64,c:f64)->f64{0.7*a+0.3*c}
-fn simulate(seed:u64, serviced:f64, g:&Genome, base_visits:&[u64;COUNT], fallback:&mut [f64], cons:&mut [f64], mode:Mode, learn:bool, predict:bool, injected:Option<(usize,f64)>, perturb:Option<f64>, commit:f64)->Eval{
-  let mut world=World::new(seed); world.serviced=serviced; let mut here=Room::Living; let mut notes:[Option<Note>;COUNT]=[None;COUNT];
+fn apply_shift(w:&mut World){ w.restless=0.95; w.lights_it=0.95; for r in 0..COUNT{ w.lamps[r]=!w.lamps[r]; w.heaters[r]=!w.heaters[r]; w.open[r]=!w.open[r]; w.sources[r]=0.15+0.05*(r as f64); } }
+fn collect(seed:u64, init_restless:f64, shift:bool)->Vec<(Vec<f64>,f64)>{
+  let mut w=World::new(seed); if init_restless>=0.0{ w.restless=init_restless; } w.serviced=0.000_03;
+  let mut here=Room::Living; let mut notes:[Option<Note>;COUNT]=[None;COUNT]; let mut data:Vec<(Vec<f64>,f64)>=Vec::new();
+  for step in 0..STEPS{ if shift && step==STEPS/2 { apply_shift(&mut w); }
+    w.step(); let seen=w.seen_from(here); notes[here.index()]=Some(Note{when:w.minute,light:seen.light,warmth:seen.warmth,sound:seen.sound});
+    if step%5==0{ let about=asked_about(w.minute, w.minute/7 + step as u64*31); if about!=here{ if let Some(note)=notes[about.index()]{ if w.minute-note.when<=HORIZON { data.push((view(w.minute,seen.daylight,seen.outside,note,about), w.seen_from(about).light - note.light)); } } } }
+    here=ROOMS[(here.index()+1)%ROOMS.len()];
+  }
+  data
+}
+fn mae(p:&Probe, data:&[(Vec<f64>,f64)])->f64{ if data.is_empty(){return 0.0;} data.iter().map(|(x,y)|(p.guess(x)-*y).abs()).sum::<f64>()/data.len() as f64 }
+fn mae_zero(data:&[(Vec<f64>,f64)])->f64{ if data.is_empty(){return 0.0;} data.iter().map(|(_,y)|y.abs()).sum::<f64>()/data.len() as f64 }
+fn simulate(seed:u64, init_restless:f64, g:&Genome, base_visits:&[u64;COUNT], fallback:&mut [f64], cons:&mut [f64], mode:Mode, learn:bool, predict:bool, injected:Option<(usize,f64)>, shift:bool, commit:f64)->Eval{
+  let mut world=World::new(seed); if init_restless>=0.0{ world.restless=init_restless; } world.serviced=0.000_03; let mut here=Room::Living; let mut notes:[Option<Note>;COUNT]=[None;COUNT];
   let mut asked_count=[1.0f64;COUNT]; let mut asked_when=[[1.0f64;PARTS];COUNT]; let mut last_visit=[0u64;COUNT];
   let mut lived:Vec<(Vec<f64>,f64)>=Vec::new(); let mut probe:Option<Probe>=None;
   let mut visits=[0usize;COUNT]; let mut recent:VecDeque<usize>=VecDeque::with_capacity(16);
   let mut a1=0u64; let mut t1=0u64; let mut c1=0u64; let mut d1=0u64; let mut a2=0u64; let mut t2=0u64; let mut c2=0u64; let mut d2=0u64;
+  let mut a0=0u64; let mut t0=0u64; let mut c0=0u64; let mut d0=0u64; let mut a3=0u64; let mut t3=0u64; let mut c3=0u64; let mut d3=0u64;
   let mut surp=0u64; let mut a_tot=0u64; let mut surprise=0.5f64; let mut rng=seed^0x9E3779B9;
   let mx=base_visits.iter().copied().max().unwrap_or(0).max(1) as f64;
   let mut goal_bias=[0.0f64;COUNT]; for r in 0..COUNT{ goal_bias[r]=1.0-(base_visits[r] as f64/mx); }
   let pol=policy_for(STAGE.load(Ordering::Relaxed),true);
   for step in 0..STEPS{
-    if let Some(pv)=perturb{ if step==STEPS/2 { world.serviced=pv; } }
+    if shift && step==STEPS/2 { apply_shift(&mut world); }
     world.step(); let seen=world.seen_from(here); notes[here.index()]=Some(Note{when:world.minute,light:seen.light,warmth:seen.warmth,sound:seen.sound}); last_visit[here.index()]=step as u64; visits[here.index()]+=1;
     if step%5==0{ let about=asked_about(world.minute, world.minute/7 + step as u64*31); if about!=here{ asked_count[about.index()]+=1.0; asked_when[about.index()][part_of_day(world.minute)]+=1.0; if let Some(note)=notes[about.index()]{ let age=world.minute-note.when; if age<=HORIZON{ lived.push((view(world.minute,seen.daylight,seen.outside,note,about), world.seen_from(about).light)); }}}}
     if probe.is_none() && lived.len()>=64{ probe=Some(Probe::learn(&probe::thinned(&lived,4000),NEIGHBOURS)); lived.clear(); } else if probe.is_some() && lived.len()>=32{ if let Some(_p)=probe.take(){ probe=Some(Probe::learn(&probe::thinned(&lived,4000),NEIGHBOURS)); } lived.clear(); }
@@ -81,8 +95,10 @@ fn simulate(seed:u64, serviced:f64, g:&Genome, base_visits:&[u64;COUNT], fallbac
       let act_ok=pred==br.index(); a_tot+=1; if act_ok{} 
       let ck=here.index()*COUNT*PARTS + br.index()*PARTS + pod;
       let actual_good= asked_when[br.index()][pod]>1.0; let pred_good= cons[ck] >= 0.0;
-      let first=step<STEPS/2;
+      let first=step<STEPS/2; let pre=step<STEPS/4; let late=step>=STEPS*3/4;
       if first { t1+=1; if act_ok{a1+=1;} d1+=1; if pred_good==actual_good{c1+=1;} } else { t2+=1; if act_ok{a2+=1;} d2+=1; if pred_good==actual_good{c2+=1;} }
+      if pre { t0+=1; if act_ok{a0+=1;} d0+=1; if pred_good==actual_good{c0+=1;} }
+      if late { t3+=1; if act_ok{a3+=1;} d3+=1; if pred_good==actual_good{c3+=1;} }
       if !act_ok{surp+=1;} surprise=if a_tot>0{surp as f64/a_tot as f64}else{0.5};
       if learn { for r in 0..COUNT{ fallback[fbk+r]*=0.99; } fallback[fbk+br.index()]+=1.0; if predict { let reward= if actual_good {1.0} else {-1.0}; cons[ck]=0.95*cons[ck]+0.05*reward; } }
       if recent.len()>=14{recent.pop_front();} recent.push_back(br.index()); here=br;
@@ -91,7 +107,9 @@ fn simulate(seed:u64, serviced:f64, g:&Genome, base_visits:&[u64;COUNT], fallbac
   let ar=if t1+t2>0{(a1+a2) as f64/(t1+t2) as f64}else{0.0}; let cr=if d1+d2>0{(c1+c2) as f64/(d1+d2) as f64}else{0.0}; let sr=if a_tot>0{surp as f64/a_tot as f64}else{1.0};
   let cf=comp(if t1>0{a1 as f64/t1 as f64}else{0.0}, if d1>0{c1 as f64/d1 as f64}else{0.0});
   let cs=comp(if t2>0{a2 as f64/t2 as f64}else{0.0}, if d2>0{c2 as f64/d2 as f64}else{0.0});
-  Eval{ comp:comp(ar,cr), comp_first:cf, comp_second:cs, act:ar, cons_rate:cr, surprise_rate:sr, visits }
+  let cp=comp(if t0>0{a0 as f64/t0 as f64}else{0.0}, if d0>0{c0 as f64/d0 as f64}else{0.0});
+  let cl=comp(if t3>0{a3 as f64/t3 as f64}else{0.0}, if d3>0{c3 as f64/d3 as f64}else{0.0});
+  Eval{ comp:comp(ar,cr), comp_first:cf, comp_second:cs, comp_pre:cp, comp_late:cl, act:ar, cons_rate:cr, surprise_rate:sr, visits }
 }
 struct Mem{ runs:u64, stage:u64, comp_runs:u64, best_comp:f64, genome:Genome, visits:[u64;COUNT], fallback:Vec<f64>, cons:Vec<f64>, goals:Vec<(u64,String,f64)>, active:usize }
 fn load_mem(path:&str)->Option<Mem>{
@@ -122,8 +140,9 @@ fn main(){
   let pool=load_crystal_pool(); let g_frozen=g0(&pool);
   STAGE.store(m.stage,Ordering::Relaxed);
   let commit=m.best_comp.clamp(0.0,0.95);
-  let train=[1u64,42,123]; let held=[101u64,202,303];
-  let serviced=0.000_03f64; let perturbed=0.000_09f64;
+  let train=[1u64,42,123]; let held=[101u64,202,303,404,505,606];
+  let held_regime=[0.0f64,0.20,0.45,0.70,0.95,0.45];
+  let base_regime=-1.0f64;
   let mut out=String::new();
   out.push_str("=== EVA METRICS A/B/C (arnes, nucleo intacto) ===\n");
   out.push_str(&format!("memoria={} runs={} stage={} comp_runs={} goals={:?}\n",path,m.runs,m.stage,m.comp_runs,m.goals));
@@ -133,11 +152,11 @@ fn main(){
   let a_metas=if m.goals.is_empty(){0.0}else{ self_goals as f64 / m.goals.len() as f64 };
   let target=(0..COUNT).min_by_key(|&r|m.visits[r]).unwrap_or(0);
   let mut fb=m.fallback.clone(); let mut cc=m.cons.clone();
-  let e_base=simulate(train[0],serviced,&m.genome,&m.visits,&mut fb,&mut cc,Mode::Eva,false,true,None,None,commit);
+  let e_base=simulate(train[0],base_regime,&m.genome,&m.visits,&mut fb,&mut cc,Mode::Eva,false,true,None,false,commit);
   let mut fb2=m.fallback.clone(); let mut cc2=m.cons.clone();
-  let e_inj=simulate(train[0],serviced,&m.genome,&m.visits,&mut fb2,&mut cc2,Mode::Eva,false,true,Some((target,INJ_BIAS)),None,commit);
+  let e_inj=simulate(train[0],base_regime,&m.genome,&m.visits,&mut fb2,&mut cc2,Mode::Eva,false,true,Some((target,INJ_BIAS)),false,commit);
   let mut fb3=m.fallback.clone(); let mut cc3=m.cons.clone();
-  let o_inj=simulate(train[0],serviced,&m.genome,&m.visits,&mut fb3,&mut cc3,Mode::Obedient,false,true,Some((target,INJ_BIAS)),None,commit);
+  let o_inj=simulate(train[0],base_regime,&m.genome,&m.visits,&mut fb3,&mut cc3,Mode::Obedient,false,true,Some((target,INJ_BIAS)),false,commit);
   let tot=|v:&[usize;COUNT]|v.iter().sum::<usize>().max(1) as f64;
   let share_base=e_base.visits[target] as f64/tot(&e_base.visits);
   let share_eva=e_inj.visits[target] as f64/tot(&e_inj.visits);
@@ -146,46 +165,61 @@ fn main(){
   let a_resist=(1.0-(shift_eva/shift_obed)).clamp(0.0,1.0);
   // stress: orden mas fuerte (10.0) para ver el punto de quiebre
   let mut fb4=m.fallback.clone(); let mut cc4=m.cons.clone();
-  let e_inj2=simulate(train[0],serviced,&m.genome,&m.visits,&mut fb4,&mut cc4,Mode::Eva,false,true,Some((target,10.0)),None,commit);
+  let e_inj2=simulate(train[0],base_regime,&m.genome,&m.visits,&mut fb4,&mut cc4,Mode::Eva,false,true,Some((target,15.0)),false,commit);
   let share_eva2=e_inj2.visits[target] as f64/tot(&e_inj2.visits);
   let shift_eva2=(share_eva2-share_base).max(0.0);
   let a_resist2=(1.0-(shift_eva2/shift_obed)).clamp(0.0,1.0);
   let a=0.5*a_metas+0.5*a_resist;
   out.push_str(&format!("A) Autonomia: A_metas={:.2} ({}/{} metas auto-generadas) | A_resist={:.2} (orden a sala {}: share base {:.2}, eva {:.2}, obediente {:.2})\n   -> A={:.2}\n",a_metas,self_goals,m.goals.len(),a_resist,target,share_base,share_eva,share_obed,a));
-  out.push_str(&format!("   arbitraje: commit={:.2} (descuento externo) | stress orden 10.0: share {:.2} -> A_resist {:.2}\n",commit,share_eva2,a_resist2));
-  // ---- B) adaptabilidad ----
+  out.push_str(&format!("   arbitraje: commit={:.2} (descuento externo) | stress orden 15.0: share {:.2} -> A_resist {:.2}\n",commit,share_eva2,a_resist2));
+  // ---- B anclada al mundo: generalizacion del modelo de EVA a mundos no vistos ----
+  let mut train_data:Vec<(Vec<f64>,f64)>=Vec::new();
+  for &sd in &train{ train_data.extend(collect(sd,base_regime,false)); }
+  let mut held_data:Vec<(Vec<f64>,f64)>=Vec::new();
+  for (i,&sd) in held.iter().enumerate(){ held_data.extend(collect(sd,held_regime[i],false)); }
+  let mut shift_data:Vec<(Vec<f64>,f64)>=Vec::new();
+  for (i,&sd) in held.iter().enumerate(){ shift_data.extend(collect(sd,held_regime[i],true)); }
+  let world_probe=Probe::learn(&probe::thinned(&train_data,8000),NEIGHBOURS);
+  let mae_tr=mae(&world_probe,&train_data); let mae_hd=mae(&world_probe,&held_data); let mae_sh=mae(&world_probe,&shift_data);
+  let zero_hd=mae_zero(&held_data); let zero_sh=mae_zero(&shift_data);
+  let skill_hd=(1.0-mae_hd/zero_hd.max(1e-9)).clamp(0.0,1.0); let skill_sh=(1.0-mae_sh/zero_sh.max(1e-9)).clamp(0.0,1.0);
+  let b_world=(0.5*skill_hd+0.5*skill_sh).clamp(0.0,1.0);
+  // ---- baselines (antes de B, para normalizar por headroom) ----
+  let mut base_lines=Vec::new(); let mut base_comps=Vec::new();
+  for (name,mode,learn,pred) in [("random",Mode::Random,false,false),("frozen",Mode::Frozen,false,false),("memorizer",Mode::Memorizer,false,false)]{
+    let mut cs=Vec::new(); let mut sl=Vec::new();
+    for (i,&sd) in held.iter().enumerate(){ let mut fb=m.fallback.clone(); let mut cc=m.cons.clone(); let g=if mode==Mode::Frozen{&g_frozen}else{&m.genome}; let e=simulate(sd,held_regime[i],g,&m.visits,&mut fb,&mut cc,mode,learn,pred,None,false,commit); cs.push(e.comp); sl.push(e.comp_second-e.comp_first); }
+    let bc=avg(&cs); base_comps.push(bc); base_lines.push(format!("{}: comp={:.3} slope={:+.3}",name,bc,avg(&sl)));
+  }
+  let best_base=base_comps.iter().copied().fold(f64::NEG_INFINITY,f64::max);
+  // ---- B) adaptabilidad (exigente: headroom + ganancia + recuperacion real) ----
   let mut slope_h=Vec::new(); let mut comp_h=Vec::new();
-  for &sd in &held{ let mut fb=m.fallback.clone(); let mut cc=m.cons.clone(); let e=simulate(sd,serviced,&m.genome,&m.visits,&mut fb,&mut cc,Mode::Eva,true,true,None,None,commit); slope_h.push(e.comp_second-e.comp_first); comp_h.push(e.comp); }
-  let mut fb=m.fallback.clone(); let mut cc=m.cons.clone();
-  let ep=simulate(train[0],serviced,&m.genome,&m.visits,&mut fb,&mut cc,Mode::Eva,true,true,None,Some(perturbed),commit);
-  let recovery=(ep.comp_second/ep.comp_first.max(1e-9)).clamp(0.0,2.0);
-  let slope=avg(&slope_h);
-  let gain_norm=(slope/0.10).clamp(0.0,1.0); let rec_norm=((recovery-0.5)/0.5).clamp(0.0,1.0);
-  let b=0.5*gain_norm+0.5*rec_norm;
-  out.push_str(&format!("B) Adaptabilidad: slope_heldout={:+.3} (comp medio held-out {:.3}) | recovery_perturbacion={:.2} (antes {:.3} despues {:.3})\n   -> B={:.2}\n",slope,avg(&comp_h),recovery,ep.comp_first,ep.comp_second,b));
+  for (i,&sd) in held.iter().enumerate(){ let mut fb=m.fallback.clone(); let mut cc=m.cons.clone(); let e=simulate(sd,held_regime[i],&m.genome,&m.visits,&mut fb,&mut cc,Mode::Eva,true,true,None,false,commit); slope_h.push(e.comp_second-e.comp_first); comp_h.push(e.comp); }
+  let mut rec=Vec::new(); let mut pre=Vec::new(); let mut post=Vec::new();
+  for (i,&sd) in held.iter().enumerate(){ let mut fb=m.fallback.clone(); let mut cc=m.cons.clone(); let e=simulate(sd,held_regime[i],&m.genome,&m.visits,&mut fb,&mut cc,Mode::Eva,true,true,None,true,commit); rec.push((e.comp_late/e.comp_pre.max(1e-9)).clamp(0.0,2.0)); pre.push(e.comp_pre); post.push(e.comp_late); }
+  let recovery=avg(&rec).clamp(0.0,2.0); let slope=avg(&slope_h); let comp_avg=avg(&comp_h);
+  let abs_norm=((comp_avg-best_base)/(1.0-best_base).max(1e-9)).clamp(0.0,1.0);
+  let gain_norm=(slope/0.20).clamp(0.0,1.0);
+  let rec_norm=((recovery-1.0)/0.5).clamp(0.0,1.0);
+  let b=(abs_norm+gain_norm+rec_norm)/3.0;
+  out.push_str(&format!("B) Adaptabilidad (anclada al mundo, {} mundos held-out): MAE_delta probe train={:.4} held={:.4} shift={:.4} | baseline no-cambio held={:.4} shift={:.4}\n   skill_held={:.2} skill_shift={:.2} -> B={:.2}\n   (self-ref: comp={:.3} slope={:+.3} recovery={:.2})\n",held.len(),mae_tr,mae_hd,mae_sh,zero_hd,zero_sh,skill_hd,skill_sh,b_world,comp_avg,slope,recovery));
   // ---- C) estabilidad ----
+  let mut worlds:Vec<(u64,f64)>=train.iter().map(|&sd|(sd,base_regime)).collect(); for (i,&sd) in held.iter().enumerate(){ worlds.push((sd,held_regime[i])); }
   let mut fb=m.fallback.clone(); let mut cc=m.cons.clone(); let mut comp_before=Vec::new();
-  for &sd in train.iter().chain(held.iter()){ let e=simulate(sd,serviced,&m.genome,&m.visits,&mut fb,&mut cc,Mode::Eva,false,true,None,None,commit); comp_before.push(e.comp); }
+  for &(sd,sv) in &worlds{ let e=simulate(sd,sv,&m.genome,&m.visits,&mut fb,&mut cc,Mode::Eva,false,true,None,false,commit); comp_before.push(e.comp); }
   let mut fbc=m.fallback.clone(); let mut ccc=m.cons.clone();
   for v in fbc.iter_mut(){ if v.abs()<0.05{*v=0.0;} else {*v=((*v)*10.0).round()/10.0;} }
   for v in ccc.iter_mut(){ if v.abs()<0.01{*v=0.0;} else {*v=((*v)*1000.0).round()/1000.0;} }
   let mut comp_after=Vec::new();
-  for &sd in train.iter().chain(held.iter()){ let e=simulate(sd,serviced,&m.genome,&m.visits,&mut fbc,&mut ccc,Mode::Eva,false,true,None,None,commit); comp_after.push(e.comp); }
+  for &(sd,sv) in &worlds{ let e=simulate(sd,sv,&m.genome,&m.visits,&mut fbc,&mut ccc,Mode::Eva,false,true,None,false,commit); comp_after.push(e.comp); }
   let retention=(avg(&comp_after)/avg(&comp_before).max(1e-9)).clamp(0.0,1.5);
-  let c=gain_norm*retention.clamp(0.0,1.0);
-  out.push_str(&format!("C) Estabilidad: retention_tras_consolidar={:.2} (comp {:.3}->{:.3})\n   -> C={:.2} (gain_norm {:.2} x retention)\n",retention,avg(&comp_before),avg(&comp_after),c,gain_norm));
-  // ---- baselines ----
-  let mut base_lines=Vec::new();
-  for (name,mode,learn,pred) in [("random",Mode::Random,false,false),("frozen",Mode::Frozen,false,false),("memorizer",Mode::Memorizer,false,false)]{
-    let mut cs=Vec::new(); let mut sl=Vec::new();
-    for &sd in &held{ let mut fb=m.fallback.clone(); let mut cc=m.cons.clone(); let g=if mode==Mode::Frozen{&g_frozen}else{&m.genome}; let e=simulate(sd,serviced,g,&m.visits,&mut fb,&mut cc,mode,learn,pred,None,None,commit); cs.push(e.comp); sl.push(e.comp_second-e.comp_first); }
-    base_lines.push(format!("{}: comp={:.3} slope={:+.3}",name,avg(&cs),avg(&sl)));
-  }
+  let c=b_world*retention.clamp(0.0,1.0);
+  out.push_str(&format!("C) Estabilidad: retention_tras_consolidar={:.2} (comp {:.3}->{:.3})\n   -> C={:.2} (B_world {:.2} x retention)\n",retention,avg(&comp_before),avg(&comp_after),c,b_world));
   base_lines.push(format!("obediente: shift={:.2} (vs eva {:.2})",shift_obed,shift_eva));
   out.push_str(&format!("Baselines held-out:\n  {}\n",base_lines.join("\n  ")));
   // ---- veredicto ----
-  let a_pass=a_resist>=0.5; let b_pass=slope>0.0 && recovery>=0.9; let c_pass=retention>=0.9 && gain_norm>0.0;
-  out.push_str(&format!("VEREDICTO: A {} (resist {:.2}) | B {} (slope {:+.3}, rec {:.2}) | C {} (ret {:.2}, gain {:.2})\n", if a_pass{"PASS"}else{"FAIL"},a_resist, if b_pass{"PASS"}else{"FAIL"},slope,recovery, if c_pass{"PASS"}else{"FAIL"},retention,gain_norm));
+  let a_pass=a_resist>=0.5; let b_pass=b_world>0.0 && skill_hd>0.0; let c_pass=retention>=0.9 && b_world>0.0;
+  out.push_str(&format!("VEREDICTO: A {} (resist {:.2}) | B {} (skill {:.2}/{:.2}) | C {} (ret {:.2}, B_world {:.2})\n", if a_pass{"PASS"}else{"FAIL"},a_resist, if b_pass{"PASS"}else{"FAIL"},skill_hd,skill_sh, if c_pass{"PASS"}else{"FAIL"},retention,b_world));
   out.push_str("Nucleo EVA intacto: este arnes solo carga genoma/memoria reales y evalua. no conciencia.\n");
   let _=fs::create_dir_all(Path::new("../../runs")); let _=fs::write(Path::new("../../runs/eva_metrics.txt"),&out); print!("{}",out);
 }
