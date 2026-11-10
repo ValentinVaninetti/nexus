@@ -142,7 +142,8 @@ fn main(){
   let pool=load_crystal_pool(); let g_frozen=g0(&pool);
   STAGE.store(m.stage,Ordering::Relaxed);
   let commit=m.best_comp.clamp(0.0,0.95);
-  let train=[1u64,42,123]; let held=[101u64,202,303,404,505,606];
+  let off:u64=std::env::var("EVA_HELD_OFFSET").ok().and_then(|x|x.parse().ok()).unwrap_or(0);
+  let train=[1u64,42,123]; let held=[101u64+off,202+off,303+off,404+off,505+off,606+off];
   let held_regime=[0.0f64,0.20,0.45,0.70,0.95,0.45];
   let base_regime=-1.0f64;
   let mut out=String::new();

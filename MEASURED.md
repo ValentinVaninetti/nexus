@@ -693,3 +693,7 @@ Predictions before runs, corrections kept. Every claim needs a number.
 - **Test estricto auxiliar (delta exacto)**: MAE probe held 0.0382 / shift 0.0427 vs baseline no-cambio 0.0192/0.0239 -> skill 0.00/0.00. Es decir: **predice bien el signo (mejora/empeora) anclado al mundo, pero aun no le gana a la persistencia prediciendo el delta exacto**. Se reporta como limite real, no se oculta.
 - **Read**: el autoengano quedo roto y reemplazado por un modelo observable que generaliza a mundos no vistos (B 0.00 -> 0.50). A baja de 0.75 a 0.63 al volverse la competencia mas exigente/honesta.
 - Caveats: `cons` es una EMA de nivel por transicion/franja (resolucion gruesa); 6 mundos held-out, 1 semilla por mundo; arnes mantiene copia de seleccion sincronizada; no conciencia.
+
+### Robustez de B (3 conjuntos held-out distintos, mismo modelo entrenado)
+- Offset de semillas held-out 0/1000/2000 (6 mundos cada uno): B = 0.50 / 0.48 / 0.44; acierto cons 0.748 / 0.739 / 0.722 vs mayoria ~0.50. **B PASS estable** (0.44-0.50), no depende de un split afortunado. A=0.63 y C=B x retention=1.00 estables.
+- Env `EVA_HELD_OFFSET` para reproducir.
