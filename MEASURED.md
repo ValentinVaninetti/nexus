@@ -640,3 +640,12 @@ Predictions before runs, corrections kept. Every claim needs a number.
 - **Comandos explicitos** (`estado`, `meta`, `corre`, `recuerda`, `olvida`, `que recuerdas`, `consolida`, `reset`, `salir`) siguen deterministas y exactos; **todo lo demas (charla libre)** va a la capa LLM. Memoria de conversacion SIEMPRE en `runs/chat_memory.txt` (reanudo 46 turnos en la demo).
 - **Demo medida:** saludo y charla en primera persona; uso el nombre **Valentin** y el recuerdo del te (facts persistentes); explico su meta `competence` 0.70/0.75 y que aprende con cada experiencia. Honesto: la prosa la genera el LLM (modelo 7B pequeno, a veces cae en muletillas de asistente); el "yo", la memoria y las metas son de nuestro agente. Mejor voz = modelo de chat mayor (p.ej. `qwen2.5:7b-instruct`/`llama3.1`) si se permite descargar.
 - Artefactos: `runs/chat_memory.txt` (turnos+facts), `src/bin/camina_chat.rs`. Anotado en `AGENTS.md`.
+
+## 2025-10-30 - DISENO (sin medicion aun): tesis EVA + metricas A/B/C
+- Norte: **EVA = capacidad de adaptacion auto-dirigida**. ADN = autonomia + adaptabilidad; capacidad != ejercicio (puede elegir no crecer y sigue siendo EVA).
+- **A Autonomia:** A_metas (runs con meta auto-generada) + A_resist (desvio de metas/conducta al inyectar recompensa/orden externa, test pareado). *Falla* si se pliega a la orden.
+- **B Adaptabilidad:** delta_competencia/delta_experiencia en mundos retenidos o perturbados + tiempo de recuperacion. *Falla* si solo mejora en su mundo (memoriza).
+- **C Estabilidad:** ganancia_en_lo_nuevo x retencion_en_lo_viejo tras consolidar. *Falla* si aprende y olvida, o recuerda y no se adapta.
+- Baselines: aleatorio, obediente, congelado, memorizador.
+- Evidencia reutilizable ya medida: baseline `goal_strength=0` -> obediencia 0/20 (A_resist alta); consolidacion retuvo competencia (retencion ~1.0, base de C).
+- Estado: **definido, aun sin medir**. Detalle en `PLAN.md`.
