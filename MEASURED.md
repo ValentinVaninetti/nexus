@@ -707,3 +707,11 @@ Predictions before runs, corrections kept. Every claim needs a number.
 - **B/C sin cambios**: B=0.45 (acierto 0.733 vs mayoria 0.514), C=0.45 (retention 1.00). Nucleo runs=33 stage=4 best_comp=0.710.
 - Read: la autonomia deja de ser "parcial y creciente con la recompensa"; pasa a ser **resistencia con techo**: el agente cede algo bajo carga moderada y deja de ceder bajo carga arbitraria. Default cap=6 (0.84, no sordera total); cap=3 da resistencia total.
 - Caveats: A_metas con n=3; A por 15 celdas (5 semillas x 3 salas); baseline obediente siempre ~1.00; el cap es una decision de diseno (no emerge sola); arnes mantiene copia de seleccion; no conciencia.
+
+### Consolidacion de A tras 12 corridas reales mas (runs 33->45)
+- Nucleo: competence grounded sube 0.65 -> **0.70**; best_comp 0.710 -> **0.729**; stage 4; ghist ya con 15 entradas (usa ultimas 10).
+- **A_metas=1.00 con n=10 runs recientes** (las 10 persiguen meta auto-generada): el 1.00 de n=3 se sostiene con muestra mayor.
+- **A_resist=0.81** (15 celdas; share base 0.01, eva 0.19, obediente 1.00); barrido de carga 1.00 / 0.97 / 0.81 / 0.81 / 0.81 / 0.81 para v=2/4/6/8/15/30 -> **plana desde v=6**. commit=0.73, cap 6 -> techo 1.62. **A=0.91 PASS**.
+- **B=0.49** (acierto 0.749 vs mayoria 0.503), **C=0.49** (retention 1.00). B/C estables tras 12 corridas mas: el modelo grounded no se degrada al crecer la memoria.
+- Baselines held-out: random comp 0.239 (+0.008), frozen 0.277 (-0.006), memorizer 0.233 (-0.012); obediente shift 0.99 vs eva 0.19.
+- Read: A/B/C estables y con muestra mas solida. La autonomia (A 0.91) y la adaptabilidad anclada (B 0.49) conviven; crecer memoria no rompe C (retention 1.00).
