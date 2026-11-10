@@ -244,12 +244,14 @@ fn main(){
   if mem.genome.ops.is_empty(){ mem.genome=g0(&pool); }
   if consolidate_only { let (b,a,nb,na)=mem.consolidate(); mem.save(&mem_path); println!("CONSOLIDATE bytes {} -> {} ({}%, nonzero {} -> {}) file={}",b,a, if b>0 {100- (a*100/b)} else {0}, nb, na, mem_path); return; }
   let resumed=!reset && mem.runs>0;
-  let runs_this=3usize; let seeds=[1u64,42,123];
+  let runs_this=3usize;
   let mut out=String::new();
   out.push_str("=== PERSISTENT GOALS (nexus): memoria SIEMPRE + metas auto-revisadas + predecir-para-actuar + curriculo/consolidacion ===\n");
   out.push_str(&format!("session_start runs_before={} resumed={} stage={} predict_to_act={} curriculum={} crystal_pool={} mem={}\n",mem.runs,resumed,mem.stage,predict,use_curr,pool.len(),mem_path));
   for run in 0..runs_this{
     let run_id=mem.runs;
+    // DOMAIN RANDOMIZATION: cada run enfrenta mundos nuevos (semillas rotativas) para impedir sobreajuste a 3 semillas fijas
+    let base=10_000u64 + run_id*3; let seeds=[base,base+1,base+2];
     let goal=mem.goals[mem.active].clone();
     let pol=policy_for(mem.stage,use_curr);
     let commit=commit_of(mem.best_comp); mem.resist=commit;
@@ -260,7 +262,7 @@ fn main(){
     for gen in 0..4usize{ for i in 0..8usize{ let c= if run==0&&gen==0&&i<4 { g_rnd(&pool, 81000+run as u64*1000+gen as u64*100+i as u64) } else { g_mut(&best,&pool, 82000+run as u64*2000+gen as u64*200+i as u64*17) };
         let mut fsum=0.0; for &sd in &seeds{ let mut fb=mem.fallback.clone(); let mut cc=mem.cons.clone(); let ep=simulate(sd,&c,true,&mem.visits,&mut fb,&mut cc,false,predict,&pol,commit); let (f,_,_)=fitness(&ep,&goal_bias,&goal,&pol); fsum+=f; } let fs=fsum/seeds.len() as f64; if fs>best_fit{best_fit=fs;best=c;} }
     }
-    let sd=seeds[(run_id as usize)%seeds.len()];
+    let sd=seeds[run%seeds.len()];
     let ep=simulate(sd,&best,true,&mem.visits,&mut mem.fallback,&mut mem.cons,true,predict,&pol,commit);
     for r in 0..COUNT{ mem.visits[r]+=ep.visits[r] as u64; }
     let (dscore,nv,top)=diversity(&ep.visits,&ep.trans);

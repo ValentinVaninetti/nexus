@@ -739,3 +739,12 @@ Predictions before runs, corrections kept. Every claim needs a number.
 - **DRIFT (hallazgo clave)**: la `decision vs oraculo` en held-out cae de **+0.16 (runs=51) a -0.06 (runs=144)**; top1 0.06, **consistencia modelo-accion 0.39** (era 0.78), cobertura a scale 2 de 0.92 -> 0.69. La evolucion del genoma sobre **3 semillas fijas [1,42,123]** sobreajusta: mejora su propia competencia pero la politica deja de seguir el modelo grounded en mundos no vistos.
 - **Por que A/B/C no lo vieron**: B mide la precision del modelo (estable 0.47) y C es auto-referencial (retencion 1.00); solo el diagnostico de decision (recien agregado) expuso el drift.
 - Read: la memoria/consolidacion son durables, pero **la generalizacion de la politica es el riesgo real**. Proximo: domain randomization (semillas rotativas en la evolucion) para impedir el sobreajuste.
+
+## 2026-11-09 - DOMAIN RANDOMIZATION: corrige el drift de politica
+- **Cambio en nucleo**: la evolucion ya no usa 3 semillas fijas [1,42,123]; ahora cada run enfrenta mundos nuevos (`base=10000+run_id*3`, semillas base/base+1/base+2). El genoma ve 3 mundos distintos por run -> **domain randomization**.
+- **Test controlado**: copia desde la memoria pre-drift (runs=51, commit `9f1b611`), 90 corridas con semillas rotativas -> **runs=141**.
+  - best_comp 0.729 -> **0.804** (vs 0.838 con semillas fijas: algo menor, es el precio de generalizar), stage 4, memoria ~14.7 KB acotada.
+  - **decision vs oraculo +0.15** (vs **-0.06** con semillas fijas a runs=144); top1 0.18 (vs 0.06), top3 0.36 (vs 0.25); **consistencia modelo-accion 0.58** (vs 0.39); cobertura scale-2 0.77 (vs 0.69).
+  - B=0.49 (vs 0.47), A=1.00 (resist total; A_metas 1.00, 5/6 tipos auto), C=0.49.
+- **Read**: rotar semillas reduce el sobreajuste y **preserva la calidad de decision en mundos no vistos**, con un pequeno canje en competencia propia (0.804 vs 0.838). No vuelve del todo al pico de runs=51 (cobertura 0.92, consistencia 0.78): queda drift residual; siguiente palanca seria un termino de generalizacion explicito en el fitness (cobertura/consistencia en semillas de validacion).
+- **Adopcion**: memoria canonica migrada al lineage con DR (runs=141; la memoria fija-drift a runs=144 queda en git `bd5d8aa` como evidencia). Nucleo usa DR por defecto.
