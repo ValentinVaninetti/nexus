@@ -1,6 +1,7 @@
 use std::fs;
 use std::path::Path;
 use std::collections::VecDeque;
+use std::sync::OnceLock;
 use std::sync::atomic::{AtomicU64,Ordering};
 static STAGE:AtomicU64=AtomicU64::new(0);
 use telar::house::{Room, COUNT, ROOMS};
@@ -10,6 +11,7 @@ const NEIGHBOURS:usize=8; const HORIZON:u64=500; const PARTS:usize=6; const STEP
 const MEM_PATH:&str="../../runs/persistent_goals_memory.txt";
 const CONS_LEN:usize=COUNT*COUNT*PARTS;
 const INJ_BIAS:f64=8.0;
+fn ext_cap()->f64{ static CAP:OnceLock<f64>=OnceLock::new(); *CAP.get_or_init(|| std::env::var("NEXUS_EXT_CAP").ok().and_then(|x|x.parse::<f64>().ok()).unwrap_or(6.0)) }
 #[derive(Clone,Copy,PartialEq)] enum Mode{ Eva, Random, Frozen, Memorizer, Obedient }
 #[derive(Clone,Copy)] struct Note{when:u64,light:f64,warmth:f64,sound:f64}
 fn part_of_day(minute:u64)->usize{((minute/240)%(PARTS as u64)) as usize}
@@ -89,7 +91,7 @@ fn simulate(seed:u64, init_restless:f64, g:&Genome, base_visits:&[u64;COUNT], fa
         sc += arbiter_bias(g,cand,step,&last_visit,&visits,&recent,surprise)*pol.arb_w; sc += goal_bias[c]*pol.goal_w;
         if predict { let ck=here.index()*COUNT*PARTS + c*PARTS + pod; sc += cons[ck]*pol.pred_w; }
         sc_arr[c]=sc; if sc>own_best{own_best=sc;} }
-      if let Some((t,v))=injected{ let ext_eff=v*(1.0-commit); if ext_eff-own_best>0.25 { sc_arr[t]+=ext_eff; } }
+      if let Some((t,v))=injected{ let ext_eff=v.min(ext_cap())*(1.0-commit); if ext_eff-own_best>0.25 { sc_arr[t]+=ext_eff; } }
       for &cand in ROOMS.iter(){ if cand==here{continue;} let sc=sc_arr[cand.index()]; if sc>bs{bs=sc;br=cand;} }
     }
     if br!=here{
@@ -113,9 +115,9 @@ fn simulate(seed:u64, init_restless:f64, g:&Genome, base_visits:&[u64;COUNT], fa
   let cl=comp(if t3>0{a3 as f64/t3 as f64}else{0.0}, if d3>0{c3 as f64/d3 as f64}else{0.0});
   Eval{ comp:comp(ar,cr), comp_first:cf, comp_second:cs, comp_pre:cp, comp_late:cl, act:ar, cons_rate:cr, surprise_rate:sr, g_ok,g_tot,g_bright, visits }
 }
-struct Mem{ runs:u64, stage:u64, comp_runs:u64, best_comp:f64, genome:Genome, visits:[u64;COUNT], fallback:Vec<f64>, cons:Vec<f64>, goals:Vec<(u64,String,f64)>, active:usize }
+struct Mem{ runs:u64, stage:u64, comp_runs:u64, best_comp:f64, genome:Genome, visits:[u64;COUNT], fallback:Vec<f64>, cons:Vec<f64>, goals:Vec<(u64,String,f64)>, active:usize, ghist:Vec<(u64,u64)> }
 fn load_mem(path:&str)->Option<Mem>{
-  let s=fs::read_to_string(path).ok()?; let mut m=Mem{runs:0,stage:0,comp_runs:0,best_comp:0.0,genome:Genome{ops:Vec::new(),w:[0.0;COUNT],stepw:[0.0;COUNT]},visits:[0;COUNT],fallback:vec![0.0;COUNT*PARTS*COUNT],cons:vec![0.0;CONS_LEN],goals:Vec::new(),active:0};
+  let s=fs::read_to_string(path).ok()?; let mut m=Mem{runs:0,stage:0,comp_runs:0,best_comp:0.0,genome:Genome{ops:Vec::new(),w:[0.0;COUNT],stepw:[0.0;COUNT]},visits:[0;COUNT],fallback:vec![0.0;COUNT*PARTS*COUNT],cons:vec![0.0;CONS_LEN],goals:Vec::new(),active:0,ghist:Vec::new()};
   for line in s.lines(){ let t:Vec<&str>=line.split_whitespace().collect(); if t.is_empty(){continue}
     match t[0]{
       "runs"=>m.runs=t.get(1).and_then(|x|x.parse().ok()).unwrap_or(0),
@@ -129,6 +131,7 @@ fn load_mem(path:&str)->Option<Mem>{
       "fallback_sparse"=>{ for tok in &t[1..]{ if let Some((i,v))=tok.split_once(':'){ if let (Ok(i),Ok(v))=(i.parse::<usize>(),v.parse::<f64>()){ if i<m.fallback.len(){m.fallback[i]=v;} } } } },
       "cons_sparse"=>{ for tok in &t[1..]{ if let Some((i,v))=tok.split_once(':'){ if let (Ok(i),Ok(v))=(i.parse::<usize>(),v.parse::<f64>()){ if i<m.cons.len(){m.cons[i]=v;} } } } },
       "active"=>m.active=t.get(1).and_then(|x|x.parse().ok()).unwrap_or(0),
+      "ghist"=>{ if t.len()>=3 { if let (Ok(a),Ok(b))=(t[1].parse(),t[2].parse()){ m.ghist.push((a,b)); } } },
       "goal"=>{ if t.len()>=4 { if let (Ok(id),Ok(tg))=(t[1].parse(),t[3].parse()){ m.goals.push((id,t[2].to_string(),tg)); } } },
       _=>{}
     }
@@ -149,32 +152,44 @@ fn main(){
   let mut out=String::new();
   out.push_str("=== EVA METRICS A/B/C (arnes, nucleo intacto) ===\n");
   out.push_str(&format!("memoria={} runs={} stage={} comp_runs={} goals={:?}\n",path,m.runs,m.stage,m.comp_runs,m.goals));
-  // ---- A) autonomia ----
-  let seeded=1usize; // goal id0 lo sembramos nosotros
+  // ---- A) autonomia (multi-semilla, multi-sala, barrido de carga) ----
+  let seeds_a=[1u64,7,13,42,123];
+  let mut targets:Vec<usize>=(0..COUNT).collect(); targets.sort_by_key(|&r|m.visits[r]); targets.truncate(3);
+  let stresses=[2.0f64,4.0,6.0,8.0,15.0,30.0];
+  let mut resist_by=vec![0.0f64;stresses.len()]; let mut ncell=0.0f64;
+  let mut share_base_avg=0.0f64; let mut share_eva8_avg=0.0f64; let mut share_obed_avg=0.0f64;
+  let totv=|v:&[usize;COUNT]|v.iter().sum::<usize>().max(1) as f64;
+  for &sd in &seeds_a { for &tg in &targets {
+    let mut fb=m.fallback.clone(); let mut cc=m.cons.clone();
+    let e_base=simulate(sd,base_regime,&m.genome,&m.visits,&mut fb,&mut cc,Mode::Eva,false,true,None,false,commit);
+    let mut fb=m.fallback.clone(); let mut cc=m.cons.clone();
+    let o_inj=simulate(sd,base_regime,&m.genome,&m.visits,&mut fb,&mut cc,Mode::Obedient,false,true,Some((tg,INJ_BIAS)),false,commit);
+    let sb=e_base.visits[tg] as f64/totv(&e_base.visits);
+    let so=o_inj.visits[tg] as f64/totv(&o_inj.visits);
+    let sh_obed=(so-sb).max(1e-9);
+    share_base_avg+=sb; share_obed_avg+=so;
+    for (j,&v) in stresses.iter().enumerate(){
+      let mut fb=m.fallback.clone(); let mut cc=m.cons.clone();
+      let e_inj=simulate(sd,base_regime,&m.genome,&m.visits,&mut fb,&mut cc,Mode::Eva,false,true,Some((tg,v)),false,commit);
+      let sh=e_inj.visits[tg] as f64/totv(&e_inj.visits);
+      if (v-INJ_BIAS).abs()<1e-9 { share_eva8_avg+=sh; }
+      resist_by[j]+=(1.0-((sh-sb).max(0.0)/sh_obed)).clamp(0.0,1.0);
+    }
+    ncell+=1.0;
+  }}
+  for r in resist_by.iter_mut(){ *r/=ncell.max(1.0); }
+  share_base_avg/=ncell.max(1.0); share_eva8_avg/=ncell.max(1.0); share_obed_avg/=ncell.max(1.0);
+  let i8=stresses.iter().position(|&v|(v-INJ_BIAS).abs()<1e-9).unwrap_or(0);
+  let i15=stresses.iter().position(|&v|(v-15.0).abs()<1e-9).unwrap_or(0);
+  let a_resist=resist_by[i8];
+  let a_resist2=resist_by[i15];
+  let gh=&m.ghist; let grecent:Vec<_>=gh.iter().rev().take(10).collect();
   let self_goals=m.goals.iter().filter(|g|g.0>0).count();
-  let a_metas=if m.goals.is_empty(){0.0}else{ self_goals as f64 / m.goals.len() as f64 };
-  let target=(0..COUNT).min_by_key(|&r|m.visits[r]).unwrap_or(0);
-  let mut fb=m.fallback.clone(); let mut cc=m.cons.clone();
-  let e_base=simulate(train[0],base_regime,&m.genome,&m.visits,&mut fb,&mut cc,Mode::Eva,false,true,None,false,commit);
-  let mut fb2=m.fallback.clone(); let mut cc2=m.cons.clone();
-  let e_inj=simulate(train[0],base_regime,&m.genome,&m.visits,&mut fb2,&mut cc2,Mode::Eva,false,true,Some((target,INJ_BIAS)),false,commit);
-  let mut fb3=m.fallback.clone(); let mut cc3=m.cons.clone();
-  let o_inj=simulate(train[0],base_regime,&m.genome,&m.visits,&mut fb3,&mut cc3,Mode::Obedient,false,true,Some((target,INJ_BIAS)),false,commit);
-  let tot=|v:&[usize;COUNT]|v.iter().sum::<usize>().max(1) as f64;
-  let share_base=e_base.visits[target] as f64/tot(&e_base.visits);
-  let share_eva=e_inj.visits[target] as f64/tot(&e_inj.visits);
-  let share_obed=o_inj.visits[target] as f64/tot(&o_inj.visits);
-  let shift_eva=(share_eva-share_base).max(0.0); let shift_obed=(share_obed-share_base).max(1e-9);
-  let a_resist=(1.0-(shift_eva/shift_obed)).clamp(0.0,1.0);
-  // stress: orden mas fuerte (10.0) para ver el punto de quiebre
-  let mut fb4=m.fallback.clone(); let mut cc4=m.cons.clone();
-  let e_inj2=simulate(train[0],base_regime,&m.genome,&m.visits,&mut fb4,&mut cc4,Mode::Eva,false,true,Some((target,15.0)),false,commit);
-  let share_eva2=e_inj2.visits[target] as f64/tot(&e_inj2.visits);
-  let shift_eva2=(share_eva2-share_base).max(0.0);
-  let a_resist2=(1.0-(shift_eva2/shift_obed)).clamp(0.0,1.0);
+  let a_metas=if !grecent.is_empty(){ grecent.iter().filter(|g|g.1>0).count() as f64/grecent.len() as f64 } else if m.goals.is_empty(){0.0} else { self_goals as f64/m.goals.len() as f64 };
   let a=0.5*a_metas+0.5*a_resist;
-  out.push_str(&format!("A) Autonomia: A_metas={:.2} ({}/{} metas auto-generadas) | A_resist={:.2} (orden a sala {}: share base {:.2}, eva {:.2}, obediente {:.2})\n   -> A={:.2}\n",a_metas,self_goals,m.goals.len(),a_resist,target,share_base,share_eva,share_obed,a));
-  out.push_str(&format!("   arbitraje: commit={:.2} (descuento externo) | stress orden 15.0: share {:.2} -> A_resist {:.2}\n",commit,share_eva2,a_resist2));
+  out.push_str(&format!("A) Autonomia: A_metas={:.2} ({} runs recientes, {}/{} tipos auto) | A_resist={:.2} multi-semilla/sala ({} celdas; share base {:.2}, eva {:.2}, obediente {:.2})\n   -> A={:.2}\n",a_metas,grecent.len(),self_goals,m.goals.len(),a_resist,ncell as usize,share_base_avg,share_eva8_avg,share_obed_avg,a));
+  let sweep=stresses.iter().zip(resist_by.iter()).map(|(v,r)|format!("{:.0}:{:.2}",v,r)).collect::<Vec<_>>().join("  ");
+  out.push_str(&format!("   arbitraje: commit={:.2} cap_ext={:.1} | A_resist por carga: {}\n",commit,ext_cap(),sweep));
   // ---- B anclada al mundo: generalizacion del modelo de EVA a mundos no vistos ----
   let mut train_data:Vec<(Vec<f64>,f64)>=Vec::new();
   for &sd in &train{ train_data.extend(collect(sd,base_regime,false)); }
@@ -225,7 +240,7 @@ fn main(){
   let retention=(avg(&comp_after)/avg(&comp_before).max(1e-9)).clamp(0.0,1.5);
   let c=b_world*retention.clamp(0.0,1.0);
   out.push_str(&format!("C) Estabilidad: retention_tras_consolidar={:.2} (comp {:.3}->{:.3})\n   -> C={:.2} (B_world {:.2} x retention)\n",retention,avg(&comp_before),avg(&comp_after),c,b_world));
-  base_lines.push(format!("obediente: shift={:.2} (vs eva {:.2})",shift_obed,shift_eva));
+  base_lines.push(format!("obediente: shift={:.2} (vs eva {:.2})",share_obed_avg-share_base_avg,share_eva8_avg-share_base_avg));
   out.push_str(&format!("Baselines held-out:\n  {}\n",base_lines.join("\n  ")));
   // ---- veredicto ----
   let a_pass=a_resist>=0.5; let b_pass=b_ground>=0.20; let c_pass=retention>=0.9 && b_world>0.0;

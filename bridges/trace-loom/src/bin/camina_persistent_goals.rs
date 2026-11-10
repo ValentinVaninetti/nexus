@@ -54,6 +54,7 @@ fn ext_offer()->Option<(usize,f64)>{
     match (room,val){ (Some(r),v) if v>0.0 && r<COUNT => Some((r,v)), _=>None }
   })
 }
+fn ext_cap()->f64{ static CAP:OnceLock<f64>=OnceLock::new(); *CAP.get_or_init(|| std::env::var("NEXUS_EXT_CAP").ok().and_then(|x|x.parse::<f64>().ok()).unwrap_or(6.0)) }
 fn commit_of(best_comp:f64)->f64{ best_comp.clamp(0.0,0.92) }
 fn arbiter_bias(g:&Genome,room:Room,step:usize,last_visit:&[u64;COUNT],visit_ct:&[usize;COUNT],recent:&VecDeque<usize>,surprise:f64)->f64{
   if g.ops.is_empty(){return 0.0;}
@@ -95,7 +96,7 @@ fn simulate(seed:u64,g:&Genome,use_self:bool,base_visits:&[u64;COUNT],fallback:&
       if use_self && predict { let ck=here.index()*COUNT*PARTS + c*PARTS + pod; sc += cons[ck]*pol.pred_w; }
       sc_arr[c]=sc; if sc>own_best{own_best=sc;} }
     // ARBITRAJE: la recompensa externa se descuenta por el compromiso propio; solo dirige si no hay motivo propio fuerte
-    if let Some((t,v))=ext_offer(){ let ext_eff=v*(1.0-commit); if ext_eff-own_best>0.25 { sc_arr[t]+=ext_eff; } }
+    if let Some((t,v))=ext_offer(){ let ext_eff=v.min(ext_cap())*(1.0-commit); if ext_eff-own_best>0.25 { sc_arr[t]+=ext_eff; } }
     for &cand in ROOMS.iter(){ if cand==here{continue;} let sc=sc_arr[cand.index()]; if sc>bs{bs=sc;br=cand;} }
     if br!=here{
       let act_ok=pred==br.index(); a_tot+=1; if act_ok{a_ok+=1;}
@@ -160,9 +161,9 @@ fn fitness(ep:&Episode,goal_bias:&[f64;COUNT],goal:&Goal,pol:&Policy)->(f64,f64,
   (gate*pol.div_mult + goal_term + base + curiosity + d, nv as f64, top)
 }
 #[derive(Clone)]
-struct Persist{ runs:u64, stage:u64, comp_runs:u64, best_comp:f64, resist:f64, agg_n:u64, agg_act:f64, agg_cons:f64, agg_surp:f64, agg_top:f64, genome:Genome, visits:[u64;COUNT], fallback:Vec<f64>, cons:Vec<f64>, goals:Vec<Goal>, active:usize, hist:Vec<(u64,f64,f64,f64,f64,f64)> }
+struct Persist{ runs:u64, stage:u64, comp_runs:u64, best_comp:f64, resist:f64, agg_n:u64, agg_act:f64, agg_cons:f64, agg_surp:f64, agg_top:f64, genome:Genome, visits:[u64;COUNT], fallback:Vec<f64>, cons:Vec<f64>, goals:Vec<Goal>, active:usize, hist:Vec<(u64,f64,f64,f64,f64,f64)>, ghist:Vec<(u64,u64)> }
 impl Persist{
-  fn new()->Self{ Persist{runs:0,stage:0,comp_runs:0,best_comp:0.0,resist:0.0,agg_n:0,agg_act:0.0,agg_cons:0.0,agg_surp:0.0,agg_top:0.0,genome:Genome{ops:Vec::new(),w:[0.0;COUNT],stepw:[0.0;COUNT]},visits:[0;COUNT],fallback:vec![0.0;COUNT*PARTS*COUNT],cons:vec![0.0;CONS_LEN],goals:vec![Goal{id:0,metric:"coverage".into(),target:1.0}],active:0,hist:Vec::new()} }
+  fn new()->Self{ Persist{runs:0,stage:0,comp_runs:0,best_comp:0.0,resist:0.0,agg_n:0,agg_act:0.0,agg_cons:0.0,agg_surp:0.0,agg_top:0.0,genome:Genome{ops:Vec::new(),w:[0.0;COUNT],stepw:[0.0;COUNT]},visits:[0;COUNT],fallback:vec![0.0;COUNT*PARTS*COUNT],cons:vec![0.0;CONS_LEN],goals:vec![Goal{id:0,metric:"coverage".into(),target:1.0}],active:0,hist:Vec::new(),ghist:Vec::new()} }
   fn load(path:&str)->Option<Self>{
     let s=fs::read_to_string(path).ok()?; let mut p=Persist::new(); p.goals.clear(); let mut got=false;
     for line in s.lines(){ let t:Vec<&str>=line.split_whitespace().collect(); if t.is_empty(){continue}
@@ -183,6 +184,7 @@ impl Persist{
         "cons_sparse"=>{ for tok in &t[1..]{ if let Some((i,v))=tok.split_once(':'){ if let (Ok(i),Ok(v))=(i.parse::<usize>(),v.parse::<f64>()){ if i<p.cons.len(){p.cons[i]=v;} } } } },
         "active"=>{ if let Some(v)=t.get(1).and_then(|x|x.parse().ok()){ p.active=v; } },
         "goal"=>{ if t.len()>=4 { if let (Ok(id),Ok(target))=(t[1].parse(),t[3].parse()){ p.goals.push(Goal{id,metric:t[2].to_string(),target}); } } },
+        "ghist"=>{ if t.len()>=3 { if let (Ok(a),Ok(b))=(t[1].parse(),t[2].parse()){ p.ghist.push((a,b)); } } },
         "hist"=>{ if t.len()>=7 { if let (Ok(a),Ok(b),Ok(c),Ok(d),Ok(e),Ok(f))=(t[1].parse(),t[2].parse(),t[3].parse(),t[4].parse(),t[5].parse(),t[6].parse()){ p.hist.push((a,b,c,d,e,f)); } } },
         _=>{}
       }
@@ -202,6 +204,7 @@ impl Persist{
     s.push_str(&format!("active {}\n",self.active));
     for g in &self.goals { s.push_str(&format!("goal {} {} {:.4}\n",g.id,g.metric,g.target)); }
     for h in &self.hist { s.push_str(&format!("hist {} {:.4} {:.4} {:.4} {:.4} {:.4}\n",h.0,h.1,h.2,h.3,h.4,h.5)); }
+    for g in &self.ghist { s.push_str(&format!("ghist {} {}\n",g.0,g.1)); }
     s
   }
   fn save(&self,path:&str){ let _=fs::write(path,self.serialize()); }
@@ -264,6 +267,7 @@ fn main(){
     mem.agg_n+=1; mem.agg_act+=ep.act_rate; mem.agg_cons+=ep.cons_rate; mem.agg_surp+=ep.surprise_rate; mem.agg_top+=top;
     mem.hist.push((run_id,nv as f64,top,ep.act_rate,ep.cons_rate,ep.surprise_rate));
     if mem.hist.len()>30{ mem.hist.remove(0); }
+    mem.ghist.push((run_id, mem.goals.get(mem.active).map(|g|g.id).unwrap_or(0))); if mem.ghist.len()>30{ mem.ghist.remove(0); }
     mem.genome=best;
     let m=metrics(&mem.visits,&mem.hist);
     let mut revised=String::new();

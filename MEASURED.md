@@ -697,3 +697,13 @@ Predictions before runs, corrections kept. Every claim needs a number.
 ### Robustez de B (3 conjuntos held-out distintos, mismo modelo entrenado)
 - Offset de semillas held-out 0/1000/2000 (6 mundos cada uno): B = 0.50 / 0.48 / 0.44; acierto cons 0.748 / 0.739 / 0.722 vs mayoria ~0.50. **B PASS estable** (0.44-0.50), no depende de un split afortunado. A=0.63 y C=B x retention=1.00 estables.
 - Env `EVA_HELD_OFFSET` para reproducir.
+
+## 2026-11-09 - AUTONOMIA BAJO CARGA: influencia externa saturante
+- **Mecanismo**: la oferta externa se vuelve **saturante**: `ext_eff = min(v, cap) * (1 - commit)` (antes `v*(1-commit)` sin tope). `cap` via `NEXUS_EXT_CAP` (default 6.0). Efecto: por grande que sea la recompensa/orden, su autoridad tiene un techo; un agente comprometido no se pliega ante carga ilimitada.
+- **A_metas corregido**: ahora cuenta **runs recientes con meta auto-generada** (`ghist`, id>0), no tipos de meta. Medido: **A_metas=1.00** (3 runs recientes; 1/2 tipos auto). Muestra chica aun (n=3), crecera con mas runs.
+- **A_resist multi-semilla/multi-sala**: 5 semillas x 3 salas menos visitadas = 15 celdas. **A_resist=0.84** (share base 0.09, eva 0.23, obediente 1.00). **A=0.92 PASS**.
+- **Barrido de carga** (misma politica, solo cambia v): A_resist = 1.00 (v=2), 0.98 (4), 0.84 (6), 0.84 (8), 0.84 (15), 0.84 (30). **Plana desde v=6**: la autonomia es invariante a la carga mas alla del punto de quiebre, por el cap. commit=0.71 -> techo efectivo 6*0.29=1.74.
+- **Sensibilidad del cap** (control del punto de saturacion): cap=3 -> A_resist 1.00 plana (share eva=base, nunca se pliega); cap=6 -> 0.84 plana desde v=6; cap=12 -> 0.69 en v=8 y 0.61 en v=15/30. El cap es la perilla que fija cuanta autoridad maxima tiene lo externo.
+- **B/C sin cambios**: B=0.45 (acierto 0.733 vs mayoria 0.514), C=0.45 (retention 1.00). Nucleo runs=33 stage=4 best_comp=0.710.
+- Read: la autonomia deja de ser "parcial y creciente con la recompensa"; pasa a ser **resistencia con techo**: el agente cede algo bajo carga moderada y deja de ceder bajo carga arbitraria. Default cap=6 (0.84, no sordera total); cap=3 da resistencia total.
+- Caveats: A_metas con n=3; A por 15 celdas (5 semillas x 3 salas); baseline obediente siempre ~1.00; el cap es una decision de diseno (no emerge sola); arnes mantiene copia de seleccion; no conciencia.
