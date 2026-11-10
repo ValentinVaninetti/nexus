@@ -748,3 +748,14 @@ Predictions before runs, corrections kept. Every claim needs a number.
   - B=0.49 (vs 0.47), A=1.00 (resist total; A_metas 1.00, 5/6 tipos auto), C=0.49.
 - **Read**: rotar semillas reduce el sobreajuste y **preserva la calidad de decision en mundos no vistos**, con un pequeno canje en competencia propia (0.804 vs 0.838). No vuelve del todo al pico de runs=51 (cobertura 0.92, consistencia 0.78): queda drift residual; siguiente palanca seria un termino de generalizacion explicito en el fitness (cobertura/consistencia en semillas de validacion).
 - **Adopcion**: memoria canonica migrada al lineage con DR (runs=141; la memoria fija-drift a runs=144 queda en git `bd5d8aa` como evidencia). Nucleo usa DR por defecto.
+
+## 2026-11-09 - GENERALIZACION EN EL FITNESS + C2 (estabilidad-plasticidad)
+- **Cambio en nucleo**: el fitness suma dos terminos por episodio para impedir el drift de politica: **consistencia modelo->accion** (`m_top/m_tot`, peso 12) y **cobertura suave** (`nv/COUNT`, peso 6), ademas del termino de diversidad/goal existente. La consistencia se mide antes de actualizar `cons` (la accion ya se eligio con el modelo).
+- **Test controlado** desde runs=141, +90 corridas -> **runs=231** (memoria ~15.3 KB acotada, stage 4, best_comp estable 0.804):
+  - B 0.49 -> **0.52**; decision +0.15 -> **+0.18**; consistencia modelo->accion 0.58 -> **0.72**; cobertura (scale 2) 0.77 -> **1.00**.
+  - best_comp 0.804 (vs 0.838 con semillas fijas): el pequeno canje es el precio de generalizar; competencia en mundos rotativos 0.66-0.70.
+- **Re-validacion 3 splits**: B = **0.52 / 0.58 / 0.54**; consistencia 0.72 en los 3; decision +0.18 / +0.14 / +0.17; A=1.00. Robusto.
+- **C2 nuevo (estabilidad-plasticidad)**: adaptar 2 epocas en regimen nuevo (restless 0.95 + shift) sobre copia local, consolidar (umbrales), y evaluar: **retencion_viejo=1.04** (old 0.673 -> 0.699), **nuevo 0.673 -> 0.701** (+0.028; 9% del margen), **C2=1.00**. No hay olvido catastrofico; la plasticidad es modesta porque el modelo ya generaliza al regimen nuevo.
+- **Veredicto C** ahora exige retencion por episodio + **retencion tras adaptar (ret_adapt>=0.9)** + B>0.
+- **Adopcion**: memoria canonica = lineage con generalizacion en fitness (**runs=231**).
+- **Scoreboard final**: **A=1.00, B=0.52, C=0.52** (C2=1.00), decision +0.18, consistencia 0.72, memoria 15.3 KB, stage 4, best_comp 0.804.

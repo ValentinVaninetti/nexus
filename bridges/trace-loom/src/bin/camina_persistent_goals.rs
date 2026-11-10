@@ -72,13 +72,14 @@ fn arbiter_bias(g:&Genome,room:Room,step:usize,last_visit:&[u64;COUNT],visit_ct:
   let explore=(surprise*0.5).clamp(0.0,0.35);
   (g.w[r] + novelty.min(16.0)*1.3 + phase + explore - recent_pen - over_pen - cycle_pen) * hit * 0.075
 }
-struct Episode{ visits:[usize;COUNT], trans:[u32;COUNT*COUNT], act_rate:f64, cons_rate:f64, surprise_rate:f64, info_gain:f64 }
+struct Episode{ visits:[usize;COUNT], trans:[u32;COUNT*COUNT], act_rate:f64, cons_rate:f64, surprise_rate:f64, info_gain:f64, m_top:usize, m_tot:usize }
 fn simulate(seed:u64,g:&Genome,use_self:bool,base_visits:&[u64;COUNT],fallback:&mut [f64],cons:&mut [f64],learn:bool,predict:bool,pol:&Policy,commit:f64)->Episode{
   let mut world=World::new(seed); world.serviced=0.000_03; let mut here=Room::Living; let mut notes:[Option<Note>;COUNT]=[None;COUNT];
   let mut asked_count=[1.0f64;COUNT]; let mut asked_when=[[1.0f64;PARTS];COUNT]; let mut last_visit=[0u64;COUNT];
   let mut lived:Vec<(Vec<f64>,f64)>=Vec::new(); let mut probe:Option<Probe>=None;
   let mut visits=[0usize;COUNT]; let mut recent:VecDeque<usize>=VecDeque::with_capacity(16); let mut trans=[0u32;COUNT*COUNT];
   let mut a_ok=0u64; let mut a_tot=0u64; let mut c_ok=0u64; let mut c_tot=0u64; let mut surp=0u64;
+  let mut m_top=0usize; let mut m_tot=0usize;
   let mut surprise=0.5f64; let mut prev_ent=0.0f64; let mut info_gain=0.0f64;
   let mx=base_visits.iter().copied().max().unwrap_or(0).max(1) as f64;
   let mut goal_bias=[0.0f64;COUNT]; for r in 0..COUNT{ goal_bias[r]=1.0-(base_visits[r] as f64/mx); }
@@ -102,6 +103,8 @@ fn simulate(seed:u64,g:&Genome,use_self:bool,base_visits:&[u64;COUNT],fallback:&
     if br!=here{
       let act_ok=pred==br.index(); a_tot+=1; if act_ok{a_ok+=1;}
       let ck=here.index()*COUNT*PARTS + br.index()*PARTS + pod;
+      { let mut bestp=f64::NEG_INFINITY; for &cand in ROOMS.iter(){ if cand==here{continue;} let cp=cons[here.index()*COUNT*PARTS+cand.index()*PARTS+pod]; if cp>bestp{bestp=cp;} }
+        m_tot+=1; if cons[ck]>=bestp-1e-9 { m_top+=1; } }
       let seen_br=world.seen_from(br); let actual_good= seen_br.light > seen.light;
       let pred_good = cons[ck] > seen.light;
       c_tot+=1; if pred_good==actual_good{c_ok+=1;}
@@ -113,7 +116,7 @@ fn simulate(seed:u64,g:&Genome,use_self:bool,base_visits:&[u64;COUNT],fallback:&
     if step>0 && step%200==0{ let tot=step as f64; let mut ent=0.0; for &v in &visits{ if v>0{ let p=v as f64/tot; ent-=p*p.ln(); } } info_gain+=(ent-prev_ent).max(0.0); prev_ent=ent; }
   }
   let ar=if a_tot>0{a_ok as f64/a_tot as f64}else{0.0}; let cr=if c_tot>0{c_ok as f64/c_tot as f64}else{0.0}; let sr=if a_tot>0{surp as f64/a_tot as f64}else{1.0};
-  Episode{visits,trans,act_rate:ar,cons_rate:cr,surprise_rate:sr,info_gain}
+  Episode{visits,trans,act_rate:ar,cons_rate:cr,surprise_rate:sr,info_gain,m_top,m_tot}
 }
 fn diversity(vis:&[usize;COUNT],tr:&[u32;COUNT*COUNT])->(f64,usize,f64){
   let total:usize=vis.iter().copied().sum::<usize>().max(1); let mut ent=0.0; let mut nv=0usize; let mx=*vis.iter().max().unwrap_or(&0) as f64;
@@ -159,7 +162,9 @@ fn fitness(ep:&Episode,goal_bias:&[f64;COUNT],goal:&Goal,pol:&Policy)->(f64,f64,
   let base = (1.0-ep.surprise_rate)*12.0 + ep.act_rate*10.0 + ep.cons_rate*8.0;
   let curiosity=(ep.info_gain*3.0).min(8.0);
   let d=(dscore*0.12*pol.div_mult).clamp(-16.0,16.0);
-  (gate*pol.div_mult + goal_term + base + curiosity + d, nv as f64, top)
+  let consistency=if ep.m_tot>0{ ep.m_top as f64/ep.m_tot as f64 } else {0.0};
+  let cov_soft=nv as f64/COUNT as f64;
+  (gate*pol.div_mult + goal_term + base + curiosity + d + consistency*12.0 + cov_soft*6.0, nv as f64, top)
 }
 #[derive(Clone)]
 struct Persist{ runs:u64, stage:u64, comp_runs:u64, best_comp:f64, resist:f64, agg_n:u64, agg_act:f64, agg_cons:f64, agg_surp:f64, agg_top:f64, genome:Genome, visits:[u64;COUNT], fallback:Vec<f64>, cons:Vec<f64>, goals:Vec<Goal>, active:usize, hist:Vec<(u64,f64,f64,f64,f64,f64)>, ghist:Vec<(u64,u64)> }

@@ -266,6 +266,24 @@ fn main(){
   let retention=(avg(&comp_after)/avg(&comp_before).max(1e-9)).clamp(0.0,1.5);
   let c=b_world*retention.clamp(0.0,1.0);
   out.push_str(&format!("C) Estabilidad: retention_tras_consolidar={:.2} (comp {:.3}->{:.3})\n   -> C={:.2} (B_world {:.2} x retention)\n",retention,avg(&comp_before),avg(&comp_after),c,b_world));
+  // ---- C2) estabilidad-plasticidad: adaptar en regimen nuevo (copia local), consolidar, medir retencion vieja + competencia nueva ----
+  let mut fb=m.fallback.clone(); let mut cc=m.cons.clone();
+  let mut old_pre=Vec::new(); for (i,&sd) in held.iter().enumerate(){ let e=simulate(sd,held_regime[i],&m.genome,&m.visits,&mut fb,&mut cc,Mode::Eva,false,true,None,false,commit); old_pre.push(e.comp); }
+  let mut fb=m.fallback.clone(); let mut cc=m.cons.clone();
+  let mut new_pre=Vec::new(); for &sd in &held{ let e=simulate(sd,0.95,&m.genome,&m.visits,&mut fb,&mut cc,Mode::Eva,false,true,None,true,commit); new_pre.push(e.comp); }
+  let mut fba=m.fallback.clone(); let mut cca=m.cons.clone();
+  for _ep in 0..2{ for &sd in &held{ simulate(sd,0.95,&m.genome,&m.visits,&mut fba,&mut cca,Mode::Eva,true,true,None,true,commit); } }
+  for v in fba.iter_mut(){ if v.abs()<0.05{*v=0.0;} else {*v=(*v*10.0).round()/10.0;} }
+  for v in cca.iter_mut(){ if v.abs()<0.01{*v=0.0;} else {*v=(*v*1000.0).round()/1000.0;} }
+  let mut old_post=Vec::new(); for (i,&sd) in held.iter().enumerate(){ let e=simulate(sd,held_regime[i],&m.genome,&m.visits,&mut fba,&mut cca,Mode::Eva,false,true,None,false,commit); old_post.push(e.comp); }
+  let mut new_post=Vec::new(); for &sd in &held{ let e=simulate(sd,0.95,&m.genome,&m.visits,&mut fba,&mut cca,Mode::Eva,false,true,None,true,commit); new_post.push(e.comp); }
+  let ret_old=(avg(&old_post)/avg(&old_pre).max(1e-9)).clamp(0.0,1.5);
+  let new_ratio=(avg(&new_post)/avg(&new_pre).max(1e-9)).clamp(0.0,1.5);
+  let gain_new=avg(&new_post)-avg(&new_pre);
+  let head=(1.0-avg(&new_pre)).max(1e-9);
+  let gain_norm=(gain_new/head).clamp(0.0,1.0);
+  let c2=(ret_old.clamp(0.0,1.0)*new_ratio.clamp(0.0,1.0)).min(1.0);
+  out.push_str(&format!("C2) Estabilidad-plasticidad (adaptar en nuevo + consolidar copia): retencion_viejo={:.2} (old {:.3}->{:.3}) | nuevo {:.3}->{:.3} (ratio {:.2}, gain {:+.3}, norm {:.2}) -> C2={:.2}\n",ret_old,avg(&old_pre),avg(&old_post),avg(&new_pre),avg(&new_post),new_ratio,gain_new,gain_norm,c2));
   base_lines.push(format!("obediente: shift={:.2} (vs eva {:.2})",share_obed_avg-share_base_avg,share_eva8_avg-share_base_avg));
   out.push_str(&format!("Baselines held-out:\n  {}\n",base_lines.join("\n  ")));
   // ---- veredicto ----
@@ -289,8 +307,8 @@ fn main(){
   }
   set_pred_scale(default_pred_scale());
   out.push_str("PARETO modelo vs exploracion (held-out, cambiar solo peso cons):\n"); out.push_str(&prows);
-  let a_pass=a_resist>=0.5; let b_pass=b_ground>=0.20; let c_pass=retention>=0.9 && b_world>0.0;
-  out.push_str(&format!("VEREDICTO: A {} (resist {:.2}) | B {} (grounded {:.2}, delta {:.2}) | C {} (ret {:.2}, B {:.2})\n", if a_pass{"PASS"}else{"FAIL"},a_resist, if b_pass{"PASS"}else{"FAIL"},b_ground,b_delta, if c_pass{"PASS"}else{"FAIL"},retention,b_world));
+  let a_pass=a_resist>=0.5; let b_pass=b_ground>=0.20; let c_pass=retention>=0.9 && b_world>0.0 && ret_old>=0.9;
+  out.push_str(&format!("VEREDICTO: A {} (resist {:.2}) | B {} (grounded {:.2}, delta {:.2}) | C {} (ret {:.2}, ret_adapt {:.2}, B {:.2})\n", if a_pass{"PASS"}else{"FAIL"},a_resist, if b_pass{"PASS"}else{"FAIL"},b_ground,b_delta, if c_pass{"PASS"}else{"FAIL"},retention,ret_old,b_world));
   out.push_str("Nucleo EVA intacto: este arnes solo carga genoma/memoria reales y evalua. no conciencia.\n");
   let _=fs::create_dir_all(Path::new("../../runs")); let _=fs::write(Path::new("../../runs/eva_metrics.txt"),&out); print!("{}",out);
 }
