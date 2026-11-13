@@ -947,3 +947,9 @@ Predictions before runs, corrections kept. Every claim needs a number.
 - **Control W10**: 591 +90 con E2-off -> 681: B .62/.58/.58, decision +.71/+.74/+.74, C3 .10/.07/.12, PASS. El 681 con E2-on daba B .62/.67/.68, decision +.83/+.84/+.82, C3 .11/.22/.15. **E2 sí aporta a W10** (compensa `obs` debil/fragil).
 - **Interpretacion**: el beneficio de E2 era un parche a W10; W50 domina los sesgos intrinsecos y la staleness, haciendo la correccion daylight innecesaria. La canonica W50 no necesita E2; se conserva el parametro/toggle por compatibilidad y para regimenes de bajo W.
 - Evidencia: `runs/persistent_goals_memory_scratchw50noe2_180.txt`, `runs/persistent_goals_memory_w10noe2_681.txt`.
+
+### Horizonte largo q5/W50: 1041 -> 1221 -> 1401
+- **1221 (+360 desde canonica)**, offsets 0/1000/2000/3000/5000: B **.76/.86/.82/.80/.79**, decision **+.87/+.85/+.85/+.89/+.88**, C2 .93-1.00, C3 **.19/.17/.20/.13/.11**, ret_old3 .97-1.10 -> **PASS 5/5**. El margen C se estrecha en offsets altos (3000/5000), sin fallo.
+- **1401 (+540)**, mismos offsets: B **.77/.84/.79/.78/.75**, decision **+.87/+.85/+.85/+.89/+.88**, C2 .95-1.00, C3 **.20/.18/.17/.17/.12**, ret_old3 .98-1.13 -> **PASS 5/5**. Sin olvido catastrofico; decision/B en meseta.
+- Memoria estable (~18.3 KB), `daygain~.109`; `best_comp .8035` y stage 4 se mantienen. La canonica **sigue 861** porque 1221/1401 no mejoran decision/top1/C3 de forma consistente.
+- Evidencia: `runs/persistent_goals_memory_canonw50_{1131,1221,1311,1401}.txt`, `runs/eva_canonw50_{1221,1401}_o{0,1000,2000,3000,5000}.txt`.

@@ -12,7 +12,7 @@ Keep it short. Execute -> measure -> adjust.
 - [ ] 6. Medir tesis EVA: A (autonomia), B (adaptabilidad en mundos nuevos), C (estabilidad tras consolidar) contra baselines
 
 ## Current target
-Phase 3 -> 4. Focus on camina (walking agent). Add trace as another predictor competing with loom's probe, not replacing it.
+Phase 6: medir tesis en la canonica W50/861 y probar adaptacion OOD repetida. Trace sigue como predictor rival cuando se retome Fase 4.
 
 ## Rules
 - Glue only in nexus/
@@ -37,3 +37,11 @@ ADN = autonomia + adaptabilidad. Capacidad != ejercicio: puede elegir no crecer 
 
 ### Frase defendible si funciona
 "Un agente definido por su capacidad de adaptacion auto-dirigida: se pone metas propias, resiste recompensas impuestas, y aprende en mundos nuevos conservando lo aprendido."
+
+## Estado medido (cierre 2026-11)
+- **Canonica:** 861/W50/q5 (`runs/persistent_goals_memory.txt`): B .73-.82, decision +.85-.88, top1 .45-.50, C3 .17-.21, PASS. Robustez offsets 3000-7000 PASS.
+- **Ley de decision:** `obs` necesita peso relativo suficiente. W10 es fragil (decae a +.18-.45); W50 domina sesgos intrinsecos y staleness; W70/W100 no superan W50.
+- **E2 (`daygain`):** aporta a W10 (+.83 vs +.71-.74 sin E2) pero es redundante a W50, tanto en eval como en entrenamiento. Se conserva como toggle opcional (`NEXUS_E2`), no como explicacion de la canonica.
+- **Horizonte:** q5/W50 sigue PASS a 1041/1221/1401 (decision +.85-.89, C3 .11-.20, ret_old3 .97-1.13). No hay olvido catastrofico, pero el margen C se estrecha en offsets 3000/5000.
+- **q15 sparse:** viable desde cero y estable en decision, pero falla retencion C a 1041/1131; no canonico.
+- **Limite actual:** C3 bajo (~.1-.2) y sensible al offset; falta adaptacion OOD repetida para separar estabilidad de margen.
