@@ -1,0 +1,12 @@
+=== PERSISTENT GOALS (nexus): memoria SIEMPRE + metas auto-revisadas + predecir-para-actuar + curriculo/consolidacion ===
+session_start runs_before=408 resumed=true stage=4 predict_to_act=true curriculum=true crystal_pool=112 mem=/tmp/opencode/ema/a2.txt
+run 408 goal=competence(0.85) prog=0.721 stage=4 fit=106.9 rooms=11 top=20% action=0.682 cons=0.739 surprise=0.318 div=170.6 visits_total=[23241, 41252, 67009, 25138, 34217, 33174, 10085, 22548, 36170, 12176, 3792, 49961, 9337]
+run 409 goal=competence(0.85) prog=0.703 stage=4 fit=104.2 rooms=11 top=19% action=0.590 cons=0.791 surprise=0.410 div=174.0 visits_total=[23243, 41375, 67182, 25271, 34297, 33308, 10094, 22629, 36212, 12176, 3795, 50081, 9337]
+  CONSOLIDATE(bytes 15517 -> 15031, nonzero 1443 -> 1439)
+run 410 goal=competence(0.85) prog=0.691 stage=4 fit=108.7 rooms=12 top=20% action=0.671 cons=0.777 surprise=0.329 div=188.1 visits_total=[23252, 41484, 67361, 25407, 34365, 33452, 10108, 22707, 36215, 12202, 3798, 50212, 9337]
+ACTIVE GOAL 5 competence target=0.85 progress=0.691
+GOALS history: 0:coverage(1.00) -> 1:competence(0.75) -> 2:balance(1.00) -> 3:competence(0.75) -> 4:competence(0.80) -> 5:competence(0.85)
+METRICS coverage=1.00 balance=1.00 competence=0.69 surprise=0.343 stage=4 best_comp=0.803 comp_runs=286
+LONGTERM(n=396) action=0.654 cons=0.782 surprise=0.346 mem_bytes=15104
+MEMORY persisted: runs=411 file=/tmp/opencode/ema/a2.txt predict_to_act=true curriculum=true
+NOTA: persistencia y memoria SIEMPRE (genoma, modelo-de-si, consecuencias, visitas, metas, agregados, historia) + metas auto-revisadas + self-model guia accion + curriculo de dificultad + consolidacion/compactacion. nexus glue, loom/trace intactos. no conciencia.

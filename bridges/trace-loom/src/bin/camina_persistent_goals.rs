@@ -56,6 +56,7 @@ fn ext_offer()->Option<(usize,f64)>{
 }
 fn ext_cap()->f64{ static CAP:OnceLock<f64>=OnceLock::new(); *CAP.get_or_init(|| std::env::var("NEXUS_EXT_CAP").ok().and_then(|x|x.parse::<f64>().ok()).unwrap_or(6.0)) }
 fn pred_scale()->f64{ static S:OnceLock<f64>=OnceLock::new(); *S.get_or_init(|| std::env::var("NEXUS_PRED_SCALE").ok().and_then(|x|x.parse::<f64>().ok()).unwrap_or(2.0)) }
+fn cons_alpha()->f64{ static A:OnceLock<f64>=OnceLock::new(); *A.get_or_init(|| std::env::var("NEXUS_CONS_ALPHA").ok().and_then(|x|x.parse::<f64>().ok()).unwrap_or(0.05).clamp(0.0,1.0)) }
 fn commit_of(best_comp:f64)->f64{ best_comp.clamp(0.0,0.92) }
 fn arbiter_bias(g:&Genome,room:Room,step:usize,last_visit:&[u64;COUNT],visit_ct:&[usize;COUNT],recent:&VecDeque<usize>,surprise:f64)->f64{
   if g.ops.is_empty(){return 0.0;}
@@ -110,7 +111,7 @@ fn simulate(seed:u64,g:&Genome,use_self:bool,base_visits:&[u64;COUNT],fallback:&
       c_tot+=1; if pred_good==actual_good{c_ok+=1;}
       if !act_ok{surp+=1;} surprise=if a_tot>0{surp as f64/a_tot as f64}else{0.5};
       if learn { for r in 0..COUNT{ fallback[fbk+r]*=0.99; } fallback[fbk+br.index()]+=1.0;
-        if predict { cons[ck]=0.95*cons[ck]+0.05*seen_br.light; } }
+        if predict { let a=cons_alpha(); cons[ck]=(1.0-a)*cons[ck]+a*seen_br.light; } }
       trans[here.index()*COUNT+br.index()]+=1; if recent.len()>=14{recent.pop_front();} recent.push_back(br.index()); here=br;
     }
     if step>0 && step%200==0{ let tot=step as f64; let mut ent=0.0; for &v in &visits{ if v>0{ let p=v as f64/tot; ent-=p*p.ln(); } } info_gain+=(ent-prev_ent).max(0.0); prev_ent=ent; }

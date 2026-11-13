@@ -766,3 +766,12 @@ Predictions before runs, corrections kept. Every claim needs a number.
 - Lectura: `cons` sigue moviendose con la experiencia y degrada la calibracion de signo sin degradar la eleccion. El termino de generalizacion frena pero no elimina el drift de calibracion.
 - **Decision**: canonica = snapshot validado **runs=231** (B=0.52); la corrida **runs=411** se preserva como evidencia (`runs/persistent_goals_memory_411.txt`, `runs/persistent_goals_411.txt`).
 - **Siguiente palanca propuesta**: regularizar la actualizacion de `cons` (EMA mas lento 0.98/0.99, o anclaje al prior / actualizar solo con confianza) y re-medir B en horizonte largo.
+
+### Barrido de la EMA de cons (NEXUS_CONS_ALPHA) a horizonte largo (+180 runs: 231 -> 411)
+- **α=0.05 (actual)**: B=0.42, decision +0.18, consistencia 0.64, C2=1.00 (ret_old 1.04; new +0.038).
+- **α=0.02**: B=0.51, decision +0.09, consistencia 0.58, C2=0.92 (ret_old 0.95, old 0.727->0.694; new ratio 0.96).
+- **α=0.01**: B=0.46, decision +0.13, consistencia 0.63, C2=1.00 (ret_old 1.01; new +0.020).
+- best_comp 0.804 y memoria ~15 KB en todos; stage 4.
+- **Lectura**: bajar α estabiliza la calibracion de signo (B sube) pero degrada el uso del modelo para decidir (decision/consistencia bajan), y α=0.02 muestra ligero olvido en C2. **Ningun α domina**; a igual horizonte, el snapshot **runs=231** (B 0.52, decision +0.18, consistencia 0.72) supera a los tres α en 411.
+- **No se adopta α<0.05**. Se deja `NEXUS_CONS_ALPHA` como infraestructura (default 0.05). Evidencia α=0.02/0.01 en `runs/persistent_goals_memory_a0{2,1}.txt`.
+- **Siguiente diseño propuesto**: separar senales por rol — evidencia de signo lenta (p_brighter, α~0.01) para B + nivel rapido (α=0.05) para la decision; o `cons` centrada en **delta** (scale-invariante) para ambos.
