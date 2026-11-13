@@ -917,3 +917,9 @@ Predictions before runs, corrections kept. Every claim needs a number.
 ### Robustez canónica 861/W50: offsets nuevos + ablación E2 en eval
 - Offsets held-out **3000/4000/5000/7000**: B **.79/.81/.73/.79**, decision **+.88/+.86/+.87/+.89**, top1 .50/.46/.49/.53, C3 .16/.16/.15/.15, C2 1.00 -> **PASS**. La canónica no está sobreajustada a los offsets 0/1000/2000.
 - **E2-off en eval** (copia de la memoria con `daygain 0 0 0`, offsets 0/1000/2000/3000): B .73/.81/.79/.78, decision +.88/+.85/+.85/+.88, C3 .15-.22 -> **casi idéntico a E2-on**. Con W50 la corrección daylight **no aporta en inferencia** (obs domina y envejece poco). Si E2 aporta, debe ser durante el entrenamiento -> ablación de entrenamiento (Fase 6).
+
+### W alto (W70/W100): meseta — W50 sigue óptimo
+- Desde 681 +90 -> **771**: W70 B .71/.85/.81, decision +.85/+.85/+.84, top1 .39/.52/.51, top3 .86/.89/.90, C3 .19-.27; W100 B .75/.81/.76, decision +.87/+.85/+.85, top1 .42/.49/.50, top3 .88/.90/.90, C3 .16-.19.
+- **Durabilidad W70 -> 861**: B .78/.82/.79/.79 (offsets 0/1000/2000/3000), decision +.87/+.84/+.85/+.88, top1 .42/.48/.49/.50, C3 .19/.14/.09/.15, C2 .95-1.00 -> PASS.
+- **W50 861**: B .73/.82/.79, decision +.88/+.85/+.86, top1 .45/.50/.49, C3 .17-.21. W50 >= W70 en decision/top1; W70 solo mejora C3 en offset 0. W100 no supera. **Meseta de decision ~+.85-.88; W50 sigue canónica.**
+- Evidencia: `runs/persistent_goals_memory_e2w{70,100}_771.txt`, `runs/persistent_goals_memory_e2w70_861.txt`.
