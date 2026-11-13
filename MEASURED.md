@@ -940,3 +940,10 @@ Predictions before runs, corrections kept. Every claim needs a number.
 - **1041** offsets 0/1000/2000/3000: B **.80/.84/.78/.74**, decision **+.86/+.84/+.84/+.88**, top1 .35/.47/.47/.51, top3 .84-.88, C3 .15/.25/.13/.20, C2 .97-1.00 -> **PASS**.
 - vs 861: B medio .780 -> .807, decision .863 -> .847 (dentro de ruido), top1 .457 -> .430, C3 medio .187 igual. **Sin deriva** tras +180; no hay mejora clara.
 - Canonica se mantiene **861/W50** (mejor decision/top1); 1041 queda como evidencia de durabilidad. `runs/persistent_goals_memory_canonw50_1041.txt`.
+
+### Ablación E2 (`NEXUS_E2`): útil en W10, redundante en W50
+- Toggle **`NEXUS_E2`** (default on; `0/false/no` off) desactiva aprendizaje y corrección de `daygain` en nucleo y harness.
+- **W50 desde cero +180, E2-off**: B **.73/.80/.78**, decision **+.86/+.85/+.86**, top1 .40/.51/.53, C2 1.00, C3 .17-.23 -> PASS. E2-on: B .66/.80/.75, decision +.87/+.84/+.86. **Sin diferencia medible: E2 es redundante a W50** (tambien en eval: E2-off = E2-on).
+- **Control W10**: 591 +90 con E2-off -> 681: B .62/.58/.58, decision +.71/+.74/+.74, C3 .10/.07/.12, PASS. El 681 con E2-on daba B .62/.67/.68, decision +.83/+.84/+.82, C3 .11/.22/.15. **E2 sí aporta a W10** (compensa `obs` debil/fragil).
+- **Interpretacion**: el beneficio de E2 era un parche a W10; W50 domina los sesgos intrinsecos y la staleness, haciendo la correccion daylight innecesaria. La canonica W50 no necesita E2; se conserva el parametro/toggle por compatibilidad y para regimenes de bajo W.
+- Evidencia: `runs/persistent_goals_memory_scratchw50noe2_180.txt`, `runs/persistent_goals_memory_w10noe2_681.txt`.

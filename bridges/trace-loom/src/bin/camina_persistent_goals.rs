@@ -61,6 +61,7 @@ fn cons_alpha()->f64{ static A:OnceLock<f64>=OnceLock::new(); *A.get_or_init(|| 
 static DAY_G:AtomicU64=AtomicU64::new(0);
 fn dayg()->f64{ f64::from_bits(DAY_G.load(Ordering::Relaxed)) }
 fn set_dayg(x:f64){ DAY_G.store(x.to_bits(),Ordering::Relaxed); }
+fn e2_on()->bool{ static E:OnceLock<bool>=OnceLock::new(); *E.get_or_init(|| match std::env::var("NEXUS_E2"){Ok(v)=>!(v=="0"||v.eq_ignore_ascii_case("false")||v.eq_ignore_ascii_case("no")),Err(_)=>true}) }
 fn query_every()->usize{ static Q:OnceLock<usize>=OnceLock::new(); *Q.get_or_init(|| std::env::var("NEXUS_QUERY_EVERY").ok().and_then(|x|x.parse::<usize>().ok()).unwrap_or(5).max(1)) }
 fn obs_w()->f64{ static W:OnceLock<f64>=OnceLock::new(); *W.get_or_init(|| std::env::var("NEXUS_OBS_W").ok().and_then(|x|x.parse::<f64>().ok()).unwrap_or(50.0)) }
 fn probe_w()->f64{ static W:OnceLock<f64>=OnceLock::new(); *W.get_or_init(|| std::env::var("NEXUS_PROBE_W").ok().and_then(|x|x.parse::<f64>().ok()).unwrap_or(0.01)) }
@@ -94,7 +95,7 @@ fn simulate(seed:u64,g:&Genome,use_self:bool,base_visits:&[u64;COUNT],fallback:&
   let mut surprise=0.5f64; let mut prev_ent=0.0f64; let mut info_gain=0.0f64;
   let mx=base_visits.iter().copied().max().unwrap_or(0).max(1) as f64;
   let mut goal_bias=[0.0f64;COUNT]; for r in 0..COUNT{ goal_bias[r]=1.0-(base_visits[r] as f64/mx); }
-  for step in 0..STEPS{ if step==STEPS/2 && shift_on(){ apply_shift(&mut world); } world.step(); let seen=world.seen_from(here); if let Some(prev)=notes[here.index()]{ let dd=seen.daylight-prev.daylight; if dd.abs()>1e-6{ let dl=seen.light-prev.light; d_xx+=dd*dd; d_xy+=dl*dd; } } notes[here.index()]=Some(Note{when:world.minute,light:seen.light,warmth:seen.warmth,sound:seen.sound,daylight:seen.daylight}); obs[here.index()]=notes[here.index()]; last_visit[here.index()]=step as u64; visits[here.index()]+=1;
+  for step in 0..STEPS{ if step==STEPS/2 && shift_on(){ apply_shift(&mut world); } world.step(); let seen=world.seen_from(here); if e2_on(){ if let Some(prev)=notes[here.index()]{ let dd=seen.daylight-prev.daylight; if dd.abs()>1e-6{ let dl=seen.light-prev.light; d_xx+=dd*dd; d_xy+=dl*dd; } } } notes[here.index()]=Some(Note{when:world.minute,light:seen.light,warmth:seen.warmth,sound:seen.sound,daylight:seen.daylight}); obs[here.index()]=notes[here.index()]; last_visit[here.index()]=step as u64; visits[here.index()]+=1;
     if step % query_every()==0 { let about=asked_about(world.minute, world.minute/7 + step as u64*31); if about!=here{ asked_count[about.index()]+=1.0; asked_when[about.index()][part_of_day(world.minute)]+=1.0; let sa=world.seen_from(about); obs[about.index()]=Some(Note{when:world.minute,light:sa.light,warmth:sa.warmth,sound:sa.sound,daylight:sa.daylight}); if let Some(note)=notes[about.index()]{ let age=world.minute-note.when; if age<=HORIZON{ lived.push((view(world.minute,seen.daylight,seen.outside,note,about), sa.light)); }}}}
     if probe.is_none() && lived.len()>=64{ probe=Some(Probe::learn(&probe::thinned(&lived,4000),NEIGHBOURS)); lived.clear(); } else if probe.is_some() && lived.len()>=32{ if let Some(_p)=probe.take(){ probe=Some(Probe::learn(&probe::thinned(&lived,4000),NEIGHBOURS)); } lived.clear(); }
     let pod=part_of_day(world.minute); let mut dom=0usize; let mut dv=-1.0; for r in 0..COUNT{ if asked_count[r]>dv{dv=asked_count[r]; dom=r;} }
@@ -104,7 +105,7 @@ fn simulate(seed:u64,g:&Genome,use_self:bool,base_visits:&[u64;COUNT],fallback:&
     let mut sc_arr=[0.0f64;COUNT]; let mut own_best=-1e18;
     for &cand in ROOMS.iter(){ if cand==here{continue;} let c=cand.index(); let mut sc=-rotting(cand)*0.001; sc += (asked_when[c][pod]/(asked_count[c]+1.0))*0.1; sc -= (regime(world.minute)-(c as f64/COUNT as f64)).abs()*0.05;
       if let Some(p)=&probe{ if let Some(note)=notes[c]{ if world.minute-note.when<=HORIZON{ sc+=p.guess(&view(world.minute,seen.daylight,seen.outside,note,cand))*probe_w(); }}}
-      if let Some(o)=obs[c]{ let age=world.minute-o.when; if age<=HORIZON { let lh=(o.light+dayg()*(seen.daylight-o.daylight)).clamp(0.0,1.0); sc+=lh*obs_w()/(1.0+age as f64/120.0); }}
+      if let Some(o)=obs[c]{ let age=world.minute-o.when; if age<=HORIZON { let lh=if e2_on(){(o.light+dayg()*(seen.daylight-o.daylight)).clamp(0.0,1.0)}else{o.light}; sc+=lh*obs_w()/(1.0+age as f64/120.0); }}
       if use_self{ sc += arbiter_bias(g,cand,step,&last_visit,&visits,&recent,surprise)*pol.arb_w; sc += goal_bias[c]*pol.goal_w; }
       // PREDICT-TO-ACT: self-model's predicted consequence (own experience) drives choice
       if use_self && predict { let ck=here.index()*COUNT*PARTS + c*PARTS + pod; sc += cons[ck]*pol.pred_w*pred_scale(); }
@@ -289,7 +290,7 @@ fn main(){
     }
     let sd=seeds[run%seeds.len()];
     let ep=simulate(sd,&best,true,&mem.visits,&mut mem.fallback,&mut mem.cons,true,predict,&pol,commit); last_pre=ep.comp_pre; last_late=ep.comp_late;
-    mem.day_xx+=ep.day_xx; mem.day_xy+=ep.day_xy; if mem.day_xx>1e-6 { mem.day_g=(mem.day_xy/mem.day_xx).clamp(-2.0,2.0); } set_dayg(mem.day_g);
+    if e2_on(){ mem.day_xx+=ep.day_xx; mem.day_xy+=ep.day_xy; if mem.day_xx>1e-6 { mem.day_g=(mem.day_xy/mem.day_xx).clamp(-2.0,2.0); } set_dayg(mem.day_g); }
     for r in 0..COUNT{ mem.visits[r]+=ep.visits[r] as u64; }
     let (dscore,nv,top)=diversity(&ep.visits,&ep.trans);
     mem.runs+=1;
