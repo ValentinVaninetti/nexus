@@ -867,3 +867,9 @@ Predictions before runs, corrections kept. Every claim needs a number.
   - q=60: decision **+.62**, top1 .35, B .50/.54/.51, C3(max) .15.
 - Todos PASS (A/B/C). **12x menos sensado retiene +.62**: la ganancia de decision **no es un artefacto** de consultar frecuentemente; `obs` con confianza por edad tolera notas mas viejas.
 - Knob `NEXUS_QUERY_EVERY` (default 5). q=15 es un punto operativo atractivo (menos sensado, decision casi igual +.69, mejor C3 .19); adoptarlo como default requiere re-entrenar la canonica con q=15 para consistencia (pendiente).
+
+### Entrenar con q=15 — RECHAZADO (trampa de autocompetencia)
+- Partiendo de la canonica obs10/591 (entrenada con q=5) se re-entreno +180 con `NEXUS_QUERY_EVERY=15` -> 771. Competencia interna subio fuerte (comp .71, pre .785, surprise .34, coverage 1.00) pero:
+- **Decision held-out colapso**: +.16/+.27/+.20 en offsets 0/1000/2000 (top1 .13/.18/.17, consistencia modelo-accion .08). B .53/.51/.52, C2 1.00, C3 .09/.10/.14 (PASS formal, pero decision rota).
+- Contraste: la **misma** q=15 evaluada sobre la memoria q5 (sin re-entrenar) daba **+.69**. Entrenar con sensado escaso hace que el genoma/`cons` optimicen competencia interna de su propio mundo (que no transfiere) en vez de la politica de decision guiada por `obs`.
+- **Conclusion**: q=15 **no** se adopta como default de entrenamiento. Default vuelve a **q=5**; canónica sigue **obs10/591** (decision +.74). q=15 queda como **modo de evaluacion** robusto (ablacion), no de entrenamiento. Evidencia en `runs/persistent_goals_memory_q15train771.txt`.
