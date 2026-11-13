@@ -1,0 +1,12 @@
+=== PERSISTENT GOALS (nexus): memoria SIEMPRE + metas auto-revisadas + predecir-para-actuar + curriculo/consolidacion ===
+session_start runs_before=1038 resumed=true stage=4 predict_to_act=true curriculum=true crystal_pool=112 mem=../../runs/persistent_goals_memory_fbonly25_sched90r10_1041.txt
+run 1038 goal=competence(0.85) prog=0.496 stage=4 fit=82.7 rooms=12 top=19% action=0.334 cons=0.917 surprise=0.666 div=206.1 visits_total=[65319, 143069, 140318, 47861, 34836, 134024, 52713, 33463, 67230, 27572, 13390, 130530, 44775]
+run 1039 goal=competence(0.85) prog=0.496 stage=4 fit=81.9 rooms=13 top=19% action=0.314 cons=0.912 surprise=0.686 div=216.7 visits_total=[65343, 143145, 140489, 47933, 34877, 134181, 52807, 33501, 67301, 27575, 13396, 130614, 44838]
+  CONSOLIDATE(bytes 18810 -> 18350, nonzero 1860 -> 1860)
+run 1040 goal=competence(0.85) prog=0.474 stage=4 fit=75.2 rooms=13 top=19% action=0.233 cons=0.853 surprise=0.767 div=220.5 visits_total=[65393, 143272, 140551, 48007, 34946, 134224, 52808, 33581, 67425, 27632, 13398, 130787, 44876]
+ACTIVE GOAL 5 competence target=0.85 progress=0.474
+GOALS history: 5:competence(0.85)
+METRICS coverage=1.00 balance=1.00 competence=0.47 surprise=0.708 stage=4 best_comp=0.803 comp_runs=916 pre=0.441 late=0.384 shift=false
+LONGTERM(n=1026) action=0.411 cons=0.826 surprise=0.589 mem_bytes=18395
+MEMORY persisted: runs=1041 file=../../runs/persistent_goals_memory_fbonly25_sched90r10_1041.txt predict_to_act=true curriculum=true
+NOTA: persistencia y memoria SIEMPRE (genoma, modelo-de-si, consecuencias, visitas, metas, agregados, historia) + metas auto-revisadas + self-model guia accion + curriculo de dificultad + consolidacion/compactacion. nexus glue, loom/trace intactos. no conciencia.

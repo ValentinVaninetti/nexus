@@ -10,8 +10,10 @@ const NEIGHBOURS:usize=8; const HORIZON:u64=500; const PARTS:usize=6; const STEP
 const DEF_MEM:&str="../../runs/persistent_goals_memory.txt";
 const DEF_OUT:&str="../../runs/persistent_goals.txt";
 const CONS_LEN:usize=COUNT*COUNT*PARTS;
-static FB_RATE:OnceLock<f64>=OnceLock::new();
-fn fb_rate()->f64{*FB_RATE.get().unwrap_or(&1.0)}
+static FB_RATE_BITS:AtomicU64=AtomicU64::new(0x3FF0000000000000);
+static FB_FREEZE_UNTIL:AtomicU64=AtomicU64::new(0);
+fn fb_rate()->f64{f64::from_bits(FB_RATE_BITS.load(Ordering::Relaxed))}
+fn set_fb_rate(r:f64){FB_RATE_BITS.store(r.to_bits(),Ordering::Relaxed);}
 #[derive(Clone,Copy)] struct Note{when:u64,light:f64,warmth:f64,sound:f64,daylight:f64}
 fn part_of_day(minute:u64)->usize{((minute/240)%(PARTS as u64)) as usize}
 fn asked_about(_m:u64,key:u64)->Room{ROOMS[key as usize % ROOMS.len()]}
@@ -267,11 +269,12 @@ fn main(){
   let consolidate_only=args.iter().any(|a|a=="consolidate");
   let predict=std::env::var("NEXUS_NO_PREDICT").is_err();
   let freeze=matches!(std::env::var("NEXUS_FREEZE_FALLBACK").as_deref(),Ok("1")|Ok("true")|Ok("yes"));
-  let rate=std::env::var("NEXUS_FB_RATE").ok().and_then(|x|x.parse::<f64>().ok()).unwrap_or(if freeze {0.0} else {1.0}).clamp(0.0,1.0);
-  let _=FB_RATE.set(rate);
+  let base_rate=std::env::var("NEXUS_FB_RATE").ok().and_then(|x|x.parse::<f64>().ok()).unwrap_or(if freeze {0.0} else {1.0}).clamp(0.0,1.0);
+  let freeze_until=std::env::var("NEXUS_FB_FREEZE_UNTIL").ok().and_then(|x|x.parse::<u64>().ok()).unwrap_or(0);
   let use_curr=std::env::var("NEXUS_NO_CURRICULUM").is_err();
   let pool=load_crystal_pool();
   let mut mem= if reset { Persist::new() } else { Persist::load(&mem_path).unwrap_or_else(Persist::new) }; set_dayg(mem.day_g);
+  FB_FREEZE_UNTIL.store(freeze_until,Ordering::Relaxed);
   if mem.genome.ops.is_empty(){ mem.genome=g0(&pool); }
   if consolidate_only { let (b,a,nb,na)=mem.consolidate(); mem.save(&mem_path); println!("CONSOLIDATE bytes {} -> {} ({}%, nonzero {} -> {}) file={}",b,a, if b>0 {100- (a*100/b)} else {0}, nb, na, mem_path); return; }
   let resumed=!reset && mem.runs>0;
@@ -282,6 +285,7 @@ fn main(){
   let mut last_pre=0.0f64; let mut last_late=0.0f64;
   for run in 0..runs_this{
     let run_id=mem.runs;
+    set_fb_rate(if run_id<FB_FREEZE_UNTIL.load(Ordering::Relaxed){0.0}else{base_rate});
     // DOMAIN RANDOMIZATION: cada run enfrenta mundos nuevos (semillas rotativas) para impedir sobreajuste a 3 semillas fijas
     let base=10_000u64 + run_id*3; let seeds=[base,base+1,base+2];
     let goal=mem.goals[mem.active].clone();
