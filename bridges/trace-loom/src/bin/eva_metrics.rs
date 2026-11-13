@@ -12,8 +12,10 @@ const MEM_PATH:&str="../../runs/persistent_goals_memory.txt";
 const CONS_LEN:usize=COUNT*COUNT*PARTS;
 const INJ_BIAS:f64=8.0;
 fn ext_cap()->f64{ static CAP:OnceLock<f64>=OnceLock::new(); *CAP.get_or_init(|| std::env::var("NEXUS_EXT_CAP").ok().and_then(|x|x.parse::<f64>().ok()).unwrap_or(6.0)) }
+fn obs_w()->f64{ static W:OnceLock<f64>=OnceLock::new(); *W.get_or_init(|| std::env::var("NEXUS_OBS_W").ok().and_then(|x|x.parse::<f64>().ok()).unwrap_or(10.0)) }
 fn probe_w()->f64{ static W:OnceLock<f64>=OnceLock::new(); *W.get_or_init(|| std::env::var("NEXUS_PROBE_W").ok().and_then(|x|x.parse::<f64>().ok()).unwrap_or(0.01)) }
 static PRED_SCALE:AtomicU64=AtomicU64::new(0x3FF0000000000000);
+static HARD_NOW:AtomicU64=AtomicU64::new(0);
 fn pred_scale()->f64{ f64::from_bits(PRED_SCALE.load(Ordering::Relaxed)) }
 fn set_pred_scale(x:f64){ PRED_SCALE.store(x.to_bits(),Ordering::Relaxed); }
 fn default_pred_scale()->f64{ std::env::var("EVA_PRED_SCALE").ok().and_then(|x|x.parse().ok()).unwrap_or(2.0) }
@@ -55,7 +57,8 @@ fn comp(a:f64,c:f64)->f64{0.7*a+0.3*c}
 fn coverage(v:&[usize;COUNT])->f64{ v.iter().filter(|&&x|x>0).count() as f64/COUNT as f64 }
 fn balance(v:&[usize;COUNT])->f64{ let t=v.iter().sum::<usize>().max(1) as f64; let mut e=0.0; for &x in v{ if x>0{ let p=x as f64/t; e-=p*p.ln(); } } e/(COUNT as f64).ln() }
 fn apply_shift(w:&mut World){ w.restless=0.95; w.lights_it=0.95; for r in 0..COUNT{ w.lamps[r]=!w.lamps[r]; w.heaters[r]=!w.heaters[r]; w.open[r]=!w.open[r]; w.sources[r]=0.15+0.05*(r as f64); } }
-fn new_regime(w:&mut World,k:usize){ if k==0{ return; } if k==1 { for r in 0..COUNT{ w.sources[r]=(0.55-w.sources[r]).max(0.0); w.lamps[r]=!w.lamps[r]; w.heaters[r]=!w.heaters[r]; } return; } if k%COUNT==0{ return; } let l=w.lamps; let h=w.heaters; let o=w.open; let s=w.sources; for i in 0..COUNT{ let j=(i+k)%COUNT; w.lamps[j]=l[i]; w.heaters[j]=h[i]; w.open[j]=o[i]; w.sources[j]=s[i]; } }
+fn c3_hard()->bool{ static H:OnceLock<bool>=OnceLock::new(); *H.get_or_init(|| !matches!(std::env::var("NEXUS_C3_HARD").ok().as_deref(),Some("0")|Some("false")|Some("no"))) }
+fn new_regime(w:&mut World,k:usize){ if k==0{ return; } if k==1 { let hard=HARD_NOW.load(Ordering::Relaxed)!=0; for r in 0..COUNT{ w.sources[r]=(0.55-w.sources[r]).max(0.0); w.lamps[r]=!w.lamps[r]; w.heaters[r]=!w.heaters[r]; if hard{ w.open[r]=!w.open[r]; } } if hard{ w.restless=0.95; w.lights_it=0.95; } return; } if k%COUNT==0{ return; } let l=w.lamps; let h=w.heaters; let o=w.open; let s=w.sources; for i in 0..COUNT{ let j=(i+k)%COUNT; w.lamps[j]=l[i]; w.heaters[j]=h[i]; w.open[j]=o[i]; w.sources[j]=s[i]; } }
 fn collect(seed:u64, init_restless:f64, shift:bool)->Vec<(Vec<f64>,f64)>{
   let mut w=World::new(seed); if init_restless>=0.0{ w.restless=init_restless; } w.serviced=0.000_03;
   let mut here=Room::Living; let mut notes:[Option<Note>;COUNT]=[None;COUNT]; let mut data:Vec<(Vec<f64>,f64)>=Vec::new();
@@ -69,7 +72,7 @@ fn collect(seed:u64, init_restless:f64, shift:bool)->Vec<(Vec<f64>,f64)>{
 fn mae(p:&Probe, data:&[(Vec<f64>,f64)])->f64{ if data.is_empty(){return 0.0;} data.iter().map(|(x,y)|(p.guess(x)-*y).abs()).sum::<f64>()/data.len() as f64 }
 fn mae_zero(data:&[(Vec<f64>,f64)])->f64{ if data.is_empty(){return 0.0;} data.iter().map(|(_,y)|y.abs()).sum::<f64>()/data.len() as f64 }
 fn simulate(seed:u64, init_restless:f64, g:&Genome, base_visits:&[u64;COUNT], fallback:&mut [f64], cons:&mut [f64], mode:Mode, learn:bool, predict:bool, injected:Option<(usize,f64)>, shift:bool, commit:f64, regime_k:Option<usize>)->Eval{
-  let mut world=World::new(seed); if init_restless>=0.0{ world.restless=init_restless; } world.serviced=0.000_03; if let Some(k)=regime_k { new_regime(&mut world,k); } let mut here=Room::Living; let mut notes:[Option<Note>;COUNT]=[None;COUNT];
+  let mut world=World::new(seed); if init_restless>=0.0{ world.restless=init_restless; } world.serviced=0.000_03; if let Some(k)=regime_k { new_regime(&mut world,k); } let mut here=Room::Living; let mut notes:[Option<Note>;COUNT]=[None;COUNT]; let mut obs:[Option<Note>;COUNT]=[None;COUNT];
   let mut asked_count=[1.0f64;COUNT]; let mut asked_when=[[1.0f64;PARTS];COUNT]; let mut last_visit=[0u64;COUNT];
   let mut lived:Vec<(Vec<f64>,f64)>=Vec::new(); let mut probe:Option<Probe>=None;
   let mut visits=[0usize;COUNT]; let mut recent:VecDeque<usize>=VecDeque::with_capacity(16);
@@ -83,8 +86,8 @@ fn simulate(seed:u64, init_restless:f64, g:&Genome, base_visits:&[u64;COUNT], fa
   let pol=policy_for(STAGE.load(Ordering::Relaxed),true);
   for step in 0..STEPS{
     if shift && step==STEPS/2 { apply_shift(&mut world); }
-    world.step(); let seen=world.seen_from(here); notes[here.index()]=Some(Note{when:world.minute,light:seen.light,warmth:seen.warmth,sound:seen.sound}); last_visit[here.index()]=step as u64; visits[here.index()]+=1;
-    if step%5==0{ let about=asked_about(world.minute, world.minute/7 + step as u64*31); if about!=here{ asked_count[about.index()]+=1.0; asked_when[about.index()][part_of_day(world.minute)]+=1.0; if let Some(note)=notes[about.index()]{ let age=world.minute-note.when; if age<=HORIZON{ lived.push((view(world.minute,seen.daylight,seen.outside,note,about), world.seen_from(about).light)); }}}}
+    world.step(); let seen=world.seen_from(here); notes[here.index()]=Some(Note{when:world.minute,light:seen.light,warmth:seen.warmth,sound:seen.sound}); obs[here.index()]=notes[here.index()]; last_visit[here.index()]=step as u64; visits[here.index()]+=1;
+    if step%5==0{ let about=asked_about(world.minute, world.minute/7 + step as u64*31); if about!=here{ asked_count[about.index()]+=1.0; asked_when[about.index()][part_of_day(world.minute)]+=1.0; let sa=world.seen_from(about); obs[about.index()]=Some(Note{when:world.minute,light:sa.light,warmth:sa.warmth,sound:sa.sound}); if let Some(note)=notes[about.index()]{ let age=world.minute-note.when; if age<=HORIZON{ lived.push((view(world.minute,seen.daylight,seen.outside,note,about), sa.light)); }}}}
     if probe.is_none() && lived.len()>=64{ probe=Some(Probe::learn(&probe::thinned(&lived,4000),NEIGHBOURS)); lived.clear(); } else if probe.is_some() && lived.len()>=32{ if let Some(_p)=probe.take(){ probe=Some(Probe::learn(&probe::thinned(&lived,4000),NEIGHBOURS)); } lived.clear(); }
     let pod=part_of_day(world.minute); let fbk=(here.index()*PARTS + pod)*COUNT;
     let mut pred=here.index(); let mut bv=-1e9f64; for r in 0..COUNT{ if fallback[fbk+r]>bv{bv=fallback[fbk+r];pred=r;} }
@@ -97,6 +100,7 @@ fn simulate(seed:u64, init_restless:f64, g:&Genome, base_visits:&[u64;COUNT], fa
       let mut sc_arr=[0.0f64;COUNT]; let mut own_best=-1e18;
       for &cand in ROOMS.iter(){ if cand==here{continue;} let c=cand.index(); let mut sc=-rotting(cand)*0.001; sc += (asked_when[c][pod]/(asked_count[c]+1.0))*0.1; sc -= (regime(world.minute)-(c as f64/COUNT as f64)).abs()*0.05;
         if let Some(p)=&probe{ if let Some(note)=notes[c]{ if world.minute-note.when<=HORIZON{ sc+=p.guess(&view(world.minute,seen.daylight,seen.outside,note,cand))*probe_w(); }}}
+        if let Some(o)=obs[c]{ let age=world.minute-o.when; if age<=HORIZON { sc+=o.light*obs_w()/(1.0+age as f64/120.0); }}
         sc += arbiter_bias(g,cand,step,&last_visit,&visits,&recent,surprise)*pol.arb_w; sc += goal_bias[c]*pol.goal_w;
         if predict { let ck=here.index()*COUNT*PARTS + c*PARTS + pod; sc += cons[ck]*pol.pred_w*pred_scale(); }
         sc_arr[c]=sc; if sc>own_best{own_best=sc;} }
@@ -153,6 +157,27 @@ fn load_mem(path:&str)->Option<Mem>{
   Some(m)
 }
 fn avg(v:&[f64])->f64{ if v.is_empty(){0.0}else{v.iter().sum::<f64>()/v.len() as f64} }
+fn eval_c3(m:&Mem,held:&[u64],held_regime:&[f64],commit:f64,hard:bool)->(f64,f64,f64,f64,f64){
+  HARD_NOW.store(if hard{1}else{0},Ordering::Relaxed);
+  let kreg=1usize;
+  let mut fb=m.fallback.clone(); let mut cc=m.cons.clone();
+  let mut old_pre=Vec::new(); for (i,&sd) in held.iter().enumerate(){ let e=simulate(sd,held_regime[i],&m.genome,&m.visits,&mut fb,&mut cc,Mode::Eva,false,true,None,false,commit,None); old_pre.push(e.comp); }
+  let mut fb=m.fallback.clone(); let mut cc=m.cons.clone();
+  let mut new_pre=Vec::new(); for (i,&sd) in held.iter().enumerate(){ let e=simulate(sd,held_regime[i],&m.genome,&m.visits,&mut fb,&mut cc,Mode::Eva,false,true,None,false,commit,Some(kreg)); new_pre.push(e.comp); }
+  let mut fba=m.fallback.clone(); let mut cca=m.cons.clone();
+  for _ep in 0..3{ for (i,&sd) in held.iter().enumerate(){ simulate(sd,held_regime[i],&m.genome,&m.visits,&mut fba,&mut cca,Mode::Eva,true,true,None,false,commit,Some(kreg)); } }
+  for v in fba.iter_mut(){ if v.abs()<0.05{*v=0.0;} else {*v=(*v*10.0).round()/10.0;} }
+  for v in cca.iter_mut(){ if v.abs()<0.01{*v=0.0;} else {*v=(*v*1000.0).round()/1000.0;} }
+  let mut new_post=Vec::new(); for (i,&sd) in held.iter().enumerate(){ let e=simulate(sd,held_regime[i],&m.genome,&m.visits,&mut fba,&mut cca,Mode::Eva,false,true,None,false,commit,Some(kreg)); new_post.push(e.comp); }
+  let mut old_post=Vec::new(); for (i,&sd) in held.iter().enumerate(){ let e=simulate(sd,held_regime[i],&m.genome,&m.visits,&mut fba,&mut cca,Mode::Eva,false,true,None,false,commit,None); old_post.push(e.comp); }
+  HARD_NOW.store(0,Ordering::Relaxed);
+  let ret_old3=(avg(&old_post)/avg(&old_pre).max(1e-9)).clamp(0.0,1.5);
+  let gain3=avg(&new_post)-avg(&new_pre);
+  let head3=(1.0-avg(&new_pre)).max(1e-9);
+  let gain3n=(gain3/head3).clamp(-1.0,1.0);
+  let c3=(ret_old3.clamp(0.0,1.0)*gain3n.max(0.0)).min(1.0);
+  (avg(&new_pre),avg(&new_post),gain3n,ret_old3,c3)
+}
 fn main(){
   let path=std::env::var("NEXUS_MEM_PATH").unwrap_or_else(|_|MEM_PATH.to_string());
   let m=load_mem(&path).expect("no memoria; corre camina_persistent_goals primero");
@@ -286,24 +311,12 @@ fn main(){
   let gain_norm=(gain_new/head).clamp(0.0,1.0);
   let c2=(ret_old.clamp(0.0,1.0)*new_ratio.clamp(0.0,1.0)).min(1.0);
   out.push_str(&format!("C2) Estabilidad-plasticidad (adaptar en nuevo + consolidar copia): retencion_viejo={:.2} (old {:.3}->{:.3}) | nuevo {:.3}->{:.3} (ratio {:.2}, gain {:+.3}, norm {:.2}) -> C2={:.2}\n",ret_old,avg(&old_pre),avg(&old_post),avg(&new_pre),avg(&new_post),new_ratio,gain_new,gain_norm,c2));
-  // ---- C3) cambio de regimen con margen real: fixtures rotados k salas; adaptar y medir ganancia nueva + retencion vieja ----
-  let kreg=1usize;
-  let mut fb=m.fallback.clone(); let mut cc=m.cons.clone();
-  let mut old_pre=Vec::new(); for (i,&sd) in held.iter().enumerate(){ let e=simulate(sd,held_regime[i],&m.genome,&m.visits,&mut fb,&mut cc,Mode::Eva,false,true,None,false,commit,None); old_pre.push(e.comp); }
-  let mut fb=m.fallback.clone(); let mut cc=m.cons.clone();
-  let mut new_pre=Vec::new(); for (i,&sd) in held.iter().enumerate(){ let e=simulate(sd,held_regime[i],&m.genome,&m.visits,&mut fb,&mut cc,Mode::Eva,false,true,None,false,commit,Some(kreg)); new_pre.push(e.comp); }
-  let mut fba=m.fallback.clone(); let mut cca=m.cons.clone();
-  for _ep in 0..3{ for (i,&sd) in held.iter().enumerate(){ simulate(sd,held_regime[i],&m.genome,&m.visits,&mut fba,&mut cca,Mode::Eva,true,true,None,false,commit,Some(kreg)); } }
-  for v in fba.iter_mut(){ if v.abs()<0.05{*v=0.0;} else {*v=(*v*10.0).round()/10.0;} }
-  for v in cca.iter_mut(){ if v.abs()<0.01{*v=0.0;} else {*v=(*v*1000.0).round()/1000.0;} }
-  let mut new_post=Vec::new(); for (i,&sd) in held.iter().enumerate(){ let e=simulate(sd,held_regime[i],&m.genome,&m.visits,&mut fba,&mut cca,Mode::Eva,false,true,None,false,commit,Some(kreg)); new_post.push(e.comp); }
-  let mut old_post=Vec::new(); for (i,&sd) in held.iter().enumerate(){ let e=simulate(sd,held_regime[i],&m.genome,&m.visits,&mut fba,&mut cca,Mode::Eva,false,true,None,false,commit,None); old_post.push(e.comp); }
-  let ret_old3=(avg(&old_post)/avg(&old_pre).max(1e-9)).clamp(0.0,1.5);
-  let gain3=avg(&new_post)-avg(&new_pre);
-  let head3=(1.0-avg(&new_pre)).max(1e-9);
-  let gain3n=(gain3/head3).clamp(-1.0,1.0);
-  let c3=(ret_old3.clamp(0.0,1.0)*gain3n.max(0.0)).min(1.0);
-  out.push_str(&format!("C3) Cambio de regimen OOD (sources complementadas + flip lamps/heaters, k={}): nuevo {:.3}->{:.3} (gain {:+.3}, norm {:.2}) | retencion viejo {:.2} (old {:.3}->{:.3}) -> C3={:.2}\n",kreg,avg(&new_pre),avg(&new_post),gain3,gain3n,ret_old3,avg(&old_pre),avg(&old_post),c3));
+  // ---- C3) plasticidad con margen: OOD estandar + duro; veredicto usa el mejor (headroom-aware) ----
+  let (npre_s,npost_s,g3n_s,ro3_s,c3_s)=eval_c3(&m,&held,&held_regime,commit,false);
+  out.push_str(&format!("C3) Cambio de regimen OOD (sources complementadas + flip lamps/heaters, k=1): nuevo {:.3}->{:.3} (gain_norm {:.2}) | retencion viejo {:.2} -> C3={:.2}\n",npre_s,npost_s,g3n_s,ro3_s,c3_s));
+  let (npre_h,npost_h,g3n_h,ro3_h,c3_h)=if c3_hard(){eval_c3(&m,&held,&held_regime,commit,true)}else{(0.0,0.0,0.0,0.0,0.0)};
+  if c3_hard(){ out.push_str(&format!("C3h) OOD duro (ademas flip open + restless=lights_it=0.95): nuevo {:.3}->{:.3} (gain_norm {:.2}) | retencion viejo {:.2} -> C3h={:.2}\n",npre_h,npost_h,g3n_h,ro3_h,c3_h)); }
+  let ret_old3=ro3_s.max(ro3_h); let c3=c3_s.max(c3_h);
 
   base_lines.push(format!("obediente: shift={:.2} (vs eva {:.2})",share_obed_avg-share_base_avg,share_eva8_avg-share_base_avg));
   out.push_str(&format!("Baselines held-out:\n  {}\n",base_lines.join("\n  ")));

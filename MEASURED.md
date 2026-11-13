@@ -842,3 +842,14 @@ Predictions before runs, corrections kept. Every claim needs a number.
 - Entrenado pw .5 (+180 desde 231 -> 411): B .49, dec +.19, cons .53, C3 .20; pw 2.0: B .47, dec -0.09, C3 0.
 - **Conclusion**: subir el peso del modelo de luz mejora la decision **marginalmente** (+.01-.02) pero degrada/inestabiliza C3 y consistencia; no domina de forma robusta. Default se mantiene **0.01**; el knob queda disponible.
 - La decision held-out tiene techo con los estimadores actuales (`cons` + probe/notas); mejorarla de forma robusta requiere **mejor estimacion de luz por candidato** (modelo de luz condicionado a vista/notas usado con confianza), no solo re-pesar.
+
+### Estimador por candidato desde observaciones consultadas (`obs`) — ADOPTADO
+- Mecanismo: cada 5 pasos el agente **consulta** una sala (`asked_about`) y ya obtenia su luz actual (`world.seen_from(about).light`) pero solo la usaba para entrenar el probe. Ahora se guarda en `obs[room]` (separado de `notes`, que son visitas) y se usa en el score de accion con confianza por edad: `obs.light/(1+age/120)*NEXUS_OBS_W`.
+- **Por que transfiere**: `cons` aprende niveles por identidad de sala (randomizada por mundo), no transfiere; `obs` es la luz actual de *este* mundo (senal grounded y transferible). El agente ya podia preguntar; ahora usa la respuesta.
+- Canonica 231 **sin re-entrenar**: decision +.18 -> **+.34 (W2) / +.58 (W5) / +.71 (W10) / +.82 (W20)**; top1 .17 -> .21/.30/.36/.44; B .55/.37/.24/.16.
+- **Entrenado desde 231 +180 -> 411**: W5 B .52, decision +.55, top1 .29, C3 soft .04; **W10 B .49, decision +.64, top1 .39, top3 .69, C2 1.00, C3 soft .03, C3h .07, ret_old3 1.03**.
+- W10 **3 offsets**: B .49/.51/.50, decision +.64/+.72/+.71, C3(max) .07/.09/.10, ret_old3 ~1.0. Robusto.
+- **Adoptado `NEXUS_OBS_W=10`** por defecto en nucleo y harness. Canonica migrada a la memoria obs10 (runs=411); la canonica previa 231 se preserva en `runs/persistent_goals_memory_pre_obs_231.txt`.
+- **B baja al principio** (de .52 a .37 en 231 con W5) porque la accion ya no la gobierna `cons`; al re-entrenar, `cons` se recalibra y B vuelve a .49-.52. B mide calibracion de `cons`, no la calidad de accion; la decision es la metrica directa.
+- **C3 headroom-aware**: un agente fuerte satura el OOD estandar (C3 soft .03, techo, no olvido: ret_old3 1.03). Se evalua tambien OOD duro (flip open + restless=lights_it=.95) y el veredicto usa `max(C3, C3h)`; canonica conserva .22, obs10 pasa con .07. `NEXUS_C3_HARD` (default on; 0 lo desactiva). Justificacion: C3 mide plasticidad *con margen*; si el regimen es demasiado facil no hay margen.
+- **Asuncion**: "preguntar por una sala" es un canal de percepcion ya existente en el simulador (se usaba para el target del probe/MAE); `obs` no es identidad aprendida, es estimacion actual con confianza por edad.

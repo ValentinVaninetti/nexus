@@ -57,6 +57,7 @@ fn ext_offer()->Option<(usize,f64)>{
 fn ext_cap()->f64{ static CAP:OnceLock<f64>=OnceLock::new(); *CAP.get_or_init(|| std::env::var("NEXUS_EXT_CAP").ok().and_then(|x|x.parse::<f64>().ok()).unwrap_or(6.0)) }
 fn pred_scale()->f64{ static S:OnceLock<f64>=OnceLock::new(); *S.get_or_init(|| std::env::var("NEXUS_PRED_SCALE").ok().and_then(|x|x.parse::<f64>().ok()).unwrap_or(2.0)) }
 fn cons_alpha()->f64{ static A:OnceLock<f64>=OnceLock::new(); *A.get_or_init(|| std::env::var("NEXUS_CONS_ALPHA").ok().and_then(|x|x.parse::<f64>().ok()).unwrap_or(0.05).clamp(0.0,1.0)) }
+fn obs_w()->f64{ static W:OnceLock<f64>=OnceLock::new(); *W.get_or_init(|| std::env::var("NEXUS_OBS_W").ok().and_then(|x|x.parse::<f64>().ok()).unwrap_or(10.0)) }
 fn probe_w()->f64{ static W:OnceLock<f64>=OnceLock::new(); *W.get_or_init(|| std::env::var("NEXUS_PROBE_W").ok().and_then(|x|x.parse::<f64>().ok()).unwrap_or(0.01)) }
 fn shift_on()->bool{ static S:OnceLock<bool>=OnceLock::new(); *S.get_or_init(|| matches!(std::env::var("NEXUS_SHIFT").ok().as_deref(),Some("1")|Some("true")|Some("yes"))) }
 fn apply_shift(w:&mut World){ w.restless=0.95; w.lights_it=0.95; for r in 0..COUNT{ w.sources[r]=(0.55f64-w.sources[r]).max(0.0); w.lamps[r]=!w.lamps[r]; w.heaters[r]=!w.heaters[r]; } }
@@ -78,7 +79,7 @@ fn arbiter_bias(g:&Genome,room:Room,step:usize,last_visit:&[u64;COUNT],visit_ct:
 }
 struct Episode{ visits:[usize;COUNT], trans:[u32;COUNT*COUNT], act_rate:f64, cons_rate:f64, surprise_rate:f64, info_gain:f64, m_top:usize, m_tot:usize, comp_pre:f64, comp_late:f64 }
 fn simulate(seed:u64,g:&Genome,use_self:bool,base_visits:&[u64;COUNT],fallback:&mut [f64],cons:&mut [f64],learn:bool,predict:bool,pol:&Policy,commit:f64)->Episode{
-  let mut world=World::new(seed); world.serviced=0.000_03; let mut here=Room::Living; let mut notes:[Option<Note>;COUNT]=[None;COUNT];
+  let mut world=World::new(seed); world.serviced=0.000_03; let mut here=Room::Living; let mut notes:[Option<Note>;COUNT]=[None;COUNT]; let mut obs:[Option<Note>;COUNT]=[None;COUNT];
   let mut asked_count=[1.0f64;COUNT]; let mut asked_when=[[1.0f64;PARTS];COUNT]; let mut last_visit=[0u64;COUNT];
   let mut lived:Vec<(Vec<f64>,f64)>=Vec::new(); let mut probe:Option<Probe>=None;
   let mut visits=[0usize;COUNT]; let mut recent:VecDeque<usize>=VecDeque::with_capacity(16); let mut trans=[0u32;COUNT*COUNT];
@@ -88,8 +89,8 @@ fn simulate(seed:u64,g:&Genome,use_self:bool,base_visits:&[u64;COUNT],fallback:&
   let mut surprise=0.5f64; let mut prev_ent=0.0f64; let mut info_gain=0.0f64;
   let mx=base_visits.iter().copied().max().unwrap_or(0).max(1) as f64;
   let mut goal_bias=[0.0f64;COUNT]; for r in 0..COUNT{ goal_bias[r]=1.0-(base_visits[r] as f64/mx); }
-  for step in 0..STEPS{ if step==STEPS/2 && shift_on(){ apply_shift(&mut world); } world.step(); let seen=world.seen_from(here); notes[here.index()]=Some(Note{when:world.minute,light:seen.light,warmth:seen.warmth,sound:seen.sound}); last_visit[here.index()]=step as u64; visits[here.index()]+=1;
-    if step%5==0{ let about=asked_about(world.minute, world.minute/7 + step as u64*31); if about!=here{ asked_count[about.index()]+=1.0; asked_when[about.index()][part_of_day(world.minute)]+=1.0; if let Some(note)=notes[about.index()]{ let age=world.minute-note.when; if age<=HORIZON{ lived.push((view(world.minute,seen.daylight,seen.outside,note,about), world.seen_from(about).light)); }}}}
+  for step in 0..STEPS{ if step==STEPS/2 && shift_on(){ apply_shift(&mut world); } world.step(); let seen=world.seen_from(here); notes[here.index()]=Some(Note{when:world.minute,light:seen.light,warmth:seen.warmth,sound:seen.sound}); obs[here.index()]=notes[here.index()]; last_visit[here.index()]=step as u64; visits[here.index()]+=1;
+    if step%5==0{ let about=asked_about(world.minute, world.minute/7 + step as u64*31); if about!=here{ asked_count[about.index()]+=1.0; asked_when[about.index()][part_of_day(world.minute)]+=1.0; let sa=world.seen_from(about); obs[about.index()]=Some(Note{when:world.minute,light:sa.light,warmth:sa.warmth,sound:sa.sound}); if let Some(note)=notes[about.index()]{ let age=world.minute-note.when; if age<=HORIZON{ lived.push((view(world.minute,seen.daylight,seen.outside,note,about), sa.light)); }}}}
     if probe.is_none() && lived.len()>=64{ probe=Some(Probe::learn(&probe::thinned(&lived,4000),NEIGHBOURS)); lived.clear(); } else if probe.is_some() && lived.len()>=32{ if let Some(_p)=probe.take(){ probe=Some(Probe::learn(&probe::thinned(&lived,4000),NEIGHBOURS)); } lived.clear(); }
     let pod=part_of_day(world.minute); let mut dom=0usize; let mut dv=-1.0; for r in 0..COUNT{ if asked_count[r]>dv{dv=asked_count[r]; dom=r;} }
     let fbk=(here.index()*PARTS + pod)*COUNT;
@@ -98,6 +99,7 @@ fn simulate(seed:u64,g:&Genome,use_self:bool,base_visits:&[u64;COUNT],fallback:&
     let mut sc_arr=[0.0f64;COUNT]; let mut own_best=-1e18;
     for &cand in ROOMS.iter(){ if cand==here{continue;} let c=cand.index(); let mut sc=-rotting(cand)*0.001; sc += (asked_when[c][pod]/(asked_count[c]+1.0))*0.1; sc -= (regime(world.minute)-(c as f64/COUNT as f64)).abs()*0.05;
       if let Some(p)=&probe{ if let Some(note)=notes[c]{ if world.minute-note.when<=HORIZON{ sc+=p.guess(&view(world.minute,seen.daylight,seen.outside,note,cand))*probe_w(); }}}
+      if let Some(o)=obs[c]{ let age=world.minute-o.when; if age<=HORIZON { sc+=o.light*obs_w()/(1.0+age as f64/120.0); }}
       if use_self{ sc += arbiter_bias(g,cand,step,&last_visit,&visits,&recent,surprise)*pol.arb_w; sc += goal_bias[c]*pol.goal_w; }
       // PREDICT-TO-ACT: self-model's predicted consequence (own experience) drives choice
       if use_self && predict { let ck=here.index()*COUNT*PARTS + c*PARTS + pod; sc += cons[ck]*pol.pred_w*pred_scale(); }

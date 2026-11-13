@@ -1,12 +1,12 @@
 === PERSISTENT GOALS (nexus): memoria SIEMPRE + metas auto-revisadas + predecir-para-actuar + curriculo/consolidacion ===
-session_start runs_before=228 resumed=true stage=4 predict_to_act=true curriculum=true crystal_pool=112 mem=/tmp/opencode/gen/mem.txt
-run 228 goal=competence(0.85) prog=0.657 stage=4 fit=99.7 rooms=13 top=17% action=0.462 cons=0.753 surprise=0.538 div=208.6 visits_total=[10372, 24673, 37519, 7607, 14412, 22998, 5475, 13274, 23151, 9674, 2108, 28623, 6214]
-run 229 goal=competence(0.85) prog=0.666 stage=4 fit=102.5 rooms=12 top=19% action=0.622 cons=0.816 surprise=0.378 div=185.6 visits_total=[10504, 24783, 37693, 7644, 14541, 23001, 5481, 13294, 23292, 9674, 2109, 28760, 6224]
-  CONSOLIDATE(bytes 15669 -> 15201, nonzero 1460 -> 1458)
-run 230 goal=competence(0.85) prog=0.663 stage=4 fit=113.7 rooms=13 top=18% action=0.673 cons=0.801 surprise=0.327 div=202.1 visits_total=[10611, 24896, 37853, 7720, 14660, 23011, 5483, 13311, 23443, 9690, 2110, 28872, 6240]
-ACTIVE GOAL 5 competence target=0.85 progress=0.663
+session_start runs_before=408 resumed=true stage=4 predict_to_act=true curriculum=true crystal_pool=112 mem=/tmp/opencode/obs/w10.txt
+run 408 goal=competence(0.85) prog=0.540 stage=4 fit=84.0 rooms=12 top=22% action=0.408 cons=0.776 surprise=0.592 div=194.1 visits_total=[19195, 56000, 64171, 15621, 18326, 48433, 10172, 15368, 32907, 13583, 6230, 55439, 12655]
+run 409 goal=competence(0.85) prog=0.544 stage=4 fit=85.9 rooms=13 top=19% action=0.430 cons=0.802 surprise=0.570 div=211.1 visits_total=[19214, 56158, 64330, 15635, 18349, 48524, 10275, 15408, 32929, 13642, 6243, 55607, 12686]
+  CONSOLIDATE(bytes 17728 -> 17235, nonzero 1718 -> 1713)
+run 410 goal=competence(0.85) prog=0.544 stage=4 fit=86.0 rooms=11 top=23% action=0.396 cons=0.798 surprise=0.604 div=167.3 visits_total=[19214, 56335, 64449, 15635, 18354, 48733, 10319, 15418, 32935, 13761, 6247, 55757, 12743]
+ACTIVE GOAL 5 competence target=0.85 progress=0.544
 GOALS history: 0:coverage(1.00) -> 1:competence(0.75) -> 2:balance(1.00) -> 3:competence(0.75) -> 4:competence(0.80) -> 5:competence(0.85)
-METRICS coverage=1.00 balance=1.00 competence=0.66 surprise=0.381 stage=4 best_comp=0.803 comp_runs=106
-LONGTERM(n=216) action=0.661 cons=0.778 surprise=0.339 mem_bytes=15269
-MEMORY persisted: runs=231 file=/tmp/opencode/gen/mem.txt predict_to_act=true curriculum=true
+METRICS coverage=1.00 balance=1.00 competence=0.54 surprise=0.561 stage=4 best_comp=0.803 comp_runs=286 pre=0.588 late=0.612 shift=false
+LONGTERM(n=396) action=0.554 cons=0.772 surprise=0.446 mem_bytes=17290
+MEMORY persisted: runs=411 file=/tmp/opencode/obs/w10.txt predict_to_act=true curriculum=true
 NOTA: persistencia y memoria SIEMPRE (genoma, modelo-de-si, consecuencias, visitas, metas, agregados, historia) + metas auto-revisadas + self-model guia accion + curriculo de dificultad + consolidacion/compactacion. nexus glue, loom/trace intactos. no conciencia.
