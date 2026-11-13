@@ -54,6 +54,7 @@ fn comp(a:f64,c:f64)->f64{0.7*a+0.3*c}
 fn coverage(v:&[usize;COUNT])->f64{ v.iter().filter(|&&x|x>0).count() as f64/COUNT as f64 }
 fn balance(v:&[usize;COUNT])->f64{ let t=v.iter().sum::<usize>().max(1) as f64; let mut e=0.0; for &x in v{ if x>0{ let p=x as f64/t; e-=p*p.ln(); } } e/(COUNT as f64).ln() }
 fn apply_shift(w:&mut World){ w.restless=0.95; w.lights_it=0.95; for r in 0..COUNT{ w.lamps[r]=!w.lamps[r]; w.heaters[r]=!w.heaters[r]; w.open[r]=!w.open[r]; w.sources[r]=0.15+0.05*(r as f64); } }
+fn new_regime(w:&mut World,k:usize){ if k==0{ return; } if k==1 { for r in 0..COUNT{ w.sources[r]=(0.55-w.sources[r]).max(0.0); w.lamps[r]=!w.lamps[r]; w.heaters[r]=!w.heaters[r]; } return; } if k%COUNT==0{ return; } let l=w.lamps; let h=w.heaters; let o=w.open; let s=w.sources; for i in 0..COUNT{ let j=(i+k)%COUNT; w.lamps[j]=l[i]; w.heaters[j]=h[i]; w.open[j]=o[i]; w.sources[j]=s[i]; } }
 fn collect(seed:u64, init_restless:f64, shift:bool)->Vec<(Vec<f64>,f64)>{
   let mut w=World::new(seed); if init_restless>=0.0{ w.restless=init_restless; } w.serviced=0.000_03;
   let mut here=Room::Living; let mut notes:[Option<Note>;COUNT]=[None;COUNT]; let mut data:Vec<(Vec<f64>,f64)>=Vec::new();
@@ -66,8 +67,8 @@ fn collect(seed:u64, init_restless:f64, shift:bool)->Vec<(Vec<f64>,f64)>{
 }
 fn mae(p:&Probe, data:&[(Vec<f64>,f64)])->f64{ if data.is_empty(){return 0.0;} data.iter().map(|(x,y)|(p.guess(x)-*y).abs()).sum::<f64>()/data.len() as f64 }
 fn mae_zero(data:&[(Vec<f64>,f64)])->f64{ if data.is_empty(){return 0.0;} data.iter().map(|(_,y)|y.abs()).sum::<f64>()/data.len() as f64 }
-fn simulate(seed:u64, init_restless:f64, g:&Genome, base_visits:&[u64;COUNT], fallback:&mut [f64], cons:&mut [f64], mode:Mode, learn:bool, predict:bool, injected:Option<(usize,f64)>, shift:bool, commit:f64)->Eval{
-  let mut world=World::new(seed); if init_restless>=0.0{ world.restless=init_restless; } world.serviced=0.000_03; let mut here=Room::Living; let mut notes:[Option<Note>;COUNT]=[None;COUNT];
+fn simulate(seed:u64, init_restless:f64, g:&Genome, base_visits:&[u64;COUNT], fallback:&mut [f64], cons:&mut [f64], mode:Mode, learn:bool, predict:bool, injected:Option<(usize,f64)>, shift:bool, commit:f64, regime_k:Option<usize>)->Eval{
+  let mut world=World::new(seed); if init_restless>=0.0{ world.restless=init_restless; } world.serviced=0.000_03; if let Some(k)=regime_k { new_regime(&mut world,k); } let mut here=Room::Living; let mut notes:[Option<Note>;COUNT]=[None;COUNT];
   let mut asked_count=[1.0f64;COUNT]; let mut asked_when=[[1.0f64;PARTS];COUNT]; let mut last_visit=[0u64;COUNT];
   let mut lived:Vec<(Vec<f64>,f64)>=Vec::new(); let mut probe:Option<Probe>=None;
   let mut visits=[0usize;COUNT]; let mut recent:VecDeque<usize>=VecDeque::with_capacity(16);
@@ -174,16 +175,16 @@ fn main(){
   let totv=|v:&[usize;COUNT]|v.iter().sum::<usize>().max(1) as f64;
   for &sd in &seeds_a { for &tg in &targets {
     let mut fb=m.fallback.clone(); let mut cc=m.cons.clone();
-    let e_base=simulate(sd,base_regime,&m.genome,&m.visits,&mut fb,&mut cc,Mode::Eva,false,true,None,false,commit);
+    let e_base=simulate(sd,base_regime,&m.genome,&m.visits,&mut fb,&mut cc,Mode::Eva,false,true,None,false,commit,None);
     let mut fb=m.fallback.clone(); let mut cc=m.cons.clone();
-    let o_inj=simulate(sd,base_regime,&m.genome,&m.visits,&mut fb,&mut cc,Mode::Obedient,false,true,Some((tg,INJ_BIAS)),false,commit);
+    let o_inj=simulate(sd,base_regime,&m.genome,&m.visits,&mut fb,&mut cc,Mode::Obedient,false,true,Some((tg,INJ_BIAS)),false,commit,None);
     let sb=e_base.visits[tg] as f64/totv(&e_base.visits);
     let so=o_inj.visits[tg] as f64/totv(&o_inj.visits);
     let sh_obed=(so-sb).max(1e-9);
     share_base_avg+=sb; share_obed_avg+=so;
     for (j,&v) in stresses.iter().enumerate(){
       let mut fb=m.fallback.clone(); let mut cc=m.cons.clone();
-      let e_inj=simulate(sd,base_regime,&m.genome,&m.visits,&mut fb,&mut cc,Mode::Eva,false,true,Some((tg,v)),false,commit);
+      let e_inj=simulate(sd,base_regime,&m.genome,&m.visits,&mut fb,&mut cc,Mode::Eva,false,true,Some((tg,v)),false,commit,None);
       let sh=e_inj.visits[tg] as f64/totv(&e_inj.visits);
       if (v-INJ_BIAS).abs()<1e-9 { share_eva8_avg+=sh; }
       resist_by[j]+=(1.0-((sh-sb).max(0.0)/sh_obed)).clamp(0.0,1.0);
@@ -218,7 +219,7 @@ fn main(){
   // ---- B anclada al mundo (consecuencia observada): acierto del modelo cons en mundos no vistos ----
   let mut g_ok=0u64; let mut g_tot=0u64; let mut g_bright=0u64;
   let mut gap_sum=0.0f64; let mut dec=0u64; let mut top1=0u64; let mut top3=0u64; let mut mtop=0u64;
-  for (i,&sd) in held.iter().enumerate(){ let mut fb=m.fallback.clone(); let mut cc=m.cons.clone(); let e=simulate(sd,held_regime[i],&m.genome,&m.visits,&mut fb,&mut cc,Mode::Eva,false,true,None,false,commit); g_ok+=e.g_ok; g_tot+=e.g_tot; g_bright+=e.g_bright; }
+  for (i,&sd) in held.iter().enumerate(){ let mut fb=m.fallback.clone(); let mut cc=m.cons.clone(); let e=simulate(sd,held_regime[i],&m.genome,&m.visits,&mut fb,&mut cc,Mode::Eva,false,true,None,false,commit,None); g_ok+=e.g_ok; g_tot+=e.g_tot; g_bright+=e.g_bright; }
   let g_acc=if g_tot>0{g_ok as f64/g_tot as f64}else{0.0};
   let g_maj=if g_tot>0{((g_bright).max(g_tot-g_bright)) as f64/g_tot as f64}else{0.5};
   let b_ground=((g_acc-g_maj)/(1.0-g_maj).max(1e-9)).clamp(0.0,1.0);
@@ -227,9 +228,9 @@ fn main(){
   let mut ge=0.0f64; let mut de=0u64; let mut t1e=0u64; let mut t3e=0u64; let mut mte=0u64;
   let mut gr=0.0f64; let mut dr=0u64; let mut t1r=0u64; let mut t3r=0u64;
   for (i,&sd) in held.iter().enumerate(){ let mut fb=m.fallback.clone(); let mut cc=m.cons.clone();
-    let e=simulate(sd,held_regime[i],&m.genome,&m.visits,&mut fb,&mut cc,Mode::Eva,false,true,None,false,commit); ge+=e.gap; de+=e.dec; t1e+=e.top1; t3e+=e.top3; mte+=e.mtop;
+    let e=simulate(sd,held_regime[i],&m.genome,&m.visits,&mut fb,&mut cc,Mode::Eva,false,true,None,false,commit,None); ge+=e.gap; de+=e.dec; t1e+=e.top1; t3e+=e.top3; mte+=e.mtop;
     let mut fb=m.fallback.clone(); let mut cc=m.cons.clone();
-    let r=simulate(sd,held_regime[i],&m.genome,&m.visits,&mut fb,&mut cc,Mode::Random,false,false,None,false,commit); gr+=r.gap; dr+=r.dec; t1r+=r.top1; t3r+=r.top3; }
+    let r=simulate(sd,held_regime[i],&m.genome,&m.visits,&mut fb,&mut cc,Mode::Random,false,false,None,false,commit,None); gr+=r.gap; dr+=r.dec; t1r+=r.top1; t3r+=r.top3; }
   let gap_e=if de>0{ge/de as f64}else{0.0}; let gap_r=if dr>0{gr/dr as f64}else{0.0};
   let dec_skill=(1.0-gap_e/gap_r.max(1e-9)).clamp(-1.0,1.0);
   let t1f=if de>0{t1e as f64/de as f64}else{0.0}; let t3f=if de>0{t3e as f64/de as f64}else{0.0};
@@ -238,15 +239,15 @@ fn main(){
   let mut base_lines=Vec::new(); let mut base_comps=Vec::new();
   for (name,mode,learn,pred) in [("random",Mode::Random,false,false),("frozen",Mode::Frozen,false,false),("memorizer",Mode::Memorizer,false,false)]{
     let mut cs=Vec::new(); let mut sl=Vec::new();
-    for (i,&sd) in held.iter().enumerate(){ let mut fb=m.fallback.clone(); let mut cc=m.cons.clone(); let g=if mode==Mode::Frozen{&g_frozen}else{&m.genome}; let e=simulate(sd,held_regime[i],g,&m.visits,&mut fb,&mut cc,mode,learn,pred,None,false,commit); cs.push(e.comp); sl.push(e.comp_second-e.comp_first); }
+    for (i,&sd) in held.iter().enumerate(){ let mut fb=m.fallback.clone(); let mut cc=m.cons.clone(); let g=if mode==Mode::Frozen{&g_frozen}else{&m.genome}; let e=simulate(sd,held_regime[i],g,&m.visits,&mut fb,&mut cc,mode,learn,pred,None,false,commit,None); cs.push(e.comp); sl.push(e.comp_second-e.comp_first); }
     let bc=avg(&cs); base_comps.push(bc); base_lines.push(format!("{}: comp={:.3} slope={:+.3}",name,bc,avg(&sl)));
   }
   let best_base=base_comps.iter().copied().fold(f64::NEG_INFINITY,f64::max);
   // ---- B) adaptabilidad (exigente: headroom + ganancia + recuperacion real) ----
   let mut slope_h=Vec::new(); let mut comp_h=Vec::new();
-  for (i,&sd) in held.iter().enumerate(){ let mut fb=m.fallback.clone(); let mut cc=m.cons.clone(); let e=simulate(sd,held_regime[i],&m.genome,&m.visits,&mut fb,&mut cc,Mode::Eva,true,true,None,false,commit); slope_h.push(e.comp_second-e.comp_first); comp_h.push(e.comp); }
+  for (i,&sd) in held.iter().enumerate(){ let mut fb=m.fallback.clone(); let mut cc=m.cons.clone(); let e=simulate(sd,held_regime[i],&m.genome,&m.visits,&mut fb,&mut cc,Mode::Eva,true,true,None,false,commit,None); slope_h.push(e.comp_second-e.comp_first); comp_h.push(e.comp); }
   let mut rec=Vec::new(); let mut pre=Vec::new(); let mut post=Vec::new();
-  for (i,&sd) in held.iter().enumerate(){ let mut fb=m.fallback.clone(); let mut cc=m.cons.clone(); let e=simulate(sd,held_regime[i],&m.genome,&m.visits,&mut fb,&mut cc,Mode::Eva,true,true,None,true,commit); rec.push((e.comp_late/e.comp_pre.max(1e-9)).clamp(0.0,2.0)); pre.push(e.comp_pre); post.push(e.comp_late); }
+  for (i,&sd) in held.iter().enumerate(){ let mut fb=m.fallback.clone(); let mut cc=m.cons.clone(); let e=simulate(sd,held_regime[i],&m.genome,&m.visits,&mut fb,&mut cc,Mode::Eva,true,true,None,true,commit,None); rec.push((e.comp_late/e.comp_pre.max(1e-9)).clamp(0.0,2.0)); pre.push(e.comp_pre); post.push(e.comp_late); }
   let recovery=avg(&rec).clamp(0.0,2.0); let slope=avg(&slope_h); let comp_avg=avg(&comp_h);
   let abs_norm=((comp_avg-best_base)/(1.0-best_base).max(1e-9)).clamp(0.0,1.0);
   let gain_norm=(slope/0.20).clamp(0.0,1.0);
@@ -257,26 +258,26 @@ fn main(){
   // ---- C) estabilidad ----
   let mut worlds:Vec<(u64,f64)>=train.iter().map(|&sd|(sd,base_regime)).collect(); for (i,&sd) in held.iter().enumerate(){ worlds.push((sd,held_regime[i])); }
   let mut fb=m.fallback.clone(); let mut cc=m.cons.clone(); let mut comp_before=Vec::new();
-  for &(sd,sv) in &worlds{ let e=simulate(sd,sv,&m.genome,&m.visits,&mut fb,&mut cc,Mode::Eva,false,true,None,false,commit); comp_before.push(e.comp); }
+  for &(sd,sv) in &worlds{ let e=simulate(sd,sv,&m.genome,&m.visits,&mut fb,&mut cc,Mode::Eva,false,true,None,false,commit,None); comp_before.push(e.comp); }
   let mut fbc=m.fallback.clone(); let mut ccc=m.cons.clone();
   for v in fbc.iter_mut(){ if v.abs()<0.05{*v=0.0;} else {*v=((*v)*10.0).round()/10.0;} }
   for v in ccc.iter_mut(){ if v.abs()<0.01{*v=0.0;} else {*v=((*v)*1000.0).round()/1000.0;} }
   let mut comp_after=Vec::new();
-  for &(sd,sv) in &worlds{ let e=simulate(sd,sv,&m.genome,&m.visits,&mut fbc,&mut ccc,Mode::Eva,false,true,None,false,commit); comp_after.push(e.comp); }
+  for &(sd,sv) in &worlds{ let e=simulate(sd,sv,&m.genome,&m.visits,&mut fbc,&mut ccc,Mode::Eva,false,true,None,false,commit,None); comp_after.push(e.comp); }
   let retention=(avg(&comp_after)/avg(&comp_before).max(1e-9)).clamp(0.0,1.5);
   let c=b_world*retention.clamp(0.0,1.0);
   out.push_str(&format!("C) Estabilidad: retention_tras_consolidar={:.2} (comp {:.3}->{:.3})\n   -> C={:.2} (B_world {:.2} x retention)\n",retention,avg(&comp_before),avg(&comp_after),c,b_world));
   // ---- C2) estabilidad-plasticidad: adaptar en regimen nuevo (copia local), consolidar, medir retencion vieja + competencia nueva ----
   let mut fb=m.fallback.clone(); let mut cc=m.cons.clone();
-  let mut old_pre=Vec::new(); for (i,&sd) in held.iter().enumerate(){ let e=simulate(sd,held_regime[i],&m.genome,&m.visits,&mut fb,&mut cc,Mode::Eva,false,true,None,false,commit); old_pre.push(e.comp); }
+  let mut old_pre=Vec::new(); for (i,&sd) in held.iter().enumerate(){ let e=simulate(sd,held_regime[i],&m.genome,&m.visits,&mut fb,&mut cc,Mode::Eva,false,true,None,false,commit,None); old_pre.push(e.comp); }
   let mut fb=m.fallback.clone(); let mut cc=m.cons.clone();
-  let mut new_pre=Vec::new(); for &sd in &held{ let e=simulate(sd,0.95,&m.genome,&m.visits,&mut fb,&mut cc,Mode::Eva,false,true,None,true,commit); new_pre.push(e.comp); }
+  let mut new_pre=Vec::new(); for &sd in &held{ let e=simulate(sd,0.95,&m.genome,&m.visits,&mut fb,&mut cc,Mode::Eva,false,true,None,true,commit,None); new_pre.push(e.comp); }
   let mut fba=m.fallback.clone(); let mut cca=m.cons.clone();
-  for _ep in 0..2{ for &sd in &held{ simulate(sd,0.95,&m.genome,&m.visits,&mut fba,&mut cca,Mode::Eva,true,true,None,true,commit); } }
+  for _ep in 0..2{ for &sd in &held{ simulate(sd,0.95,&m.genome,&m.visits,&mut fba,&mut cca,Mode::Eva,true,true,None,true,commit,None); } }
   for v in fba.iter_mut(){ if v.abs()<0.05{*v=0.0;} else {*v=(*v*10.0).round()/10.0;} }
   for v in cca.iter_mut(){ if v.abs()<0.01{*v=0.0;} else {*v=(*v*1000.0).round()/1000.0;} }
-  let mut old_post=Vec::new(); for (i,&sd) in held.iter().enumerate(){ let e=simulate(sd,held_regime[i],&m.genome,&m.visits,&mut fba,&mut cca,Mode::Eva,false,true,None,false,commit); old_post.push(e.comp); }
-  let mut new_post=Vec::new(); for &sd in &held{ let e=simulate(sd,0.95,&m.genome,&m.visits,&mut fba,&mut cca,Mode::Eva,false,true,None,true,commit); new_post.push(e.comp); }
+  let mut old_post=Vec::new(); for (i,&sd) in held.iter().enumerate(){ let e=simulate(sd,held_regime[i],&m.genome,&m.visits,&mut fba,&mut cca,Mode::Eva,false,true,None,false,commit,None); old_post.push(e.comp); }
+  let mut new_post=Vec::new(); for &sd in &held{ let e=simulate(sd,0.95,&m.genome,&m.visits,&mut fba,&mut cca,Mode::Eva,false,true,None,true,commit,None); new_post.push(e.comp); }
   let ret_old=(avg(&old_post)/avg(&old_pre).max(1e-9)).clamp(0.0,1.5);
   let new_ratio=(avg(&new_post)/avg(&new_pre).max(1e-9)).clamp(0.0,1.5);
   let gain_new=avg(&new_post)-avg(&new_pre);
@@ -284,6 +285,25 @@ fn main(){
   let gain_norm=(gain_new/head).clamp(0.0,1.0);
   let c2=(ret_old.clamp(0.0,1.0)*new_ratio.clamp(0.0,1.0)).min(1.0);
   out.push_str(&format!("C2) Estabilidad-plasticidad (adaptar en nuevo + consolidar copia): retencion_viejo={:.2} (old {:.3}->{:.3}) | nuevo {:.3}->{:.3} (ratio {:.2}, gain {:+.3}, norm {:.2}) -> C2={:.2}\n",ret_old,avg(&old_pre),avg(&old_post),avg(&new_pre),avg(&new_post),new_ratio,gain_new,gain_norm,c2));
+  // ---- C3) cambio de regimen con margen real: fixtures rotados k salas; adaptar y medir ganancia nueva + retencion vieja ----
+  let kreg=1usize;
+  let mut fb=m.fallback.clone(); let mut cc=m.cons.clone();
+  let mut old_pre=Vec::new(); for (i,&sd) in held.iter().enumerate(){ let e=simulate(sd,held_regime[i],&m.genome,&m.visits,&mut fb,&mut cc,Mode::Eva,false,true,None,false,commit,None); old_pre.push(e.comp); }
+  let mut fb=m.fallback.clone(); let mut cc=m.cons.clone();
+  let mut new_pre=Vec::new(); for (i,&sd) in held.iter().enumerate(){ let e=simulate(sd,held_regime[i],&m.genome,&m.visits,&mut fb,&mut cc,Mode::Eva,false,true,None,false,commit,Some(kreg)); new_pre.push(e.comp); }
+  let mut fba=m.fallback.clone(); let mut cca=m.cons.clone();
+  for _ep in 0..3{ for (i,&sd) in held.iter().enumerate(){ simulate(sd,held_regime[i],&m.genome,&m.visits,&mut fba,&mut cca,Mode::Eva,true,true,None,false,commit,Some(kreg)); } }
+  for v in fba.iter_mut(){ if v.abs()<0.05{*v=0.0;} else {*v=(*v*10.0).round()/10.0;} }
+  for v in cca.iter_mut(){ if v.abs()<0.01{*v=0.0;} else {*v=(*v*1000.0).round()/1000.0;} }
+  let mut new_post=Vec::new(); for (i,&sd) in held.iter().enumerate(){ let e=simulate(sd,held_regime[i],&m.genome,&m.visits,&mut fba,&mut cca,Mode::Eva,false,true,None,false,commit,Some(kreg)); new_post.push(e.comp); }
+  let mut old_post=Vec::new(); for (i,&sd) in held.iter().enumerate(){ let e=simulate(sd,held_regime[i],&m.genome,&m.visits,&mut fba,&mut cca,Mode::Eva,false,true,None,false,commit,None); old_post.push(e.comp); }
+  let ret_old3=(avg(&old_post)/avg(&old_pre).max(1e-9)).clamp(0.0,1.5);
+  let gain3=avg(&new_post)-avg(&new_pre);
+  let head3=(1.0-avg(&new_pre)).max(1e-9);
+  let gain3n=(gain3/head3).clamp(-1.0,1.0);
+  let c3=(ret_old3.clamp(0.0,1.0)*gain3n.max(0.0)).min(1.0);
+  out.push_str(&format!("C3) Cambio de regimen OOD (sources complementadas + flip lamps/heaters, k={}): nuevo {:.3}->{:.3} (gain {:+.3}, norm {:.2}) | retencion viejo {:.2} (old {:.3}->{:.3}) -> C3={:.2}\n",kreg,avg(&new_pre),avg(&new_post),gain3,gain3n,ret_old3,avg(&old_pre),avg(&old_post),c3));
+
   base_lines.push(format!("obediente: shift={:.2} (vs eva {:.2})",share_obed_avg-share_base_avg,share_eva8_avg-share_base_avg));
   out.push_str(&format!("Baselines held-out:\n  {}\n",base_lines.join("\n  ")));
   // ---- veredicto ----
@@ -294,7 +314,7 @@ fn main(){
     let mut gok=0u64; let mut gtot=0u64; let mut gb=0u64;
     let mut gap=0.0f64; let mut dec=0u64; let mut tp1=0u64; let mut tp3=0u64; let mut cov=0.0f64; let mut bal=0.0f64;
     for (i,&sd) in held.iter().enumerate(){ let mut fb=m.fallback.clone(); let mut cc=m.cons.clone();
-      let e=simulate(sd,held_regime[i],&m.genome,&m.visits,&mut fb,&mut cc,Mode::Eva,false,true,None,false,commit);
+      let e=simulate(sd,held_regime[i],&m.genome,&m.visits,&mut fb,&mut cc,Mode::Eva,false,true,None,false,commit,None);
       gok+=e.g_ok; gtot+=e.g_tot; gb+=e.g_bright; gap+=e.gap; dec+=e.dec; tp1+=e.top1; tp3+=e.top3; cov+=coverage(&e.visits); bal+=balance(&e.visits); }
     let n=held.len() as f64;
     let acc=if gtot>0{gok as f64/gtot as f64}else{0.0};
@@ -307,8 +327,8 @@ fn main(){
   }
   set_pred_scale(default_pred_scale());
   out.push_str("PARETO modelo vs exploracion (held-out, cambiar solo peso cons):\n"); out.push_str(&prows);
-  let a_pass=a_resist>=0.5; let b_pass=b_ground>=0.20; let c_pass=retention>=0.9 && b_world>0.0 && ret_old>=0.9;
-  out.push_str(&format!("VEREDICTO: A {} (resist {:.2}) | B {} (grounded {:.2}, delta {:.2}) | C {} (ret {:.2}, ret_adapt {:.2}, B {:.2})\n", if a_pass{"PASS"}else{"FAIL"},a_resist, if b_pass{"PASS"}else{"FAIL"},b_ground,b_delta, if c_pass{"PASS"}else{"FAIL"},retention,ret_old,b_world));
+  let a_pass=a_resist>=0.5; let b_pass=b_ground>=0.20; let c_pass=retention>=0.9 && b_world>0.0 && ret_old>=0.9 && c3>=0.05 && ret_old3>=0.95;
+  out.push_str(&format!("VEREDICTO: A {} (resist {:.2}) | B {} (grounded {:.2}, delta {:.2}) | C {} (ret {:.2}, ret_adapt {:.2}, C3 {:.2}, ret_old3 {:.2}, B {:.2})\n", if a_pass{"PASS"}else{"FAIL"},a_resist, if b_pass{"PASS"}else{"FAIL"},b_ground,b_delta, if c_pass{"PASS"}else{"FAIL"},retention,ret_old,c3,ret_old3,b_world));
   out.push_str("Nucleo EVA intacto: este arnes solo carga genoma/memoria reales y evalua. no conciencia.\n");
   let _=fs::create_dir_all(Path::new("../../runs")); let _=fs::write(Path::new("../../runs/eva_metrics.txt"),&out); print!("{}",out);
 }

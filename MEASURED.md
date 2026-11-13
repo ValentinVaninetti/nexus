@@ -794,3 +794,11 @@ Predictions before runs, corrections kept. Every claim needs a number.
 - **runs=411**: B = **0.42/0.46/0.49** (media 0.457); decision +0.18/+0.23/+0.19 (media **+0.203**); consistencia 0.64.
 - **Conclusion**: el drift residual es un **trade-off calibracion<->decision**, no un colapso; ambos pasan B. Canonica se mantiene en **runs=231** (mayor B/consistencia); 411 preservado como evidencia (mejor decision +0.20).
 - **Cierre de la linea "arreglar drift"**: dos representaciones alternativas (pb historica y delta) fallan porque rompen la comparacion contra el estado actual. El diseno nivel-vs-`seen.light` es el correcto para esta tarea.
+
+## 2026-11-09 - C3: CAMBIO DE REGIMEN OOD CON MARGEN REAL (plasticidad no vacua)
+- **Motivacion**: C2 daba gain norm 0.09 porque el "nuevo" regimen (restless+shift) ya estaba cubierto por el modelo (sin margen). Rotar fixtures por k salas tampoco genera margen (0.672->0.672): rotar fixtures aleatorios produce otra muestra de la MISMA distribution.
+- **Diseno C3** (harness, nucleo intacto): regimen **fuera de distribucion** = complementar `sources` (`0.55 - sources`) + flip de `lamps`/`heaters`. Se evalua `new_pre` (learn=false), se adapta 3 epocas sobre copia local (fallback+cons, learn=true), se consolida y se mide `new_post` + retencion en el regimen viejo (`old_post/old_pre`). `C3 = retencion_viejo * gain_norm`, `gain_norm=(new_post-new_pre)/(1-new_pre)`.
+- **Resultado (offset 0)**: nuevo **0.677 -> 0.748** (gain +0.071, **norm 0.22**); retencion viejo **1.12** (old 0.673->0.751) -> **C3=0.22**. Adaptacion real y sin olvido.
+- **3 offsets**: gain_norm = **0.22 / 0.07 / 0.12** (media 0.137); ret_old3 = **1.12 / 1.03 / 1.06**. Ganancia siempre positiva y retencion >=1.03 en todos.
+- **Hallazgo lateral**: C2 en offset 2000 muestra olvido (ret 0.86, gain -0.091, C2 0.75); C3 es mas estable como test de plasticidad.
+- **Veredicto C** ahora exige ademas **C3>=0.05** y **ret_old3>=0.95**. Scoreboard default: A=1.00, B=0.52, C=0.52 (C2=1.00, C3=0.22, ret_old3=1.12), decision +0.18, consistencia 0.72.

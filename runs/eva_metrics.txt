@@ -10,6 +10,7 @@ B) Adaptabilidad (consecuencia observada, 6 mundos held-out): acierto cons=0.775
 C) Estabilidad: retention_tras_consolidar=1.00 (comp 0.677->0.677)
    -> C=0.52 (B_world 0.52 x retention)
 C2) Estabilidad-plasticidad (adaptar en nuevo + consolidar copia): retencion_viejo=1.04 (old 0.673->0.699) | nuevo 0.673->0.701 (ratio 1.04, gain +0.028, norm 0.09) -> C2=1.00
+C3) Cambio de regimen OOD (sources complementadas + flip lamps/heaters, k=1): nuevo 0.677->0.748 (gain +0.071, norm 0.22) | retencion viejo 1.12 (old 0.673->0.751) -> C3=0.22
 Baselines held-out:
   random: comp=0.244 slope=-0.006
   frozen: comp=0.190 slope=+0.013
@@ -22,5 +23,5 @@ PARETO modelo vs exploracion (held-out, cambiar solo peso cons):
   scale 2.0: B_ground=0.52 dec_skill=+0.18 top1=0.17 top3=0.36 coverage=1.00 balance=0.82
   scale 4.0: B_ground=0.53 dec_skill=+0.18 top1=0.16 top3=0.35 coverage=0.92 balance=0.84
   scale 8.0: B_ground=0.55 dec_skill=+0.18 top1=0.15 top3=0.34 coverage=0.85 balance=0.84
-VEREDICTO: A PASS (resist 1.00) | B PASS (grounded 0.52, delta 0.00) | C PASS (ret 1.00, ret_adapt 1.04, B 0.52)
+VEREDICTO: A PASS (resist 1.00) | B PASS (grounded 0.52, delta 0.00) | C PASS (ret 1.00, ret_adapt 1.04, C3 0.22, ret_old3 1.12, B 0.52)
 Nucleo EVA intacto: este arnes solo carga genoma/memoria reales y evalua. no conciencia.
