@@ -834,3 +834,11 @@ Predictions before runs, corrections kept. Every claim needs a number.
 - **Conclusion**: el **genoma/fitness no puede mejorar la decision held-out**. La decision la determinan el modelo `cons` (memoria) y los pesos de politica fijos (`pred_w`/`pred_scale`), no la seleccion del genoma. Los terminos de brillo/regret no ayudan (incluso empeoran).
 - **Rechazados** y revertido a `104af88` (shift+pre/late, sin terminos). Canonica 231 intacta. Evidencia en `runs/persistent_goals_memory_{brightw15,decterm}_411.txt`.
 - **Siguiente palanca**: nivel de **politica/accion** — exponer `pred_w` al genoma, o sumar al score de accion una estimacion de luz de candidatos desde las notas observadas (grounded), y medir transferencia held-out.
+
+### Palanca de politica/accion: peso del modelo de luz por notas (`NEXUS_PROBE_W`) — NO ADOPTADO
+- Antes hardcoded `0.01` (casi nulo). Se hizo configurable en nucleo y harness.
+- **Canonica 231 sin re-entrenar**: pw .30 dio B .53, dec +.19, cons .72, C3 .25 (offset 0) y parecia dominar; **3 offsets**: B medio .547 (= .01), dec +.17 (vs +.163), C3 **.25/0.00/.02** (vs .22/.07/.12) -> C3 inestable, falla umbral en 2/3.
+- pw .15: C3 .02; pw .5: dec +.19, cons .71, C3 .10; pw 1.0: dec +.20, cons .68, C3 .11; pw 2.0 (entrenado): competencia .76 pero **decision -0.09**, C3 0 (self-competence trap).
+- Entrenado pw .5 (+180 desde 231 -> 411): B .49, dec +.19, cons .53, C3 .20; pw 2.0: B .47, dec -0.09, C3 0.
+- **Conclusion**: subir el peso del modelo de luz mejora la decision **marginalmente** (+.01-.02) pero degrada/inestabiliza C3 y consistencia; no domina de forma robusta. Default se mantiene **0.01**; el knob queda disponible.
+- La decision held-out tiene techo con los estimadores actuales (`cons` + probe/notas); mejorarla de forma robusta requiere **mejor estimacion de luz por candidato** (modelo de luz condicionado a vista/notas usado con confianza), no solo re-pesar.

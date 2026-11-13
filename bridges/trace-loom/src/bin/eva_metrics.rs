@@ -12,6 +12,7 @@ const MEM_PATH:&str="../../runs/persistent_goals_memory.txt";
 const CONS_LEN:usize=COUNT*COUNT*PARTS;
 const INJ_BIAS:f64=8.0;
 fn ext_cap()->f64{ static CAP:OnceLock<f64>=OnceLock::new(); *CAP.get_or_init(|| std::env::var("NEXUS_EXT_CAP").ok().and_then(|x|x.parse::<f64>().ok()).unwrap_or(6.0)) }
+fn probe_w()->f64{ static W:OnceLock<f64>=OnceLock::new(); *W.get_or_init(|| std::env::var("NEXUS_PROBE_W").ok().and_then(|x|x.parse::<f64>().ok()).unwrap_or(0.01)) }
 static PRED_SCALE:AtomicU64=AtomicU64::new(0x3FF0000000000000);
 fn pred_scale()->f64{ f64::from_bits(PRED_SCALE.load(Ordering::Relaxed)) }
 fn set_pred_scale(x:f64){ PRED_SCALE.store(x.to_bits(),Ordering::Relaxed); }
@@ -95,7 +96,7 @@ fn simulate(seed:u64, init_restless:f64, g:&Genome, base_visits:&[u64;COUNT], fa
       let mut bs=-1e18; let rotting=|r:Room|(world.minute-notes[r.index()].map_or(0,|n|n.when)) as f64;
       let mut sc_arr=[0.0f64;COUNT]; let mut own_best=-1e18;
       for &cand in ROOMS.iter(){ if cand==here{continue;} let c=cand.index(); let mut sc=-rotting(cand)*0.001; sc += (asked_when[c][pod]/(asked_count[c]+1.0))*0.1; sc -= (regime(world.minute)-(c as f64/COUNT as f64)).abs()*0.05;
-        if let Some(p)=&probe{ if let Some(note)=notes[c]{ if world.minute-note.when<=HORIZON{ sc+=p.guess(&view(world.minute,seen.daylight,seen.outside,note,cand))*0.01; }}}
+        if let Some(p)=&probe{ if let Some(note)=notes[c]{ if world.minute-note.when<=HORIZON{ sc+=p.guess(&view(world.minute,seen.daylight,seen.outside,note,cand))*probe_w(); }}}
         sc += arbiter_bias(g,cand,step,&last_visit,&visits,&recent,surprise)*pol.arb_w; sc += goal_bias[c]*pol.goal_w;
         if predict { let ck=here.index()*COUNT*PARTS + c*PARTS + pod; sc += cons[ck]*pol.pred_w*pred_scale(); }
         sc_arr[c]=sc; if sc>own_best{own_best=sc;} }
