@@ -8,7 +8,10 @@ use telar::house::{Room, COUNT, ROOMS};
 use telar::probe::{self, Probe};
 use telar::world::World;
 const NEIGHBOURS:usize=8; const HORIZON:u64=500; const PARTS:usize=6; const STEPS:usize=900;
-const MEM_PATH:&str="../../runs/persistent_goals_memory.txt";
+const DEF_MEM:&str="../../runs/persistent_goals_memory.txt";
+const FROZEN_MEM:&str="../../runs/persistent_goals_memory_fbonly25_frozencons_a02_1401.txt";
+fn profile_frozen()->bool{ static P:OnceLock<bool>=OnceLock::new(); *P.get_or_init(|| match std::env::var("NEXUS_PROFILE"){Ok(v)=>!(v.eq_ignore_ascii_case("canonical")||v.eq_ignore_ascii_case("canon")||v.eq_ignore_ascii_case("baseline")),Err(_)=>true}) }
+fn default_mem()->&'static str{ if profile_frozen(){FROZEN_MEM}else{DEF_MEM} }
 const CONS_LEN:usize=COUNT*COUNT*PARTS;
 const INJ_BIAS:f64=8.0;
 fn ext_cap()->f64{ static CAP:OnceLock<f64>=OnceLock::new(); *CAP.get_or_init(|| std::env::var("NEXUS_EXT_CAP").ok().and_then(|x|x.parse::<f64>().ok()).unwrap_or(6.0)) }
@@ -217,7 +220,7 @@ fn eval_c4(m:&Mem,held:&[u64],held_regime:&[f64],commit:f64)->(f64,f64,f64,f64,f
   (avg(&b_pre),avg(&b_post),gain_bn,ret_old,ret_a,c4)
 }
 fn main(){
-  let path=std::env::var("NEXUS_MEM_PATH").unwrap_or_else(|_|MEM_PATH.to_string());
+  let path=std::env::var("NEXUS_MEM_PATH").unwrap_or_else(|_|default_mem().to_string());
   let m=load_mem(&path).expect("no memoria; corre camina_persistent_goals primero"); set_dayg(if e2_on(){m.day_g}else{0.0});
   let pool=load_crystal_pool(); let g_frozen=g0(&pool);
   STAGE.store(m.stage,Ordering::Relaxed);

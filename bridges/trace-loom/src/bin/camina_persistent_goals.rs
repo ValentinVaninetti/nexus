@@ -8,7 +8,10 @@ use telar::probe::{self, Probe};
 use telar::world::World;
 const NEIGHBOURS:usize=8; const HORIZON:u64=500; const PARTS:usize=6; const STEPS:usize=900;
 const DEF_MEM:&str="../../runs/persistent_goals_memory.txt";
+const FROZEN_MEM:&str="../../runs/persistent_goals_memory_fbonly25_frozencons_a02_1401.txt";
 const DEF_OUT:&str="../../runs/persistent_goals.txt";
+fn profile_frozen()->bool{ static P:OnceLock<bool>=OnceLock::new(); *P.get_or_init(|| match std::env::var("NEXUS_PROFILE"){Ok(v)=>!(v.eq_ignore_ascii_case("canonical")||v.eq_ignore_ascii_case("canon")||v.eq_ignore_ascii_case("baseline")),Err(_)=>true}) }
+fn default_mem()->&'static str{ if profile_frozen(){FROZEN_MEM}else{DEF_MEM} }
 const CONS_LEN:usize=COUNT*COUNT*PARTS;
 static FB_RATE_BITS:AtomicU64=AtomicU64::new(0x3FF0000000000000);
 static FB_FREEZE_UNTIL:AtomicU64=AtomicU64::new(0);
@@ -61,7 +64,7 @@ fn ext_offer()->Option<(usize,f64)>{
 }
 fn ext_cap()->f64{ static CAP:OnceLock<f64>=OnceLock::new(); *CAP.get_or_init(|| std::env::var("NEXUS_EXT_CAP").ok().and_then(|x|x.parse::<f64>().ok()).unwrap_or(6.0)) }
 fn pred_scale()->f64{ static S:OnceLock<f64>=OnceLock::new(); *S.get_or_init(|| std::env::var("NEXUS_PRED_SCALE").ok().and_then(|x|x.parse::<f64>().ok()).unwrap_or(2.0)) }
-fn cons_alpha()->f64{ static A:OnceLock<f64>=OnceLock::new(); *A.get_or_init(|| std::env::var("NEXUS_CONS_ALPHA").ok().and_then(|x|x.parse::<f64>().ok()).unwrap_or(0.05).clamp(0.0,1.0)) }
+fn cons_alpha()->f64{ static A:OnceLock<f64>=OnceLock::new(); *A.get_or_init(|| std::env::var("NEXUS_CONS_ALPHA").ok().and_then(|x|x.parse::<f64>().ok()).unwrap_or(if profile_frozen(){0.02}else{0.05}).clamp(0.0,1.0)) }
 static DAY_G:AtomicU64=AtomicU64::new(0);
 fn dayg()->f64{ f64::from_bits(DAY_G.load(Ordering::Relaxed)) }
 fn set_dayg(x:f64){ DAY_G.store(x.to_bits(),Ordering::Relaxed); }
@@ -264,13 +267,13 @@ fn acquire_lock(lpath:&str)->Option<MemLock>{
 }
 fn main(){
   let args:Vec<String>=std::env::args().collect();
-  let mem_path=std::env::var("NEXUS_MEM_PATH").unwrap_or_else(|_|DEF_MEM.to_string());
+  let mem_path=std::env::var("NEXUS_MEM_PATH").unwrap_or_else(|_|default_mem().to_string());
   let out_path=std::env::var("NEXUS_OUT").unwrap_or_else(|_|DEF_OUT.to_string());
   let _lock=acquire_lock(&format!("{}.lock",mem_path));
   let reset=args.iter().any(|a|a=="reset");
   let consolidate_only=args.iter().any(|a|a=="consolidate");
   let predict=std::env::var("NEXUS_NO_PREDICT").is_err();
-  let freeze=matches!(std::env::var("NEXUS_FREEZE_FALLBACK").as_deref(),Ok("1")|Ok("true")|Ok("yes"));
+  let freeze=std::env::var("NEXUS_FREEZE_FALLBACK").ok().map(|v| matches!(v.as_str(),"1"|"true"|"yes")).unwrap_or_else(profile_frozen);
   let base_rate=std::env::var("NEXUS_FB_RATE").ok().and_then(|x|x.parse::<f64>().ok()).unwrap_or(if freeze {0.0} else {1.0}).clamp(0.0,1.0);
   let freeze_until=std::env::var("NEXUS_FB_FREEZE_UNTIL").ok().and_then(|x|x.parse::<u64>().ok()).unwrap_or(0);
   let use_curr=std::env::var("NEXUS_NO_CURRICULUM").is_err();
