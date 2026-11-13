@@ -62,8 +62,9 @@ fn comp(a:f64,c:f64)->f64{0.7*a+0.3*c}
 fn coverage(v:&[usize;COUNT])->f64{ v.iter().filter(|&&x|x>0).count() as f64/COUNT as f64 }
 fn balance(v:&[usize;COUNT])->f64{ let t=v.iter().sum::<usize>().max(1) as f64; let mut e=0.0; for &x in v{ if x>0{ let p=x as f64/t; e-=p*p.ln(); } } e/(COUNT as f64).ln() }
 fn apply_shift(w:&mut World){ w.restless=0.95; w.lights_it=0.95; for r in 0..COUNT{ w.lamps[r]=!w.lamps[r]; w.heaters[r]=!w.heaters[r]; w.open[r]=!w.open[r]; w.sources[r]=0.15+0.05*(r as f64); } }
+fn c4_on()->bool{ static C:OnceLock<bool>=OnceLock::new(); *C.get_or_init(|| matches!(std::env::var("NEXUS_C4").ok().as_deref(),Some("1")|Some("true")|Some("yes"))) }
 fn c3_hard()->bool{ static H:OnceLock<bool>=OnceLock::new(); *H.get_or_init(|| !matches!(std::env::var("NEXUS_C3_HARD").ok().as_deref(),Some("0")|Some("false")|Some("no"))) }
-fn new_regime(w:&mut World,k:usize){ if k==0{ return; } if k==1 { let hard=HARD_NOW.load(Ordering::Relaxed)!=0; for r in 0..COUNT{ w.sources[r]=(0.55-w.sources[r]).max(0.0); w.lamps[r]=!w.lamps[r]; w.heaters[r]=!w.heaters[r]; if hard{ w.open[r]=!w.open[r]; } } if hard{ w.restless=0.95; w.lights_it=0.95; } return; } if k%COUNT==0{ return; } let l=w.lamps; let h=w.heaters; let o=w.open; let s=w.sources; for i in 0..COUNT{ let j=(i+k)%COUNT; w.lamps[j]=l[i]; w.heaters[j]=h[i]; w.open[j]=o[i]; w.sources[j]=s[i]; } }
+fn new_regime(w:&mut World,k:usize){ if k==0{ return; } if k==1 { let hard=HARD_NOW.load(Ordering::Relaxed)!=0; for r in 0..COUNT{ w.sources[r]=(0.55-w.sources[r]).max(0.0); w.lamps[r]=!w.lamps[r]; w.heaters[r]=!w.heaters[r]; if hard{ w.open[r]=!w.open[r]; } } if hard{ w.restless=0.95; w.lights_it=0.95; } return; } if k==2 { for r in 0..COUNT{ w.sources[r]=(0.65-w.sources[r]).max(0.0); w.lamps[r]=!w.lamps[r]; if r%2==0{ w.heaters[r]=!w.heaters[r]; } } w.restless=0.85; w.lights_it=0.85; return; } if k%COUNT==0{ return; } let l=w.lamps; let h=w.heaters; let o=w.open; let s=w.sources; for i in 0..COUNT{ let j=(i+k)%COUNT; w.lamps[j]=l[i]; w.heaters[j]=h[i]; w.open[j]=o[i]; w.sources[j]=s[i]; } }
 fn collect(seed:u64, init_restless:f64, shift:bool)->Vec<(Vec<f64>,f64)>{
   let mut w=World::new(seed); if init_restless>=0.0{ w.restless=init_restless; } w.serviced=0.000_03;
   let mut here=Room::Living; let mut notes:[Option<Note>;COUNT]=[None;COUNT]; let mut data:Vec<(Vec<f64>,f64)>=Vec::new();
@@ -183,6 +184,32 @@ fn eval_c3(m:&Mem,held:&[u64],held_regime:&[f64],commit:f64,hard:bool)->(f64,f64
   let gain3n=(gain3/head3).clamp(-1.0,1.0);
   let c3=(ret_old3.clamp(0.0,1.0)*gain3n.max(0.0)).min(1.0);
   (avg(&new_pre),avg(&new_post),gain3n,ret_old3,c3)
+}
+fn eval_c4(m:&Mem,held:&[u64],held_regime:&[f64],commit:f64)->(f64,f64,f64,f64,f64,f64){
+  HARD_NOW.store(1,Ordering::Relaxed);
+  let ka=1usize; let kb=2usize;
+  let mut fb=m.fallback.clone(); let mut cc=m.cons.clone();
+  let mut old_pre=Vec::new(); for (i,&sd) in held.iter().enumerate(){ let e=simulate(sd,held_regime[i],&m.genome,&m.visits,&mut fb,&mut cc,Mode::Eva,false,true,None,false,commit,None); old_pre.push(e.comp); }
+  let mut b_pre=Vec::new(); for (i,&sd) in held.iter().enumerate(){ let e=simulate(sd,held_regime[i],&m.genome,&m.visits,&mut fb,&mut cc,Mode::Eva,false,true,None,false,commit,Some(kb)); b_pre.push(e.comp); }
+  let mut fba=m.fallback.clone(); let mut cca=m.cons.clone();
+  for _ep in 0..3{ for (i,&sd) in held.iter().enumerate(){ simulate(sd,held_regime[i],&m.genome,&m.visits,&mut fba,&mut cca,Mode::Eva,true,true,None,false,commit,Some(ka)); } }
+  for v in fba.iter_mut(){ if v.abs()<0.05{*v=0.0;} else {*v=(*v*10.0).round()/10.0;} }
+  for v in cca.iter_mut(){ if v.abs()<0.01{*v=0.0;} else {*v=(*v*1000.0).round()/1000.0;} }
+  let mut a_post=Vec::new(); for (i,&sd) in held.iter().enumerate(){ let e=simulate(sd,held_regime[i],&m.genome,&m.visits,&mut fba,&mut cca,Mode::Eva,false,true,None,false,commit,Some(ka)); a_post.push(e.comp); }
+  for _ep in 0..3{ for (i,&sd) in held.iter().enumerate(){ simulate(sd,held_regime[i],&m.genome,&m.visits,&mut fba,&mut cca,Mode::Eva,true,true,None,false,commit,Some(kb)); } }
+  for v in fba.iter_mut(){ if v.abs()<0.05{*v=0.0;} else {*v=(*v*10.0).round()/10.0;} }
+  for v in cca.iter_mut(){ if v.abs()<0.01{*v=0.0;} else {*v=(*v*1000.0).round()/1000.0;} }
+  let mut b_post=Vec::new(); for (i,&sd) in held.iter().enumerate(){ let e=simulate(sd,held_regime[i],&m.genome,&m.visits,&mut fba,&mut cca,Mode::Eva,false,true,None,false,commit,Some(kb)); b_post.push(e.comp); }
+  let mut old_post=Vec::new(); for (i,&sd) in held.iter().enumerate(){ let e=simulate(sd,held_regime[i],&m.genome,&m.visits,&mut fba,&mut cca,Mode::Eva,false,true,None,false,commit,None); old_post.push(e.comp); }
+  let mut a_post2=Vec::new(); for (i,&sd) in held.iter().enumerate(){ let e=simulate(sd,held_regime[i],&m.genome,&m.visits,&mut fba,&mut cca,Mode::Eva,false,true,None,false,commit,Some(ka)); a_post2.push(e.comp); }
+  HARD_NOW.store(0,Ordering::Relaxed);
+  let ret_old=(avg(&old_post)/avg(&old_pre).max(1e-9)).clamp(0.0,1.5);
+  let ret_a=(avg(&a_post2)/avg(&a_post).max(1e-9)).clamp(0.0,1.5);
+  let gain_b=avg(&b_post)-avg(&b_pre);
+  let head_b=(1.0-avg(&b_pre)).max(1e-9);
+  let gain_bn=(gain_b/head_b).clamp(-1.0,1.0);
+  let c4=(ret_old.clamp(0.0,1.0)*ret_a.clamp(0.0,1.0)*gain_bn.max(0.0)).min(1.0);
+  (avg(&b_pre),avg(&b_post),gain_bn,ret_old,ret_a,c4)
 }
 fn main(){
   let path=std::env::var("NEXUS_MEM_PATH").unwrap_or_else(|_|MEM_PATH.to_string());
@@ -322,6 +349,7 @@ fn main(){
   out.push_str(&format!("C3) Cambio de regimen OOD (sources complementadas + flip lamps/heaters, k=1): nuevo {:.3}->{:.3} (gain_norm {:.2}) | retencion viejo {:.2} -> C3={:.2}\n",npre_s,npost_s,g3n_s,ro3_s,c3_s));
   let (npre_h,npost_h,g3n_h,ro3_h,c3_h)=if c3_hard(){eval_c3(&m,&held,&held_regime,commit,true)}else{(0.0,0.0,0.0,0.0,0.0)};
   if c3_hard(){ out.push_str(&format!("C3h) OOD duro (ademas flip open + restless=lights_it=0.95): nuevo {:.3}->{:.3} (gain_norm {:.2}) | retencion viejo {:.2} -> C3h={:.2}\n",npre_h,npost_h,g3n_h,ro3_h,c3_h)); }
+  if c4_on(){ let (bp,bq,g4,ro4,ra4,c4)=eval_c4(&m,&held,&held_regime,commit); out.push_str(&format!("C4) OOD repetido (A hard -> B complemento parcial): B nuevo {:.3}->{:.3} (gain_norm {:.2}) | retencion viejo {:.2} | retencion A {:.2} -> C4={:.2}\n",bp,bq,g4,ro4,ra4,c4)); }
   let ret_old3=ro3_s.max(ro3_h); let c3=c3_s.max(c3_h);
 
   base_lines.push(format!("obediente: shift={:.2} (vs eva {:.2})",share_obed_avg-share_base_avg,share_eva8_avg-share_base_avg));

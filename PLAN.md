@@ -44,4 +44,4 @@ ADN = autonomia + adaptabilidad. Capacidad != ejercicio: puede elegir no crecer 
 - **E2 (`daygain`):** aporta a W10 (+.83 vs +.71-.74 sin E2) pero es redundante a W50, tanto en eval como en entrenamiento. Se conserva como toggle opcional (`NEXUS_E2`), no como explicacion de la canonica.
 - **Horizonte:** q5/W50 sigue PASS a 1041/1221/1401 (decision +.85-.89, C3 .11-.20, ret_old3 .97-1.13). No hay olvido catastrofico, pero el margen C se estrecha en offsets 3000/5000.
 - **q15 sparse:** viable desde cero y estable en decision, pero falla retencion C a 1041/1131; no canonico.
-- **Limite actual:** C3 bajo (~.1-.2) y sensible al offset; falta adaptacion OOD repetida para separar estabilidad de margen.
+- **OOD repetida (C4):** adaptar A (duro) y luego B (complemento parcial): retencion del mundo original .90-1.07, retencion de A .79-.94, ganancia B .13-.17, C4 .10-.15. No hay colapso; el olvido se concentra en el regimen OOD previo, no en el mundo original. C3/C4 bajos (~.1-.2) siguen siendo el margen a mejorar.

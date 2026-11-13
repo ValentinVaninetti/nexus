@@ -953,3 +953,9 @@ Predictions before runs, corrections kept. Every claim needs a number.
 - **1401 (+540)**, mismos offsets: B **.77/.84/.79/.78/.75**, decision **+.87/+.85/+.85/+.89/+.88**, C2 .95-1.00, C3 **.20/.18/.17/.17/.12**, ret_old3 .98-1.13 -> **PASS 5/5**. Sin olvido catastrofico; decision/B en meseta.
 - Memoria estable (~18.3 KB), `daygain~.109`; `best_comp .8035` y stage 4 se mantienen. La canonica **sigue 861** porque 1221/1401 no mejoran decision/top1/C3 de forma consistente.
 - Evidencia: `runs/persistent_goals_memory_canonw50_{1131,1221,1311,1401}.txt`, `runs/eva_canonw50_{1221,1401}_o{0,1000,2000,3000,5000}.txt`.
+
+### Adaptacion OOD repetida (C4)
+- Diagnostico **opt-in** `NEXUS_C4=1` (default off; no altera A/B/C ni el veredicto). A = regimen duro de C3; B = complemento parcial de sources, flip de lamps y heaters alternos, restless/lights_it=.85.
+- **Canonica 861**, offsets 0/1000/2000/3000/5000: C4 **.14/.10/.14/.12/.15**, retencion viejo **.94-1.07**, retencion A **.81-.94**, gain B .13-.16.
+- **1401**, mismos offsets: C4 **.15/.12/.11/.14/.15**, retencion viejo **.90-1.06**, retencion A **.79-.94**, gain B .13-.17.
+- **Interpretacion**: EVA retiene el mundo original tras dos OOD consecutivos; el olvido se concentra en el regimen OOD previo (A), no en la base. No hay colapso y C4 es estable con el horizonte; el margen de adaptacion (~.1-.15) sigue siendo bajo. Evidencia: `runs/eva_c4_861_o*.txt`, `runs/eva_c4_canonw50_1401_o*.txt`.
