@@ -2,7 +2,7 @@ use std::fs;
 use std::path::Path;
 use std::collections::VecDeque;
 use std::sync::OnceLock;
-use std::sync::atomic::{AtomicU64,Ordering};
+use std::sync::atomic::{AtomicBool,AtomicU64,Ordering};
 use telar::house::{Room, COUNT, ROOMS};
 use telar::probe::{self, Probe};
 use telar::world::World;
@@ -10,6 +10,7 @@ const NEIGHBOURS:usize=8; const HORIZON:u64=500; const PARTS:usize=6; const STEP
 const DEF_MEM:&str="../../runs/persistent_goals_memory.txt";
 const DEF_OUT:&str="../../runs/persistent_goals.txt";
 const CONS_LEN:usize=COUNT*COUNT*PARTS;
+static FREEZE_FB:AtomicBool=AtomicBool::new(false);
 #[derive(Clone,Copy)] struct Note{when:u64,light:f64,warmth:f64,sound:f64,daylight:f64}
 fn part_of_day(minute:u64)->usize{((minute/240)%(PARTS as u64)) as usize}
 fn asked_about(_m:u64,key:u64)->Room{ROOMS[key as usize % ROOMS.len()]}
@@ -125,7 +126,7 @@ fn simulate(seed:u64,g:&Genome,use_self:bool,base_visits:&[u64;COUNT],fallback:&
       if qfirst { p_t+=1; if act_ok{p_a+=1;} p_d+=1; if pred_good==actual_good{p_c+=1;} }
       if qlate { l_t+=1; if act_ok{l_a+=1;} l_d+=1; if pred_good==actual_good{l_c+=1;} }
       if !act_ok{surp+=1;} surprise=if a_tot>0{surp as f64/a_tot as f64}else{0.5};
-      if learn { for r in 0..COUNT{ fallback[fbk+r]*=0.99; } fallback[fbk+br.index()]+=1.0;
+      if learn && !FREEZE_FB.load(Ordering::Relaxed) { for r in 0..COUNT{ fallback[fbk+r]*=0.99; } fallback[fbk+br.index()]+=1.0;
         if predict { let a=cons_alpha(); cons[ck]=(1.0-a)*cons[ck]+a*seen_br.light; } }
       trans[here.index()*COUNT+br.index()]+=1; if recent.len()>=14{recent.pop_front();} recent.push_back(br.index()); here=br;
     }
@@ -263,6 +264,7 @@ fn main(){
   let reset=args.iter().any(|a|a=="reset");
   let consolidate_only=args.iter().any(|a|a=="consolidate");
   let predict=std::env::var("NEXUS_NO_PREDICT").is_err();
+  FREEZE_FB.store(matches!(std::env::var("NEXUS_FREEZE_FALLBACK").as_deref(),Ok("1")|Ok("true")|Ok("yes")),Ordering::Relaxed);
   let use_curr=std::env::var("NEXUS_NO_CURRICULUM").is_err();
   let pool=load_crystal_pool();
   let mut mem= if reset { Persist::new() } else { Persist::load(&mem_path).unwrap_or_else(Persist::new) }; set_dayg(mem.day_g);
