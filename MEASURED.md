@@ -923,3 +923,10 @@ Predictions before runs, corrections kept. Every claim needs a number.
 - **Durabilidad W70 -> 861**: B .78/.82/.79/.79 (offsets 0/1000/2000/3000), decision +.87/+.84/+.85/+.88, top1 .42/.48/.49/.50, C3 .19/.14/.09/.15, C2 .95-1.00 -> PASS.
 - **W50 861**: B .73/.82/.79, decision +.88/+.85/+.86, top1 .45/.50/.49, C3 .17-.21. W50 >= W70 en decision/top1; W70 solo mejora C3 en offset 0. W100 no supera. **Meseta de decision ~+.85-.88; W50 sigue canónica.**
 - Evidencia: `runs/persistent_goals_memory_e2w{70,100}_771.txt`, `runs/persistent_goals_memory_e2w70_861.txt`.
+
+### q15/W50 durabilidad larga (951 -> 1041 -> 1131): decision estable, retencion C falla
+- **951** (previo): B .53/.68/.66, decision +.81/+.74/+.75, C3 .19-.28 -> PASS.
+- **1041**: B .63/.69/.67, decision +.77/+.72/+.76, C3 .25-.36; offset 0 **C FAIL** (ret_old3 .95 borderline; C3h ret_old3 .85).
+- **1131**: B .76/.79/.76, decision +.80/+.75/+.74, C3 .14-.17; offset 1000 **C FAIL** (ret_adapt .93, ret_old3 .91).
+- Decision y B se mantienen/mejoran, pero la retencion OOD/C2 se degrada con horizonte largo. **El modo sparse no es tan robusto como q5**; q5/W50 sigue canonica, q15 queda como modo sparse con caveat de estabilidad.
+- Evidencia: `runs/persistent_goals_memory_e2w50q15_1041.txt`, `runs/persistent_goals_memory_e2w50q15_1131.txt`.
