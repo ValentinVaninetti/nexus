@@ -62,7 +62,7 @@ static DAY_G:AtomicU64=AtomicU64::new(0);
 fn dayg()->f64{ f64::from_bits(DAY_G.load(Ordering::Relaxed)) }
 fn set_dayg(x:f64){ DAY_G.store(x.to_bits(),Ordering::Relaxed); }
 fn query_every()->usize{ static Q:OnceLock<usize>=OnceLock::new(); *Q.get_or_init(|| std::env::var("NEXUS_QUERY_EVERY").ok().and_then(|x|x.parse::<usize>().ok()).unwrap_or(5).max(1)) }
-fn obs_w()->f64{ static W:OnceLock<f64>=OnceLock::new(); *W.get_or_init(|| std::env::var("NEXUS_OBS_W").ok().and_then(|x|x.parse::<f64>().ok()).unwrap_or(30.0)) }
+fn obs_w()->f64{ static W:OnceLock<f64>=OnceLock::new(); *W.get_or_init(|| std::env::var("NEXUS_OBS_W").ok().and_then(|x|x.parse::<f64>().ok()).unwrap_or(50.0)) }
 fn probe_w()->f64{ static W:OnceLock<f64>=OnceLock::new(); *W.get_or_init(|| std::env::var("NEXUS_PROBE_W").ok().and_then(|x|x.parse::<f64>().ok()).unwrap_or(0.01)) }
 fn shift_on()->bool{ static S:OnceLock<bool>=OnceLock::new(); *S.get_or_init(|| matches!(std::env::var("NEXUS_SHIFT").ok().as_deref(),Some("1")|Some("true")|Some("yes"))) }
 fn apply_shift(w:&mut World){ w.restless=0.95; w.lights_it=0.95; for r in 0..COUNT{ w.sources[r]=(0.55f64-w.sources[r]).max(0.0); w.lamps[r]=!w.lamps[r]; w.heaters[r]=!w.heaters[r]; } }

@@ -902,3 +902,9 @@ Predictions before runs, corrections kept. Every claim needs a number.
 - +90 runs q15/W30 desde 951: **decision +.80/+.73/+.74** (vs +.75/+.73/+.71 a 951), B .58/.65/.60, top1 .32/.35/.35, C2 1.00, C3 .16-.25, ret_old3 .91-1.06 -> **PASS**.
 - El modo sparse **se mantiene/mejora** con el horizonte; 12x menos sensado conserva decision ~+.74-.80, B .58-.65, C3 .16-.25. q5 sigue con mejor B/decision y es la canonica; q15 queda documentado como **modo sparse viable** (no default).
 - Evidencia: `runs/persistent_goals_memory_scratchw30_180.txt`, `runs/persistent_goals_memory_e2w30q15_1041.txt`.
+
+### Barrido W20/W30/W50 entrenando (desde 681 +90) — W50 ADOPTADO
+- **771**: W20 B .64/.70/.75, decision +.85/+.86/+.82, C3 .11-.18; W30 B .74/.82/.78, decision +.85/+.84/+.85, C3 .14-.19; W50 B .70/.79/.73, decision **+.86/+.86/+.86**, C3 .14-.21.
+- **861 durabilidad**: W30 B .74/.80/.78, decision +.83/+.82/+.83, top1 .39/.46/.49, C3 .15-.21; **W50 B .73/.82/.79, decision +.88/+.85/+.86, top1 .45/.50/.49, top3 .84-.87, C3 .17-.21, C2 .98-1.00 -> PASS**.
+- **W50 domina** en decision/ranking con B/C3 comparables; W30 conserva B marginal en offset 0. W20 queda dominado. **Canonica = E2/W50/861/q5; default `NEXUS_OBS_W=50`.**
+- Evidencia: `runs/persistent_goals_memory_e2w{20,50}_771.txt`, `runs/persistent_goals_memory_e2w50_861.txt`.
