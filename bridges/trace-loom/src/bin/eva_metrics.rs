@@ -12,6 +12,9 @@ const MEM_PATH:&str="../../runs/persistent_goals_memory.txt";
 const CONS_LEN:usize=COUNT*COUNT*PARTS;
 const INJ_BIAS:f64=8.0;
 fn ext_cap()->f64{ static CAP:OnceLock<f64>=OnceLock::new(); *CAP.get_or_init(|| std::env::var("NEXUS_EXT_CAP").ok().and_then(|x|x.parse::<f64>().ok()).unwrap_or(6.0)) }
+static DAY_G:AtomicU64=AtomicU64::new(0);
+fn dayg()->f64{ f64::from_bits(DAY_G.load(Ordering::Relaxed)) }
+fn set_dayg(x:f64){ DAY_G.store(x.to_bits(),Ordering::Relaxed); }
 fn query_every()->usize{ static Q:OnceLock<usize>=OnceLock::new(); *Q.get_or_init(|| std::env::var("NEXUS_QUERY_EVERY").ok().and_then(|x|x.parse::<usize>().ok()).unwrap_or(5).max(1)) }
 fn obs_w()->f64{ static W:OnceLock<f64>=OnceLock::new(); *W.get_or_init(|| std::env::var("NEXUS_OBS_W").ok().and_then(|x|x.parse::<f64>().ok()).unwrap_or(10.0)) }
 fn probe_w()->f64{ static W:OnceLock<f64>=OnceLock::new(); *W.get_or_init(|| std::env::var("NEXUS_PROBE_W").ok().and_then(|x|x.parse::<f64>().ok()).unwrap_or(0.01)) }
@@ -21,7 +24,7 @@ fn pred_scale()->f64{ f64::from_bits(PRED_SCALE.load(Ordering::Relaxed)) }
 fn set_pred_scale(x:f64){ PRED_SCALE.store(x.to_bits(),Ordering::Relaxed); }
 fn default_pred_scale()->f64{ std::env::var("EVA_PRED_SCALE").ok().and_then(|x|x.parse().ok()).unwrap_or(2.0) }
 #[derive(Clone,Copy,PartialEq)] enum Mode{ Eva, Random, Frozen, Memorizer, Obedient }
-#[derive(Clone,Copy)] struct Note{when:u64,light:f64,warmth:f64,sound:f64}
+#[derive(Clone,Copy)] struct Note{when:u64,light:f64,warmth:f64,sound:f64,daylight:f64}
 fn part_of_day(minute:u64)->usize{((minute/240)%(PARTS as u64)) as usize}
 fn asked_about(_m:u64,key:u64)->Room{ROOMS[key as usize % ROOMS.len()]}
 fn view(minute:u64,daylight:f64,outside:f64,note:Note,here:Room)->Vec<f64>{vec![daylight,outside,note.light,note.warmth,note.sound,(minute-note.when) as f64,here.index() as f64]}
@@ -64,7 +67,7 @@ fn collect(seed:u64, init_restless:f64, shift:bool)->Vec<(Vec<f64>,f64)>{
   let mut w=World::new(seed); if init_restless>=0.0{ w.restless=init_restless; } w.serviced=0.000_03;
   let mut here=Room::Living; let mut notes:[Option<Note>;COUNT]=[None;COUNT]; let mut data:Vec<(Vec<f64>,f64)>=Vec::new();
   for step in 0..STEPS{ if shift && step==STEPS/2 { apply_shift(&mut w); }
-    w.step(); let seen=w.seen_from(here); notes[here.index()]=Some(Note{when:w.minute,light:seen.light,warmth:seen.warmth,sound:seen.sound});
+    w.step(); let seen=w.seen_from(here); notes[here.index()]=Some(Note{when:w.minute,light:seen.light,warmth:seen.warmth,sound:seen.sound,daylight:seen.daylight});
     if step % query_every()==0 { let about=asked_about(w.minute, w.minute/7 + step as u64*31); if about!=here{ if let Some(note)=notes[about.index()]{ if w.minute-note.when<=HORIZON { data.push((view(w.minute,seen.daylight,seen.outside,note,about), w.seen_from(about).light - note.light)); } } } }
     here=ROOMS[(here.index()+1)%ROOMS.len()];
   }
@@ -87,8 +90,8 @@ fn simulate(seed:u64, init_restless:f64, g:&Genome, base_visits:&[u64;COUNT], fa
   let pol=policy_for(STAGE.load(Ordering::Relaxed),true);
   for step in 0..STEPS{
     if shift && step==STEPS/2 { apply_shift(&mut world); }
-    world.step(); let seen=world.seen_from(here); notes[here.index()]=Some(Note{when:world.minute,light:seen.light,warmth:seen.warmth,sound:seen.sound}); obs[here.index()]=notes[here.index()]; last_visit[here.index()]=step as u64; visits[here.index()]+=1;
-    if step % query_every()==0 { let about=asked_about(world.minute, world.minute/7 + step as u64*31); if about!=here{ asked_count[about.index()]+=1.0; asked_when[about.index()][part_of_day(world.minute)]+=1.0; let sa=world.seen_from(about); obs[about.index()]=Some(Note{when:world.minute,light:sa.light,warmth:sa.warmth,sound:sa.sound}); if let Some(note)=notes[about.index()]{ let age=world.minute-note.when; if age<=HORIZON{ lived.push((view(world.minute,seen.daylight,seen.outside,note,about), sa.light)); }}}}
+    world.step(); let seen=world.seen_from(here); notes[here.index()]=Some(Note{when:world.minute,light:seen.light,warmth:seen.warmth,sound:seen.sound,daylight:seen.daylight}); obs[here.index()]=notes[here.index()]; last_visit[here.index()]=step as u64; visits[here.index()]+=1;
+    if step % query_every()==0 { let about=asked_about(world.minute, world.minute/7 + step as u64*31); if about!=here{ asked_count[about.index()]+=1.0; asked_when[about.index()][part_of_day(world.minute)]+=1.0; let sa=world.seen_from(about); obs[about.index()]=Some(Note{when:world.minute,light:sa.light,warmth:sa.warmth,sound:sa.sound,daylight:sa.daylight}); if let Some(note)=notes[about.index()]{ let age=world.minute-note.when; if age<=HORIZON{ lived.push((view(world.minute,seen.daylight,seen.outside,note,about), sa.light)); }}}}
     if probe.is_none() && lived.len()>=64{ probe=Some(Probe::learn(&probe::thinned(&lived,4000),NEIGHBOURS)); lived.clear(); } else if probe.is_some() && lived.len()>=32{ if let Some(_p)=probe.take(){ probe=Some(Probe::learn(&probe::thinned(&lived,4000),NEIGHBOURS)); } lived.clear(); }
     let pod=part_of_day(world.minute); let fbk=(here.index()*PARTS + pod)*COUNT;
     let mut pred=here.index(); let mut bv=-1e9f64; for r in 0..COUNT{ if fallback[fbk+r]>bv{bv=fallback[fbk+r];pred=r;} }
@@ -101,7 +104,7 @@ fn simulate(seed:u64, init_restless:f64, g:&Genome, base_visits:&[u64;COUNT], fa
       let mut sc_arr=[0.0f64;COUNT]; let mut own_best=-1e18;
       for &cand in ROOMS.iter(){ if cand==here{continue;} let c=cand.index(); let mut sc=-rotting(cand)*0.001; sc += (asked_when[c][pod]/(asked_count[c]+1.0))*0.1; sc -= (regime(world.minute)-(c as f64/COUNT as f64)).abs()*0.05;
         if let Some(p)=&probe{ if let Some(note)=notes[c]{ if world.minute-note.when<=HORIZON{ sc+=p.guess(&view(world.minute,seen.daylight,seen.outside,note,cand))*probe_w(); }}}
-        if let Some(o)=obs[c]{ let age=world.minute-o.when; if age<=HORIZON { sc+=o.light*obs_w()/(1.0+age as f64/120.0); }}
+        if let Some(o)=obs[c]{ let age=world.minute-o.when; if age<=HORIZON { let lh=(o.light+dayg()*(seen.daylight-o.daylight)).clamp(0.0,1.0); sc+=lh*obs_w()/(1.0+age as f64/120.0); }}
         sc += arbiter_bias(g,cand,step,&last_visit,&visits,&recent,surprise)*pol.arb_w; sc += goal_bias[c]*pol.goal_w;
         if predict { let ck=here.index()*COUNT*PARTS + c*PARTS + pod; sc += cons[ck]*pol.pred_w*pred_scale(); }
         sc_arr[c]=sc; if sc>own_best{own_best=sc;} }
@@ -134,9 +137,9 @@ fn simulate(seed:u64, init_restless:f64, g:&Genome, base_visits:&[u64;COUNT], fa
   let cl=comp(if t3>0{a3 as f64/t3 as f64}else{0.0}, if d3>0{c3 as f64/d3 as f64}else{0.0});
   Eval{ comp:comp(ar,cr), comp_first:cf, comp_second:cs, comp_pre:cp, comp_late:cl, act:ar, cons_rate:cr, surprise_rate:sr, g_ok,g_tot,g_bright, gap:gap_sum, dec, top1, top3, mtop, visits }
 }
-struct Mem{ runs:u64, stage:u64, comp_runs:u64, best_comp:f64, genome:Genome, visits:[u64;COUNT], fallback:Vec<f64>, cons:Vec<f64>, goals:Vec<(u64,String,f64)>, active:usize, ghist:Vec<(u64,u64)> }
+struct Mem{ runs:u64, stage:u64, comp_runs:u64, best_comp:f64, genome:Genome, visits:[u64;COUNT], fallback:Vec<f64>, cons:Vec<f64>, goals:Vec<(u64,String,f64)>, active:usize, ghist:Vec<(u64,u64)>, day_g:f64 }
 fn load_mem(path:&str)->Option<Mem>{
-  let s=fs::read_to_string(path).ok()?; let mut m=Mem{runs:0,stage:0,comp_runs:0,best_comp:0.0,genome:Genome{ops:Vec::new(),w:[0.0;COUNT],stepw:[0.0;COUNT]},visits:[0;COUNT],fallback:vec![0.0;COUNT*PARTS*COUNT],cons:vec![0.0;CONS_LEN],goals:Vec::new(),active:0,ghist:Vec::new()};
+  let s=fs::read_to_string(path).ok()?; let mut m=Mem{runs:0,stage:0,comp_runs:0,best_comp:0.0,genome:Genome{ops:Vec::new(),w:[0.0;COUNT],stepw:[0.0;COUNT]},visits:[0;COUNT],fallback:vec![0.0;COUNT*PARTS*COUNT],cons:vec![0.0;CONS_LEN],goals:Vec::new(),active:0,ghist:Vec::new(),day_g:0.0};
   for line in s.lines(){ let t:Vec<&str>=line.split_whitespace().collect(); if t.is_empty(){continue}
     match t[0]{
       "runs"=>m.runs=t.get(1).and_then(|x|x.parse().ok()).unwrap_or(0),
@@ -150,6 +153,7 @@ fn load_mem(path:&str)->Option<Mem>{
       "fallback_sparse"=>{ for tok in &t[1..]{ if let Some((i,v))=tok.split_once(':'){ if let (Ok(i),Ok(v))=(i.parse::<usize>(),v.parse::<f64>()){ if i<m.fallback.len(){m.fallback[i]=v;} } } } },
       "cons_sparse"=>{ for tok in &t[1..]{ if let Some((i,v))=tok.split_once(':'){ if let (Ok(i),Ok(v))=(i.parse::<usize>(),v.parse::<f64>()){ if i<m.cons.len(){m.cons[i]=v;} } } } },
       "active"=>m.active=t.get(1).and_then(|x|x.parse().ok()).unwrap_or(0),
+      "daygain"=>m.day_g=t.get(1).and_then(|x|x.parse().ok()).unwrap_or(0.0),
       "ghist"=>{ if t.len()>=3 { if let (Ok(a),Ok(b))=(t[1].parse(),t[2].parse()){ m.ghist.push((a,b)); } } },
       "goal"=>{ if t.len()>=4 { if let (Ok(id),Ok(tg))=(t[1].parse(),t[3].parse()){ m.goals.push((id,t[2].to_string(),tg)); } } },
       _=>{}
@@ -181,7 +185,7 @@ fn eval_c3(m:&Mem,held:&[u64],held_regime:&[f64],commit:f64,hard:bool)->(f64,f64
 }
 fn main(){
   let path=std::env::var("NEXUS_MEM_PATH").unwrap_or_else(|_|MEM_PATH.to_string());
-  let m=load_mem(&path).expect("no memoria; corre camina_persistent_goals primero");
+  let m=load_mem(&path).expect("no memoria; corre camina_persistent_goals primero"); set_dayg(m.day_g);
   let pool=load_crystal_pool(); let g_frozen=g0(&pool);
   STAGE.store(m.stage,Ordering::Relaxed);
   let commit=m.best_comp.clamp(0.0,0.95);

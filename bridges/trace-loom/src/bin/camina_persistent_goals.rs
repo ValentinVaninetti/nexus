@@ -2,6 +2,7 @@ use std::fs;
 use std::path::Path;
 use std::collections::VecDeque;
 use std::sync::OnceLock;
+use std::sync::atomic::{AtomicU64,Ordering};
 use telar::house::{Room, COUNT, ROOMS};
 use telar::probe::{self, Probe};
 use telar::world::World;
@@ -9,7 +10,7 @@ const NEIGHBOURS:usize=8; const HORIZON:u64=500; const PARTS:usize=6; const STEP
 const DEF_MEM:&str="../../runs/persistent_goals_memory.txt";
 const DEF_OUT:&str="../../runs/persistent_goals.txt";
 const CONS_LEN:usize=COUNT*COUNT*PARTS;
-#[derive(Clone,Copy)] struct Note{when:u64,light:f64,warmth:f64,sound:f64}
+#[derive(Clone,Copy)] struct Note{when:u64,light:f64,warmth:f64,sound:f64,daylight:f64}
 fn part_of_day(minute:u64)->usize{((minute/240)%(PARTS as u64)) as usize}
 fn asked_about(_m:u64,key:u64)->Room{ROOMS[key as usize % ROOMS.len()]}
 fn view(minute:u64,daylight:f64,outside:f64,note:Note,here:Room)->Vec<f64>{vec![daylight,outside,note.light,note.warmth,note.sound,(minute-note.when) as f64,here.index() as f64]}
@@ -57,6 +58,9 @@ fn ext_offer()->Option<(usize,f64)>{
 fn ext_cap()->f64{ static CAP:OnceLock<f64>=OnceLock::new(); *CAP.get_or_init(|| std::env::var("NEXUS_EXT_CAP").ok().and_then(|x|x.parse::<f64>().ok()).unwrap_or(6.0)) }
 fn pred_scale()->f64{ static S:OnceLock<f64>=OnceLock::new(); *S.get_or_init(|| std::env::var("NEXUS_PRED_SCALE").ok().and_then(|x|x.parse::<f64>().ok()).unwrap_or(2.0)) }
 fn cons_alpha()->f64{ static A:OnceLock<f64>=OnceLock::new(); *A.get_or_init(|| std::env::var("NEXUS_CONS_ALPHA").ok().and_then(|x|x.parse::<f64>().ok()).unwrap_or(0.05).clamp(0.0,1.0)) }
+static DAY_G:AtomicU64=AtomicU64::new(0);
+fn dayg()->f64{ f64::from_bits(DAY_G.load(Ordering::Relaxed)) }
+fn set_dayg(x:f64){ DAY_G.store(x.to_bits(),Ordering::Relaxed); }
 fn query_every()->usize{ static Q:OnceLock<usize>=OnceLock::new(); *Q.get_or_init(|| std::env::var("NEXUS_QUERY_EVERY").ok().and_then(|x|x.parse::<usize>().ok()).unwrap_or(5).max(1)) }
 fn obs_w()->f64{ static W:OnceLock<f64>=OnceLock::new(); *W.get_or_init(|| std::env::var("NEXUS_OBS_W").ok().and_then(|x|x.parse::<f64>().ok()).unwrap_or(10.0)) }
 fn probe_w()->f64{ static W:OnceLock<f64>=OnceLock::new(); *W.get_or_init(|| std::env::var("NEXUS_PROBE_W").ok().and_then(|x|x.parse::<f64>().ok()).unwrap_or(0.01)) }
@@ -78,20 +82,20 @@ fn arbiter_bias(g:&Genome,room:Room,step:usize,last_visit:&[u64;COUNT],visit_ct:
   let explore=(surprise*0.5).clamp(0.0,0.35);
   (g.w[r] + novelty.min(16.0)*1.3 + phase + explore - recent_pen - over_pen - cycle_pen) * hit * 0.075
 }
-struct Episode{ visits:[usize;COUNT], trans:[u32;COUNT*COUNT], act_rate:f64, cons_rate:f64, surprise_rate:f64, info_gain:f64, m_top:usize, m_tot:usize, comp_pre:f64, comp_late:f64 }
+struct Episode{ visits:[usize;COUNT], trans:[u32;COUNT*COUNT], act_rate:f64, cons_rate:f64, surprise_rate:f64, info_gain:f64, m_top:usize, m_tot:usize, comp_pre:f64, comp_late:f64, day_xx:f64, day_xy:f64 }
 fn simulate(seed:u64,g:&Genome,use_self:bool,base_visits:&[u64;COUNT],fallback:&mut [f64],cons:&mut [f64],learn:bool,predict:bool,pol:&Policy,commit:f64)->Episode{
   let mut world=World::new(seed); world.serviced=0.000_03; let mut here=Room::Living; let mut notes:[Option<Note>;COUNT]=[None;COUNT]; let mut obs:[Option<Note>;COUNT]=[None;COUNT];
   let mut asked_count=[1.0f64;COUNT]; let mut asked_when=[[1.0f64;PARTS];COUNT]; let mut last_visit=[0u64;COUNT];
   let mut lived:Vec<(Vec<f64>,f64)>=Vec::new(); let mut probe:Option<Probe>=None;
   let mut visits=[0usize;COUNT]; let mut recent:VecDeque<usize>=VecDeque::with_capacity(16); let mut trans=[0u32;COUNT*COUNT];
   let mut a_ok=0u64; let mut a_tot=0u64; let mut c_ok=0u64; let mut c_tot=0u64; let mut surp=0u64;
-  let mut m_top=0usize; let mut m_tot=0usize;
+  let mut m_top=0usize; let mut m_tot=0usize; let mut d_xx=0.0f64; let mut d_xy=0.0f64;
   let mut p_a=0u64; let mut p_t=0u64; let mut p_c=0u64; let mut p_d=0u64; let mut l_a=0u64; let mut l_t=0u64; let mut l_c=0u64; let mut l_d=0u64;
   let mut surprise=0.5f64; let mut prev_ent=0.0f64; let mut info_gain=0.0f64;
   let mx=base_visits.iter().copied().max().unwrap_or(0).max(1) as f64;
   let mut goal_bias=[0.0f64;COUNT]; for r in 0..COUNT{ goal_bias[r]=1.0-(base_visits[r] as f64/mx); }
-  for step in 0..STEPS{ if step==STEPS/2 && shift_on(){ apply_shift(&mut world); } world.step(); let seen=world.seen_from(here); notes[here.index()]=Some(Note{when:world.minute,light:seen.light,warmth:seen.warmth,sound:seen.sound}); obs[here.index()]=notes[here.index()]; last_visit[here.index()]=step as u64; visits[here.index()]+=1;
-    if step % query_every()==0 { let about=asked_about(world.minute, world.minute/7 + step as u64*31); if about!=here{ asked_count[about.index()]+=1.0; asked_when[about.index()][part_of_day(world.minute)]+=1.0; let sa=world.seen_from(about); obs[about.index()]=Some(Note{when:world.minute,light:sa.light,warmth:sa.warmth,sound:sa.sound}); if let Some(note)=notes[about.index()]{ let age=world.minute-note.when; if age<=HORIZON{ lived.push((view(world.minute,seen.daylight,seen.outside,note,about), sa.light)); }}}}
+  for step in 0..STEPS{ if step==STEPS/2 && shift_on(){ apply_shift(&mut world); } world.step(); let seen=world.seen_from(here); if let Some(prev)=notes[here.index()]{ let dd=seen.daylight-prev.daylight; if dd.abs()>1e-6{ let dl=seen.light-prev.light; d_xx+=dd*dd; d_xy+=dl*dd; } } notes[here.index()]=Some(Note{when:world.minute,light:seen.light,warmth:seen.warmth,sound:seen.sound,daylight:seen.daylight}); obs[here.index()]=notes[here.index()]; last_visit[here.index()]=step as u64; visits[here.index()]+=1;
+    if step % query_every()==0 { let about=asked_about(world.minute, world.minute/7 + step as u64*31); if about!=here{ asked_count[about.index()]+=1.0; asked_when[about.index()][part_of_day(world.minute)]+=1.0; let sa=world.seen_from(about); obs[about.index()]=Some(Note{when:world.minute,light:sa.light,warmth:sa.warmth,sound:sa.sound,daylight:sa.daylight}); if let Some(note)=notes[about.index()]{ let age=world.minute-note.when; if age<=HORIZON{ lived.push((view(world.minute,seen.daylight,seen.outside,note,about), sa.light)); }}}}
     if probe.is_none() && lived.len()>=64{ probe=Some(Probe::learn(&probe::thinned(&lived,4000),NEIGHBOURS)); lived.clear(); } else if probe.is_some() && lived.len()>=32{ if let Some(_p)=probe.take(){ probe=Some(Probe::learn(&probe::thinned(&lived,4000),NEIGHBOURS)); } lived.clear(); }
     let pod=part_of_day(world.minute); let mut dom=0usize; let mut dv=-1.0; for r in 0..COUNT{ if asked_count[r]>dv{dv=asked_count[r]; dom=r;} }
     let fbk=(here.index()*PARTS + pod)*COUNT;
@@ -100,7 +104,7 @@ fn simulate(seed:u64,g:&Genome,use_self:bool,base_visits:&[u64;COUNT],fallback:&
     let mut sc_arr=[0.0f64;COUNT]; let mut own_best=-1e18;
     for &cand in ROOMS.iter(){ if cand==here{continue;} let c=cand.index(); let mut sc=-rotting(cand)*0.001; sc += (asked_when[c][pod]/(asked_count[c]+1.0))*0.1; sc -= (regime(world.minute)-(c as f64/COUNT as f64)).abs()*0.05;
       if let Some(p)=&probe{ if let Some(note)=notes[c]{ if world.minute-note.when<=HORIZON{ sc+=p.guess(&view(world.minute,seen.daylight,seen.outside,note,cand))*probe_w(); }}}
-      if let Some(o)=obs[c]{ let age=world.minute-o.when; if age<=HORIZON { sc+=o.light*obs_w()/(1.0+age as f64/120.0); }}
+      if let Some(o)=obs[c]{ let age=world.minute-o.when; if age<=HORIZON { let lh=(o.light+dayg()*(seen.daylight-o.daylight)).clamp(0.0,1.0); sc+=lh*obs_w()/(1.0+age as f64/120.0); }}
       if use_self{ sc += arbiter_bias(g,cand,step,&last_visit,&visits,&recent,surprise)*pol.arb_w; sc += goal_bias[c]*pol.goal_w; }
       // PREDICT-TO-ACT: self-model's predicted consequence (own experience) drives choice
       if use_self && predict { let ck=here.index()*COUNT*PARTS + c*PARTS + pod; sc += cons[ck]*pol.pred_w*pred_scale(); }
@@ -129,7 +133,7 @@ fn simulate(seed:u64,g:&Genome,use_self:bool,base_visits:&[u64;COUNT],fallback:&
   let ar=if a_tot>0{a_ok as f64/a_tot as f64}else{0.0}; let cr=if c_tot>0{c_ok as f64/c_tot as f64}else{0.0}; let sr=if a_tot>0{surp as f64/a_tot as f64}else{1.0};
   let cpf=if p_t>0{p_a as f64/p_t as f64}else{0.0}; let ccf=if p_d>0{p_c as f64/p_d as f64}else{0.0};
   let cpl=if l_t>0{l_a as f64/l_t as f64}else{0.0}; let ccl=if l_d>0{l_c as f64/l_d as f64}else{0.0};
-  Episode{visits,trans,act_rate:ar,cons_rate:cr,surprise_rate:sr,info_gain,m_top,m_tot,comp_pre:0.7*cpf+0.3*ccf,comp_late:0.7*cpl+0.3*ccl}
+  Episode{visits,trans,act_rate:ar,cons_rate:cr,surprise_rate:sr,info_gain,m_top,m_tot,comp_pre:0.7*cpf+0.3*ccf,comp_late:0.7*cpl+0.3*ccl,day_xx:d_xx,day_xy:d_xy}
 }
 fn diversity(vis:&[usize;COUNT],tr:&[u32;COUNT*COUNT])->(f64,usize,f64){
   let total:usize=vis.iter().copied().sum::<usize>().max(1); let mut ent=0.0; let mut nv=0usize; let mx=*vis.iter().max().unwrap_or(&0) as f64;
@@ -180,9 +184,9 @@ fn fitness(ep:&Episode,goal_bias:&[f64;COUNT],goal:&Goal,pol:&Policy)->(f64,f64,
   (gate*pol.div_mult + goal_term + base + curiosity + d + consistency*12.0 + cov_soft*6.0, nv as f64, top)
 }
 #[derive(Clone)]
-struct Persist{ runs:u64, stage:u64, comp_runs:u64, best_comp:f64, resist:f64, agg_n:u64, agg_act:f64, agg_cons:f64, agg_surp:f64, agg_top:f64, genome:Genome, visits:[u64;COUNT], fallback:Vec<f64>, cons:Vec<f64>, goals:Vec<Goal>, active:usize, hist:Vec<(u64,f64,f64,f64,f64,f64)>, ghist:Vec<(u64,u64)> }
+struct Persist{ runs:u64, stage:u64, comp_runs:u64, best_comp:f64, resist:f64, agg_n:u64, agg_act:f64, agg_cons:f64, agg_surp:f64, agg_top:f64, genome:Genome, visits:[u64;COUNT], fallback:Vec<f64>, cons:Vec<f64>, goals:Vec<Goal>, active:usize, hist:Vec<(u64,f64,f64,f64,f64,f64)>, ghist:Vec<(u64,u64)>, day_g:f64, day_xx:f64, day_xy:f64 }
 impl Persist{
-  fn new()->Self{ Persist{runs:0,stage:0,comp_runs:0,best_comp:0.0,resist:0.0,agg_n:0,agg_act:0.0,agg_cons:0.0,agg_surp:0.0,agg_top:0.0,genome:Genome{ops:Vec::new(),w:[0.0;COUNT],stepw:[0.0;COUNT]},visits:[0;COUNT],fallback:vec![0.0;COUNT*PARTS*COUNT],cons:vec![0.0;CONS_LEN],goals:vec![Goal{id:0,metric:"coverage".into(),target:1.0}],active:0,hist:Vec::new(),ghist:Vec::new()} }
+  fn new()->Self{ Persist{runs:0,stage:0,comp_runs:0,best_comp:0.0,resist:0.0,agg_n:0,agg_act:0.0,agg_cons:0.0,agg_surp:0.0,agg_top:0.0,genome:Genome{ops:Vec::new(),w:[0.0;COUNT],stepw:[0.0;COUNT]},visits:[0;COUNT],fallback:vec![0.0;COUNT*PARTS*COUNT],cons:vec![0.0;CONS_LEN],goals:vec![Goal{id:0,metric:"coverage".into(),target:1.0}],active:0,hist:Vec::new(),ghist:Vec::new(),day_g:0.0,day_xx:0.0,day_xy:0.0} }
   fn load(path:&str)->Option<Self>{
     let s=fs::read_to_string(path).ok()?; let mut p=Persist::new(); p.goals.clear(); let mut got=false;
     for line in s.lines(){ let t:Vec<&str>=line.split_whitespace().collect(); if t.is_empty(){continue}
@@ -203,6 +207,7 @@ impl Persist{
         "cons_sparse"=>{ for tok in &t[1..]{ if let Some((i,v))=tok.split_once(':'){ if let (Ok(i),Ok(v))=(i.parse::<usize>(),v.parse::<f64>()){ if i<p.cons.len(){p.cons[i]=v;} } } } },
         "active"=>{ if let Some(v)=t.get(1).and_then(|x|x.parse().ok()){ p.active=v; } },
         "goal"=>{ if t.len()>=4 { if let (Ok(id),Ok(target))=(t[1].parse(),t[3].parse()){ p.goals.push(Goal{id,metric:t[2].to_string(),target}); } } },
+        "daygain"=>{ if t.len()>=4 { p.day_g=t[1].parse().unwrap_or(0.0); p.day_xx=t[2].parse().unwrap_or(0.0); p.day_xy=t[3].parse().unwrap_or(0.0); } },
         "ghist"=>{ if t.len()>=3 { if let (Ok(a),Ok(b))=(t[1].parse(),t[2].parse()){ p.ghist.push((a,b)); } } },
         "hist"=>{ if t.len()>=7 { if let (Ok(a),Ok(b),Ok(c),Ok(d),Ok(e),Ok(f))=(t[1].parse(),t[2].parse(),t[3].parse(),t[4].parse(),t[5].parse(),t[6].parse()){ p.hist.push((a,b,c,d,e,f)); } } },
         _=>{}
@@ -224,6 +229,7 @@ impl Persist{
     for g in &self.goals { s.push_str(&format!("goal {} {} {:.4}\n",g.id,g.metric,g.target)); }
     for h in &self.hist { s.push_str(&format!("hist {} {:.4} {:.4} {:.4} {:.4} {:.4}\n",h.0,h.1,h.2,h.3,h.4,h.5)); }
     for g in &self.ghist { s.push_str(&format!("ghist {} {}\n",g.0,g.1)); }
+    s.push_str(&format!("daygain {:.6} {:.6} {:.6}\n",self.day_g,self.day_xx,self.day_xy));
     s
   }
   fn save(&self,path:&str){ let _=fs::write(path,self.serialize()); }
@@ -258,7 +264,7 @@ fn main(){
   let predict=std::env::var("NEXUS_NO_PREDICT").is_err();
   let use_curr=std::env::var("NEXUS_NO_CURRICULUM").is_err();
   let pool=load_crystal_pool();
-  let mut mem= if reset { Persist::new() } else { Persist::load(&mem_path).unwrap_or_else(Persist::new) };
+  let mut mem= if reset { Persist::new() } else { Persist::load(&mem_path).unwrap_or_else(Persist::new) }; set_dayg(mem.day_g);
   if mem.genome.ops.is_empty(){ mem.genome=g0(&pool); }
   if consolidate_only { let (b,a,nb,na)=mem.consolidate(); mem.save(&mem_path); println!("CONSOLIDATE bytes {} -> {} ({}%, nonzero {} -> {}) file={}",b,a, if b>0 {100- (a*100/b)} else {0}, nb, na, mem_path); return; }
   let resumed=!reset && mem.runs>0;
@@ -283,6 +289,7 @@ fn main(){
     }
     let sd=seeds[run%seeds.len()];
     let ep=simulate(sd,&best,true,&mem.visits,&mut mem.fallback,&mut mem.cons,true,predict,&pol,commit); last_pre=ep.comp_pre; last_late=ep.comp_late;
+    mem.day_xx+=ep.day_xx; mem.day_xy+=ep.day_xy; if mem.day_xx>1e-6 { mem.day_g=(mem.day_xy/mem.day_xx).clamp(-2.0,2.0); } set_dayg(mem.day_g);
     for r in 0..COUNT{ mem.visits[r]+=ep.visits[r] as u64; }
     let (dscore,nv,top)=diversity(&ep.visits,&ep.trans);
     mem.runs+=1;

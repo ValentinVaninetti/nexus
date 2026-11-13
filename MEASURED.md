@@ -873,3 +873,14 @@ Predictions before runs, corrections kept. Every claim needs a number.
 - **Decision held-out colapso**: +.16/+.27/+.20 en offsets 0/1000/2000 (top1 .13/.18/.17, consistencia modelo-accion .08). B .53/.51/.52, C2 1.00, C3 .09/.10/.14 (PASS formal, pero decision rota).
 - Contraste: la **misma** q=15 evaluada sobre la memoria q5 (sin re-entrenar) daba **+.69**. Entrenar con sensado escaso hace que el genoma/`cons` optimicen competencia interna de su propio mundo (que no transfiere) en vez de la politica de decision guiada por `obs`.
 - **Conclusion**: q=15 **no** se adopta como default de entrenamiento. Default vuelve a **q=5**; canónica sigue **obs10/591** (decision +.74). q=15 queda como **modo de evaluacion** robusto (ablacion), no de entrenamiento. Evidencia en `runs/persistent_goals_memory_q15train771.txt`.
+
+### E2: persistir ganancia luz<->daylight (`daygain`) — ADOPTADO
+- **Mecanismo**: `Note` guarda `daylight`; `Episode` acumula pares por re-visita (`dd=daylight_now-prev`, `dl=light_now-prev`); `Persist` persiste `g=Σdd·dl/Σdd²`, `xx`, `xy`; el score de `obs` se corrige como `l_hat = obs.light + g*(daylight_now - obs.daylight)` (clamp 0..1) antes de aplicar confianza por edad. `g` es un parametro fisico **global y transferible**; no guarda identidades de sala.
+- Desde 591 **+90** con q5 -> 681: `g≈0.139`; **B .62/.67/.68** (vs .52), **decision +.83/+.84/+.82** (vs +.74), top1 .37/.46/.44, top3 .76/.76/.81, C2 1.00, C3 .11/.22/.15 (max .12/.22/.16), ret_old3 ~1.0 -> **PASS**.
+- **Durabilidad +90** (681 -> 771): B .55/.57/.60, decision +.74/+.77/+.77, top1 .40/.47/.47, C3 max .15/.12/.16; ligero desvanecimiento desde 681 pero por encima de pre-E2. **Canonica = E2/681** (mejor validada en 3 offsets); 771 se preserva como evidencia.
+- **Interpretacion**: persistir un parametro fisico global (luz<->daylight) mejora la estimacion de candidatos y recalibra `cons` durante el entrenamiento; es transferible entre vidas/mundos, barato (~1 linea de memoria) y no necesita identidades.
+
+### q=15 + E2: la trampa de entrenamiento persiste — RECHAZADO
+- Desde E2/681 **+180** con `NEXUS_QUERY_EVERY=15` -> 861: comp .74, pre .755, late .796, `g≈.151`; **decision +.18/+.26/+.21**, top1 .14/.17/.16, consistencia .05, B .54/.53/.53, C3 0/.03/.09.
+- Mismo patron que q15 sin E2: sube competencia/sorpresa baja, pero la decision held-out colapsa.
+- **Conclusion**: el estimador persistido **no rescata** el entrenamiento con sensado escaso; la trampa esta en la dinamica de seleccion/optimizacion (genoma/`cons`) bajo informacion escasa, no en la calidad del estimador. q=15 sigue **solo evaluacion**; default de entrenamiento **q=5**. E2 se adopta por su ganancia con q=5. Evidencia: `runs/persistent_goals_memory_e2q15_861.txt`.
