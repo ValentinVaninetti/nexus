@@ -813,3 +813,16 @@ Predictions before runs, corrections kept. Every claim needs a number.
 - **Caveat**: C2/C3 sobre una memoria ya adaptada no tienen margen (C3=0 con new_pre alto) y C2 puede caer (ret 0.77); el probe C3 asume memoria naive. En 411 ambas lineas bajan C3 a 0 (drift de horizonte), lo que refuerza mantener canonicamente **231** (B 0.52, C3 0.22).
 - **Decision**: canonica = **runs=231**; `NEXUS_SHIFT` default off como infraestructura. Evidencia on/off 411 en `runs/persistent_goals_memory_life{on,off}411.txt`.
 - **Siguiente propuesto**: adoptar `shift` como aumento de entrenamiento desde cero y medir si sube B/consistencia a menor horizonte.
+
+### Desde cero: `shift` como aumento de entrenamiento (off vs on, 180 runs)
+- **Ambos linajes frescos** (memoria vacia): competencia **0.90-0.93**, best_comp **0.92**, cobertura 1.00 (canonica: competencia 0.66, best_comp 0.80). Shift-on: sorpresa **0.011-0.015** y `pre≈late` **0.92-0.93** (sigue el cambio en vida).
+- **Held-out estatico (lo que importa)**:
+  - 120 runs: off B=0.41, decision **+0.03**, consistencia 0.88; on B=0.52, decision **-0.00**, consistencia 0.87.
+  - 180 runs: off B=0.43, decision **+0.03**, consistencia 0.82; on B=0.46, decision **-0.01**, consistencia 0.77.
+  - Canonica 231: B=0.52, decision **+0.18**, consistencia 0.72, C3=0.22.
+- **Conclusiones**:
+  1. `shift` sube B/consistencia leve (sobre todo a 120) pero **NO la calidad de decision**.
+  2. **Trampa de auto-competencia**: alta competencia y sorpresa baja NO implican transferencia; los linajes frescos deciden ~random en held-out pese a ser "comodos" en sus mundos. La linea canonica (mas variada, menos comoda) transfiere mejor.
+  3. C3 vuelve a quedar bajo en memorias ya robustas (sin margen), consistente con el caveat.
+- **No se reemplaza la canonica** (231). `NEXUS_SHIFT` sigue como opcion (mejora robustez/consistencia, no decision). Evidencia de los 4 snapshots en `runs/persistent_goals_memory_scratch{off,on}{120,180}.txt`.
+- **Siguiente palanca propuesta**: anadir al fitness un termino de **calidad de decision grounded** (luz absoluta observada de la sala elegida / fraccion de pasos en salas brillantes) para inducir busqueda de brillo que transfiera, en vez de optimizar competencia/sorpresa propias.
