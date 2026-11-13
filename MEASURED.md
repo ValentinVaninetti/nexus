@@ -775,3 +775,10 @@ Predictions before runs, corrections kept. Every claim needs a number.
 - **Lectura**: bajar α estabiliza la calibracion de signo (B sube) pero degrada el uso del modelo para decidir (decision/consistencia bajan), y α=0.02 muestra ligero olvido en C2. **Ningun α domina**; a igual horizonte, el snapshot **runs=231** (B 0.52, decision +0.18, consistencia 0.72) supera a los tres α en 411.
 - **No se adopta α<0.05**. Se deja `NEXUS_CONS_ALPHA` como infraestructura (default 0.05). Evidencia α=0.02/0.01 en `runs/persistent_goals_memory_a0{2,1}.txt`.
 - **Siguiente diseño propuesto**: separar senales por rol — evidencia de signo lenta (p_brighter, α~0.01) para B + nivel rapido (α=0.05) para la decision; o `cons` centrada en **delta** (scale-invariante) para ambos.
+
+### Opcion 1: senal de signo separada (`pb`) — RECHAZADA
+- Implementada: `pb[ck]` = EMA(±1) de `actual_good` (α=0.01), `pred_good = pb>0`; `cons` nivel (α=0.05) sigue guiando la decision. Persistida como `pb_sparse`.
+- +180 runs desde 231 (dual, runs=411): **B=0.25**, decision +0.06, consistencia 0.66, C2=0.93 (old 0.611->0.588, new 0.617->0.597); memoria **20.8 KB** (bounded).
+- **Causa**: `pb` ignora `seen.light` actual; el signo del delta depende del estado presente, no de una probabilidad historica por celda. El modelo nivel `cons>seen.light` usa la referencia actual y es claramente superior.
+- **Rechazada**: revertido a `f8fc7e3` (cons nivel). Evidencia en `runs/persistent_goals_memory_dual411.txt`.
+- **Siguiente**: opcion 2 — `cons` centrada en **delta** (`seen_br.light - seen.light`), relativa por construccion y scale-invariante.
