@@ -858,3 +858,12 @@ Predictions before runs, corrections kept. Every claim needs a number.
 - +180 runs (60 invocaciones). Memoria 17.3 -> 17.7 KB (acotada por consolidacion), coverage 1.00, best_comp 0.8035, competence ~0.51.
 - Offsets 0/1000/2000: **B .52/.53/.60** (vs .49/.51/.50 a 411), **decision +.74/+.74/+.77** (vs +.64/+.72/+.71), **top1 .48/.48/.48** (vs .39/.45/.44), top3 .78/.78/.81, C2 1.00/.96/.99, C3(max) .12/.09/.09, ret_old3 1.03/1.00/.98 -> **PASS**.
 - La decision **mejora con el horizonte** en vez de derivar: `obs` es online (luz actual), y la consolidacion mantiene `cons`/genoma calibrados. Canonica migrada a obs10/591; 411 preservada.
+
+### Ablacion de sensado (`NEXUS_QUERY_EVERY`) — decision robusta — ADOPTADO el knob (default 5)
+- Frecuencia de consulta `asked_about`/`obs` (default 5 pasos). Evaluado sobre la canonica obs10/591 en 3 offsets (0/1000/2000), sin re-entrenar:
+  - q=5: decision **+.75**, top1 .48, B .52/.53/.60, C3(max) .10.
+  - q=15: decision **+.69**, top1 .41, B .53/.51/.53, C3(max) **.19**.
+  - q=30: decision **+.65**, top1 .40, B .52/.51/.52, C3(max) .14.
+  - q=60: decision **+.62**, top1 .35, B .50/.54/.51, C3(max) .15.
+- Todos PASS (A/B/C). **12x menos sensado retiene +.62**: la ganancia de decision **no es un artefacto** de consultar frecuentemente; `obs` con confianza por edad tolera notas mas viejas.
+- Knob `NEXUS_QUERY_EVERY` (default 5). q=15 es un punto operativo atractivo (menos sensado, decision casi igual +.69, mejor C3 .19); adoptarlo como default requiere re-entrenar la canonica con q=15 para consistencia (pendiente).
