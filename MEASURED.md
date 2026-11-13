@@ -826,3 +826,11 @@ Predictions before runs, corrections kept. Every claim needs a number.
   3. C3 vuelve a quedar bajo en memorias ya robustas (sin margen), consistente con el caveat.
 - **No se reemplaza la canonica** (231). `NEXUS_SHIFT` sigue como opcion (mejora robustez/consistencia, no decision). Evidencia de los 4 snapshots en `runs/persistent_goals_memory_scratch{off,on}{120,180}.txt`.
 - **Siguiente palanca propuesta**: anadir al fitness un termino de **calidad de decision grounded** (luz absoluta observada de la sala elegida / fraccion de pasos en salas brillantes) para inducir busqueda de brillo que transfiera, en vez de optimizar competencia/sorpresa propias.
+
+### Terminos de calidad de decision en el fitness — RECHAZADOS
+- **mean_light** (luz media observada de la sala elegida, W=15), +180 desde 231: B=0.52 (se mantiene), **decision +0.07** (cae desde +0.18), C3=0, competencia 0.63.
+- **regret/top1** (fraccion de movimientos eligiendo la sala mas brillante, top_w=12, regret_w=40), +180 desde 231: B=0.45, **decision +0.16**, consistencia 0.62, C3=0.07.
+- **Baseline nivel a 411** (sin terminos): B=0.46, decision **+0.20**, consistencia 0.64. Canonica 231: B=0.52, decision +0.18, C3=0.22.
+- **Conclusion**: el **genoma/fitness no puede mejorar la decision held-out**. La decision la determinan el modelo `cons` (memoria) y los pesos de politica fijos (`pred_w`/`pred_scale`), no la seleccion del genoma. Los terminos de brillo/regret no ayudan (incluso empeoran).
+- **Rechazados** y revertido a `104af88` (shift+pre/late, sin terminos). Canonica 231 intacta. Evidencia en `runs/persistent_goals_memory_{brightw15,decterm}_411.txt`.
+- **Siguiente palanca**: nivel de **politica/accion** — exponer `pred_w` al genoma, o sumar al score de accion una estimacion de luz de candidatos desde las notas observadas (grounded), y medir transferencia held-out.
