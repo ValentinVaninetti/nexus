@@ -9,7 +9,7 @@ use telar::probe::{self, Probe};
 use telar::world::World;
 const NEIGHBOURS:usize=8; const HORIZON:u64=500; const PARTS:usize=6; const STEPS:usize=900;
 const DEF_MEM:&str="../../runs/persistent_goals_memory.txt";
-const FROZEN_MEM:&str="../../runs/persistent_goals_memory_fbonly25_frozencons_a02_1401.txt";
+const FROZEN_MEM:&str="../../runs/persistent_goals_memory_fbonly25_frozencons_a02_1041.txt";
 fn profile_frozen()->bool{ static P:OnceLock<bool>=OnceLock::new(); *P.get_or_init(|| match std::env::var("NEXUS_PROFILE"){Ok(v)=>!(v.eq_ignore_ascii_case("canonical")||v.eq_ignore_ascii_case("canon")||v.eq_ignore_ascii_case("baseline")),Err(_)=>true}) }
 fn default_mem()->&'static str{ if profile_frozen(){FROZEN_MEM}else{DEF_MEM} }
 const CONS_LEN:usize=COUNT*COUNT*PARTS;
