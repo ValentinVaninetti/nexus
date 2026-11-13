@@ -913,3 +913,7 @@ Predictions before runs, corrections kept. Every claim needs a number.
 - **Scratch W50 +180** (memoria fresca): B **.66/.80/.75**, decision **+.87/+.84/+.86**, top1 .42/.46/.50, C2 1.00, C3 .16-.22 -> PASS. El default se valida **sin linaje** (daygain aprendida desde 0).
 - **q15/W50 desde 861 +90 -> 951**: B .53/.68/.66, decision **+.81/+.74/+.75**, top1 .39/.35/.38, C2 1.00, C3 .19-.28 -> PASS. El modo sparse sigue viable con W50; q5 conserva mejor B/decision.
 - **Conclusion**: W50 es robusto desde cero y con sensado escaso; la canonica permanece **861/W50/q5** (B .73/.82/.79, decision +.88/+.85/+.86, PASS). Evidencia: `runs/persistent_goals_memory_scratchw50_180.txt`, `runs/persistent_goals_memory_e2w50q15_951.txt`.
+
+### Robustez canónica 861/W50: offsets nuevos + ablación E2 en eval
+- Offsets held-out **3000/4000/5000/7000**: B **.79/.81/.73/.79**, decision **+.88/+.86/+.87/+.89**, top1 .50/.46/.49/.53, C3 .16/.16/.15/.15, C2 1.00 -> **PASS**. La canónica no está sobreajustada a los offsets 0/1000/2000.
+- **E2-off en eval** (copia de la memoria con `daygain 0 0 0`, offsets 0/1000/2000/3000): B .73/.81/.79/.78, decision +.88/+.85/+.85/+.88, C3 .15-.22 -> **casi idéntico a E2-on**. Con W50 la corrección daylight **no aporta en inferencia** (obs domina y envejece poco). Si E2 aporta, debe ser durante el entrenamiento -> ablación de entrenamiento (Fase 6).
