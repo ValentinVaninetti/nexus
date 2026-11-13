@@ -1,0 +1,12 @@
+=== PERSISTENT GOALS (nexus): memoria SIEMPRE + metas auto-revisadas + predecir-para-actuar + curriculo/consolidacion ===
+session_start runs_before=177 resumed=true stage=4 predict_to_act=true curriculum=true crystal_pool=112 mem=/tmp/opencode/scratchw30/mem.txt
+run 177 goal=competence(0.75) prog=0.472 stage=4 fit=81.2 rooms=13 top=26% action=0.352 cons=0.921 surprise=0.648 div=176.2 visits_total=[10310, 25103, 21573, 9593, 5160, 23838, 10152, 6114, 12039, 2976, 745, 23669, 8928]
+run 178 goal=competence(0.75) prog=0.469 stage=4 fit=77.7 rooms=12 top=21% action=0.292 cons=0.898 surprise=0.708 div=200.6 visits_total=[10413, 25261, 21688, 9605, 5175, 24028, 10185, 6123, 12094, 3016, 745, 23800, 8967]
+run 179 goal=competence(0.75) prog=0.471 stage=4 fit=76.5 rooms=13 top=17% action=0.308 cons=0.816 surprise=0.692 div=214.5 visits_total=[10537, 25412, 21744, 9660, 5194, 24095, 10254, 6198, 12121, 3093, 756, 23927, 9009]
+  CONSOLIDATE(bytes 17922 -> 17464, nonzero 1772 -> 1771)
+ACTIVE GOAL 1 competence target=0.75 progress=0.471
+GOALS history: 0:coverage(1.00) -> 1:competence(0.75)
+METRICS coverage=1.00 balance=1.00 competence=0.47 surprise=0.706 stage=4 best_comp=0.597 comp_runs=179 pre=0.512 late=0.458 shift=false
+LONGTERM(n=180) action=0.359 cons=0.822 surprise=0.641 mem_bytes=17464
+MEMORY persisted: runs=180 file=/tmp/opencode/scratchw30/mem.txt predict_to_act=true curriculum=true
+NOTA: persistencia y memoria SIEMPRE (genoma, modelo-de-si, consecuencias, visitas, metas, agregados, historia) + metas auto-revisadas + self-model guia accion + curriculo de dificultad + consolidacion/compactacion. nexus glue, loom/trace intactos. no conciencia.

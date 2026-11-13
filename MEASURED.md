@@ -892,3 +892,13 @@ Predictions before runs, corrections kept. Every claim needs a number.
 - **Durabilidad +90 -> 861**: B **.74/.80/.78**, decision **+.83/+.82/+.83**, top1 .39/.46/.49, C3 .15/.21/.20, C2 ~1.00, PASS. **Canonica = E2/W30/861/q5**; default `NEXUS_OBS_W=30`.
 - **q15 + W30 desde 861 +90 -> 951**: decision **+.75/+.73/+.71**, B .54/.69/.75, C3 .17-.25, C2 .98-1.00, PASS. **La trampa q15 era el peso relativo de `obs`, no entrenar con sensado escaso per se**: con W30 el entrenamiento sparse es viable (q5 sigue mejor en decision).
 - **Implicacion**: la decision held-out responde al **balance evidencia grounded vs sesgos intrinsecos** (y al estimador), no al genoma. Persistir `daygain` y subir `obs_w` a 30 da el mejor balance medido: decision +.83, B .74, C3 .15, sin re-entrenar identidades. Evidencia: `runs/persistent_goals_memory_e2w30_{771,861}.txt`, `runs/persistent_goals_memory_e2w30q15_951.txt`.
+
+### W30 desde cero — PASS: rompe la trampa de auto-competencia
+- Memoria **fresca**, 180 runs, W30/q5, E2 aprendida desde `g=0` (~0.128): best_comp solo 0.597 (vs 0.803 del linaje), pero **B .65/.77/.73**, **decision +.86/+.84/+.85**, top1 .38/.44/.47, top3 .80-.82, C2 1.00, C3 .15-.21, ret_old3 1.03-1.11 -> **PASS**.
+- Antes, linajes frescos (sin `obs` dominante) daban competencia .90 pero decision ~0: la trampa de auto-competencia. **Con W30 la evidencia grounded domina desde el inicio y transfiere**; no se necesita el linaje E2 para decidir (daygain se aprende en ~60 runs).
+- La canonica sigue siendo 861/W30 (B algo mejor), pero scratch W30 valida que el mecanismo no depende de una linea larga ni de overfitting de offsets.
+
+### q15/W30: durabilidad 951 -> 1041 — PASS estable (modo sparse)
+- +90 runs q15/W30 desde 951: **decision +.80/+.73/+.74** (vs +.75/+.73/+.71 a 951), B .58/.65/.60, top1 .32/.35/.35, C2 1.00, C3 .16-.25, ret_old3 .91-1.06 -> **PASS**.
+- El modo sparse **se mantiene/mejora** con el horizonte; 12x menos sensado conserva decision ~+.74-.80, B .58-.65, C3 .16-.25. q5 sigue con mejor B/decision y es la canonica; q15 queda documentado como **modo sparse viable** (no default).
+- Evidencia: `runs/persistent_goals_memory_scratchw30_180.txt`, `runs/persistent_goals_memory_e2w30q15_1041.txt`.
