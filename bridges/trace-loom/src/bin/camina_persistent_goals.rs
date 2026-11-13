@@ -57,6 +57,8 @@ fn ext_offer()->Option<(usize,f64)>{
 fn ext_cap()->f64{ static CAP:OnceLock<f64>=OnceLock::new(); *CAP.get_or_init(|| std::env::var("NEXUS_EXT_CAP").ok().and_then(|x|x.parse::<f64>().ok()).unwrap_or(6.0)) }
 fn pred_scale()->f64{ static S:OnceLock<f64>=OnceLock::new(); *S.get_or_init(|| std::env::var("NEXUS_PRED_SCALE").ok().and_then(|x|x.parse::<f64>().ok()).unwrap_or(2.0)) }
 fn cons_alpha()->f64{ static A:OnceLock<f64>=OnceLock::new(); *A.get_or_init(|| std::env::var("NEXUS_CONS_ALPHA").ok().and_then(|x|x.parse::<f64>().ok()).unwrap_or(0.05).clamp(0.0,1.0)) }
+fn shift_on()->bool{ static S:OnceLock<bool>=OnceLock::new(); *S.get_or_init(|| matches!(std::env::var("NEXUS_SHIFT").ok().as_deref(),Some("1")|Some("true")|Some("yes"))) }
+fn apply_shift(w:&mut World){ w.restless=0.95; w.lights_it=0.95; for r in 0..COUNT{ w.sources[r]=(0.55f64-w.sources[r]).max(0.0); w.lamps[r]=!w.lamps[r]; w.heaters[r]=!w.heaters[r]; } }
 fn commit_of(best_comp:f64)->f64{ best_comp.clamp(0.0,0.92) }
 fn arbiter_bias(g:&Genome,room:Room,step:usize,last_visit:&[u64;COUNT],visit_ct:&[usize;COUNT],recent:&VecDeque<usize>,surprise:f64)->f64{
   if g.ops.is_empty(){return 0.0;}
@@ -73,7 +75,7 @@ fn arbiter_bias(g:&Genome,room:Room,step:usize,last_visit:&[u64;COUNT],visit_ct:
   let explore=(surprise*0.5).clamp(0.0,0.35);
   (g.w[r] + novelty.min(16.0)*1.3 + phase + explore - recent_pen - over_pen - cycle_pen) * hit * 0.075
 }
-struct Episode{ visits:[usize;COUNT], trans:[u32;COUNT*COUNT], act_rate:f64, cons_rate:f64, surprise_rate:f64, info_gain:f64, m_top:usize, m_tot:usize }
+struct Episode{ visits:[usize;COUNT], trans:[u32;COUNT*COUNT], act_rate:f64, cons_rate:f64, surprise_rate:f64, info_gain:f64, m_top:usize, m_tot:usize, comp_pre:f64, comp_late:f64 }
 fn simulate(seed:u64,g:&Genome,use_self:bool,base_visits:&[u64;COUNT],fallback:&mut [f64],cons:&mut [f64],learn:bool,predict:bool,pol:&Policy,commit:f64)->Episode{
   let mut world=World::new(seed); world.serviced=0.000_03; let mut here=Room::Living; let mut notes:[Option<Note>;COUNT]=[None;COUNT];
   let mut asked_count=[1.0f64;COUNT]; let mut asked_when=[[1.0f64;PARTS];COUNT]; let mut last_visit=[0u64;COUNT];
@@ -81,10 +83,11 @@ fn simulate(seed:u64,g:&Genome,use_self:bool,base_visits:&[u64;COUNT],fallback:&
   let mut visits=[0usize;COUNT]; let mut recent:VecDeque<usize>=VecDeque::with_capacity(16); let mut trans=[0u32;COUNT*COUNT];
   let mut a_ok=0u64; let mut a_tot=0u64; let mut c_ok=0u64; let mut c_tot=0u64; let mut surp=0u64;
   let mut m_top=0usize; let mut m_tot=0usize;
+  let mut p_a=0u64; let mut p_t=0u64; let mut p_c=0u64; let mut p_d=0u64; let mut l_a=0u64; let mut l_t=0u64; let mut l_c=0u64; let mut l_d=0u64;
   let mut surprise=0.5f64; let mut prev_ent=0.0f64; let mut info_gain=0.0f64;
   let mx=base_visits.iter().copied().max().unwrap_or(0).max(1) as f64;
   let mut goal_bias=[0.0f64;COUNT]; for r in 0..COUNT{ goal_bias[r]=1.0-(base_visits[r] as f64/mx); }
-  for step in 0..STEPS{ world.step(); let seen=world.seen_from(here); notes[here.index()]=Some(Note{when:world.minute,light:seen.light,warmth:seen.warmth,sound:seen.sound}); last_visit[here.index()]=step as u64; visits[here.index()]+=1;
+  for step in 0..STEPS{ if step==STEPS/2 && shift_on(){ apply_shift(&mut world); } world.step(); let seen=world.seen_from(here); notes[here.index()]=Some(Note{when:world.minute,light:seen.light,warmth:seen.warmth,sound:seen.sound}); last_visit[here.index()]=step as u64; visits[here.index()]+=1;
     if step%5==0{ let about=asked_about(world.minute, world.minute/7 + step as u64*31); if about!=here{ asked_count[about.index()]+=1.0; asked_when[about.index()][part_of_day(world.minute)]+=1.0; if let Some(note)=notes[about.index()]{ let age=world.minute-note.when; if age<=HORIZON{ lived.push((view(world.minute,seen.daylight,seen.outside,note,about), world.seen_from(about).light)); }}}}
     if probe.is_none() && lived.len()>=64{ probe=Some(Probe::learn(&probe::thinned(&lived,4000),NEIGHBOURS)); lived.clear(); } else if probe.is_some() && lived.len()>=32{ if let Some(_p)=probe.take(){ probe=Some(Probe::learn(&probe::thinned(&lived,4000),NEIGHBOURS)); } lived.clear(); }
     let pod=part_of_day(world.minute); let mut dom=0usize; let mut dv=-1.0; for r in 0..COUNT{ if asked_count[r]>dv{dv=asked_count[r]; dom=r;} }
@@ -109,6 +112,9 @@ fn simulate(seed:u64,g:&Genome,use_self:bool,base_visits:&[u64;COUNT],fallback:&
       let seen_br=world.seen_from(br); let actual_good= seen_br.light > seen.light;
       let pred_good = cons[ck] > seen.light;
       c_tot+=1; if pred_good==actual_good{c_ok+=1;}
+      let qfirst=step<STEPS/4; let qlate=step>=STEPS*3/4;
+      if qfirst { p_t+=1; if act_ok{p_a+=1;} p_d+=1; if pred_good==actual_good{p_c+=1;} }
+      if qlate { l_t+=1; if act_ok{l_a+=1;} l_d+=1; if pred_good==actual_good{l_c+=1;} }
       if !act_ok{surp+=1;} surprise=if a_tot>0{surp as f64/a_tot as f64}else{0.5};
       if learn { for r in 0..COUNT{ fallback[fbk+r]*=0.99; } fallback[fbk+br.index()]+=1.0;
         if predict { let a=cons_alpha(); cons[ck]=(1.0-a)*cons[ck]+a*seen_br.light; } }
@@ -117,7 +123,9 @@ fn simulate(seed:u64,g:&Genome,use_self:bool,base_visits:&[u64;COUNT],fallback:&
     if step>0 && step%200==0{ let tot=step as f64; let mut ent=0.0; for &v in &visits{ if v>0{ let p=v as f64/tot; ent-=p*p.ln(); } } info_gain+=(ent-prev_ent).max(0.0); prev_ent=ent; }
   }
   let ar=if a_tot>0{a_ok as f64/a_tot as f64}else{0.0}; let cr=if c_tot>0{c_ok as f64/c_tot as f64}else{0.0}; let sr=if a_tot>0{surp as f64/a_tot as f64}else{1.0};
-  Episode{visits,trans,act_rate:ar,cons_rate:cr,surprise_rate:sr,info_gain,m_top,m_tot}
+  let cpf=if p_t>0{p_a as f64/p_t as f64}else{0.0}; let ccf=if p_d>0{p_c as f64/p_d as f64}else{0.0};
+  let cpl=if l_t>0{l_a as f64/l_t as f64}else{0.0}; let ccl=if l_d>0{l_c as f64/l_d as f64}else{0.0};
+  Episode{visits,trans,act_rate:ar,cons_rate:cr,surprise_rate:sr,info_gain,m_top,m_tot,comp_pre:0.7*cpf+0.3*ccf,comp_late:0.7*cpl+0.3*ccl}
 }
 fn diversity(vis:&[usize;COUNT],tr:&[u32;COUNT*COUNT])->(f64,usize,f64){
   let total:usize=vis.iter().copied().sum::<usize>().max(1); let mut ent=0.0; let mut nv=0usize; let mx=*vis.iter().max().unwrap_or(&0) as f64;
@@ -254,6 +262,7 @@ fn main(){
   let mut out=String::new();
   out.push_str("=== PERSISTENT GOALS (nexus): memoria SIEMPRE + metas auto-revisadas + predecir-para-actuar + curriculo/consolidacion ===\n");
   out.push_str(&format!("session_start runs_before={} resumed={} stage={} predict_to_act={} curriculum={} crystal_pool={} mem={}\n",mem.runs,resumed,mem.stage,predict,use_curr,pool.len(),mem_path));
+  let mut last_pre=0.0f64; let mut last_late=0.0f64;
   for run in 0..runs_this{
     let run_id=mem.runs;
     // DOMAIN RANDOMIZATION: cada run enfrenta mundos nuevos (semillas rotativas) para impedir sobreajuste a 3 semillas fijas
@@ -269,7 +278,7 @@ fn main(){
         let mut fsum=0.0; for &sd in &seeds{ let mut fb=mem.fallback.clone(); let mut cc=mem.cons.clone(); let ep=simulate(sd,&c,true,&mem.visits,&mut fb,&mut cc,false,predict,&pol,commit); let (f,_,_)=fitness(&ep,&goal_bias,&goal,&pol); fsum+=f; } let fs=fsum/seeds.len() as f64; if fs>best_fit{best_fit=fs;best=c;} }
     }
     let sd=seeds[run%seeds.len()];
-    let ep=simulate(sd,&best,true,&mem.visits,&mut mem.fallback,&mut mem.cons,true,predict,&pol,commit);
+    let ep=simulate(sd,&best,true,&mem.visits,&mut mem.fallback,&mut mem.cons,true,predict,&pol,commit); last_pre=ep.comp_pre; last_late=ep.comp_late;
     for r in 0..COUNT{ mem.visits[r]+=ep.visits[r] as u64; }
     let (dscore,nv,top)=diversity(&ep.visits,&ep.trans);
     mem.runs+=1;
@@ -302,7 +311,7 @@ fn main(){
   let cur=mem.goals[mem.active].clone();
   out.push_str(&format!("ACTIVE GOAL {} {} target={:.2} progress={:.3}\n",cur.id,cur.metric,cur.target,progress(&cur,&m)));
   out.push_str(&format!("GOALS history: {}\n",mem.goals.iter().map(|g|format!("{}:{}({:.2})",g.id,g.metric,g.target)).collect::<Vec<_>>().join(" -> ")));
-  out.push_str(&format!("METRICS coverage={:.2} balance={:.2} competence={:.2} surprise={:.3} stage={} best_comp={:.3} comp_runs={}\n",m.coverage,m.balance,m.competence,m.surprise,mem.stage,mem.best_comp,mem.comp_runs));
+  out.push_str(&format!("METRICS coverage={:.2} balance={:.2} competence={:.2} surprise={:.3} stage={} best_comp={:.3} comp_runs={} pre={:.3} late={:.3} shift={}\n",m.coverage,m.balance,m.competence,m.surprise,mem.stage,mem.best_comp,mem.comp_runs,last_pre,last_late,shift_on()));
   let long_act=if mem.agg_n>0{mem.agg_act/mem.agg_n as f64}else{0.0}; let long_cons=if mem.agg_n>0{mem.agg_cons/mem.agg_n as f64}else{0.0}; let long_surp=if mem.agg_n>0{mem.agg_surp/mem.agg_n as f64}else{0.0};
   out.push_str(&format!("LONGTERM(n={}) action={:.3} cons={:.3} surprise={:.3} mem_bytes={}\n",mem.agg_n,long_act,long_cons,long_surp,mem.serialize().len()));
   out.push_str(&format!("MEMORY persisted: runs={} file={} predict_to_act={} curriculum={}\n",mem.runs,mem_path,predict,use_curr));

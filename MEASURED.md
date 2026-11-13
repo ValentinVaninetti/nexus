@@ -802,3 +802,14 @@ Predictions before runs, corrections kept. Every claim needs a number.
 - **3 offsets**: gain_norm = **0.22 / 0.07 / 0.12** (media 0.137); ret_old3 = **1.12 / 1.03 / 1.06**. Ganancia siempre positiva y retencion >=1.03 en todos.
 - **Hallazgo lateral**: C2 en offset 2000 muestra olvido (ret 0.86, gain -0.091, C2 0.75); C3 es mas estable como test de plasticidad.
 - **Veredicto C** ahora exige ademas **C3>=0.05** y **ret_old3>=0.95**. Scoreboard default: A=1.00, B=0.52, C=0.52 (C2=1.00, C3=0.22, ret_old3=1.12), decision +0.18, consistencia 0.72.
+
+### Adaptacion EN VIDA (NEXUS_SHIFT) + metricas pre/late
+- **Nucleo**: `NEXUS_SHIFT=1` aplica un cambio OOD a mitad de episodio (complementar `sources` + flip `lamps`/`heaters` + `restless/lights_it=0.95`). El episodio reporta `comp_pre` (primer cuarto) y `comp_late` (ultimo cuarto). Default off: comportamiento canonico intacto.
+- **+180 runs desde 231 (copias)**:
+  - off: pre 0.625 / late 0.637 (estatico); competencia 0.62-0.67; surprise 0.38-0.45; mem 15.5 KB.
+  - on: i30 pre **0.698 / late 0.713**; i60 pre 0.658 / late 0.591; competencia **0.69-0.72**; surprise **0.30-0.35**; mem **14.6 KB**.
+  - -> el agente mantiene competencia a traves del cambio en vida (late ~ pre); mayor competencia y menor sorpresa, memoria menor.
+- **Estatico held-out (runs=411)**: off B=0.42 / dec +0.18 / consistencia 0.64; on **B=0.45 / dec +0.18 / consistencia 0.81**. La exposicion a cambios mejora consistencia (y algo de B) **sin coste en decision**.
+- **Caveat**: C2/C3 sobre una memoria ya adaptada no tienen margen (C3=0 con new_pre alto) y C2 puede caer (ret 0.77); el probe C3 asume memoria naive. En 411 ambas lineas bajan C3 a 0 (drift de horizonte), lo que refuerza mantener canonicamente **231** (B 0.52, C3 0.22).
+- **Decision**: canonica = **runs=231**; `NEXUS_SHIFT` default off como infraestructura. Evidencia on/off 411 en `runs/persistent_goals_memory_life{on,off}411.txt`.
+- **Siguiente propuesto**: adoptar `shift` como aumento de entrenamiento desde cero y medir si sube B/consistencia a menor horizonte.
