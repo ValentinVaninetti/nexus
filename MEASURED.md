@@ -930,3 +930,8 @@ Predictions before runs, corrections kept. Every claim needs a number.
 - **1131**: B .76/.79/.76, decision +.80/+.75/+.74, C3 .14-.17; offset 1000 **C FAIL** (ret_adapt .93, ret_old3 .91).
 - Decision y B se mantienen/mejoran, pero la retencion OOD/C2 se degrada con horizonte largo. **El modo sparse no es tan robusto como q5**; q5/W50 sigue canonica, q15 queda como modo sparse con caveat de estabilidad.
 - Evidencia: `runs/persistent_goals_memory_e2w50q15_1041.txt`, `runs/persistent_goals_memory_e2w50q15_1131.txt`.
+
+### q15/W50 desde cero +180: entrenamiento sparse sin linaje — PASS
+- Memoria **fresca**, W50/q15, 180 runs: B **.56/.65/.63**, decision **+.75/+.75/+.73**, top1 .35/.38/.42, top3 .77-.83, C2 .94-1.00, C3 .28-.34, ret_old3 .97-1.21 -> **PASS**.
+- Funciona sin linaje E2, pero queda por debajo de q5 scratch (B .66-.80, decision +.84-.87); a cambio muestra **mas plasticidad OOD** (C3 .28-.34).
+- Conclusion: q15/W50 es un modo sparse valido desde cero, no el optimo de rendimiento. Evidencia: `runs/persistent_goals_memory_scratchq15w50_180.txt`.
