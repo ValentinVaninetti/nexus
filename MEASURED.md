@@ -853,3 +853,8 @@ Predictions before runs, corrections kept. Every claim needs a number.
 - **B baja al principio** (de .52 a .37 en 231 con W5) porque la accion ya no la gobierna `cons`; al re-entrenar, `cons` se recalibra y B vuelve a .49-.52. B mide calibracion de `cons`, no la calidad de accion; la decision es la metrica directa.
 - **C3 headroom-aware**: un agente fuerte satura el OOD estandar (C3 soft .03, techo, no olvido: ret_old3 1.03). Se evalua tambien OOD duro (flip open + restless=lights_it=.95) y el veredicto usa `max(C3, C3h)`; canonica conserva .22, obs10 pasa con .07. `NEXUS_C3_HARD` (default on; 0 lo desactiva). Justificacion: C3 mide plasticidad *con margen*; si el regimen es demasiado facil no hay margen.
 - **Asuncion**: "preguntar por una sala" es un canal de percepcion ya existente en el simulador (se usaba para el target del probe/MAE); `obs` no es identidad aprendida, es estimacion actual con confianza por edad.
+
+### Durabilidad obs10 411 -> 591 — PASS en 3 offsets (sin deriva)
+- +180 runs (60 invocaciones). Memoria 17.3 -> 17.7 KB (acotada por consolidacion), coverage 1.00, best_comp 0.8035, competence ~0.51.
+- Offsets 0/1000/2000: **B .52/.53/.60** (vs .49/.51/.50 a 411), **decision +.74/+.74/+.77** (vs +.64/+.72/+.71), **top1 .48/.48/.48** (vs .39/.45/.44), top3 .78/.78/.81, C2 1.00/.96/.99, C3(max) .12/.09/.09, ret_old3 1.03/1.00/.98 -> **PASS**.
+- La decision **mejora con el horizonte** en vez de derivar: `obs` es online (luz actual), y la consolidacion mantiene `cons`/genoma calibrados. Canonica migrada a obs10/591; 411 preservada.
