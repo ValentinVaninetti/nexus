@@ -130,8 +130,10 @@ fn simulate(seed:u64,g:&Genome,use_self:bool,base_visits:&[u64;COUNT],fallback:&
       if qlate { l_t+=1; if act_ok{l_a+=1;} l_d+=1; if pred_good==actual_good{l_c+=1;} }
       if !act_ok{surp+=1;} surprise=if a_tot>0{surp as f64/a_tot as f64}else{0.5};
       let fr=fb_rate();
-      if learn && fr>0.0 { for r in 0..COUNT{ fallback[fbk+r]*=(1.0-0.01*fr); } fallback[fbk+br.index()]+=fr;
-        if predict { let a=cons_alpha(); cons[ck]=(1.0-a)*cons[ck]+a*seen_br.light; } }
+      if learn {
+        if fr>0.0 { for r in 0..COUNT{ fallback[fbk+r]*=(1.0-0.01*fr); } fallback[fbk+br.index()]+=fr; }
+        if predict { let a=cons_alpha(); cons[ck]=(1.0-a)*cons[ck]+a*seen_br.light; }
+      }
       trans[here.index()*COUNT+br.index()]+=1; if recent.len()>=14{recent.pop_front();} recent.push_back(br.index()); here=br;
     }
     if step>0 && step%200==0{ let tot=step as f64; let mut ent=0.0; for &v in &visits{ if v>0{ let p=v as f64/tot; ent-=p*p.ln(); } } info_gain+=(ent-prev_ent).max(0.0); prev_ent=ent; }
