@@ -782,3 +782,15 @@ Predictions before runs, corrections kept. Every claim needs a number.
 - **Causa**: `pb` ignora `seen.light` actual; el signo del delta depende del estado presente, no de una probabilidad historica por celda. El modelo nivel `cons>seen.light` usa la referencia actual y es claramente superior.
 - **Rechazada**: revertido a `f8fc7e3` (cons nivel). Evidencia en `runs/persistent_goals_memory_dual411.txt`.
 - **Siguiente**: opcion 2 — `cons` centrada en **delta** (`seen_br.light - seen.light`), relativa por construccion y scale-invariante.
+
+### Opcion 2: `cons` centrada en delta — RECHAZADA
+- `cons[ck]` = EMA(`seen_br.light - seen.light`, α=0.05); `pred_good = delta>0`; `cons` reseteada desde el genoma/fallback de 231.
+- +180 runs (runs=411): **B=0.04**, decision **-0.01**, consistencia 0.33, C2=0.99 (ret_old 0.99; new +0.011); best_comp **0.893** (sube) y memoria 11.7 KB.
+- **Causa**: al randomizar fixtures entre mundos, el signo del delta medio se anula; no transfiere (decision ~random). El best_comp alto es overfitting intra-mundo; A/B/C lo desenmascara. La comparacion **nivel > seen.light actual** condiciona al mundo y es imprescindible para transferir.
+- **Rechazada**; revertido a `f8fc7e3`. Evidencia en `runs/persistent_goals_memory_delta411.txt`.
+
+### Auditoria de ruido con 3 offsets (nivel): 231 vs 411
+- **runs=231**: B = **0.52/0.58/0.54** (media 0.547); decision +0.18/+0.14/+0.17 (media **+0.163**); consistencia 0.72.
+- **runs=411**: B = **0.42/0.46/0.49** (media 0.457); decision +0.18/+0.23/+0.19 (media **+0.203**); consistencia 0.64.
+- **Conclusion**: el drift residual es un **trade-off calibracion<->decision**, no un colapso; ambos pasan B. Canonica se mantiene en **runs=231** (mayor B/consistencia); 411 preservado como evidencia (mejor decision +0.20).
+- **Cierre de la linea "arreglar drift"**: dos representaciones alternativas (pb historica y delta) fallan porque rompen la comparacion contra el estado actual. El diseno nivel-vs-`seen.light` es el correcto para esta tarea.
