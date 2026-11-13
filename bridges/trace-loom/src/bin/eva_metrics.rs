@@ -16,7 +16,9 @@ static DAY_G:AtomicU64=AtomicU64::new(0);
 fn dayg()->f64{ f64::from_bits(DAY_G.load(Ordering::Relaxed)) }
 fn set_dayg(x:f64){ DAY_G.store(x.to_bits(),Ordering::Relaxed); }
 fn e2_on()->bool{ static E:OnceLock<bool>=OnceLock::new(); *E.get_or_init(|| match std::env::var("NEXUS_E2"){Ok(v)=>!(v=="0"||v.eq_ignore_ascii_case("false")||v.eq_ignore_ascii_case("no")),Err(_)=>true}) }
-fn query_every()->usize{ static Q:OnceLock<usize>=OnceLock::new(); *Q.get_or_init(|| std::env::var("NEXUS_QUERY_EVERY").ok().and_then(|x|x.parse::<usize>().ok()).unwrap_or(5).max(1)) }
+static Q_OVERRIDE:AtomicU64=AtomicU64::new(0);
+fn set_query_override(q:usize){ Q_OVERRIDE.store(q as u64,Ordering::Relaxed); }
+fn query_every()->usize{ let o=Q_OVERRIDE.load(Ordering::Relaxed); if o>0{ return o as usize; } static Q:OnceLock<usize>=OnceLock::new(); *Q.get_or_init(|| std::env::var("NEXUS_QUERY_EVERY").ok().and_then(|x|x.parse::<usize>().ok()).unwrap_or(5).max(1)) }
 fn obs_w()->f64{ static W:OnceLock<f64>=OnceLock::new(); *W.get_or_init(|| std::env::var("NEXUS_OBS_W").ok().and_then(|x|x.parse::<f64>().ok()).unwrap_or(50.0)) }
 fn probe_w()->f64{ static W:OnceLock<f64>=OnceLock::new(); *W.get_or_init(|| std::env::var("NEXUS_PROBE_W").ok().and_then(|x|x.parse::<f64>().ok()).unwrap_or(0.01)) }
 static PRED_SCALE:AtomicU64=AtomicU64::new(0x3FF0000000000000);
@@ -64,6 +66,7 @@ fn balance(v:&[usize;COUNT])->f64{ let t=v.iter().sum::<usize>().max(1) as f64; 
 fn apply_shift(w:&mut World){ w.restless=0.95; w.lights_it=0.95; for r in 0..COUNT{ w.lamps[r]=!w.lamps[r]; w.heaters[r]=!w.heaters[r]; w.open[r]=!w.open[r]; w.sources[r]=0.15+0.05*(r as f64); } }
 fn cons_alpha()->f64{ static A:OnceLock<f64>=OnceLock::new(); *A.get_or_init(|| std::env::var("NEXUS_CONS_ALPHA").ok().and_then(|x|x.parse::<f64>().ok()).unwrap_or(0.05).clamp(0.0,1.0)) }
 fn adapt_epochs()->usize{ static E:OnceLock<usize>=OnceLock::new(); *E.get_or_init(|| std::env::var("NEXUS_ADAPT_EPOCHS").ok().and_then(|v|v.parse::<usize>().ok()).unwrap_or(3).clamp(1,20)) }
+fn multiq_on()->bool{ static M:OnceLock<bool>=OnceLock::new(); *M.get_or_init(|| matches!(std::env::var("NEXUS_MULTIQ").ok().as_deref(),Some("1")|Some("true")|Some("yes"))) }
 fn c4_on()->bool{ static C:OnceLock<bool>=OnceLock::new(); *C.get_or_init(|| matches!(std::env::var("NEXUS_C4").ok().as_deref(),Some("1")|Some("true")|Some("yes"))) }
 fn c3_hard()->bool{ static H:OnceLock<bool>=OnceLock::new(); *H.get_or_init(|| !matches!(std::env::var("NEXUS_C3_HARD").ok().as_deref(),Some("0")|Some("false")|Some("no"))) }
 fn new_regime(w:&mut World,k:usize){ if k==0{ return; } if k==1 { let hard=HARD_NOW.load(Ordering::Relaxed)!=0; for r in 0..COUNT{ w.sources[r]=(0.55-w.sources[r]).max(0.0); w.lamps[r]=!w.lamps[r]; w.heaters[r]=!w.heaters[r]; if hard{ w.open[r]=!w.open[r]; } } if hard{ w.restless=0.95; w.lights_it=0.95; } return; } if k==2 { for r in 0..COUNT{ w.sources[r]=(0.65-w.sources[r]).max(0.0); w.lamps[r]=!w.lamps[r]; if r%2==0{ w.heaters[r]=!w.heaters[r]; } } w.restless=0.85; w.lights_it=0.85; return; } if k%COUNT==0{ return; } let l=w.lamps; let h=w.heaters; let o=w.open; let s=w.sources; for i in 0..COUNT{ let j=(i+k)%COUNT; w.lamps[j]=l[i]; w.heaters[j]=h[i]; w.open[j]=o[i]; w.sources[j]=s[i]; } }
@@ -352,6 +355,7 @@ fn main(){
   let (npre_h,npost_h,g3n_h,ro3_h,c3_h)=if c3_hard(){eval_c3(&m,&held,&held_regime,commit,true)}else{(0.0,0.0,0.0,0.0,0.0)};
   if c3_hard(){ out.push_str(&format!("C3h) OOD duro (ademas flip open + restless=lights_it=0.95): nuevo {:.3}->{:.3} (gain_norm {:.2}) | retencion viejo {:.2} -> C3h={:.2}\n",npre_h,npost_h,g3n_h,ro3_h,c3_h)); }
   if c4_on(){ let (bp,bq,g4,ro4,ra4,c4)=eval_c4(&m,&held,&held_regime,commit); out.push_str(&format!("C4) OOD repetido (A hard -> B complemento parcial): B nuevo {:.3}->{:.3} (gain_norm {:.2}) | retencion viejo {:.2} | retencion A {:.2} -> C4={:.2}\n",bp,bq,g4,ro4,ra4,c4)); }
+  if multiq_on(){ let mut rows=String::new(); for q in [5usize,15,30]{ set_query_override(q); let (_,_,_,_,c3q)=eval_c3(&m,&held,&held_regime,commit,false); let c3hq=if c3_hard(){let (_,_,_,_,x)=eval_c3(&m,&held,&held_regime,commit,true);x}else{0.0}; let (_,_,_,_,_,c4q)=eval_c4(&m,&held,&held_regime,commit); rows.push_str(&format!("  q={}: C3={:.2} C3h={:.2} C4={:.2}\n",q,c3q,c3hq,c4q)); } set_query_override(0); out.push_str("D) Adaptabilidad por densidad de obs (diagnostico; no entra al veredicto):\n"); out.push_str(&rows); }
   let ret_old3=ro3_s.max(ro3_h); let c3=c3_s.max(c3_h);
 
   base_lines.push(format!("obediente: shift={:.2} (vs eva {:.2})",share_obed_avg-share_base_avg,share_eva8_avg-share_base_avg));

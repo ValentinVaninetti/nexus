@@ -966,3 +966,12 @@ Predictions before runs, corrections kept. Every claim needs a number.
 - **Densidad de observacion** (`NEXUS_QUERY_EVERY`), canónica offsets 0/1000/2000: q5 C3 .21/.18/.17, C3h .18/.16/.14, C4 .14/.10/.14; q15 C3 .22/.19/.25, C3h .32/.22/.25, C4 .17/.16/.15 (B .67-.78, decision +.76-.82); q30 C3 .24/.22/.32, C4 .22/.12/.16 (B .61-.76, decision +.71-.76).
 - **Interpretacion**: con `obs` denso (q5) la luz observada ya resuelve el OOD y la memoria solo aporta ~.1-.2; con `obs` disperso (q15/q30) el margen C3/C4 sube porque la consolidacion tiene mas que aportar, a costa de decision/B. El limite del margen a q5 es el protocolo, no la capacidad de consolidar. La canonica sigue q5/W50 por mejor decision.
 - Evidencia: `runs/eva_epochs{3,6,9}_o{0,1000,2000}.txt`, `runs/eva_conslr*.txt`, `runs/eva_q{5,15,30}_o{0,1000,2000}.txt`.
+
+### Reporte multi-densidad D (`NEXUS_MULTIQ=1`, diagnostico)
+- Reporta C3/C3h/C4 a q5/q15/q30 en una tabla D; **no entra al veredicto** y default off.
+- Canónica 861, offsets 0/1000/2000:
+  - q5: C3 **.21/.18/.17**, C3h .18/.16/.14, C4 **.14/.10/.14**
+  - q15: C3 **.22/.19/.25**, C3h .32/.22/.25, C4 **.17/.16/.15**
+  - q30: C3 **.24/.22/.32**, C3h .24/.17/.20, C4 **.22/.12/.16**
+- La decision/B a q15/q30 baja (q15 B .67-.78, decision +.76-.82; q30 B .61-.76, decision +.71-.76) frente a q5 (B .73-.82, decision +.85-.88). Por eso la canonica sigue q5 y el reporte separa decision (q5) de memoria (q15/q30).
+- Evidencia: `runs/eva_multiq_861_o{0,1000,2000}.txt`.
