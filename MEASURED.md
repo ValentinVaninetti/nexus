@@ -908,3 +908,8 @@ Predictions before runs, corrections kept. Every claim needs a number.
 - **861 durabilidad**: W30 B .74/.80/.78, decision +.83/+.82/+.83, top1 .39/.46/.49, C3 .15-.21; **W50 B .73/.82/.79, decision +.88/+.85/+.86, top1 .45/.50/.49, top3 .84-.87, C3 .17-.21, C2 .98-1.00 -> PASS**.
 - **W50 domina** en decision/ranking con B/C3 comparables; W30 conserva B marginal en offset 0. W20 queda dominado. **Canonica = E2/W50/861/q5; default `NEXUS_OBS_W=50`.**
 - Evidencia: `runs/persistent_goals_memory_e2w{20,50}_771.txt`, `runs/persistent_goals_memory_e2w50_861.txt`.
+
+### W50 default: desde cero y q15/W50
+- **Scratch W50 +180** (memoria fresca): B **.66/.80/.75**, decision **+.87/+.84/+.86**, top1 .42/.46/.50, C2 1.00, C3 .16-.22 -> PASS. El default se valida **sin linaje** (daygain aprendida desde 0).
+- **q15/W50 desde 861 +90 -> 951**: B .53/.68/.66, decision **+.81/+.74/+.75**, top1 .39/.35/.38, C2 1.00, C3 .19-.28 -> PASS. El modo sparse sigue viable con W50; q5 conserva mejor B/decision.
+- **Conclusion**: W50 es robusto desde cero y con sensado escaso; la canonica permanece **861/W50/q5** (B .73/.82/.79, decision +.88/+.85/+.86, PASS). Evidencia: `runs/persistent_goals_memory_scratchw50_180.txt`, `runs/persistent_goals_memory_e2w50q15_951.txt`.
