@@ -935,3 +935,8 @@ Predictions before runs, corrections kept. Every claim needs a number.
 - Memoria **fresca**, W50/q15, 180 runs: B **.56/.65/.63**, decision **+.75/+.75/+.73**, top1 .35/.38/.42, top3 .77-.83, C2 .94-1.00, C3 .28-.34, ret_old3 .97-1.21 -> **PASS**.
 - Funciona sin linaje E2, pero queda por debajo de q5 scratch (B .66-.80, decision +.84-.87); a cambio muestra **mas plasticidad OOD** (C3 .28-.34).
 - Conclusion: q15/W50 es un modo sparse valido desde cero, no el optimo de rendimiento. Evidencia: `runs/persistent_goals_memory_scratchq15w50_180.txt`.
+
+### Canónica q5/W50 durabilidad 861 -> 1041: estable, sin deriva
+- **1041** offsets 0/1000/2000/3000: B **.80/.84/.78/.74**, decision **+.86/+.84/+.84/+.88**, top1 .35/.47/.47/.51, top3 .84-.88, C3 .15/.25/.13/.20, C2 .97-1.00 -> **PASS**.
+- vs 861: B medio .780 -> .807, decision .863 -> .847 (dentro de ruido), top1 .457 -> .430, C3 medio .187 igual. **Sin deriva** tras +180; no hay mejora clara.
+- Canonica se mantiene **861/W50** (mejor decision/top1); 1041 queda como evidencia de durabilidad. `runs/persistent_goals_memory_canonw50_1041.txt`.
