@@ -975,3 +975,10 @@ Predictions before runs, corrections kept. Every claim needs a number.
   - q30: C3 **.24/.22/.32**, C3h .24/.17/.20, C4 **.22/.12/.16**
 - La decision/B a q15/q30 baja (q15 B .67-.78, decision +.76-.82; q30 B .61-.76, decision +.71-.76) frente a q5 (B .73-.82, decision +.85-.88). Por eso la canonica sigue q5 y el reporte separa decision (q5) de memoria (q15/q30).
 - Evidencia: `runs/eva_multiq_861_o{0,1000,2000}.txt`.
+
+### Modo memoria q15/W100: tradeoff, no reemplazo
+- **Barrido eval q x W** (canonica 861, offsets 0/1000/2000): subir W no recupera decision. q15/W50: C3 .22/.19/.25, C4 .17/.16/.15, decision +.82/+.76/+.77, B .67/.78/.70; q15/W75: C3 .25/.22/.29, C4 .19/.15/.16, decision +.80/+.74/+.75; q15/W100: C3 .23/.26/.29, C4 .21/.19/.16, decision +.80/+.73/+.74, B .64/.82/.71. q30/W100 sube C3 a .28-.35 pero decision cae a +.68-.74.
+- **Entrenar q15/W100 desde la canonica +180 -> 1041**: a q15/W100, B .60/.78/.70, decision +.77/+.74/+.75, C3 .28/.26/.29, C4 .25/.17/.15; offset0 **C FAIL** por ret_old3 .95. La memoria entrenada en el modo no recupera la decision.
+- **La misma memoria usada a q5/W50**: B .61/.70/.71, decision **+.86/+.85/+.85**, C3 **.36/.28/.28**, C4 **.24/.24/.25**, PASS. Conserva decision y sube C3/C4, pero **B cae** frente a la canonica (.73-.82).
+- **Conclusion**: q15/W100 es un modo de memoria con Pareto distinto (mas margen OOD, menos B/decision); no se adopta como canonica. El reporte D (`NEXUS_MULTIQ=1`) es la forma estandar de mostrar ambos ejes.
+- Evidencia: `runs/eva_mode_q{10,15,30}_w{50,75,100}_o{0,1000,2000}.txt`, `runs/eva_trained_q15w100_eval_q{15w100,5w50}_o{0,1000,2000}.txt`, memoria `runs/persistent_goals_memory_q15w100_1041.txt`.
