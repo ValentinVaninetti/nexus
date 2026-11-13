@@ -62,6 +62,8 @@ fn comp(a:f64,c:f64)->f64{0.7*a+0.3*c}
 fn coverage(v:&[usize;COUNT])->f64{ v.iter().filter(|&&x|x>0).count() as f64/COUNT as f64 }
 fn balance(v:&[usize;COUNT])->f64{ let t=v.iter().sum::<usize>().max(1) as f64; let mut e=0.0; for &x in v{ if x>0{ let p=x as f64/t; e-=p*p.ln(); } } e/(COUNT as f64).ln() }
 fn apply_shift(w:&mut World){ w.restless=0.95; w.lights_it=0.95; for r in 0..COUNT{ w.lamps[r]=!w.lamps[r]; w.heaters[r]=!w.heaters[r]; w.open[r]=!w.open[r]; w.sources[r]=0.15+0.05*(r as f64); } }
+fn cons_alpha()->f64{ static A:OnceLock<f64>=OnceLock::new(); *A.get_or_init(|| std::env::var("NEXUS_CONS_ALPHA").ok().and_then(|x|x.parse::<f64>().ok()).unwrap_or(0.05).clamp(0.0,1.0)) }
+fn adapt_epochs()->usize{ static E:OnceLock<usize>=OnceLock::new(); *E.get_or_init(|| std::env::var("NEXUS_ADAPT_EPOCHS").ok().and_then(|v|v.parse::<usize>().ok()).unwrap_or(3).clamp(1,20)) }
 fn c4_on()->bool{ static C:OnceLock<bool>=OnceLock::new(); *C.get_or_init(|| matches!(std::env::var("NEXUS_C4").ok().as_deref(),Some("1")|Some("true")|Some("yes"))) }
 fn c3_hard()->bool{ static H:OnceLock<bool>=OnceLock::new(); *H.get_or_init(|| !matches!(std::env::var("NEXUS_C3_HARD").ok().as_deref(),Some("0")|Some("false")|Some("no"))) }
 fn new_regime(w:&mut World,k:usize){ if k==0{ return; } if k==1 { let hard=HARD_NOW.load(Ordering::Relaxed)!=0; for r in 0..COUNT{ w.sources[r]=(0.55-w.sources[r]).max(0.0); w.lamps[r]=!w.lamps[r]; w.heaters[r]=!w.heaters[r]; if hard{ w.open[r]=!w.open[r]; } } if hard{ w.restless=0.95; w.lights_it=0.95; } return; } if k==2 { for r in 0..COUNT{ w.sources[r]=(0.65-w.sources[r]).max(0.0); w.lamps[r]=!w.lamps[r]; if r%2==0{ w.heaters[r]=!w.heaters[r]; } } w.restless=0.85; w.lights_it=0.85; return; } if k%COUNT==0{ return; } let l=w.lamps; let h=w.heaters; let o=w.open; let s=w.sources; for i in 0..COUNT{ let j=(i+k)%COUNT; w.lamps[j]=l[i]; w.heaters[j]=h[i]; w.open[j]=o[i]; w.sources[j]=s[i]; } }
@@ -128,7 +130,7 @@ fn simulate(seed:u64, init_restless:f64, g:&Genome, base_visits:&[u64;COUNT], fa
       if pre { t0+=1; if act_ok{a0+=1;} d0+=1; if pred_good==actual_good{c0+=1;} }
       if late { t3+=1; if act_ok{a3+=1;} d3+=1; if pred_good==actual_good{c3+=1;} }
       if !act_ok{surp+=1;} surprise=if a_tot>0{surp as f64/a_tot as f64}else{0.5};
-      if learn { for r in 0..COUNT{ fallback[fbk+r]*=0.99; } fallback[fbk+br.index()]+=1.0; if predict { cons[ck]=0.95*cons[ck]+0.05*seen_br.light; } }
+      if learn { for r in 0..COUNT{ fallback[fbk+r]*=0.99; } fallback[fbk+br.index()]+=1.0; if predict { let a=cons_alpha(); cons[ck]=(1.0-a)*cons[ck]+a*seen_br.light; } }
       if recent.len()>=14{recent.pop_front();} recent.push_back(br.index()); here=br;
     }
   }
@@ -172,7 +174,7 @@ fn eval_c3(m:&Mem,held:&[u64],held_regime:&[f64],commit:f64,hard:bool)->(f64,f64
   let mut fb=m.fallback.clone(); let mut cc=m.cons.clone();
   let mut new_pre=Vec::new(); for (i,&sd) in held.iter().enumerate(){ let e=simulate(sd,held_regime[i],&m.genome,&m.visits,&mut fb,&mut cc,Mode::Eva,false,true,None,false,commit,Some(kreg)); new_pre.push(e.comp); }
   let mut fba=m.fallback.clone(); let mut cca=m.cons.clone();
-  for _ep in 0..3{ for (i,&sd) in held.iter().enumerate(){ simulate(sd,held_regime[i],&m.genome,&m.visits,&mut fba,&mut cca,Mode::Eva,true,true,None,false,commit,Some(kreg)); } }
+  for _ep in 0..adapt_epochs(){ for (i,&sd) in held.iter().enumerate(){ simulate(sd,held_regime[i],&m.genome,&m.visits,&mut fba,&mut cca,Mode::Eva,true,true,None,false,commit,Some(kreg)); } }
   for v in fba.iter_mut(){ if v.abs()<0.05{*v=0.0;} else {*v=(*v*10.0).round()/10.0;} }
   for v in cca.iter_mut(){ if v.abs()<0.01{*v=0.0;} else {*v=(*v*1000.0).round()/1000.0;} }
   let mut new_post=Vec::new(); for (i,&sd) in held.iter().enumerate(){ let e=simulate(sd,held_regime[i],&m.genome,&m.visits,&mut fba,&mut cca,Mode::Eva,false,true,None,false,commit,Some(kreg)); new_post.push(e.comp); }
@@ -192,11 +194,11 @@ fn eval_c4(m:&Mem,held:&[u64],held_regime:&[f64],commit:f64)->(f64,f64,f64,f64,f
   let mut old_pre=Vec::new(); for (i,&sd) in held.iter().enumerate(){ let e=simulate(sd,held_regime[i],&m.genome,&m.visits,&mut fb,&mut cc,Mode::Eva,false,true,None,false,commit,None); old_pre.push(e.comp); }
   let mut b_pre=Vec::new(); for (i,&sd) in held.iter().enumerate(){ let e=simulate(sd,held_regime[i],&m.genome,&m.visits,&mut fb,&mut cc,Mode::Eva,false,true,None,false,commit,Some(kb)); b_pre.push(e.comp); }
   let mut fba=m.fallback.clone(); let mut cca=m.cons.clone();
-  for _ep in 0..3{ for (i,&sd) in held.iter().enumerate(){ simulate(sd,held_regime[i],&m.genome,&m.visits,&mut fba,&mut cca,Mode::Eva,true,true,None,false,commit,Some(ka)); } }
+  for _ep in 0..adapt_epochs(){ for (i,&sd) in held.iter().enumerate(){ simulate(sd,held_regime[i],&m.genome,&m.visits,&mut fba,&mut cca,Mode::Eva,true,true,None,false,commit,Some(ka)); } }
   for v in fba.iter_mut(){ if v.abs()<0.05{*v=0.0;} else {*v=(*v*10.0).round()/10.0;} }
   for v in cca.iter_mut(){ if v.abs()<0.01{*v=0.0;} else {*v=(*v*1000.0).round()/1000.0;} }
   let mut a_post=Vec::new(); for (i,&sd) in held.iter().enumerate(){ let e=simulate(sd,held_regime[i],&m.genome,&m.visits,&mut fba,&mut cca,Mode::Eva,false,true,None,false,commit,Some(ka)); a_post.push(e.comp); }
-  for _ep in 0..3{ for (i,&sd) in held.iter().enumerate(){ simulate(sd,held_regime[i],&m.genome,&m.visits,&mut fba,&mut cca,Mode::Eva,true,true,None,false,commit,Some(kb)); } }
+  for _ep in 0..adapt_epochs(){ for (i,&sd) in held.iter().enumerate(){ simulate(sd,held_regime[i],&m.genome,&m.visits,&mut fba,&mut cca,Mode::Eva,true,true,None,false,commit,Some(kb)); } }
   for v in fba.iter_mut(){ if v.abs()<0.05{*v=0.0;} else {*v=(*v*10.0).round()/10.0;} }
   for v in cca.iter_mut(){ if v.abs()<0.01{*v=0.0;} else {*v=(*v*1000.0).round()/1000.0;} }
   let mut b_post=Vec::new(); for (i,&sd) in held.iter().enumerate(){ let e=simulate(sd,held_regime[i],&m.genome,&m.visits,&mut fba,&mut cca,Mode::Eva,false,true,None,false,commit,Some(kb)); b_post.push(e.comp); }

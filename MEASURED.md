@@ -959,3 +959,10 @@ Predictions before runs, corrections kept. Every claim needs a number.
 - **Canonica 861**, offsets 0/1000/2000/3000/5000: C4 **.14/.10/.14/.12/.15**, retencion viejo **.94-1.07**, retencion A **.81-.94**, gain B .13-.16.
 - **1401**, mismos offsets: C4 **.15/.12/.11/.14/.15**, retencion viejo **.90-1.06**, retencion A **.79-.94**, gain B .13-.17.
 - **Interpretacion**: EVA retiene el mundo original tras dos OOD consecutivos; el olvido se concentra en el regimen OOD previo (A), no en la base. No hay colapso y C4 es estable con el horizonte; el margen de adaptacion (~.1-.15) sigue siendo bajo. Evidencia: `runs/eva_c4_861_o*.txt`, `runs/eva_c4_canonw50_1401_o*.txt`.
+
+### Diagnostico del margen C3/C4: no es tiempo ni tasa, es densidad de obs
+- **Epocas de adaptacion** (`NEXUS_ADAPT_EPOCHS`, default 3), canónica q5 offsets 0/1000/2000: 3 -> C3 .21/.18/.17, C4 .14/.10/.14; 6 -> C3 .21/.19/.17, C4 .15/.11/.13; 9 -> C3 .21/.20/.16, C4 .14/.10/.13. **Sin mejora material**: la adaptacion converge en 3 epocas.
+- **Tasa de consolidacion** (`NEXUS_CONS_ALPHA`, default .05; core y harness comparten), mismos offsets: .05 -> C3 .21/.18/.17, C4 .14/.10/.14; .15 -> C3 .19/.20/.17, C4 .15/.10/.15; .30 -> C3 .20/.18/.18, C4 .12/.12/.16. **Sin mejora consistente**.
+- **Densidad de observacion** (`NEXUS_QUERY_EVERY`), canónica offsets 0/1000/2000: q5 C3 .21/.18/.17, C3h .18/.16/.14, C4 .14/.10/.14; q15 C3 .22/.19/.25, C3h .32/.22/.25, C4 .17/.16/.15 (B .67-.78, decision +.76-.82); q30 C3 .24/.22/.32, C4 .22/.12/.16 (B .61-.76, decision +.71-.76).
+- **Interpretacion**: con `obs` denso (q5) la luz observada ya resuelve el OOD y la memoria solo aporta ~.1-.2; con `obs` disperso (q15/q30) el margen C3/C4 sube porque la consolidacion tiene mas que aportar, a costa de decision/B. El limite del margen a q5 es el protocolo, no la capacidad de consolidar. La canonica sigue q5/W50 por mejor decision.
+- Evidencia: `runs/eva_epochs{3,6,9}_o{0,1000,2000}.txt`, `runs/eva_conslr*.txt`, `runs/eva_q{5,15,30}_o{0,1000,2000}.txt`.
