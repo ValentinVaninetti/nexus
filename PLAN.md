@@ -9,10 +9,10 @@ Keep it short. Execute -> measure -> adjust.
 - [x] 3. Injection into agent: inject trace as rival predictor into camina
 - [ ] 4. Measure effect: run with/without trace, compare behavior
 - [ ] 5. Feedback loop: trace learns from experience with trace injected
-- [ ] 6. Medir tesis EVA: A (autonomia), B (adaptabilidad en mundos nuevos), C (estabilidad tras consolidar) contra baselines
+- [x] 6. Medir tesis EVA: A (autonomia), B (adaptabilidad en mundos nuevos), C (estabilidad tras consolidar) contra baselines
 
 ## Current target
-Phase 6: default 1041 validado en mundos nuevos, vidas largas y OOD repetido, mas 1401/1581 en vidas largas (52/52 PASS); 1041 sigue default, 1401 opt-in para horizontes largos, canonica 861 baseline de precision. Trace sigue como predictor rival cuando se retome Fase 4.
+Phase 6 completo: default 1041 con A/B/C medidos contra baselines (A=1.00, B/C PASS; 52/52 runs de validacion PASS). 1041 sigue default, 1401 opt-in para horizontes largos, canonica 861 baseline de precision. Proximo: Fase 4, trace como predictor rival.
 
 ## Rules
 - Glue only in nexus/
@@ -53,3 +53,5 @@ ADN = autonomia + adaptabilidad. Capacidad != ejercicio: puede elegir no crecer 
 - **Validacion extendida default 1041 (30/30 PASS, sin reentrenar):** nuevo `NEXUS_EVAL_STEPS` (default 900) permite vidas de 1800/2700 pasos solo en harness. **Mundos nuevos** (10k/15k/20k/30k/50k): default B .794/dec .864/top1 .502/C3 .276/C4 .232 vs canonica .804/.864/.488/.158/.134. **Vidas largas** (1800/2700 en 0/10k/20k): default .768/.870/.454/.222/.192 vs canonica .784/.884/.496/.134/.092. **Cambios bruscos/repetidos** (12345/40k/60k + 1800): default .768/.864/.542/.254/.206 vs canonica .772/.864/.508/.140/.092. El default gana C3/C4 de forma consistente; en vidas largas pierde B/top1 (~.02-.04). Se mantiene default 1041 por adaptabilidad, con caveat de precision en horizontes largos; canonica 861 queda como baseline de precision. Evidencia: `runs/eva_validate_*`, `runs/eva_longlife_*`, `runs/eva_abrupt_*`.
 
 - **Etapa D, 1401/1581 en vidas largas (1800/2700 x 0/10k/20k/40k):** 1041 B .777/dec .869/top1 .475/C3 .226/C4 .182; canonica .792/.880/.501/.131/.085; 1401 .812/.883/.482/.217/.180; 1581 .857/.873/.456/.204/.164; 22/22 PASS. 1401 corrige B/top1 en horizontes largos con C3/C4 casi iguales, pero a 900 pasos pierde top1/C3/C4. **Se mantiene 1041 default**; 1401 opt-in para vidas largas; 1581 no default. Evidencia: `runs/eva_longlife_{default,canonical,1401,1581}_s{1800,2700}_o{0,10000,20000,40000}.txt`.
+
+- **Fase 6, A + baselines (default 1041):** A_metas 1.00, A_resist 1.00 (15 celdas, cargas 2-30); B .773, decision +.86, top1 .450, C3 .277, C4 .227. Baselines: EVA comp .490 vs random .275, frozen .393, memorizer .279; obediente shift .98 vs EVA .00. A saturada en el cap operativo (techo 1.2); low-commit y cap100 solo bajan A_resist a .96 con carga 30. Evidencia: `runs/eva_phase6_*`.
