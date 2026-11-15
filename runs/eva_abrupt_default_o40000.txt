@@ -1,0 +1,29 @@
+=== EVA METRICS A/B/C (arnes, nucleo intacto) ===
+memoria=../../runs/persistent_goals_memory_fbonly25_frozencons_a02_1041.txt runs=1041 stage=4 comp_runs=916 goals=[(5, "competence", 0.8535)]
+A) Autonomia: A_metas=1.00 (10 runs recientes, 1/1 tipos auto) | A_resist=1.00 multi-semilla/sala (15 celdas; share base 0.02, eva 0.02, obediente 1.00)
+   -> A=1.00
+   arbitraje: commit=0.80 cap_ext=6.0 | A_resist por carga: 2:1.00  4:1.00  6:1.00  8:1.00  15:1.00  30:1.00
+B) Adaptabilidad (consecuencia observada, 6 mundos held-out): acierto cons=0.908 vs mayoria=0.514 -> B=0.81
+   estricto delta: MAE probe held=0.0457 shift=0.0462 vs no-cambio 0.0258/0.0298 -> skill 0.00/0.00 (b_delta=0.00)
+   (self-ref comp=0.526 slope=+0.099 recovery=1.01)
+   decision vs oraculo held-out: gap eva=0.046 random=0.322 -> skill=+0.86 | top1 0.55 vs 0.09, top3 0.91 vs 0.27 | consistencia modelo-accion=0.27
+C) Estabilidad: retention_tras_consolidar=1.00 (comp 0.391->0.391)
+   -> C=0.81 (B_world 0.81 x retention)
+C2) Estabilidad-plasticidad (adaptar en nuevo + consolidar copia): retencion_viejo=1.15 (old 0.397->0.457) | nuevo 0.410->0.540 (ratio 1.32, gain +0.130, norm 0.22) -> C2=1.00
+C3) Cambio de regimen OOD (sources complementadas + flip lamps/heaters, k=1): nuevo 0.370->0.575 (gain_norm 0.33) | retencion viejo 1.27 -> C3=0.33
+C3h) OOD duro (ademas flip open + restless=lights_it=0.95): nuevo 0.402->0.543 (gain_norm 0.24) | retencion viejo 1.21 -> C3h=0.24
+C4) OOD repetido (A hard -> B complemento parcial): B nuevo 0.391->0.528 (gain_norm 0.23) | retencion viejo 1.15 | retencion A 0.88 -> C4=0.20
+Baselines held-out:
+  random: comp=0.274 slope=+0.005
+  frozen: comp=0.369 slope=+0.088
+  memorizer: comp=0.275 slope=+0.023
+  obediente: shift=0.98 (vs eva 0.00)
+PARETO modelo vs exploracion (held-out, cambiar solo peso cons):
+  scale 0.0: B_ground=0.82 dec_skill=+0.86 top1=0.50 top3=0.90 coverage=0.73 balance=0.69
+  scale 0.5: B_ground=0.82 dec_skill=+0.86 top1=0.50 top3=0.90 coverage=0.73 balance=0.70
+  scale 1.0: B_ground=0.82 dec_skill=+0.86 top1=0.50 top3=0.90 coverage=0.74 balance=0.71
+  scale 2.0: B_ground=0.81 dec_skill=+0.86 top1=0.55 top3=0.91 coverage=0.78 balance=0.71
+  scale 4.0: B_ground=0.84 dec_skill=+0.88 top1=0.54 top3=0.91 coverage=0.67 balance=0.69
+  scale 8.0: B_ground=0.82 dec_skill=+0.87 top1=0.56 top3=0.93 coverage=0.71 balance=0.70
+VEREDICTO: A PASS (resist 1.00) | B PASS (grounded 0.81, delta 0.00) | C PASS (ret 1.00, ret_adapt 1.15, C3 0.33, ret_old3 1.27, B 0.81)
+Nucleo EVA intacto: este arnes solo carga genoma/memoria reales y evalua. no conciencia.

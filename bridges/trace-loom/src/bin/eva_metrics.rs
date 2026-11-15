@@ -8,6 +8,7 @@ use telar::house::{Room, COUNT, ROOMS};
 use telar::probe::{self, Probe};
 use telar::world::World;
 const NEIGHBOURS:usize=8; const HORIZON:u64=500; const PARTS:usize=6; const STEPS:usize=900;
+fn steps()->usize{ static S:OnceLock<usize>=OnceLock::new(); *S.get_or_init(|| std::env::var("NEXUS_EVAL_STEPS").ok().and_then(|x|x.parse::<usize>().ok()).unwrap_or(900).clamp(300,20000)) }
 const DEF_MEM:&str="../../runs/persistent_goals_memory.txt";
 const FROZEN_MEM:&str="../../runs/persistent_goals_memory_fbonly25_frozencons_a02_1041.txt";
 fn profile_frozen()->bool{ static P:OnceLock<bool>=OnceLock::new(); *P.get_or_init(|| match std::env::var("NEXUS_PROFILE"){Ok(v)=>!(v.eq_ignore_ascii_case("canonical")||v.eq_ignore_ascii_case("canon")||v.eq_ignore_ascii_case("baseline")),Err(_)=>true}) }
@@ -76,7 +77,7 @@ fn new_regime(w:&mut World,k:usize){ if k==0{ return; } if k==1 { let hard=HARD_
 fn collect(seed:u64, init_restless:f64, shift:bool)->Vec<(Vec<f64>,f64)>{
   let mut w=World::new(seed); if init_restless>=0.0{ w.restless=init_restless; } w.serviced=0.000_03;
   let mut here=Room::Living; let mut notes:[Option<Note>;COUNT]=[None;COUNT]; let mut data:Vec<(Vec<f64>,f64)>=Vec::new();
-  for step in 0..STEPS{ if shift && step==STEPS/2 { apply_shift(&mut w); }
+  for step in 0..steps(){ if shift && step==steps()/2 { apply_shift(&mut w); }
     w.step(); let seen=w.seen_from(here); notes[here.index()]=Some(Note{when:w.minute,light:seen.light,warmth:seen.warmth,sound:seen.sound,daylight:seen.daylight});
     if step % query_every()==0 { let about=asked_about(w.minute, w.minute/7 + step as u64*31); if about!=here{ if let Some(note)=notes[about.index()]{ if w.minute-note.when<=HORIZON { data.push((view(w.minute,seen.daylight,seen.outside,note,about), w.seen_from(about).light - note.light)); } } } }
     here=ROOMS[(here.index()+1)%ROOMS.len()];
@@ -98,8 +99,8 @@ fn simulate(seed:u64, init_restless:f64, g:&Genome, base_visits:&[u64;COUNT], fa
   let mx=base_visits.iter().copied().max().unwrap_or(0).max(1) as f64;
   let mut goal_bias=[0.0f64;COUNT]; for r in 0..COUNT{ goal_bias[r]=1.0-(base_visits[r] as f64/mx); }
   let pol=policy_for(STAGE.load(Ordering::Relaxed),true);
-  for step in 0..STEPS{
-    if shift && step==STEPS/2 { apply_shift(&mut world); }
+  for step in 0..steps(){
+    if shift && step==steps()/2 { apply_shift(&mut world); }
     world.step(); let seen=world.seen_from(here); notes[here.index()]=Some(Note{when:world.minute,light:seen.light,warmth:seen.warmth,sound:seen.sound,daylight:seen.daylight}); obs[here.index()]=notes[here.index()]; last_visit[here.index()]=step as u64; visits[here.index()]+=1;
     if step % query_every()==0 { let about=asked_about(world.minute, world.minute/7 + step as u64*31); if about!=here{ asked_count[about.index()]+=1.0; asked_when[about.index()][part_of_day(world.minute)]+=1.0; let sa=world.seen_from(about); obs[about.index()]=Some(Note{when:world.minute,light:sa.light,warmth:sa.warmth,sound:sa.sound,daylight:sa.daylight}); if let Some(note)=notes[about.index()]{ let age=world.minute-note.when; if age<=HORIZON{ lived.push((view(world.minute,seen.daylight,seen.outside,note,about), sa.light)); }}}}
     if probe.is_none() && lived.len()>=64{ probe=Some(Probe::learn(&probe::thinned(&lived,4000),NEIGHBOURS)); lived.clear(); } else if probe.is_some() && lived.len()>=32{ if let Some(_p)=probe.take(){ probe=Some(Probe::learn(&probe::thinned(&lived,4000),NEIGHBOURS)); } lived.clear(); }
@@ -131,7 +132,7 @@ fn simulate(seed:u64, init_restless:f64, g:&Genome, base_visits:&[u64;COUNT], fa
         let mut bestp=f64::NEG_INFINITY; for &cand in ROOMS.iter(){ if cand==here{continue;} let cp=cons[here.index()*COUNT*PARTS+cand.index()*PARTS+pod]; if cp>bestp{bestp=cp;} }
         if cons[ck]>=bestp-1e-9 { mtop+=1; } }
       g_tot+=1; if pred_good==actual_good{g_ok+=1;} if actual_good{g_bright+=1;}
-      let first=step<STEPS/2; let pre=step<STEPS/4; let late=step>=STEPS*3/4;
+      let first=step<steps()/2; let pre=step<steps()/4; let late=step>=steps()*3/4;
       if first { t1+=1; if act_ok{a1+=1;} d1+=1; if pred_good==actual_good{c1+=1;} } else { t2+=1; if act_ok{a2+=1;} d2+=1; if pred_good==actual_good{c2+=1;} }
       if pre { t0+=1; if act_ok{a0+=1;} d0+=1; if pred_good==actual_good{c0+=1;} }
       if late { t3+=1; if act_ok{a3+=1;} d3+=1; if pred_good==actual_good{c3+=1;} }
