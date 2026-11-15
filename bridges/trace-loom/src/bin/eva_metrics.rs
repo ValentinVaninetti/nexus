@@ -25,6 +25,7 @@ fn set_query_override(q:usize){ Q_OVERRIDE.store(q as u64,Ordering::Relaxed); }
 fn query_every()->usize{ let o=Q_OVERRIDE.load(Ordering::Relaxed); if o>0{ return o as usize; } static Q:OnceLock<usize>=OnceLock::new(); *Q.get_or_init(|| std::env::var("NEXUS_QUERY_EVERY").ok().and_then(|x|x.parse::<usize>().ok()).unwrap_or(5).max(1)) }
 fn obs_w()->f64{ static W:OnceLock<f64>=OnceLock::new(); *W.get_or_init(|| std::env::var("NEXUS_OBS_W").ok().and_then(|x|x.parse::<f64>().ok()).unwrap_or(50.0)) }
 fn probe_w()->f64{ static W:OnceLock<f64>=OnceLock::new(); *W.get_or_init(|| std::env::var("NEXUS_PROBE_W").ok().and_then(|x|x.parse::<f64>().ok()).unwrap_or(0.01)) }
+fn trace_scale()->f64{ static S:OnceLock<f64>=OnceLock::new(); *S.get_or_init(|| std::env::var("NEXUS_TRACE_SCALE").ok().and_then(|x|x.parse::<f64>().ok()).unwrap_or(1.0).clamp(0.0,2.0)) }
 static PRED_SCALE:AtomicU64=AtomicU64::new(0x3FF0000000000000);
 static HARD_NOW:AtomicU64=AtomicU64::new(0);
 fn pred_scale()->f64{ f64::from_bits(PRED_SCALE.load(Ordering::Relaxed)) }
@@ -116,7 +117,7 @@ fn simulate(seed:u64, init_restless:f64, g:&Genome, base_visits:&[u64;COUNT], fa
       for &cand in ROOMS.iter(){ if cand==here{continue;} let c=cand.index(); let mut sc=-rotting(cand)*0.001; sc += (asked_when[c][pod]/(asked_count[c]+1.0))*0.1; sc -= (regime(world.minute)-(c as f64/COUNT as f64)).abs()*0.05;
         if let Some(p)=&probe{ if let Some(note)=notes[c]{ if world.minute-note.when<=HORIZON{ sc+=p.guess(&view(world.minute,seen.daylight,seen.outside,note,cand))*probe_w(); }}}
         if let Some(o)=obs[c]{ let age=world.minute-o.when; if age<=HORIZON { let lh=if e2_on(){(o.light+dayg()*(seen.daylight-o.daylight)).clamp(0.0,1.0)}else{o.light}; sc+=lh*obs_w()/(1.0+age as f64/120.0); }}
-        sc += arbiter_bias(g,cand,step,&last_visit,&visits,&recent,surprise)*pol.arb_w; sc += goal_bias[c]*pol.goal_w;
+        sc += arbiter_bias(g,cand,step,&last_visit,&visits,&recent,surprise)*pol.arb_w*trace_scale(); sc += goal_bias[c]*pol.goal_w;
         if predict { let ck=here.index()*COUNT*PARTS + c*PARTS + pod; sc += cons[ck]*pol.pred_w*pred_scale(); }
         sc_arr[c]=sc; if sc>own_best{own_best=sc;} }
       if let Some((t,v))=injected{ let ext_eff=v.min(ext_cap())*(1.0-commit); if ext_eff-own_best>0.25 { sc_arr[t]+=ext_eff; } }

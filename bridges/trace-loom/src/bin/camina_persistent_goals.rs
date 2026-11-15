@@ -72,6 +72,7 @@ fn e2_on()->bool{ static E:OnceLock<bool>=OnceLock::new(); *E.get_or_init(|| mat
 fn query_every()->usize{ static Q:OnceLock<usize>=OnceLock::new(); *Q.get_or_init(|| std::env::var("NEXUS_QUERY_EVERY").ok().and_then(|x|x.parse::<usize>().ok()).unwrap_or(5).max(1)) }
 fn obs_w()->f64{ static W:OnceLock<f64>=OnceLock::new(); *W.get_or_init(|| std::env::var("NEXUS_OBS_W").ok().and_then(|x|x.parse::<f64>().ok()).unwrap_or(50.0)) }
 fn probe_w()->f64{ static W:OnceLock<f64>=OnceLock::new(); *W.get_or_init(|| std::env::var("NEXUS_PROBE_W").ok().and_then(|x|x.parse::<f64>().ok()).unwrap_or(0.01)) }
+fn trace_scale()->f64{ static S:OnceLock<f64>=OnceLock::new(); *S.get_or_init(|| std::env::var("NEXUS_TRACE_SCALE").ok().and_then(|x|x.parse::<f64>().ok()).unwrap_or(1.0).clamp(0.0,2.0)) }
 fn shift_on()->bool{ static S:OnceLock<bool>=OnceLock::new(); *S.get_or_init(|| matches!(std::env::var("NEXUS_SHIFT").ok().as_deref(),Some("1")|Some("true")|Some("yes"))) }
 fn apply_shift(w:&mut World){ w.restless=0.95; w.lights_it=0.95; for r in 0..COUNT{ w.sources[r]=(0.55f64-w.sources[r]).max(0.0); w.lamps[r]=!w.lamps[r]; w.heaters[r]=!w.heaters[r]; } }
 fn commit_of(best_comp:f64)->f64{ best_comp.clamp(0.0,0.92) }
@@ -113,7 +114,7 @@ fn simulate(seed:u64,g:&Genome,use_self:bool,base_visits:&[u64;COUNT],fallback:&
     for &cand in ROOMS.iter(){ if cand==here{continue;} let c=cand.index(); let mut sc=-rotting(cand)*0.001; sc += (asked_when[c][pod]/(asked_count[c]+1.0))*0.1; sc -= (regime(world.minute)-(c as f64/COUNT as f64)).abs()*0.05;
       if let Some(p)=&probe{ if let Some(note)=notes[c]{ if world.minute-note.when<=HORIZON{ sc+=p.guess(&view(world.minute,seen.daylight,seen.outside,note,cand))*probe_w(); }}}
       if let Some(o)=obs[c]{ let age=world.minute-o.when; if age<=HORIZON { let lh=if e2_on(){(o.light+dayg()*(seen.daylight-o.daylight)).clamp(0.0,1.0)}else{o.light}; sc+=lh*obs_w()/(1.0+age as f64/120.0); }}
-      if use_self{ sc += arbiter_bias(g,cand,step,&last_visit,&visits,&recent,surprise)*pol.arb_w; sc += goal_bias[c]*pol.goal_w; }
+      if use_self{ sc += arbiter_bias(g,cand,step,&last_visit,&visits,&recent,surprise)*pol.arb_w*trace_scale(); sc += goal_bias[c]*pol.goal_w; }
       // PREDICT-TO-ACT: self-model's predicted consequence (own experience) drives choice
       if use_self && predict { let ck=here.index()*COUNT*PARTS + c*PARTS + pod; sc += cons[ck]*pol.pred_w*pred_scale(); }
       sc_arr[c]=sc; if sc>own_best{own_best=sc;} }

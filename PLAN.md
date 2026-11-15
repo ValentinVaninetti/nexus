@@ -7,12 +7,12 @@ Keep it short. Execute -> measure -> adjust.
 - [x] 1. Discovery: trace learns from raw loom observations without coefficients/laws
 - [x] 2. Extraction + bridge: extract crystals, build bridge, parallel tests
 - [x] 3. Injection into agent: inject trace as rival predictor into camina
-- [ ] 4. Measure effect: run with/without trace, compare behavior
+- [x] 4. Measure effect: run with/without trace, compare behavior
 - [ ] 5. Feedback loop: trace learns from experience with trace injected
 - [x] 6. Medir tesis EVA: A (autonomia), B (adaptabilidad en mundos nuevos), C (estabilidad tras consolidar) contra baselines
 
 ## Current target
-Phase 6 completo: default 1041 con A/B/C medidos contra baselines (A=1.00, B/C PASS; 52/52 runs de validacion PASS). 1041 sigue default, 1401 opt-in para horizontes largos, canonica 861 baseline de precision. Proximo: Fase 4, trace como predictor rival.
+Phase 4 completo: ablacion de trace (`NEXUS_TRACE_SCALE`). Default 1041 no tiene opcodes trace (efecto nulo); canonica 861 con scale1 sube B/top1/decision y baja C3. El conector actual es un prior de arbitraje, no un predictor rival. Proximo: decidir Fase 5 o implementar un predictor trace real (programa -> luz/consecuencia).
 
 ## Rules
 - Glue only in nexus/
@@ -55,3 +55,5 @@ ADN = autonomia + adaptabilidad. Capacidad != ejercicio: puede elegir no crecer 
 - **Etapa D, 1401/1581 en vidas largas (1800/2700 x 0/10k/20k/40k):** 1041 B .777/dec .869/top1 .475/C3 .226/C4 .182; canonica .792/.880/.501/.131/.085; 1401 .812/.883/.482/.217/.180; 1581 .857/.873/.456/.204/.164; 22/22 PASS. 1401 corrige B/top1 en horizontes largos con C3/C4 casi iguales, pero a 900 pasos pierde top1/C3/C4. **Se mantiene 1041 default**; 1401 opt-in para vidas largas; 1581 no default. Evidencia: `runs/eva_longlife_{default,canonical,1401,1581}_s{1800,2700}_o{0,10000,20000,40000}.txt`.
 
 - **Fase 6, A + baselines (default 1041):** A_metas 1.00, A_resist 1.00 (15 celdas, cargas 2-30); B .773, decision +.86, top1 .450, C3 .277, C4 .227. Baselines: EVA comp .490 vs random .275, frozen .393, memorizer .279; obediente shift .98 vs EVA .00. A saturada en el cap operativo (techo 1.2); low-commit y cap100 solo bajan A_resist a .96 con carga 30. Evidencia: `runs/eva_phase6_*`.
+
+- **Fase 4, ablacion trace:** default 1041 tiene 0 opcodes trace -> `NEXUS_TRACE_SCALE` 0/.5/1 identico a 900; 0/1 identico a 1800/2700. Canonica 861 (7 opcodes): 900 scale0 B .773/dec +.860/top1 .453/C3 .240/C4 .143 -> scale1 B .780/dec +.873/top1 .473/C3 .170/C4 .137; 1800 .750/+.870/.460/.235/.105 -> .775/+.890/.495/.140/.095. Trace sube exploracion/decision y baja C3; no es predictor. Evidencia: `runs/eva_phase4_*`.
