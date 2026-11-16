@@ -8,7 +8,7 @@ use telar::probe::{self, Probe};
 use telar::world::World;
 const NEIGHBOURS:usize=8; const HORIZON:u64=500; const PARTS:usize=6; const STEPS:usize=900;
 const DEF_MEM:&str="../../runs/persistent_goals_memory.txt";
-const FROZEN_MEM:&str="../../runs/persistent_goals_memory_fbonly25_frozencons_a02_1041.txt";
+const FROZEN_MEM:&str="../../runs/persistent_goals_memory_fbonly25_frozencons_a02_q4ps10_1221.txt";
 const DEF_OUT:&str="../../runs/persistent_goals.txt";
 fn profile_frozen()->bool{ static P:OnceLock<bool>=OnceLock::new(); *P.get_or_init(|| match std::env::var("NEXUS_PROFILE"){Ok(v)=>!(v.eq_ignore_ascii_case("canonical")||v.eq_ignore_ascii_case("canon")||v.eq_ignore_ascii_case("baseline")),Err(_)=>true}) }
 fn default_mem()->&'static str{ if profile_frozen(){FROZEN_MEM}else{DEF_MEM} }
@@ -63,13 +63,13 @@ fn ext_offer()->Option<(usize,f64)>{
   })
 }
 fn ext_cap()->f64{ static CAP:OnceLock<f64>=OnceLock::new(); *CAP.get_or_init(|| std::env::var("NEXUS_EXT_CAP").ok().and_then(|x|x.parse::<f64>().ok()).unwrap_or(6.0)) }
-fn pred_scale()->f64{ static S:OnceLock<f64>=OnceLock::new(); *S.get_or_init(|| std::env::var("NEXUS_PRED_SCALE").ok().and_then(|x|x.parse::<f64>().ok()).unwrap_or(2.0)) }
+fn pred_scale()->f64{ static S:OnceLock<f64>=OnceLock::new(); *S.get_or_init(|| std::env::var("NEXUS_PRED_SCALE").ok().and_then(|x|x.parse::<f64>().ok()).unwrap_or(if profile_frozen(){15.0}else{2.0})) }
 fn cons_alpha()->f64{ static A:OnceLock<f64>=OnceLock::new(); *A.get_or_init(|| std::env::var("NEXUS_CONS_ALPHA").ok().and_then(|x|x.parse::<f64>().ok()).unwrap_or(if profile_frozen(){0.02}else{0.05}).clamp(0.0,1.0)) }
 static DAY_G:AtomicU64=AtomicU64::new(0);
 fn dayg()->f64{ f64::from_bits(DAY_G.load(Ordering::Relaxed)) }
 fn set_dayg(x:f64){ DAY_G.store(x.to_bits(),Ordering::Relaxed); }
 fn e2_on()->bool{ static E:OnceLock<bool>=OnceLock::new(); *E.get_or_init(|| match std::env::var("NEXUS_E2"){Ok(v)=>!(v=="0"||v.eq_ignore_ascii_case("false")||v.eq_ignore_ascii_case("no")),Err(_)=>true}) }
-fn query_every()->usize{ static Q:OnceLock<usize>=OnceLock::new(); *Q.get_or_init(|| std::env::var("NEXUS_QUERY_EVERY").ok().and_then(|x|x.parse::<usize>().ok()).unwrap_or(5).max(1)) }
+fn query_every()->usize{ static Q:OnceLock<usize>=OnceLock::new(); *Q.get_or_init(|| std::env::var("NEXUS_QUERY_EVERY").ok().and_then(|x|x.parse::<usize>().ok()).unwrap_or(if profile_frozen(){4}else{5}).max(1)) }
 fn obs_w()->f64{ static W:OnceLock<f64>=OnceLock::new(); *W.get_or_init(|| std::env::var("NEXUS_OBS_W").ok().and_then(|x|x.parse::<f64>().ok()).unwrap_or(50.0)) }
 fn probe_w()->f64{ static W:OnceLock<f64>=OnceLock::new(); *W.get_or_init(|| std::env::var("NEXUS_PROBE_W").ok().and_then(|x|x.parse::<f64>().ok()).unwrap_or(0.01)) }
 fn trace_scale()->f64{ static S:OnceLock<f64>=OnceLock::new(); *S.get_or_init(|| std::env::var("NEXUS_TRACE_SCALE").ok().and_then(|x|x.parse::<f64>().ok()).unwrap_or(1.0).clamp(0.0,2.0)) }
@@ -278,6 +278,8 @@ fn main(){
   let base_rate=std::env::var("NEXUS_FB_RATE").ok().and_then(|x|x.parse::<f64>().ok()).unwrap_or(if freeze {0.0} else {1.0}).clamp(0.0,1.0);
   let freeze_until=std::env::var("NEXUS_FB_FREEZE_UNTIL").ok().and_then(|x|x.parse::<u64>().ok()).unwrap_or(0);
   let use_curr=std::env::var("NEXUS_NO_CURRICULUM").is_err();
+  let freeze_genome=std::env::var("NEXUS_FREEZE_GENOME").ok().map(|v| matches!(v.as_str(),"1"|"true"|"yes")).unwrap_or(false);
+  let freeze_visits=std::env::var("NEXUS_FREEZE_VISITS").ok().map(|v| matches!(v.as_str(),"1"|"true"|"yes")).unwrap_or(false);
   let pool=load_crystal_pool();
   let mut mem= if reset { Persist::new() } else { Persist::load(&mem_path).unwrap_or_else(Persist::new) }; set_dayg(mem.day_g);
   FB_FREEZE_UNTIL.store(freeze_until,Ordering::Relaxed);
@@ -307,14 +309,14 @@ fn main(){
     let sd=seeds[run%seeds.len()];
     let ep=simulate(sd,&best,true,&mem.visits,&mut mem.fallback,&mut mem.cons,true,predict,&pol,commit); last_pre=ep.comp_pre; last_late=ep.comp_late;
     if e2_on(){ mem.day_xx+=ep.day_xx; mem.day_xy+=ep.day_xy; if mem.day_xx>1e-6 { mem.day_g=(mem.day_xy/mem.day_xx).clamp(-2.0,2.0); } set_dayg(mem.day_g); }
-    for r in 0..COUNT{ mem.visits[r]+=ep.visits[r] as u64; }
+    if !freeze_visits { for r in 0..COUNT{ mem.visits[r]+=ep.visits[r] as u64; } }
     let (dscore,nv,top)=diversity(&ep.visits,&ep.trans);
     mem.runs+=1;
     mem.agg_n+=1; mem.agg_act+=ep.act_rate; mem.agg_cons+=ep.cons_rate; mem.agg_surp+=ep.surprise_rate; mem.agg_top+=top;
     mem.hist.push((run_id,nv as f64,top,ep.act_rate,ep.cons_rate,ep.surprise_rate));
     if mem.hist.len()>30{ mem.hist.remove(0); }
     mem.ghist.push((run_id, mem.goals.get(mem.active).map(|g|g.id).unwrap_or(0))); if mem.ghist.len()>30{ mem.ghist.remove(0); }
-    mem.genome=best;
+    if !freeze_genome { mem.genome=best; }
     let m=metrics(&mem.visits,&mem.hist);
     let mut revised=String::new();
     let mut newly_comp=false;

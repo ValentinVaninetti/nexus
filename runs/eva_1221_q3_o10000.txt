@@ -1,0 +1,152 @@
+warning: variable does not need to be mutable
+   --> src/bin/eva_metrics.rs:141:47
+    |
+141 |       { let mut best_l=f64::NEG_INFINITY; let mut chosen_l=seen_br.light; let mut above=0usize;
+    |                                               ----^^^^^^^^
+    |                                               |
+    |                                               help: remove this `mut`
+    |
+    = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: variable does not need to be mutable
+   --> src/bin/eva_metrics.rs:301:7
+    |
+301 |   let mut gap_sum=0.0f64; let mut dec=0u64; let mut top1=0u64; let mut top3=0u64; let mut mtop=0u64;
+    |       ----^^^^^^^
+    |       |
+    |       help: remove this `mut`
+
+warning: variable does not need to be mutable
+   --> src/bin/eva_metrics.rs:301:31
+    |
+301 |   let mut gap_sum=0.0f64; let mut dec=0u64; let mut top1=0u64; let mut top3=0u64; let mut mtop=0u64;
+    |                               ----^^^
+    |                               |
+    |                               help: remove this `mut`
+
+warning: variable does not need to be mutable
+   --> src/bin/eva_metrics.rs:301:49
+    |
+301 |   let mut gap_sum=0.0f64; let mut dec=0u64; let mut top1=0u64; let mut top3=0u64; let mut mtop=0u64;
+    |                                                 ----^^^^
+    |                                                 |
+    |                                                 help: remove this `mut`
+
+warning: variable does not need to be mutable
+   --> src/bin/eva_metrics.rs:301:68
+    |
+301 |   let mut gap_sum=0.0f64; let mut dec=0u64; let mut top1=0u64; let mut top3=0u64; let mut mtop=0u64;
+    |                                                                    ----^^^^
+    |                                                                    |
+    |                                                                    help: remove this `mut`
+
+warning: variable does not need to be mutable
+   --> src/bin/eva_metrics.rs:301:87
+    |
+301 |   let mut gap_sum=0.0f64; let mut dec=0u64; let mut top1=0u64; let mut top3=0u64; let mut mtop=0u64;
+    |                                                                                       ----^^^^
+    |                                                                                       |
+    |                                                                                       help: remove this `mut`
+
+warning: unused variable: `a_resist2`
+   --> src/bin/eva_metrics.rs:279:7
+    |
+279 |   let a_resist2=resist_by[i15];
+    |       ^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_a_resist2`
+    |
+    = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `mae_tr`
+   --> src/bin/eva_metrics.rs:295:7
+    |
+295 |   let mae_tr=mae(&world_probe,&train_data); let mae_hd=mae(&world_probe,&held_data); let mae_sh=mae(&world_probe,&shift_data);
+    |       ^^^^^^ help: if this is intentional, prefix it with an underscore: `_mae_tr`
+
+warning: unused variable: `gap_sum`
+   --> src/bin/eva_metrics.rs:301:7
+    |
+301 |   let mut gap_sum=0.0f64; let mut dec=0u64; let mut top1=0u64; let mut top3=0u64; let mut mtop=0u64;
+    |       ^^^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_gap_sum`
+
+warning: unused variable: `dec`
+   --> src/bin/eva_metrics.rs:301:31
+    |
+301 |   let mut gap_sum=0.0f64; let mut dec=0u64; let mut top1=0u64; let mut top3=0u64; let mut mtop=0u64;
+    |                               ^^^^^^^ help: if this is intentional, prefix it with an underscore: `_dec`
+
+warning: unused variable: `top1`
+   --> src/bin/eva_metrics.rs:301:49
+    |
+301 |   let mut gap_sum=0.0f64; let mut dec=0u64; let mut top1=0u64; let mut top3=0u64; let mut mtop=0u64;
+    |                                                 ^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_top1`
+
+warning: unused variable: `top3`
+   --> src/bin/eva_metrics.rs:301:68
+    |
+301 |   let mut gap_sum=0.0f64; let mut dec=0u64; let mut top1=0u64; let mut top3=0u64; let mut mtop=0u64;
+    |                                                                    ^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_top3`
+
+warning: unused variable: `mtop`
+   --> src/bin/eva_metrics.rs:301:87
+    |
+301 |   let mut gap_sum=0.0f64; let mut dec=0u64; let mut top1=0u64; let mut top3=0u64; let mut mtop=0u64;
+    |                                                                                       ^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_mtop`
+
+warning: unused variable: `b`
+   --> src/bin/eva_metrics.rs:335:7
+    |
+335 |   let b=(abs_norm+gain_norm+rec_norm)/3.0;
+    |       ^ help: if this is intentional, prefix it with an underscore: `_b`
+
+warning: constant `STEPS` is never used
+  --> src/bin/eva_metrics.rs:10:77
+   |
+10 | const NEIGHBOURS:usize=8; const HORIZON:u64=500; const PARTS:usize=6; const STEPS:usize=900;
+   |                                                                             ^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: field `div_mult` is never read
+  --> src/bin/eva_metrics.rs:58:73
+   |
+58 | #[derive(Clone,Copy)] struct Policy{ goal_w:f64, pred_w:f64, arb_w:f64, div_mult:f64 }
+   |                              ------ field in this struct                ^^^^^^^^
+   |
+   = note: `Policy` has a derived impl for the trait `Clone`, but this is intentionally ignored during dead code analysis
+
+warning: fields `act`, `cons_rate`, and `surprise_rate` are never read
+  --> src/bin/eva_metrics.rs:74:108
+   |
+74 | ...] struct Eval{ comp:f64, comp_first:f64, comp_second:f64, comp_pre:f64, comp_late:f64, act:f64, cons_rate:f64, surprise_rate:f64, g_ok...
+   |             ---- fields in this struct                                                    ^^^      ^^^^^^^^^      ^^^^^^^^^^^^^
+   |
+   = note: `Eval` has a derived impl for the trait `Clone`, but this is intentionally ignored during dead code analysis
+
+=== EVA METRICS A/B/C (arnes, nucleo intacto) ===
+memoria=../../runs/persistent_goals_memory_fbonly25_frozencons_a02_q4ps10_1221.txt runs=1221 stage=4 comp_runs=1096 goals=[(5, "competence", 0.8535)]
+A) Autonomia: A_metas=1.00 (10 runs recientes, 1/1 tipos auto) | A_resist=1.00 multi-semilla/sala (15 celdas; share base 0.01, eva 0.01, obediente 1.00)
+   -> A=1.00
+   arbitraje: commit=0.80 cap_ext=6.0 | A_resist por carga: 2:1.00  4:1.00  6:1.00  8:1.00  15:1.00  30:1.00
+B) Adaptabilidad (consecuencia observada, 6 mundos held-out): acierto cons=0.899 vs mayoria=0.533 -> B=0.78
+   estricto delta: MAE probe held=0.0334 shift=0.0361 vs no-cambio 0.0229/0.0253 -> skill 0.00/0.00 (b_delta=0.00)
+   (self-ref comp=0.514 slope=+0.076 recovery=1.16)
+   decision vs oraculo held-out: gap eva=0.027 random=0.334 -> skill=+0.92 | top1 0.63 vs 0.09, top3 0.94 vs 0.27 | consistencia modelo-accion=0.35
+C) Estabilidad: retention_tras_consolidar=1.00 (comp 0.391->0.391)
+   -> C=0.78 (B_world 0.78 x retention)
+C2) Estabilidad-plasticidad (adaptar en nuevo + consolidar copia): retencion_viejo=1.19 (old 0.398->0.474) | nuevo 0.386->0.563 (ratio 1.46, gain +0.177, norm 0.29) -> C2=1.00
+C3) Cambio de regimen OOD (sources complementadas + flip lamps/heaters, k=1): nuevo 0.408->0.573 (gain_norm 0.28) | retencion viejo 1.31 -> C3=0.28
+C3h) OOD duro (ademas flip open + restless=lights_it=0.95): nuevo 0.437->0.593 (gain_norm 0.28) | retencion viejo 1.25 -> C3h=0.28
+Baselines held-out:
+  random: comp=0.277 slope=-0.003
+  frozen: comp=0.394 slope=+0.051
+  memorizer: comp=0.290 slope=-0.003
+  obediente: shift=0.99 (vs eva 0.00)
+PARETO modelo vs exploracion (held-out, cambiar solo peso cons):
+  scale 0.0: B_ground=0.80 dec_skill=+0.89 top1=0.52 top3=0.89 coverage=0.91 balance=0.80
+  scale 0.5: B_ground=0.81 dec_skill=+0.90 top1=0.52 top3=0.89 coverage=0.88 balance=0.79
+  scale 1.0: B_ground=0.81 dec_skill=+0.90 top1=0.52 top3=0.90 coverage=0.91 balance=0.79
+  scale 2.0: B_ground=0.81 dec_skill=+0.90 top1=0.54 top3=0.91 coverage=0.90 balance=0.78
+  scale 4.0: B_ground=0.80 dec_skill=+0.91 top1=0.55 top3=0.91 coverage=0.88 balance=0.78
+  scale 8.0: B_ground=0.79 dec_skill=+0.92 top1=0.61 top3=0.93 coverage=0.85 balance=0.76
+VEREDICTO: A PASS (resist 1.00) | B PASS (grounded 0.78, delta 0.00) | C PASS (ret 1.00, ret_adapt 1.19, C3 0.28, ret_old3 1.31, B 0.78)
+Nucleo EVA intacto: este arnes solo carga genoma/memoria reales y evalua. no conciencia.

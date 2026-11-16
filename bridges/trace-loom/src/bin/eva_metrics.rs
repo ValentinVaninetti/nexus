@@ -1,6 +1,6 @@
 use std::fs;
 use std::path::Path;
-use std::collections::VecDeque;
+use std::collections::{BTreeMap,VecDeque};
 use std::sync::OnceLock;
 use std::sync::atomic::{AtomicU64,Ordering};
 static STAGE:AtomicU64=AtomicU64::new(0);
@@ -10,7 +10,7 @@ use telar::world::World;
 const NEIGHBOURS:usize=8; const HORIZON:u64=500; const PARTS:usize=6; const STEPS:usize=900;
 fn steps()->usize{ static S:OnceLock<usize>=OnceLock::new(); *S.get_or_init(|| std::env::var("NEXUS_EVAL_STEPS").ok().and_then(|x|x.parse::<usize>().ok()).unwrap_or(900).clamp(300,20000)) }
 const DEF_MEM:&str="../../runs/persistent_goals_memory.txt";
-const FROZEN_MEM:&str="../../runs/persistent_goals_memory_fbonly25_frozencons_a02_1041.txt";
+const FROZEN_MEM:&str="../../runs/persistent_goals_memory_fbonly25_frozencons_a02_q4ps10_1221.txt";
 fn profile_frozen()->bool{ static P:OnceLock<bool>=OnceLock::new(); *P.get_or_init(|| match std::env::var("NEXUS_PROFILE"){Ok(v)=>!(v.eq_ignore_ascii_case("canonical")||v.eq_ignore_ascii_case("canon")||v.eq_ignore_ascii_case("baseline")),Err(_)=>true}) }
 fn default_mem()->&'static str{ if profile_frozen(){FROZEN_MEM}else{DEF_MEM} }
 const CONS_LEN:usize=COUNT*COUNT*PARTS;
@@ -22,20 +22,27 @@ fn set_dayg(x:f64){ DAY_G.store(x.to_bits(),Ordering::Relaxed); }
 fn e2_on()->bool{ static E:OnceLock<bool>=OnceLock::new(); *E.get_or_init(|| match std::env::var("NEXUS_E2"){Ok(v)=>!(v=="0"||v.eq_ignore_ascii_case("false")||v.eq_ignore_ascii_case("no")),Err(_)=>true}) }
 static Q_OVERRIDE:AtomicU64=AtomicU64::new(0);
 fn set_query_override(q:usize){ Q_OVERRIDE.store(q as u64,Ordering::Relaxed); }
-fn query_every()->usize{ let o=Q_OVERRIDE.load(Ordering::Relaxed); if o>0{ return o as usize; } static Q:OnceLock<usize>=OnceLock::new(); *Q.get_or_init(|| std::env::var("NEXUS_QUERY_EVERY").ok().and_then(|x|x.parse::<usize>().ok()).unwrap_or(5).max(1)) }
+fn query_every()->usize{ let o=Q_OVERRIDE.load(Ordering::Relaxed); if o>0{ return o as usize; } static Q:OnceLock<usize>=OnceLock::new(); *Q.get_or_init(|| std::env::var("NEXUS_QUERY_EVERY").ok().and_then(|x|x.parse::<usize>().ok()).unwrap_or(if profile_frozen(){4}else{5}).max(1)) }
 fn obs_w()->f64{ static W:OnceLock<f64>=OnceLock::new(); *W.get_or_init(|| std::env::var("NEXUS_OBS_W").ok().and_then(|x|x.parse::<f64>().ok()).unwrap_or(50.0)) }
 fn probe_w()->f64{ static W:OnceLock<f64>=OnceLock::new(); *W.get_or_init(|| std::env::var("NEXUS_PROBE_W").ok().and_then(|x|x.parse::<f64>().ok()).unwrap_or(0.01)) }
 fn trace_scale()->f64{ static S:OnceLock<f64>=OnceLock::new(); *S.get_or_init(|| std::env::var("NEXUS_TRACE_SCALE").ok().and_then(|x|x.parse::<f64>().ok()).unwrap_or(1.0).clamp(0.0,2.0)) }
+fn trace_pred_w()->f64{ static W:OnceLock<f64>=OnceLock::new(); *W.get_or_init(|| std::env::var("NEXUS_TRACE_PRED_W").ok().and_then(|x|x.parse::<f64>().ok()).unwrap_or(0.0).clamp(0.0,50.0)) }
+fn trace_pred_mix()->f64{ static M:OnceLock<f64>=OnceLock::new(); *M.get_or_init(|| std::env::var("NEXUS_TRACE_PRED_MIX").ok().and_then(|x|x.parse::<f64>().ok()).unwrap_or(0.0).clamp(0.0,1.0)) }
 static PRED_SCALE:AtomicU64=AtomicU64::new(0x3FF0000000000000);
 static HARD_NOW:AtomicU64=AtomicU64::new(0);
 fn pred_scale()->f64{ f64::from_bits(PRED_SCALE.load(Ordering::Relaxed)) }
 fn set_pred_scale(x:f64){ PRED_SCALE.store(x.to_bits(),Ordering::Relaxed); }
-fn default_pred_scale()->f64{ std::env::var("EVA_PRED_SCALE").ok().and_then(|x|x.parse().ok()).unwrap_or(2.0) }
+fn default_pred_scale()->f64{ std::env::var("EVA_PRED_SCALE").ok().and_then(|x|x.parse().ok()).unwrap_or(if profile_frozen(){15.0}else{2.0}) }
 #[derive(Clone,Copy,PartialEq)] enum Mode{ Eva, Random, Frozen, Memorizer, Obedient }
 #[derive(Clone,Copy)] struct Note{when:u64,light:f64,warmth:f64,sound:f64,daylight:f64}
 fn part_of_day(minute:u64)->usize{((minute/240)%(PARTS as u64)) as usize}
 fn asked_about(_m:u64,key:u64)->Room{ROOMS[key as usize % ROOMS.len()]}
 fn view(minute:u64,daylight:f64,outside:f64,note:Note,here:Room)->Vec<f64>{vec![daylight,outside,note.light,note.warmth,note.sound,(minute-note.when) as f64,here.index() as f64]}
+fn trace_code(n:usize)->char{(b'a'+(n%26) as u8) as char}
+fn trace_bucket(x:f64)->usize{(x.clamp(0.0,1.0)*9.0).round() as usize}
+fn trace_key_for(minute:u64,daylight:f64,outside:f64,note:Note,here:Room)->String{let age=minute.saturating_sub(note.when).min(HORIZON);let ab=(age as f64/HORIZON as f64*9.0).round() as usize;let ob=trace_bucket((outside+20.0)/60.0);format!("r{}p{}d{}o{}l{}w{}s{}a{}",trace_code(here.index()),trace_code(part_of_day(minute)),trace_code(trace_bucket(daylight)),trace_code(ob),trace_code(trace_bucket(note.light)),trace_code(trace_bucket(note.warmth)),trace_code(trace_bucket(note.sound)),trace_code(ab))}
+fn trace_value_decode(s:&str)->Option<f64>{let b=s.as_bytes();if b.len()!=2{return None;}let a=b[0].wrapping_sub(b'a') as usize;let c=b[1].wrapping_sub(b'a') as usize;if a>=26||c>=26{return None;}Some(((a*26+c) as f64)/99.0)}
+fn trace_table()->Option<&'static BTreeMap<String,f64>>{static T:OnceLock<Option<BTreeMap<String,f64>>>=OnceLock::new();T.get_or_init(||{let s=fs::read_to_string(Path::new("../../runs/trace_predictor_corpus.txt")).ok()?;let mut t=BTreeMap::new();for line in s.lines(){let mut it=line.rsplitn(2,' ');let val=it.next()?;let key=it.next()?;if let Some(v)=trace_value_decode(val){t.insert(key.to_string(),v);}}Some(t)}).as_ref()}
 fn regime(minute:u64)->f64{((minute/240)%(PARTS as u64)) as f64}
 fn rnd(x:&mut u64)->f64{*x^=*x<<13;*x^=*x>>7;*x^=*x<<17;((*x as f64)/(u64::MAX as f64))*2.0-1.0}
 fn load_crystal_pool()->Vec<usize>{
@@ -88,6 +95,7 @@ fn collect(seed:u64, init_restless:f64, shift:bool)->Vec<(Vec<f64>,f64)>{
 fn mae(p:&Probe, data:&[(Vec<f64>,f64)])->f64{ if data.is_empty(){return 0.0;} data.iter().map(|(x,y)|(p.guess(x)-*y).abs()).sum::<f64>()/data.len() as f64 }
 fn mae_zero(data:&[(Vec<f64>,f64)])->f64{ if data.is_empty(){return 0.0;} data.iter().map(|(_,y)|y.abs()).sum::<f64>()/data.len() as f64 }
 fn simulate(seed:u64, init_restless:f64, g:&Genome, base_visits:&[u64;COUNT], fallback:&mut [f64], cons:&mut [f64], mode:Mode, learn:bool, predict:bool, injected:Option<(usize,f64)>, shift:bool, commit:f64, regime_k:Option<usize>)->Eval{
+  let trace_w=trace_pred_w(); let trace_mix=trace_pred_mix(); let mut trace_tab=if trace_w>0.0||trace_mix>0.0{trace_table().cloned().unwrap_or_default()}else{BTreeMap::new()};
   let mut world=World::new(seed); if init_restless>=0.0{ world.restless=init_restless; } world.serviced=0.000_03; if let Some(k)=regime_k { new_regime(&mut world,k); } let mut here=Room::Living; let mut notes:[Option<Note>;COUNT]=[None;COUNT]; let mut obs:[Option<Note>;COUNT]=[None;COUNT];
   let mut asked_count=[1.0f64;COUNT]; let mut asked_when=[[1.0f64;PARTS];COUNT]; let mut last_visit=[0u64;COUNT];
   let mut lived:Vec<(Vec<f64>,f64)>=Vec::new(); let mut probe:Option<Probe>=None;
@@ -101,9 +109,10 @@ fn simulate(seed:u64, init_restless:f64, g:&Genome, base_visits:&[u64;COUNT], fa
   let mut goal_bias=[0.0f64;COUNT]; for r in 0..COUNT{ goal_bias[r]=1.0-(base_visits[r] as f64/mx); }
   let pol=policy_for(STAGE.load(Ordering::Relaxed),true);
   for step in 0..steps(){
+    let mut trace_update:Option<(String,f64)>=None;
     if shift && step==steps()/2 { apply_shift(&mut world); }
     world.step(); let seen=world.seen_from(here); notes[here.index()]=Some(Note{when:world.minute,light:seen.light,warmth:seen.warmth,sound:seen.sound,daylight:seen.daylight}); obs[here.index()]=notes[here.index()]; last_visit[here.index()]=step as u64; visits[here.index()]+=1;
-    if step % query_every()==0 { let about=asked_about(world.minute, world.minute/7 + step as u64*31); if about!=here{ asked_count[about.index()]+=1.0; asked_when[about.index()][part_of_day(world.minute)]+=1.0; let sa=world.seen_from(about); obs[about.index()]=Some(Note{when:world.minute,light:sa.light,warmth:sa.warmth,sound:sa.sound,daylight:sa.daylight}); if let Some(note)=notes[about.index()]{ let age=world.minute-note.when; if age<=HORIZON{ lived.push((view(world.minute,seen.daylight,seen.outside,note,about), sa.light)); }}}}
+    if step % query_every()==0 { let about=asked_about(world.minute, world.minute/7 + step as u64*31); if about!=here{ asked_count[about.index()]+=1.0; asked_when[about.index()][part_of_day(world.minute)]+=1.0; let sa=world.seen_from(about); obs[about.index()]=Some(Note{when:world.minute,light:sa.light,warmth:sa.warmth,sound:sa.sound,daylight:sa.daylight}); if trace_w>0.0||trace_mix>0.0{ if let Some(note)=notes[about.index()]{ let age=world.minute-note.when; if age<=HORIZON{ trace_update=Some((trace_key_for(world.minute,seen.daylight,seen.outside,note,about),sa.light)); }}} if let Some(note)=notes[about.index()]{ let age=world.minute-note.when; if age<=HORIZON{ lived.push((view(world.minute,seen.daylight,seen.outside,note,about), sa.light)); }}}}
     if probe.is_none() && lived.len()>=64{ probe=Some(Probe::learn(&probe::thinned(&lived,4000),NEIGHBOURS)); lived.clear(); } else if probe.is_some() && lived.len()>=32{ if let Some(_p)=probe.take(){ probe=Some(Probe::learn(&probe::thinned(&lived,4000),NEIGHBOURS)); } lived.clear(); }
     let pod=part_of_day(world.minute); let fbk=(here.index()*PARTS + pod)*COUNT;
     let mut pred=here.index(); let mut bv=-1e9f64; for r in 0..COUNT{ if fallback[fbk+r]>bv{bv=fallback[fbk+r];pred=r;} }
@@ -116,13 +125,15 @@ fn simulate(seed:u64, init_restless:f64, g:&Genome, base_visits:&[u64;COUNT], fa
       let mut sc_arr=[0.0f64;COUNT]; let mut own_best=-1e18;
       for &cand in ROOMS.iter(){ if cand==here{continue;} let c=cand.index(); let mut sc=-rotting(cand)*0.001; sc += (asked_when[c][pod]/(asked_count[c]+1.0))*0.1; sc -= (regime(world.minute)-(c as f64/COUNT as f64)).abs()*0.05;
         if let Some(p)=&probe{ if let Some(note)=notes[c]{ if world.minute-note.when<=HORIZON{ sc+=p.guess(&view(world.minute,seen.daylight,seen.outside,note,cand))*probe_w(); }}}
-        if let Some(o)=obs[c]{ let age=world.minute-o.when; if age<=HORIZON { let lh=if e2_on(){(o.light+dayg()*(seen.daylight-o.daylight)).clamp(0.0,1.0)}else{o.light}; sc+=lh*obs_w()/(1.0+age as f64/120.0); }}
+        if let Some(o)=obs[c]{ let age=world.minute-o.when; if age<=HORIZON { let mut lh=if e2_on(){(o.light+dayg()*(seen.daylight-o.daylight)).clamp(0.0,1.0)}else{o.light}; if trace_mix>0.0{ if let Some(p)=trace_tab.get(&trace_key_for(world.minute,seen.daylight,seen.outside,o,cand)){ lh=lh*(1.0-trace_mix)+*p*trace_mix; }} sc+=lh*obs_w()/(1.0+age as f64/120.0); }}
+        if trace_w>0.0{ if let Some(note)=notes[c]{ let age=world.minute-note.when; if age<=HORIZON{ if let Some(p)=trace_tab.get(&trace_key_for(world.minute,seen.daylight,seen.outside,note,cand)){ sc+=*p*trace_w; }}}}
         sc += arbiter_bias(g,cand,step,&last_visit,&visits,&recent,surprise)*pol.arb_w*trace_scale(); sc += goal_bias[c]*pol.goal_w;
         if predict { let ck=here.index()*COUNT*PARTS + c*PARTS + pod; sc += cons[ck]*pol.pred_w*pred_scale(); }
         sc_arr[c]=sc; if sc>own_best{own_best=sc;} }
       if let Some((t,v))=injected{ let ext_eff=v.min(ext_cap())*(1.0-commit); if ext_eff-own_best>0.25 { sc_arr[t]+=ext_eff; } }
       for &cand in ROOMS.iter(){ if cand==here{continue;} let sc=sc_arr[cand.index()]; if sc>bs{bs=sc;br=cand;} }
     }
+    if let Some((k,v))=trace_update{ trace_tab.insert(k,v); }
     if br!=here{
       let act_ok=pred==br.index(); a_tot+=1; if act_ok{} 
       let ck=here.index()*COUNT*PARTS + br.index()*PARTS + pod;

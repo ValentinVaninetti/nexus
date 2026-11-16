@@ -1,0 +1,1 @@
+mode:mean feedback:on coverage:0.8700 hit_mae:0.0311 all_mae:0.0321 first_mae:0.0366 last_mae:0.0282 first_cov:0.8179 last_cov:0.9076 probe_mae:0.0664 last_note_mae:0.0407 mean_mae:0.2306

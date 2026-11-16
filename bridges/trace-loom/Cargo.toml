@@ -201,6 +201,10 @@ name = "phase4_measure"
 path = "src/bin/phase4_measure.rs"
 
 [[bin]]
+name = "trace_predictor"
+path = "src/bin/trace_predictor.rs"
+
+[[bin]]
 name = "phase5_prep"
 path = "src/bin/phase5_prep.rs"
 
