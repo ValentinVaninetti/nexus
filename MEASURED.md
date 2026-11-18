@@ -1149,3 +1149,8 @@ Predictions before runs, corrections kept. Every claim needs a number.
 - **Dependencias:** `clap 4.5`, `thiserror 2`, dev `tempfile 3`; `Cargo.lock` actualizado.
 - **Verificacion:** `cargo check --bin eva_metrics --bin camina_persistent_goals` sin warnings; `cargo test --lib` 10/10 PASS; core byte-identico en stdout, `NEXUS_OUT` y memoria contra referencias de 3 runs desde 1221; harness byte-identico en 8/8 referencias. `git diff --check` limpio.
 - **Caveat:** bins legacy fuera del alcance conservan warnings preexistentes.
+
+### Refactor de bins activos: `trace_predictor` y `camina_chat` (2026-11-18)
+- **`trace_predictor`:** usa `part_of_day`, `asked_about`, `view`, `Note`, `HORIZON` y `NEIGHBOURS` de `eva::model`; elimina copias locales. Paridad byte-a-byte contra HEAD en `trace_feedback_mean_{off,on}.txt` y `trace_predictor_corpus.txt`.
+- **`camina_chat`:** separado en `State`, `Aggregate`, `ChatMemory` y `Turn`; parseo/guardado de `chat_memory.txt` preservado; comandos ES/EN aceptados; mensajes y prompt LLM en ingles. Smoke test no-LLM: `help`, `state`, `remember`, `what do you remember`, `forget`, `goal`, `exit` OK; no modifica `runs/chat_memory.txt` real en pruebas temporales.
+- **Verificacion:** `cargo check` sin warnings en `camina_chat`, `trace_predictor`, `camina_persistent_goals` y `eva_metrics`; `cargo test --lib` 10/10 PASS; `git diff --check` limpio.

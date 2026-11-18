@@ -10,43 +10,13 @@ use traza::machine::{Machine, Op, Value};
 use traza::store::{Flat, Span, Store};
 use traza::trace::{Arg, ReadSet};
 
-const NEIGHBOURS: usize = 8;
-const HORIZON: u64 = 500;
-const PARTS: usize = 6;
-
-#[derive(Clone, Copy)]
-struct Note {
-    when: u64,
-    light: f64,
-    warmth: f64,
-    sound: f64,
-}
+use trace_loom_bridge::eva::model::{asked_about, part_of_day, view, Note, HORIZON, NEIGHBOURS};
 
 struct Sample {
     key: String,
     view: Vec<f64>,
     truth: f64,
     last: f64,
-}
-
-fn part_of_day(minute: u64) -> usize {
-    ((minute / 240) % (PARTS as u64)) as usize
-}
-
-fn asked_about(_minute: u64, key: u64) -> Room {
-    ROOMS[key as usize % ROOMS.len()]
-}
-
-fn view(minute: u64, daylight: f64, outside: f64, note: Note, here: Room) -> Vec<f64> {
-    vec![
-        daylight,
-        outside,
-        note.light,
-        note.warmth,
-        note.sound,
-        (minute - note.when) as f64,
-        here.index() as f64,
-    ]
 }
 
 fn bucket(x: f64) -> usize {
@@ -107,7 +77,8 @@ fn trace_lookup(corpus: &[u8], key: &str, cfg: &traza::config::MachineCfg) -> Op
     let m = Machine::new(&store, cfg).ok()?;
     let input = [Value::Range(question), Value::Range(source)];
     let mut run = m.start(&input);
-    m.step(&mut run, Op::Find, &[Arg::Slot(0), Arg::Slot(1)]).ok()?;
+    m.step(&mut run, Op::Find, &[Arg::Slot(0), Arg::Slot(1)])
+        .ok()?;
     m.step(&mut run, Op::Word, &[Arg::Slot(2)]).ok()?;
     let got = m.step(&mut run, Op::NextWord, &[Arg::Slot(3)]).ok()?;
     let Value::Range(r) = got else {
@@ -136,6 +107,7 @@ fn collect(seed: u64, steps: usize) -> Vec<Sample> {
             light: seen.light,
             warmth: seen.warmth,
             sound: seen.sound,
+            daylight: seen.daylight,
         });
 
         if step % 5 == 0 {
@@ -293,16 +265,10 @@ fn main() -> anyhow::Result<()> {
         .map(|s| (probe.guess(&s.view) - s.truth).abs())
         .sum::<f64>()
         / eval.len().max(1) as f64;
-    let last_mae = eval
-        .iter()
-        .map(|s| (s.last - s.truth).abs())
-        .sum::<f64>()
-        / eval.len().max(1) as f64;
-    let mean_mae = eval
-        .iter()
-        .map(|s| (0.4 - s.truth).abs())
-        .sum::<f64>()
-        / eval.len().max(1) as f64;
+    let last_mae =
+        eval.iter().map(|s| (s.last - s.truth).abs()).sum::<f64>() / eval.len().max(1) as f64;
+    let mean_mae =
+        eval.iter().map(|s| (0.4 - s.truth).abs()).sum::<f64>() / eval.len().max(1) as f64;
 
     let frozen = run_eval(&eval, &init, false, &cfg.machine);
     let online = run_eval(&eval, &init, true, &cfg.machine);
