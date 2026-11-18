@@ -1,45 +1,42 @@
 use std::collections::VecDeque;
 use std::env;
 use std::fs;
-use std::path::{Path, PathBuf};
+use std::path::Path;
+
+use clap::{Parser, Subcommand};
 use telar::house::{Room, COUNT, ROOMS};
 use telar::probe::{self, Probe};
 use telar::world::World;
 
-const NEIGHBOURS: usize = 8;
-const HORIZON: u64 = 500;
-const PARTS: usize = 6;
+use trace_loom_bridge::eva::config::{
+    default_memory_path as default_mem, env_f64, env_flag, env_u64, env_usize,
+    is_frozen_profile as profile_frozen, CANONICAL_OUTPUT_PATH as DEF_OUT,
+};
+use trace_loom_bridge::eva::memory::{
+    acquire_lock, metrics, next_goal, progress, reached, Goal, Memory,
+};
+use trace_loom_bridge::eva::model::{
+    arbiter_bias, asked_about, load_crystal_pool, part_of_day, policy_for, regime, view, Genome,
+    Note, Policy, HORIZON, NEIGHBOURS, PARTS,
+};
+
 const STEPS: usize = 900;
-const CONS_LEN: usize = COUNT * COUNT * PARTS;
-const DEF_MEM: &str = "../../runs/persistent_goals_memory.txt";
-const FROZEN_MEM: &str = "../../runs/persistent_goals_memory_fbonly25_frozencons_a02_q4ps10_1221.txt";
-const DEF_OUT: &str = "../../runs/persistent_goals.txt";
 
-fn profile_frozen() -> bool {
-    match env::var("NEXUS_PROFILE") {
-        Ok(v) => !(v.eq_ignore_ascii_case("canonical") || v.eq_ignore_ascii_case("canon") || v.eq_ignore_ascii_case("baseline")),
-        Err(_) => true,
-    }
+#[derive(Parser)]
+#[command(
+    name = "camina_persistent_goals",
+    version,
+    about = "Persistent EVA agent with self-revised goals and durable memory"
+)]
+struct Cli {
+    #[command(subcommand)]
+    command: Option<Command>,
 }
 
-fn default_mem() -> &'static str {
-    if profile_frozen() { FROZEN_MEM } else { DEF_MEM }
-}
-
-fn env_f64(name: &str) -> Option<f64> {
-    env::var(name).ok().and_then(|v| v.parse().ok())
-}
-
-fn env_u64(name: &str) -> Option<u64> {
-    env::var(name).ok().and_then(|v| v.parse().ok())
-}
-
-fn env_usize(name: &str) -> Option<usize> {
-    env::var(name).ok().and_then(|v| v.parse().ok())
-}
-
-fn env_flag(name: &str) -> Option<bool> {
-    env::var(name).ok().map(|v| matches!(v.as_str(), "1" | "true" | "yes"))
+#[derive(Subcommand)]
+enum Command {
+    Reset,
+    Consolidate,
 }
 
 struct Config {
@@ -68,7 +65,7 @@ struct Config {
 }
 
 impl Config {
-    fn from_env(args: &[String]) -> Self {
+    fn from_env(command: Option<Command>) -> Self {
         let frozen = profile_frozen();
         let freeze_fallback = env_flag("NEXUS_FREEZE_FALLBACK").unwrap_or(frozen);
         let base_rate = env_f64("NEXUS_FB_RATE").unwrap_or(if freeze_fallback { 0.0 } else { 1.0 }).clamp(0.0, 1.0);
@@ -84,8 +81,8 @@ impl Config {
         Self {
             mem_path: env::var("NEXUS_MEM_PATH").unwrap_or_else(|_| default_mem().to_string()),
             out_path: env::var("NEXUS_OUT").unwrap_or_else(|_| DEF_OUT.to_string()),
-            reset: args.iter().any(|a| a == "reset"),
-            consolidate_only: args.iter().any(|a| a == "consolidate"),
+            reset: matches!(command, Some(Command::Reset)),
+            consolidate_only: matches!(command, Some(Command::Consolidate)),
             predict: env::var("NEXUS_NO_PREDICT").is_err(),
             base_rate,
             freeze_until: env_u64("NEXUS_FB_FREEZE_UNTIL").unwrap_or(0),
@@ -111,126 +108,6 @@ impl Config {
 #[derive(Clone, Copy)]
 struct Runtime { fb_rate: f64, day_g: f64 }
 
-#[derive(Clone, Copy)]
-struct Note { when: u64, light: f64, warmth: f64, sound: f64, daylight: f64 }
-
-fn part_of_day(minute: u64) -> usize {
-    ((minute / 240) % PARTS as u64) as usize
-}
-
-fn asked_about(_minute: u64, key: u64) -> Room {
-    ROOMS[key as usize % ROOMS.len()]
-}
-
-fn view(minute: u64, daylight: f64, outside: f64, note: Note, here: Room) -> Vec<f64> {
-    vec![daylight, outside, note.light, note.warmth, note.sound, (minute - note.when) as f64, here.index() as f64]
-}
-
-fn regime(minute: u64) -> f64 {
-    ((minute / 240) % PARTS as u64) as f64
-}
-
-fn rnd(x: &mut u64) -> f64 {
-    *x ^= *x << 13;
-    *x ^= *x >> 7;
-    *x ^= *x << 17;
-    ((*x as f64) / (u64::MAX as f64)) * 2.0 - 1.0
-}
-
-fn load_crystal_pool() -> Vec<usize> {
-    if let Ok(s) = fs::read_to_string(Path::new("../../runs/trace_crystals.json")) {
-        let mut ids = Vec::new();
-        let mut depth = 0i32;
-        let mut in_item = false;
-        let mut steps = 0usize;
-        let mut idx = 0usize;
-        for ch in s.chars() {
-            if ch == '[' {
-                depth += 1;
-                if depth == 2 {
-                    in_item = true;
-                    steps = 0;
-                }
-                if depth == 3 && in_item {
-                    steps += 1;
-                }
-            } else if ch == ']' {
-                if depth == 2 && in_item {
-                    ids.push(idx * 7 + steps.min(6));
-                    idx += 1;
-                    in_item = false;
-                }
-                depth -= 1;
-            }
-        }
-        if !ids.is_empty() {
-            return ids;
-        }
-    }
-    (0..92).map(|i| i * 7 + 3).collect()
-}
-
-#[derive(Clone)]
-struct Genome { ops: Vec<usize>, w: [f64; COUNT], stepw: [f64; COUNT] }
-
-fn g0(pool: &[usize]) -> Genome {
-    let mut ops = Vec::new();
-    for i in (0..pool.len()).step_by(9.max(pool.len() / 10).max(1)).take(10) {
-        ops.push(pool[i]);
-    }
-    Genome { ops, w: [0.0; COUNT], stepw: [0.0; COUNT] }
-}
-
-fn g_rnd(pool: &[usize], seed: u64) -> Genome {
-    let mut x = seed ^ 0xA551;
-    let mut ops = Vec::new();
-    let k = 8 + ((rnd(&mut x) * 0.5 + 0.5) * 6.0) as usize;
-    for _ in 0..k {
-        ops.push(pool[((rnd(&mut x) * 0.5 + 0.5) * (pool.len() as f64)) as usize % pool.len()]);
-    }
-    let mut w = [0.0; COUNT];
-    let mut sw = [0.0; COUNT];
-    for i in 0..COUNT {
-        w[i] = rnd(&mut x) * 6.0;
-        sw[i] = rnd(&mut x) * 2.5;
-    }
-    Genome { ops, w, stepw: sw }
-}
-
-fn g_mut(b: &Genome, pool: &[usize], seed: u64) -> Genome {
-    let mut x = seed ^ 0xC3D3;
-    let mut g = b.clone();
-    if !g.ops.is_empty() {
-        let i = ((rnd(&mut x) * 0.5 + 0.5) * (g.ops.len() as f64)) as usize % g.ops.len();
-        if rnd(&mut x) > 0.4 {
-            g.ops[i] = pool[((rnd(&mut x) * 0.5 + 0.5) * (pool.len() as f64)) as usize % pool.len()];
-        } else {
-            g.ops.remove(i);
-        }
-    }
-    if rnd(&mut x) > 0.3 && g.ops.len() < 16 {
-        g.ops.push(pool[((rnd(&mut x) * 0.5 + 0.5) * (pool.len() as f64)) as usize % pool.len()]);
-    }
-    for i in 0..COUNT {
-        g.w[i] = (g.w[i] + rnd(&mut x) * 1.4).clamp(-12.0, 12.0);
-        g.stepw[i] = (g.stepw[i] + rnd(&mut x) * 0.9).clamp(-5.0, 5.0);
-    }
-    g
-}
-
-#[derive(Clone, Copy)]
-struct Policy { goal_w: f64, pred_w: f64, arb_w: f64, div_mult: f64 }
-
-fn policy_for(stage: u64, use_curr: bool) -> Policy {
-    let s = if use_curr { stage.min(4) } else { 0 } as f64;
-    Policy {
-        goal_w: (2.5 - 0.45 * s).max(0.8),
-        pred_w: 0.9 + 0.55 * s,
-        arb_w: 1.0 + 0.18 * s,
-        div_mult: (1.0 - 0.16 * s).max(0.35),
-    }
-}
-
 fn apply_shift(w: &mut World) {
     w.restless = 0.95;
     w.lights_it = 0.95;
@@ -243,37 +120,6 @@ fn apply_shift(w: &mut World) {
 
 fn commit_of(best_comp: f64) -> f64 {
     best_comp.clamp(0.0, 0.92)
-}
-
-fn arbiter_bias(g: &Genome, room: Room, step: usize, last_visit: &[u64; COUNT], visit_ct: &[usize; COUNT], recent: &VecDeque<usize>, surprise: f64) -> f64 {
-    if g.ops.is_empty() {
-        return 0.0;
-    }
-    let nc = g.ops.len().max(1);
-    let mut hit = 0.0;
-    for &op in &g.ops {
-        let sig = (step as u64).wrapping_add((room.index() as u64).wrapping_mul(1315423911)).wrapping_add((op as u64).wrapping_mul(1000000009));
-        if (sig as usize) % nc == (op % nc) {
-            hit += 1.0;
-        }
-    }
-    if hit <= 0.0 {
-        return 0.0;
-    }
-    let r = room.index();
-    let novelty = ((step as u64).saturating_sub(last_visit[r])) as f64 / 80.0;
-    let recent_pen = recent.iter().filter(|&&x| x == r).count() as f64 * 1.6;
-    let total_v: usize = visit_ct.iter().copied().sum::<usize>().max(1);
-    let share = visit_ct[r] as f64 / total_v as f64;
-    let over_pen = if share > (1.0 / COUNT as f64) * 1.25 { (share * COUNT as f64 - 1.25) * 4.5 } else { 0.0 };
-    let mut cycle_pen = 0.0;
-    let n = recent.len();
-    if n >= 2 && recent[n - 1] != r && recent[n - 2] == r {
-        cycle_pen += 3.5;
-    }
-    let phase = ((step as f64) * 0.021 + r as f64 * 1.1).sin() * g.stepw[r];
-    let explore = (surprise * 0.5).clamp(0.0, 0.35);
-    (g.w[r] + novelty.min(16.0) * 1.3 + phase + explore - recent_pen - over_pen - cycle_pen) * hit * 0.075
 }
 
 struct Episode {
@@ -567,54 +413,6 @@ fn diversity(vis: &[usize; COUNT], tr: &[u32; COUNT * COUNT]) -> (f64, usize, f6
     ((div - pen).max(-200.0), nv, top)
 }
 
-#[derive(Clone)]
-struct Goal { id: u64, metric: String, target: f64 }
-
-#[derive(Clone, Copy)]
-struct Metrics { coverage: f64, balance: f64, competence: f64, surprise: f64 }
-
-fn metrics(visits: &[u64; COUNT], hist: &[(u64, f64, f64, f64, f64, f64)]) -> Metrics {
-    let known = visits.iter().filter(|&&v| v > 0).count();
-    let coverage = known as f64 / COUNT as f64;
-    let rec: Vec<_> = hist.iter().rev().take(5).cloned().collect();
-    let balance = if rec.is_empty() { 0.0 } else { rec.iter().filter(|h| h.2 <= 0.28).count() as f64 / rec.len() as f64 };
-    let competence = if rec.is_empty() { 0.0 } else { let a: f64 = rec.iter().map(|h| h.3).sum::<f64>() / rec.len() as f64; let c: f64 = rec.iter().map(|h| h.4).sum::<f64>() / rec.len() as f64; 0.7 * a + 0.3 * c };
-    let surprise = if rec.is_empty() { 1.0 } else { rec.iter().map(|h| h.5).sum::<f64>() / rec.len() as f64 };
-    Metrics { coverage, balance, competence, surprise }
-}
-
-fn progress(g: &Goal, m: &Metrics) -> f64 {
-    match g.metric.as_str() {
-        "coverage" => m.coverage,
-        "competence" => m.competence,
-        "low_surprise" => 1.0 - m.surprise,
-        "balance" => m.balance,
-        _ => 0.0,
-    }
-}
-
-fn reached(g: &Goal, m: &Metrics) -> bool {
-    progress(g, m) >= g.target - 1e-9
-}
-
-fn next_goal(m: &Metrics, prev_id: u64) -> Goal {
-    let id = prev_id + 1;
-    if m.coverage < 1.0 {
-        return Goal { id, metric: "coverage".into(), target: 1.0 };
-    }
-    if m.competence < 0.75 {
-        return Goal { id, metric: "competence".into(), target: 0.75 };
-    }
-    if 1.0 - m.surprise < 0.65 {
-        return Goal { id, metric: "low_surprise".into(), target: 0.65 };
-    }
-    if m.balance < 1.0 {
-        return Goal { id, metric: "balance".into(), target: 1.0 };
-    }
-    let t = (m.competence + 0.05).min(0.92);
-    Goal { id, metric: "competence".into(), target: t }
-}
-
 fn fitness(ep: &Episode, goal_bias: &[f64; COUNT], goal: &Goal, pol: &Policy) -> (f64, f64, f64) {
     let (dscore, nv, top) = diversity(&ep.visits, &ep.trans);
     let gate = if nv < 5 { -180.0 + (nv as f64) * 20.0 } else if top > 0.45 { -120.0 * (top - 0.45) / 0.55 } else if nv >= 8 && top <= 0.28 { 18.0 } else if nv >= 7 && top <= 0.35 { 8.0 } else { 0.0 };
@@ -642,201 +440,25 @@ fn fitness(ep: &Episode, goal_bias: &[f64; COUNT], goal: &Goal, pol: &Policy) ->
     (gate * pol.div_mult + goal_term + base + curiosity + d + consistency * 12.0 + cov_soft * 6.0, nv as f64, top)
 }
 
-#[derive(Clone)]
-struct Persist {
-    runs: u64,
-    stage: u64,
-    comp_runs: u64,
-    best_comp: f64,
-    resist: f64,
-    agg_n: u64,
-    agg_act: f64,
-    agg_cons: f64,
-    agg_surp: f64,
-    agg_top: f64,
-    genome: Genome,
-    visits: [u64; COUNT],
-    fallback: Vec<f64>,
-    cons: Vec<f64>,
-    goals: Vec<Goal>,
-    active: usize,
-    hist: Vec<(u64, f64, f64, f64, f64, f64)>,
-    ghist: Vec<(u64, u64)>,
-    day_g: f64,
-    day_xx: f64,
-    day_xy: f64,
-}
-
-impl Persist {
-    fn new() -> Self {
-        Self {
-            runs: 0,
-            stage: 0,
-            comp_runs: 0,
-            best_comp: 0.0,
-            resist: 0.0,
-            agg_n: 0,
-            agg_act: 0.0,
-            agg_cons: 0.0,
-            agg_surp: 0.0,
-            agg_top: 0.0,
-            genome: Genome { ops: Vec::new(), w: [0.0; COUNT], stepw: [0.0; COUNT] },
-            visits: [0; COUNT],
-            fallback: vec![0.0; COUNT * PARTS * COUNT],
-            cons: vec![0.0; CONS_LEN],
-            goals: vec![Goal { id: 0, metric: "coverage".into(), target: 1.0 }],
-            active: 0,
-            hist: Vec::new(),
-            ghist: Vec::new(),
-            day_g: 0.0,
-            day_xx: 0.0,
-            day_xy: 0.0,
-        }
-    }
-
-    fn load(path: &str) -> Option<Self> {
-        let s = fs::read_to_string(path).ok()?;
-        let mut p = Persist::new();
-        p.goals.clear();
-        let mut got = false;
-        for line in s.lines() {
-            let t: Vec<&str> = line.split_whitespace().collect();
-            if t.is_empty() {
-                continue;
-            }
-            match t[0] {
-                "runs" => { if let Some(v) = t.get(1).and_then(|x| x.parse().ok()) { p.runs = v; got = true; } }
-                "stage" => { if let Some(v) = t.get(1).and_then(|x| x.parse().ok()) { p.stage = v; } }
-                "best_comp" => { if let Some(v) = t.get(1).and_then(|x| x.parse().ok()) { p.best_comp = v; } }
-                "resist" => { if let Some(v) = t.get(1).and_then(|x| x.parse().ok()) { p.resist = v; } }
-                "comp_runs" => { if let Some(v) = t.get(1).and_then(|x| x.parse().ok()) { p.comp_runs = v; } }
-                "agg" => { if t.len() >= 6 { p.agg_n = t[1].parse().unwrap_or(0); p.agg_act = t[2].parse().unwrap_or(0.0); p.agg_cons = t[3].parse().unwrap_or(0.0); p.agg_surp = t[4].parse().unwrap_or(0.0); p.agg_top = t[5].parse().unwrap_or(0.0); } }
-                "ops" => { p.genome.ops = t[1..].iter().filter_map(|x| x.parse().ok()).collect(); }
-                "w" => { for (i, x) in t[1..].iter().enumerate() { if i < COUNT { p.genome.w[i] = x.parse().unwrap_or(0.0); } } }
-                "stepw" => { for (i, x) in t[1..].iter().enumerate() { if i < COUNT { p.genome.stepw[i] = x.parse().unwrap_or(0.0); } } }
-                "visits" => { for (i, x) in t[1..].iter().enumerate() { if i < COUNT { p.visits[i] = x.parse().unwrap_or(0); } } }
-                "fallback" => { for (i, x) in t[1..].iter().enumerate() { if i < p.fallback.len() { p.fallback[i] = x.parse().unwrap_or(0.0); } } }
-                "fallback_sparse" => { for tok in &t[1..] { if let Some((i, v)) = tok.split_once(':') { if let (Ok(i), Ok(v)) = (i.parse::<usize>(), v.parse::<f64>()) { if i < p.fallback.len() { p.fallback[i] = v; } } } } }
-                "cons" => { for (i, x) in t[1..].iter().enumerate() { if i < p.cons.len() { p.cons[i] = x.parse().unwrap_or(0.0); } } }
-                "cons_sparse" => { for tok in &t[1..] { if let Some((i, v)) = tok.split_once(':') { if let (Ok(i), Ok(v)) = (i.parse::<usize>(), v.parse::<f64>()) { if i < p.cons.len() { p.cons[i] = v; } } } } }
-                "active" => { if let Some(v) = t.get(1).and_then(|x| x.parse().ok()) { p.active = v; } }
-                "goal" => { if t.len() >= 4 { if let (Ok(id), Ok(target)) = (t[1].parse(), t[3].parse()) { p.goals.push(Goal { id, metric: t[2].to_string(), target }); } } }
-                "daygain" => { if t.len() >= 4 { p.day_g = t[1].parse().unwrap_or(0.0); p.day_xx = t[2].parse().unwrap_or(0.0); p.day_xy = t[3].parse().unwrap_or(0.0); } }
-                "ghist" => { if t.len() >= 3 { if let (Ok(a), Ok(b)) = (t[1].parse(), t[2].parse()) { p.ghist.push((a, b)); } } }
-                "hist" => { if t.len() >= 7 { if let (Ok(a), Ok(b), Ok(c), Ok(d), Ok(e), Ok(f)) = (t[1].parse(), t[2].parse(), t[3].parse(), t[4].parse(), t[5].parse(), t[6].parse()) { p.hist.push((a, b, c, d, e, f)); } } }
-                _ => {}
-            }
-        }
-        if p.goals.is_empty() {
-            p.goals.push(Goal { id: 0, metric: "coverage".into(), target: 1.0 });
-            p.active = 0;
-        }
-        if p.active >= p.goals.len() {
-            p.active = p.goals.len() - 1;
-        }
-        if got { Some(p) } else { None }
-    }
-
-    fn serialize(&self) -> String {
-        let mut s = String::new();
-        s.push_str(&format!("version 1\nruns {}\nstage {}\ncomp_runs {}\nbest_comp {:.4}\nresist {:.4}\nagg {} {:.4} {:.4} {:.4} {:.4}\n", self.runs, self.stage, self.comp_runs, self.best_comp, self.resist, self.agg_n, self.agg_act, self.agg_cons, self.agg_surp, self.agg_top));
-        s.push_str(&format!("ops {}\n", self.genome.ops.iter().map(|x| x.to_string()).collect::<Vec<_>>().join(" ")));
-        s.push_str(&format!("w {}\n", self.genome.w.iter().map(|x| format!("{:.6}", x)).collect::<Vec<_>>().join(" ")));
-        s.push_str(&format!("stepw {}\n", self.genome.stepw.iter().map(|x| format!("{:.6}", x)).collect::<Vec<_>>().join(" ")));
-        s.push_str(&format!("visits {}\n", self.visits.iter().map(|x| x.to_string()).collect::<Vec<_>>().join(" ")));
-        s.push_str(&sparse("fallback", &self.fallback));
-        s.push_str(&sparse("cons", &self.cons));
-        s.push_str(&format!("active {}\n", self.active));
-        for g in &self.goals {
-            s.push_str(&format!("goal {} {} {:.4}\n", g.id, g.metric, g.target));
-        }
-        for h in &self.hist {
-            s.push_str(&format!("hist {} {:.4} {:.4} {:.4} {:.4} {:.4}\n", h.0, h.1, h.2, h.3, h.4, h.5));
-        }
-        for g in &self.ghist {
-            s.push_str(&format!("ghist {} {}\n", g.0, g.1));
-        }
-        s.push_str(&format!("daygain {:.6} {:.6} {:.6}\n", self.day_g, self.day_xx, self.day_xy));
-        s
-    }
-
-    fn save(&self, path: &str) {
-        let _ = fs::write(path, self.serialize());
-    }
-
-    fn consolidate(&mut self) -> (usize, usize, usize, usize) {
-        let before = self.serialize().len();
-        let nz_before = self.fallback.iter().filter(|x| **x != 0.0).count() + self.cons.iter().filter(|x| **x != 0.0).count();
-        for v in self.fallback.iter_mut() {
-            if v.abs() < 0.05 { *v = 0.0; } else { *v = ((*v) * 10.0).round() / 10.0; }
-        }
-        for v in self.cons.iter_mut() {
-            if v.abs() < 0.01 { *v = 0.0; } else { *v = ((*v) * 1000.0).round() / 1000.0; }
-        }
-        if self.hist.len() > 10 {
-            let d = self.hist.len() - 10;
-            self.hist.drain(0..d);
-        }
-        let after = self.serialize().len();
-        let nz_after = self.fallback.iter().filter(|x| **x != 0.0).count() + self.cons.iter().filter(|x| **x != 0.0).count();
-        (before, after, nz_before, nz_after)
-    }
-}
-
-fn sparse(name: &str, v: &[f64]) -> String {
-    let prec = if name == "fallback" { 1 } else { 3 };
-    let mut s = String::from(name);
-    s.push_str("_sparse");
-    for (i, x) in v.iter().enumerate() {
-        if *x != 0.0 {
-            s.push_str(&format!(" {}:{:.prec$}", i, x, prec = prec));
-        }
-    }
-    s.push('\n');
-    s
-}
-
-struct MemLock(PathBuf);
-
-impl Drop for MemLock {
-    fn drop(&mut self) {
-        let _ = fs::remove_file(&self.0);
-    }
-}
-
-fn acquire_lock(lpath: &str) -> Option<MemLock> {
-    if let Some(parent) = Path::new(lpath).parent() {
-        let _ = fs::create_dir_all(parent);
-    }
-    for _ in 0..240 {
-        if let Ok(_) = fs::OpenOptions::new().write(true).create_new(true).open(lpath) {
-            return Some(MemLock(Path::new(lpath).to_path_buf()));
-        }
-        if let Ok(md) = fs::metadata(lpath) {
-            if let Ok(modified) = md.modified() {
-                if modified.elapsed().map(|d| d.as_secs() > 60).unwrap_or(false) {
-                    let _ = fs::remove_file(lpath);
-                    continue;
-                }
-            }
-        }
-        std::thread::sleep(std::time::Duration::from_millis(25));
-    }
-    None
-}
-
 fn main() {
-    let args: Vec<String> = env::args().collect();
-    let cfg = Config::from_env(&args);
+    let cli = Cli::parse();
+    let cfg = Config::from_env(cli.command);
     let _lock = acquire_lock(&format!("{}.lock", cfg.mem_path));
-    let mut mem = if cfg.reset { Persist::new() } else { Persist::load(&cfg.mem_path).unwrap_or_else(Persist::new) };
-    let mut rt = Runtime { fb_rate: cfg.base_rate, day_g: mem.day_g };
+    let mut mem = if cfg.reset {
+        Memory::new()
+    } else {
+        Memory::load(&cfg.mem_path).unwrap_or(None).unwrap_or_default()
+    };
+    let mut rt = Runtime {
+        fb_rate: cfg.base_rate,
+        day_g: mem.day_g,
+    };
     if mem.genome.ops.is_empty() {
-        mem.genome = g0(&cfg.pool);
+        mem.genome = Genome::initial(&cfg.pool);
     }
     if cfg.consolidate_only {
         let (b, a, nb, na) = mem.consolidate();
-        mem.save(&cfg.mem_path);
+        let _ = mem.save(&cfg.mem_path);
         println!("CONSOLIDATE bytes {} -> {} ({}%, nonzero {} -> {}) file={}", b, a, if b > 0 { 100 - (a * 100 / b) } else { 0 }, nb, na, cfg.mem_path);
         return;
     }
@@ -876,9 +498,9 @@ fn main() {
         for gen in 0..4usize {
             for i in 0..8usize {
                 let c = if run == 0 && gen == 0 && i < 4 {
-                    g_rnd(&cfg.pool, 81000 + run as u64 * 1000 + gen as u64 * 100 + i as u64)
+                    Genome::random(&cfg.pool, 81000 + run as u64 * 1000 + gen as u64 * 100 + i as u64)
                 } else {
-                    g_mut(&best, &cfg.pool, 82000 + run as u64 * 2000 + gen as u64 * 200 + i as u64 * 17)
+                    best.mutate(&cfg.pool, 82000 + run as u64 * 2000 + gen as u64 * 200 + i as u64 * 17)
                 };
                 let mut fsum = 0.0;
                 for &sd in &seeds {
@@ -966,10 +588,10 @@ fn main() {
         if !curr_evt.is_empty() {
             out.push_str(&format!("  {}\n", curr_evt));
         }
-        mem.save(&cfg.mem_path);
+        let _ = mem.save(&cfg.mem_path);
         if mem.runs % 10 == 0 {
             let (b, a, nb, na) = mem.consolidate();
-            mem.save(&cfg.mem_path);
+            let _ = mem.save(&cfg.mem_path);
             out.push_str(&format!("  CONSOLIDATE(bytes {} -> {}, nonzero {} -> {})\n", b, a, nb, na));
         }
     }

@@ -7,43 +7,16 @@ use telar::house::{Room, COUNT, ROOMS};
 use telar::probe::{self, Probe};
 use telar::world::World;
 
-const NEIGHBOURS: usize = 8;
-const HORIZON: u64 = 500;
-const PARTS: usize = 6;
-const DEF_MEM: &str = "../../runs/persistent_goals_memory.txt";
-const FROZEN_MEM: &str = "../../runs/persistent_goals_memory_fbonly25_frozencons_a02_q4ps10_1221.txt";
-const CONS_LEN: usize = COUNT * COUNT * PARTS;
+use trace_loom_bridge::eva::config::{
+    default_memory_path as default_mem, env_f64_or as env_f64, env_on, env_switch,
+    env_usize_or as env_usize, is_frozen_profile as profile_frozen,
+};
+use trace_loom_bridge::eva::model::{
+    arbiter_bias, asked_about, load_crystal_pool, part_of_day, policy_for, regime, rnd, view,
+    Genome, Note, CONS_LEN, HORIZON, NEIGHBOURS, PARTS,
+};
+
 const INJ_BIAS: f64 = 8.0;
-
-fn profile_frozen() -> bool {
-    match std::env::var("NEXUS_PROFILE") {
-        Ok(v) => !(v.eq_ignore_ascii_case("canonical") || v.eq_ignore_ascii_case("canon") || v.eq_ignore_ascii_case("baseline")),
-        Err(_) => true,
-    }
-}
-
-fn env_f64(key: &str, default: f64) -> f64 {
-    std::env::var(key).ok().and_then(|x| x.parse::<f64>().ok()).unwrap_or(default)
-}
-
-fn env_usize(key: &str, default: usize) -> usize {
-    std::env::var(key).ok().and_then(|x| x.parse::<usize>().ok()).unwrap_or(default)
-}
-
-fn env_on(key: &str, default: bool) -> bool {
-    match std::env::var(key) {
-        Ok(v) => !(v == "0" || v.eq_ignore_ascii_case("false") || v.eq_ignore_ascii_case("no")),
-        Err(_) => default,
-    }
-}
-
-fn env_switch(key: &str) -> bool {
-    matches!(std::env::var(key).ok().as_deref(), Some("1") | Some("true") | Some("yes"))
-}
-
-fn default_mem() -> &'static str {
-    if profile_frozen() { FROZEN_MEM } else { DEF_MEM }
-}
 
 #[derive(Clone)]
 struct Config {
@@ -117,12 +90,6 @@ impl Config {
 enum Mode { Eva, Random, Frozen, Memorizer, Obedient }
 
 #[derive(Clone, Copy)]
-struct Note { when: u64, light: f64, warmth: f64, sound: f64, daylight: f64 }
-
-#[derive(Clone, Copy)]
-struct Policy { goal_w: f64, pred_w: f64, arb_w: f64 }
-
-#[derive(Clone, Copy)]
 struct Eval {
     comp: f64,
     comp_first: f64,
@@ -140,9 +107,6 @@ struct Eval {
     visits: [usize; COUNT],
 }
 
-#[derive(Clone)]
-struct Genome { ops: Vec<usize>, w: [f64; COUNT], stepw: [f64; COUNT] }
-
 struct Mem {
     runs: u64,
     stage: u64,
@@ -159,14 +123,6 @@ struct Mem {
 }
 
 struct TraceTable(BTreeMap<String, f64>);
-
-fn part_of_day(minute: u64) -> usize { ((minute / 240) % (PARTS as u64)) as usize }
-
-fn asked_about(_m: u64, key: u64) -> Room { ROOMS[key as usize % ROOMS.len()] }
-
-fn view(minute: u64, daylight: f64, outside: f64, note: Note, here: Room) -> Vec<f64> {
-    vec![daylight, outside, note.light, note.warmth, note.sound, (minute - note.when) as f64, here.index() as f64]
-}
 
 fn trace_code(n: usize) -> char { (b'a' + (n % 26) as u8) as char }
 
@@ -209,75 +165,6 @@ fn trace_table() -> Option<&'static TraceTable> {
         }
         Some(TraceTable(t))
     }).as_ref()
-}
-
-fn regime(minute: u64) -> f64 { ((minute / 240) % (PARTS as u64)) as f64 }
-
-fn rnd(x: &mut u64) -> f64 {
-    *x ^= *x << 13;
-    *x ^= *x >> 7;
-    *x ^= *x << 17;
-    ((*x as f64) / (u64::MAX as f64)) * 2.0 - 1.0
-}
-
-fn load_crystal_pool() -> Vec<usize> {
-    if let Ok(s) = fs::read_to_string(Path::new("../../runs/trace_crystals.json")) {
-        let mut ids = Vec::new();
-        let mut depth = 0i32;
-        let mut in_item = false;
-        let mut steps = 0usize;
-        let mut idx = 0usize;
-        for ch in s.chars() {
-            if ch == '[' {
-                depth += 1;
-                if depth == 2 { in_item = true; steps = 0; }
-                if depth == 3 && in_item { steps += 1; }
-            } else if ch == ']' {
-                if depth == 2 && in_item { ids.push(idx * 7 + steps.min(6)); idx += 1; in_item = false; }
-                depth -= 1;
-            }
-        }
-        if !ids.is_empty() { return ids; }
-    }
-    (0..92).map(|i| i * 7 + 3).collect()
-}
-
-fn g0(pool: &[usize]) -> Genome {
-    let mut ops = Vec::new();
-    for i in (0..pool.len()).step_by(9.max(pool.len() / 10).max(1)).take(10) { ops.push(pool[i]); }
-    Genome { ops, w: [0.0; COUNT], stepw: [0.0; COUNT] }
-}
-
-fn policy_for(stage: u64, use_curr: bool) -> Policy {
-    let s = if use_curr { stage.min(4) } else { 0 } as f64;
-    Policy {
-        goal_w: (2.5 - 0.45 * s).max(0.8),
-        pred_w: 0.9 + 0.55 * s,
-        arb_w: 1.0 + 0.18 * s,
-    }
-}
-
-fn arbiter_bias(g: &Genome, room: Room, step: usize, last_visit: &[u64; COUNT], visit_ct: &[usize; COUNT], recent: &VecDeque<usize>, surprise: f64) -> f64 {
-    if g.ops.is_empty() { return 0.0; }
-    let nc = g.ops.len().max(1);
-    let mut hit = 0.0;
-    for &op in &g.ops {
-        let sig = (step as u64).wrapping_add((room.index() as u64).wrapping_mul(1315423911)).wrapping_add((op as u64).wrapping_mul(1000000009));
-        if (sig as usize) % nc == (op % nc) { hit += 1.0; }
-    }
-    if hit <= 0.0 { return 0.0; }
-    let r = room.index();
-    let novelty = ((step as u64).saturating_sub(last_visit[r])) as f64 / 80.0;
-    let recent_pen = recent.iter().filter(|&&x| x == r).count() as f64 * 1.6;
-    let total_v: usize = visit_ct.iter().copied().sum::<usize>().max(1);
-    let share = visit_ct[r] as f64 / total_v as f64;
-    let over_pen = if share > (1.0 / COUNT as f64) * 1.25 { (share * COUNT as f64 - 1.25) * 4.5 } else { 0.0 };
-    let mut cycle_pen = 0.0;
-    let n = recent.len();
-    if n >= 2 && recent[n - 1] != r && recent[n - 2] == r { cycle_pen += 3.5; }
-    let phase = ((step as f64) * 0.021 + r as f64 * 1.1).sin() * g.stepw[r];
-    let explore = (surprise * 0.5).clamp(0.0, 0.35);
-    (g.w[r] + novelty.min(16.0) * 1.3 + phase + explore - recent_pen - over_pen - cycle_pen) * hit * 0.075
 }
 
 fn comp(a: f64, c: f64) -> f64 { 0.7 * a + 0.3 * c }
@@ -664,7 +551,7 @@ fn main() {
     cfg.day_g = if cfg.e2 { m.day_g } else { 0.0 };
     cfg.stage = m.stage;
     let pool = load_crystal_pool();
-    let g_frozen = g0(&pool);
+    let g_frozen = Genome::initial(&pool);
     let commit = m.best_comp.clamp(0.0, 0.95);
     let off: u64 = std::env::var("EVA_HELD_OFFSET").ok().and_then(|x| x.parse().ok()).unwrap_or(0);
     let train = [1u64, 42, 123];

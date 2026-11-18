@@ -7,6 +7,11 @@ edition = "2021"
 traza = { path = "../../../trace" }
 telar = { path = "../../../loom" }
 anyhow = "1"
+clap = { version = "4.5", features = ["derive"] }
+thiserror = "2"
+
+[dev-dependencies]
+tempfile = "3"
 
 [[bin]]
 name = "export_observations"

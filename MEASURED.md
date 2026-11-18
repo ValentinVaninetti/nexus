@@ -1142,4 +1142,10 @@ Predictions before runs, corrections kept. Every claim needs a number.
 - **`eva_metrics`:** config/estado movidos a `Config`, `Mode`, `Policy`, `Eval`, `Genome`, `Mem`, `TraceTable`; `simulate` recibe `&Config`; eliminados globals/atomics y campos muertos. Compila sin warnings.
 - **`camina_persistent_goals`:** config en `Config::from_env`, estado por-run en `Runtime`; `simulate` recibe `&Config`/`&Runtime`; eliminados `OnceLock`/atomics de config y comentarios. Compila sin warnings.
 - **Paridad:** harness identico byte-a-byte a 8 referencias pre-refactor (`/tmp/opencode/ref_h_*.txt`: default, canonical, tau240, ps10, q3, C4, long, distant). Core identico byte-a-byte en stdout, `NEXUS_OUT` y memoria tras 3 runs desde 1221 en copia. Sin cambio de resultados.
-- **Pendiente:** commit de los cambios actuales (no solicitado aun) y actualizacion de docs de resumen si aplica.
+### Refactor a biblioteca compartida EVA (2026-11-18)
+- **Modulos:** `src/eva/config.rs` (perfiles/paths/env), `src/eva/model.rs` (Genome/Policy/observacion/arbitraje), `src/eva/memory.rs` (`Memory`, errores, lock, metas/metricas). `src/lib.rs` expone `eva`.
+- **Core:** `camina_persistent_goals` usa la libreria y `clap` para `reset`/`consolidate`; se preservan defaults, formato de memoria, etiquetas y comportamiento. Sin comentarios nuevos.
+- **Harness:** `eva_metrics` usa los helpers compartidos de config/modelo; se eliminaron copias locales.
+- **Dependencias:** `clap 4.5`, `thiserror 2`, dev `tempfile 3`; `Cargo.lock` actualizado.
+- **Verificacion:** `cargo check --bin eva_metrics --bin camina_persistent_goals` sin warnings; `cargo test --lib` 10/10 PASS; core byte-identico en stdout, `NEXUS_OUT` y memoria contra referencias de 3 runs desde 1221; harness byte-identico en 8/8 referencias. `git diff --check` limpio.
+- **Caveat:** bins legacy fuera del alcance conservan warnings preexistentes.
