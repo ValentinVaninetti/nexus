@@ -1201,3 +1201,12 @@ Predictions before runs, corrections kept. Every claim needs a number.
 - **1491 -> 1581 (default settings, +90):** **1/90 accepted**, 89/90 rejected. Canonical 10 offsets: B **.836**, top1 **.723**, C3 **.344**, top3 .957, ret 1.000, ret_old3 1.278. The single accepted update is a negligible gain, not a drift.
 - **Conclusion:** the default guard is **durable over +180 runs** and metric-stable; no re-baselining is needed. **`1401` remains the default**. `1581` is preserved as an optional near-identical checkpoint (B +.001, top1 +.002, C3 -.001, within noise).
 - **Evidence:** `runs/guardcons_1401_to_1491_stdout.txt`, `runs/guardcons_1491_to_1581_stdout.txt`, `runs/persistent_goals_memory_guardcons_1491.txt`, `runs/persistent_goals_memory_guardcons_1581.txt`, `runs/eva_guardcons_1491_o*.txt`, `runs/eva_guardcons_1581_o*.txt`.
+
+### Plasticity probes at `1401`: visits-only and eps `.002` (NOT ADOPTED)
+- **Motivation:** eps 0 is durable but nearly frozen (1/180 accepted). The open question is whether any frozen component can safely re-open plasticity at 1401.
+- **Visits-only (`NEXUS_FREEZE_VISITS=0`, eps 0, +90):** **0/90 accepted**, 90/90 rejected. Canonical 10 offsets remain exactly at 1401: B **.835**, top1 **.721**, C3 **.345**. Allowing visits alone does not produce any guard-approved update.
+- **eps `.002` (default freeze, +90):** **7/90 accepted**, 83/90 rejected.
+  - 10 offsets: B **.833** vs .835, top1 **.727** vs .721, C3 **.347** vs .345, top3 .955 vs .959, ret_old3 1.285 vs 1.278.
+  - 20 offsets: B **.825** vs .827, top1 **.731** vs .728, C3 **.338** vs .337, top3 .958 vs .961, ret_old3 1.286 vs 1.275.
+- **Conclusion:** neither probe is a Pareto win. Visits-only is inert at eps 0; eps `.002` trades B/top3 for top1/C3 and does not clearly beat the adopted eps-0 default. **Rejected**; default stays `guarded` / `1401` / eps 0.
+- **Evidence:** `runs/visits_1401_to_1491_stdout.txt`, `runs/persistent_goals_memory_visits_1491.txt`, `runs/eva_visits_1491_o*.txt`, `runs/guardcons_1401_to_1491_eps2_stdout.txt`, `runs/persistent_goals_memory_guardcons_1491_eps2.txt`, `runs/eva_guardcons_1491_eps2_o*.txt`, `runs/eva_guardcons_1491_eps2_20_o*.txt`.
