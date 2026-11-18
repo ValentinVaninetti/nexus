@@ -3,6 +3,7 @@ use std::env;
 pub const CANONICAL_MEMORY_PATH: &str = "../../runs/persistent_goals_memory.txt";
 pub const FROZEN_MEMORY_PATH: &str =
     "../../runs/persistent_goals_memory_fbonly25_frozencons_a02_q4ps10_1221.txt";
+pub const GUARDED_MEMORY_PATH: &str = "../../runs/persistent_goals_memory_guardcons_1401.txt";
 pub const CANONICAL_OUTPUT_PATH: &str = "../../runs/persistent_goals.txt";
 
 pub fn is_frozen_profile() -> bool {
@@ -16,8 +17,29 @@ pub fn is_frozen_profile() -> bool {
     }
 }
 
+pub fn is_guarded_profile() -> bool {
+    match env::var("NEXUS_PROFILE") {
+        Ok(value) => {
+            if value.eq_ignore_ascii_case("canonical")
+                || value.eq_ignore_ascii_case("canon")
+                || value.eq_ignore_ascii_case("baseline")
+            {
+                false
+            } else {
+                !(value.eq_ignore_ascii_case("frozencons")
+                    || value.eq_ignore_ascii_case("frozen")
+                    || value.eq_ignore_ascii_case("peak")
+                    || value.eq_ignore_ascii_case("1221"))
+            }
+        }
+        Err(_) => true,
+    }
+}
+
 pub fn default_memory_path() -> &'static str {
-    if is_frozen_profile() {
+    if is_guarded_profile() {
+        GUARDED_MEMORY_PATH
+    } else if is_frozen_profile() {
         FROZEN_MEMORY_PATH
     } else {
         CANONICAL_MEMORY_PATH
@@ -76,12 +98,17 @@ mod tests {
     fn canonical_paths_are_stable() {
         assert!(CANONICAL_MEMORY_PATH.ends_with("persistent_goals_memory.txt"));
         assert!(FROZEN_MEMORY_PATH.ends_with("1221.txt"));
+        assert!(GUARDED_MEMORY_PATH.ends_with("guardcons_1401.txt"));
         assert!(CANONICAL_OUTPUT_PATH.ends_with("persistent_goals.txt"));
     }
 
     #[test]
     fn default_path_is_one_of_the_profiles() {
         let path = default_memory_path();
-        assert!(path == CANONICAL_MEMORY_PATH || path == FROZEN_MEMORY_PATH);
+        assert!(
+            path == CANONICAL_MEMORY_PATH
+                || path == FROZEN_MEMORY_PATH
+                || path == GUARDED_MEMORY_PATH
+        );
     }
 }

@@ -10,7 +10,8 @@ use telar::world::World;
 
 use trace_loom_bridge::eva::config::{
     default_memory_path as default_mem, env_f64, env_flag, env_u64, env_usize,
-    is_frozen_profile as profile_frozen, CANONICAL_OUTPUT_PATH as DEF_OUT,
+    is_frozen_profile as profile_frozen, is_guarded_profile as profile_guarded,
+    CANONICAL_OUTPUT_PATH as DEF_OUT,
 };
 use trace_loom_bridge::eva::memory::{
     acquire_lock, metrics, next_goal, progress, reached, Goal, Memory,
@@ -71,6 +72,7 @@ struct Config {
 impl Config {
     fn from_env(command: Option<Command>) -> Self {
         let frozen = profile_frozen();
+        let guarded = profile_guarded();
         let freeze_fallback = env_flag("NEXUS_FREEZE_FALLBACK").unwrap_or(frozen);
         let base_rate = env_f64("NEXUS_FB_RATE")
             .unwrap_or(if freeze_fallback { 0.0 } else { 1.0 })
@@ -99,8 +101,8 @@ impl Config {
             base_rate,
             freeze_until: env_u64("NEXUS_FB_FREEZE_UNTIL").unwrap_or(0),
             use_curr: env::var("NEXUS_NO_CURRICULUM").is_err(),
-            freeze_genome: env_flag("NEXUS_FREEZE_GENOME").unwrap_or(false),
-            freeze_visits: env_flag("NEXUS_FREEZE_VISITS").unwrap_or(false),
+            freeze_genome: env_flag("NEXUS_FREEZE_GENOME").unwrap_or(guarded),
+            freeze_visits: env_flag("NEXUS_FREEZE_VISITS").unwrap_or(guarded),
             pool: load_crystal_pool(),
             pred_scale: env_f64("NEXUS_PRED_SCALE").unwrap_or(if frozen { 15.0 } else { 2.0 }),
             cons_alpha: env_f64("NEXUS_CONS_ALPHA")
@@ -119,8 +121,10 @@ impl Config {
             shift,
             ext_offer,
             ext_cap: env_f64("NEXUS_EXT_CAP").unwrap_or(6.0),
-            guard: env_flag("NEXUS_GUARD").unwrap_or(false),
-            guard_eps: env_f64("NEXUS_GUARD_EPS").unwrap_or(0.005).clamp(0.0, 1.0),
+            guard: env_flag("NEXUS_GUARD").unwrap_or(guarded),
+            guard_eps: env_f64("NEXUS_GUARD_EPS")
+                .unwrap_or(if guarded { 0.0 } else { 0.005 })
+                .clamp(0.0, 1.0),
         }
     }
 }
