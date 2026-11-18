@@ -1,7 +1,7 @@
-use telar::house::ROOMS;
-use telar::world::World;
 use std::fs;
 use std::path::Path;
+use telar::house::ROOMS;
+use telar::world::World;
 
 fn main() -> anyhow::Result<()> {
     let mut out = String::new();
@@ -12,8 +12,9 @@ fn main() -> anyhow::Result<()> {
         }
         for &r in ROOMS.iter().take(6) {
             let seen = w.seen_from(r);
-            out.push_str(&format!("{} {} {} {} {}\n", 
-                r.index(), 
+            out.push_str(&format!(
+                "{} {} {} {} {}\n",
+                r.index(),
                 (seen.light * 1000.0) as i32,
                 (seen.warmth * 1000.0) as i32,
                 (seen.sound * 1000.0) as i32,

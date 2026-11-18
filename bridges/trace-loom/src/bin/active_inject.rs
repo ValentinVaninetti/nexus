@@ -6,7 +6,7 @@ use telar::world::World;
 fn main() -> anyhow::Result<()> {
     println!("=== Active injection into camina logic ===");
     let crystals = fs::read_to_string(Path::new("../../runs/trace_crystals.json"))?;
-    // Simulate trace-influenced decisions
+
     let seed = 8888u64;
     let mut w = World::new(seed);
     let mut trace_influence = 0;
@@ -18,6 +18,9 @@ fn main() -> anyhow::Result<()> {
         w.step();
     }
     println!("trace influence events: {}", trace_influence);
-    fs::write(Path::new("../../runs/active_inject.txt"), format!("{}\n", trace_influence).as_bytes())?;
+    fs::write(
+        Path::new("../../runs/active_inject.txt"),
+        format!("{}\n", trace_influence).as_bytes(),
+    )?;
     Ok(())
 }

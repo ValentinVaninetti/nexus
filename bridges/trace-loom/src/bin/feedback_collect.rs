@@ -15,7 +15,10 @@ fn main() -> anyhow::Result<()> {
             w.step();
         }
     }
-    fs::write(Path::new("../../runs/trace_experience.txt"), data.join("").as_bytes())?;
+    fs::write(
+        Path::new("../../runs/trace_experience.txt"),
+        data.join("").as_bytes(),
+    )?;
     println!("collected {} lines", data.len());
     Ok(())
 }

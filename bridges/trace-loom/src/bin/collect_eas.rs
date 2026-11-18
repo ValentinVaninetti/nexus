@@ -10,11 +10,28 @@ const PARTS: usize = 6;
 const SETTLE: usize = 1500;
 
 #[derive(Clone, Copy)]
-struct Note { when: u64, light: f64, warmth: f64, sound: f64 }
-fn part_of_day(minute: u64) -> usize { ((minute / 240) % (PARTS as u64)) as usize }
-fn asked_about(_minute: u64, key: u64) -> Room { ROOMS[key as usize % ROOMS.len()] }
+struct Note {
+    when: u64,
+    light: f64,
+    warmth: f64,
+    sound: f64,
+}
+fn part_of_day(minute: u64) -> usize {
+    ((minute / 240) % (PARTS as u64)) as usize
+}
+fn asked_about(_minute: u64, key: u64) -> Room {
+    ROOMS[key as usize % ROOMS.len()]
+}
 fn view(minute: u64, daylight: f64, outside: f64, note: Note, here: Room) -> Vec<f64> {
-    vec![daylight, outside, note.light, note.warmth, note.sound, (minute - note.when) as f64, here.index() as f64]
+    vec![
+        daylight,
+        outside,
+        note.light,
+        note.warmth,
+        note.sound,
+        (minute - note.when) as f64,
+        here.index() as f64,
+    ]
 }
 
 fn main() -> anyhow::Result<()> {
@@ -33,7 +50,12 @@ fn main() -> anyhow::Result<()> {
         for step in 0..25000 {
             world.step();
             let seen = world.seen_from(here);
-            notes[here.index()] = Some(Note { when: world.minute, light: seen.light, warmth: seen.warmth, sound: seen.sound });
+            notes[here.index()] = Some(Note {
+                when: world.minute,
+                light: seen.light,
+                warmth: seen.warmth,
+                sound: seen.sound,
+            });
             out.push(format!("{} {} {}\n", seen.light, seen.warmth, seen.sound));
             if step % 5 == 0 {
                 let about = asked_about(world.minute, world.minute / 7 + step as u64 * 31);
@@ -42,7 +64,8 @@ fn main() -> anyhow::Result<()> {
                     asked_when[about.index()][part_of_day(world.minute)] += 1.0;
                     if let Some(note) = notes[about.index()] {
                         if world.minute - note.when <= HORIZON {
-                            let point = view(world.minute, seen.daylight, seen.outside, note, about);
+                            let point =
+                                view(world.minute, seen.daylight, seen.outside, note, about);
                             let truth = world.seen_from(about).light;
                             if let Some(p) = &probe {
                                 let _ = (p.guess(&point) - truth).abs();
@@ -53,11 +76,16 @@ fn main() -> anyhow::Result<()> {
                 }
             }
             let best = |worth: &dyn Fn(Room) -> f64| {
-                ROOMS.iter().filter(|r| **r != here).max_by(|a, b| worth(**a).total_cmp(&worth(**b))).copied().unwrap_or(here)
+                ROOMS
+                    .iter()
+                    .filter(|r| **r != here)
+                    .max_by(|a, b| worth(**a).total_cmp(&worth(**b)))
+                    .copied()
+                    .unwrap_or(here)
             };
             let rotting = |r: Room| (world.minute - notes[r.index()].map_or(0, |n| n.when)) as f64;
             if step % 3 == 0 {
-                here = here.step_towards(best(&|r| { rotting(r) * asked_count[r.index()] * 1.2 }));
+                here = here.step_towards(best(&|r| rotting(r) * asked_count[r.index()] * 1.2));
             } else {
                 here = here.step_towards(best(&|r| {
                     let doors = here.doors_away(r).max(1);
@@ -70,7 +98,10 @@ fn main() -> anyhow::Result<()> {
             }
         }
     }
-    fs::write(Path::new("../../runs/eas_collected.txt"), out.join("").as_bytes())?;
+    fs::write(
+        Path::new("../../runs/eas_collected.txt"),
+        out.join("").as_bytes(),
+    )?;
     println!("collected {} lines", out.len());
     Ok(())
 }

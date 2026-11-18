@@ -7,9 +7,11 @@ pub const CANONICAL_OUTPUT_PATH: &str = "../../runs/persistent_goals.txt";
 
 pub fn is_frozen_profile() -> bool {
     match env::var("NEXUS_PROFILE") {
-        Ok(value) => !(value.eq_ignore_ascii_case("canonical")
-            || value.eq_ignore_ascii_case("canon")
-            || value.eq_ignore_ascii_case("baseline")),
+        Ok(value) => {
+            !(value.eq_ignore_ascii_case("canonical")
+                || value.eq_ignore_ascii_case("canon")
+                || value.eq_ignore_ascii_case("baseline"))
+        }
         Err(_) => true,
     }
 }
@@ -49,9 +51,11 @@ pub fn env_switch(name: &str) -> bool {
 
 pub fn env_on(name: &str, default: bool) -> bool {
     match env::var(name) {
-        Ok(value) => !(value == "0"
-            || value.eq_ignore_ascii_case("false")
-            || value.eq_ignore_ascii_case("no")),
+        Ok(value) => {
+            !(value == "0"
+                || value.eq_ignore_ascii_case("false")
+                || value.eq_ignore_ascii_case("no"))
+        }
         Err(_) => default,
     }
 }

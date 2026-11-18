@@ -1,5 +1,5 @@
-# Nota permanente: PERSISTENCIA Y MEMORIA SIEMPRE.
-# Todo componente/experimento de aqui en adelante debe cargar memoria previa, actualizarla, guardarla durablemente y poder continuar entre invocaciones. Cada entrada registra el estado/fichero de memoria usado.
+# Permanent note: PERSISTENCE AND MEMORY ALWAYS.
+# Every component/experiment from here onward must load previous memory, update it, save it durably, and be able to continue across invocations. Each entry records the memory state/file used.
 
 # MEASURED
 
@@ -353,7 +353,7 @@ Predictions before runs, corrections kept. Every claim needs a number.
 ## 2025-10-27 - Active
 - Bridge operational, continuing to refine and measure
 
-## 2025-10-27 - Continúa
+## 2025-10-27 - Continues
 - Bridge fully functional, trace influencing camina, feedback loop closed
 - Continuing to iterate
 
@@ -361,13 +361,13 @@ Predictions before runs, corrections kept. Every claim needs a number.
 - Refining trace-camina integration
 - Testing variations
 
-## 2025-10-27 - En marcha
-- Sistema funcionando, siguiendo adelante
+## 2025-10-27 - Underway
+- System running, moving forward
 
-## 2025-10-27 - Continuando
-- Todo sigue funcionando, seguimos iterando
+## 2025-10-27 - Continuing
+- Everything still working, continuing to iterate
 
-## 2025-10-27 - Dale
+## 2025-10-27 - Go
 - Bridge running, trace active, learning, injecting
 
 ## 2025-10-27 - Running
@@ -382,7 +382,7 @@ Predictions before runs, corrections kept. Every claim needs a number.
 ## 2025-10-27 - Continuous
 - Bridge active, iterating, measuring
 
-## 2025-10-27 - Seguimos
+## 2025-10-27 - Continuing
 - Bridge operational, all systems working
 
 ## 2025-10-27 - Running strong
@@ -397,13 +397,13 @@ Predictions before runs, corrections kept. Every claim needs a number.
 ## 2025-10-27 - On track
 - Bridge functional, continuing
 
-## 2025-10-27 - Continúa
+## 2025-10-27 - Continues
 - Bridge running strong
 
-## 2025-10-27 - Activo
+## 2025-10-27 - Active
 - Bridge active, continuing
 
-## 2025-10-27 - Seguimos
+## 2025-10-27 - Continuing
 - All systems operational
 
 ## 2025-10-27 - Running
@@ -419,8 +419,8 @@ Predictions before runs, corrections kept. Every claim needs a number.
 - Feedback loop closed
 - All measured and committed
 
-## 2025-10-27 - Continúa
-- Sistema corriendo, todo funcional
+## 2025-10-27 - Continues
+- System running, everything functional
 
 ## 2025-10-27 - Go
 - Bridge running, continuing iteration
@@ -428,13 +428,13 @@ Predictions before runs, corrections kept. Every claim needs a number.
 ## 2025-10-27 - Running
 - Bridge operational, continuing
 
-## 2025-10-27 - Continúa
+## 2025-10-27 - Continues
 - Bridge running, all systems operational
 
 ## 2025-10-27 - Alive
 - Bridge operational, continuing
 
-## 2025-10-27 - Continúa
+## 2025-10-27 - Continues
 - Bridge running, all functional
 
 ## 2025-10-27 - On air
@@ -481,676 +481,697 @@ Predictions before runs, corrections kept. Every claim needs a number.
 - Conclusion: commanding today comes from glue goal bias, not from trace crystals by themselves
 - Next: find/evolve crystals that influence/command without strong goal bias
 
-## 2025-10-30 - Autonomia (sin ordenes, sin goal bias)
-- Con cristales de trace influyendo via arbiter pero sin ordenes: PATH_DIFF 0/10, VIS_DIFF 0/10
-- Mismo comportamiento que loom-only en este setup
-- Conclusion: hoy trace no esta tomando decisiones propias con efecto medible; solo obedece cuando el glue empuja
-- Direccion: que trace elija/influya desde experiencia (fitness por resultados propios), sin orden externa
+## 2025-10-30 - Autonomy (no orders, no goal bias)
+- With trace crystals influencing via arbiter but without orders: PATH_DIFF 0/10, VIS_DIFF 0/10
+- Same behavior as loom-only in this setup
+- Conclusion: today trace is not making its own decisions with a measurable effect; it only obeys when the glue pushes
+- Direction: have trace choose/influence from experience (fitness from its own results), without external order
 
-## 2025-10-30 - Autonomia GEN0 (impulso propio, sin ordenes)
-- Busqueda en nexus de "genome" (impulso propio por sala) evaluado por experiencia propia
-- Sin orden externa: best difiere de base 10/10 seeds, trayectoria/visitas cambian
-- No es conciencia ni auto-modificacion: es primer paso de decision auto-generada medible
-- Direccion: cerrar bucle para que trace evolucione sus propios impulsos por resultados
+## 2025-10-30 - Autonomy GEN0 (own impulse, no orders)
+- Search in nexus for "genome" (own impulse per room) evaluated by its own experience
+- Without external order: best differs from base 10/10 seeds, trajectory/visits change
+- Not consciousness or self-modification: it is the first step of measurable self-generated decision-making
+- Direction: close the loop so trace evolves its own impulses from results
 
-## 2025-10-30 - Autonomia LOOP (auto-ajuste por resultados propios)
-- Bucle en nexus: muta impulso propio y se queda con lo que mejora por experiencia (sin ordenes)
-- self vs base: diff 10/10 seeds en eval, trayectorias/visitas cambian
-- Guarda su "genome" (autonoma_genome_loop.txt) -> paso hacia auto-modificacion
-- Sigue sin conciencia; es auto-ajuste medible desde experiencia propia
+## 2025-10-30 - Autonomy LOOP (self-adjustment from own results)
+- Loop in nexus: mutates own impulse and keeps what improves from experience (without orders)
+- self vs base: diff 10/10 seeds in eval, trajectories/visits change
+- Saves its "genome" (autonoma_genome_loop.txt) -> step toward self-modification
+- Still no consciousness; it is measurable self-adjustment from own experience
 
-## 2025-10-30 - Trace evolve self (conectado a cristales, nexus)
-- Usa cristales de trace como material y los ajusta por resultados propios (sin orden)
-- Self difiere 10/10 seeds vs base en eval (trayectoria cambia) — glue en nexus, trace/loom intactos
-- No es que trace se modifique internamente aun; es evolucion por experiencia sobre su salida
-- Paso hacia: motor de auto-modificacion real dentro de trace guiado por experiencia
+## 2025-10-30 - Trace evolve self (connected to crystals, nexus)
+- Uses trace crystals as material and adjusts them from own results (without order)
+- Self differs 10/10 seeds vs base in eval (trajectory changes) — glue in nexus, trace/loom intact
+- Trace is not yet modifying itself internally; it is evolution by experience over its output
+- Step toward: a real self-modification engine inside trace guided by experience
 
-## 2025-10-30 - Trace evolve diverse (anticolapso, nexus)
-- Cristales trace + ajuste por experiencia + penalidad colapso (>70% en 1 sala)
-- Self: diff 12/12 eval, rooms=3, top%=50, pen=0 (vs base 1 sala visible)
-- Mejora vs colapso previo (2 salas/oscilacion) pero diversidad aun limitada (3/13)
-- nexus glue, sin orden, sin tocar trace/loom. no conciencia.
+## 2025-10-30 - Trace evolve diverse (anti-collapse, nexus)
+- Trace crystals + adjustment by experience + collapse penalty (>70% in 1 room)
+- Self: diff 12/12 eval, rooms=3, top%=50, pen=0 (vs base 1 visible room)
+- Improvement over prior collapse (2 rooms/oscillation) but diversity still limited (3/13)
+- nexus glue, no order, without touching trace/loom. no consciousness.
 
-## 2025-10-30 - Diversidad + bucle externo a trace + modelo-de-si (1,2,3)
-- (1) Anticolapso evolutivo (cristales trace, nexus): diverse2 -> 3 rooms; diverse4s -> **4 rooms estables, top 49%**, pen bajo, pero ciclo determinista (0/12 por criterio estricto >=5/>=6). Colapso previo (2 rooms) reducido; **diversidad rica aun no lograda**.
-- (2) Bucle hacia trace SIN modificar trace/loom: se escriben señales externas `runs/trace_evolve_feedback.json`, `runs/trace_experience_memory.json`, `runs/trace_self_drive_diverse.json` (fitness=experiencia propia). trace intacto; falta cableado interno real de EAS de trace a esta señal.
-- (3) Modelo-de-si proto (medible, no conciencia): accion 97.87%, consecuencia 91.95%, prediccion de error propio 97.41%, sorpresa ajusta impulso (4306 eventos). `runs/self_model3.*`
-- Honesto: auto-modificacion interna de trace no lograda; conducta aun colapsa en ciclo; sin autoconciencia.
+## 2025-10-30 - Diversity + external loop to trace + self-model (1,2,3)
+- (1) Evolutionary anti-collapse (trace crystals, nexus): diverse2 -> 3 rooms; diverse4s -> **4 stable rooms, top 49%**, low pen, but deterministic cycle (0/12 by strict criterion >=5/>=6). Prior collapse (2 rooms) reduced; **rich diversity not yet achieved**.
+- (2) Loop back to trace WITHOUT modifying trace/loom: external signals are written to `runs/trace_evolve_feedback.json`, `runs/trace_experience_memory.json`, `runs/trace_self_drive_diverse.json` (fitness=self-experience). trace intact; real internal wiring of trace EAS to this signal still missing.
+- (3) Proto self-model (measurable, not consciousness): action 97.87%, consequence 91.95%, own-error prediction 97.41%, surprise adjusts impulse (4306 events). `runs/self_model3.*`
+- Honest: internal self-modification of trace not achieved; behavior still collapses into a cycle; no self-awareness.
 
-## 2025-10-30 - Bucle real a trace (con OK usuario) + A/B parcial
-- diverse7s (nexus): rooms=10/13, top 14-17%, pen 0, STABLE 12/12, uniq 12 (rompe ciclo).
-- trace/src/bin/cycle.rs parcheado y COMMIT en trace (4fd80cc): consume `data_eas/experience_feedback.json` -> ajusta explore (self-experience; colapso +0.15, diverso -0.05). tests trace OK (13 passed).
-- runner nexus stagea feedback a `trace/data_eas/`. Con feedback se observó: `experience signal: mode=self-experience-diverse7 avg_rooms=10.00 pen=0.00 explore_boost=-0.05`.
-- A/B corrida EAS completa (con vs sin feedback) no concluyó en ventana acotada (cycle lento en este entorno); delta de desempeño EAS pendiente de medir.
-- Honesto: ajuste de presion de exploracion por señal externa; no evolucion autonoma de cristales dentro de trace; sin autoconciencia.
+## 2025-10-30 - Real loop to trace (with user OK) + partial A/B
+- diverse7s (nexus): rooms=10/13, top 14-17%, pen 0, STABLE 12/12, uniq 12 (breaks cycle).
+- trace/src/bin/cycle.rs patched and COMMITTED in trace (4fd80cc): consumes `data_eas/experience_feedback.json` -> adjusts explore (self-experience; collapse +0.15, diverse -0.05). trace tests OK (13 passed).
+- nexus runner stages feedback to `trace/data_eas/`. With feedback observed: `experience signal: mode=self-experience-diverse7 avg_rooms=10.00 pen=0.00 explore_boost=-0.05`.
+- Full EAS A/B run (with vs without feedback) did not complete within the bounded window (cycle slow in this environment); EAS performance delta still pending measurement.
+- Honest: exploration pressure adjustment from an external signal; no autonomous crystal evolution inside trace; no self-awareness.
 
-## 2025-10-30 - Auto-mod real en trace (cableada) + A/B acotado
-- trace commit 7c238a6 (sobre 4fd80cc): consume `data_eas/experience_feedback.json` y auto-ajusta presion (explore + sesgo cristalizacion + evaporacion agresiva) segun experiencia propia. tests 13/13 OK.
-- Con señal diversa (rooms 10, pen 0): `explore=-0.05 cryst_bias=0 drop_aggr=false`. Con señal colapso/off: `explore=+0.15 cryst_bias=1 drop_aggr=true`.
-- A/B acotado (copy.toml, depth3 tries800 1 round, mismo seed): ambos 0/12 cubiertos (tarea dura en 1 ronda). Con señal diversa: exploring 0/4, attempts 39000. Con colapso: exploring 0/5, attempts 40000 (delta en presupuesto de exploracion; sin delta de cobertura en esta ventana).
-- Limitacion honesta: no evolucion autonoma de cristales por experiencia dentro del motor de trace (solo presion/seleccion guiada por señal externa nexus). loom intacto.
+## 2025-10-30 - Real self-mod in trace (wired) + bounded A/B
+- trace commit 7c238a6 (on top of 4fd80cc): consumes `data_eas/experience_feedback.json` and self-adjusts pressure (explore + crystallization bias + aggressive evaporation) according to its own experience. tests 13/13 OK.
+- With diverse signal (rooms 10, pen 0): `explore=-0.05 cryst_bias=0 drop_aggr=false`. With collapse/off signal: `explore=+0.15 cryst_bias=1 drop_aggr=true`.
+- Bounded A/B (copy.toml, depth3 tries800 1 round, same seed): both 0/12 covered (hard task in 1 round). With diverse signal: exploring 0/4, attempts 39000. With collapse: exploring 0/5, attempts 40000 (delta in exploration budget; no coverage delta in this window).
+- Honest limitation: no autonomous crystal evolution from experience inside the trace engine (only pressure/selection guided by an external nexus signal). loom intact.
 
-## 2025-10-30 - Fitness endogeno (resultado propio) en trace
-- trace commit 8d18f8d: agrega `Memory.self_result` persistido y señal endogena (sin archivo externo): si cobertura baja / stuck -> explora+cristaliza+evapora mas; si alta -> consolida. Se suma a la señal nexus externa cuando existe.
-- Prueba (test_pat, sin feedback externo): run1 round0 21/24 -> persiste self_result; run2 (reusando memoria) imprime `self-result (endogenous): last 24/24 cov=1.00` y ajusta desde su propio resultado. trace tests 13/13 OK.
-- Honesto: auto-ajuste por resultado propio (endogeno) + presion de evolucion de cristales; no hay objetivo autonomo libre ni autoconciencia; loom intacto.
+## 2025-10-30 - Endogenous fitness (own result) in trace
+- trace commit 8d18f8d: adds persisted `Memory.self_result` and an endogenous signal (no external file): if coverage is low / stuck -> explore+crystallize+evaporate more; if high -> consolidate. It is added to the external nexus signal when present.
+- Test (test_pat, no external feedback): run1 round0 21/24 -> persists self_result; run2 (reusing memory) prints `self-result (endogenous): last 24/24 cov=1.00` and adjusts from its own result. trace tests 13/13 OK.
+- Honest: self-adjustment by own result (endogenous) + crystal-evolution pressure; no free autonomous goal or self-awareness; loom intact.
 
-## 2025-10-30 - Meta propia endogena + auto-evolucion de cristales (trace)
-- trace 8d18f8d: `Memory.self_result` persistido + señal endogena (cobertura/estancamiento propios) ajusta presion evolutiva sin archivo externo.
-- trace fb0f913: `self_evolve_crystals` muta un cristal usado cuando esta estancado/cobertura baja (objetivo propio implicito: mejorar cobertura/salir de estancamiento), crea variante y la agrega; logueado + `ABLOG.self_evolve`. Tests 13/13 OK.
-- Validacion: en tareas faciles llega a 24/24 rapido (self_evolve=0, no aplica). En escenarios mas duros/atascados la mutacion se activa por la condicion endogena (mecanismo verificado en codigo+log; efecto de desempeño depende del caso).
-- Estado honesto: meta propia implicita (competencia/cobertura), auto-mod de presion y reescritura/mutacion de cristales guiada por resultado propio. No hay generacion abierta de objetivos de alto nivel ni autoconciencia. loom intacto.
+## 2025-10-30 - Endogenous own goal + self-evolution of crystals (trace)
+- trace 8d18f8d: persisted `Memory.self_result` + endogenous signal (own coverage/stagnation) adjusts evolutionary pressure without an external file.
+- trace fb0f913: `self_evolve_crystals` mutates a used crystal when stuck/low coverage (implicit own goal: improve coverage/escape stagnation), creates a variant and adds it; logged + `ABLOG.self_evolve`. Tests 13/13 OK.
+- Validation: on easy tasks it reaches 24/24 quickly (self_evolve=0, does not apply). In harder/stuck scenarios the mutation activates due to the endogenous condition (mechanism verified in code+log; performance effect depends on the case).
+- Honest state: implicit own goal (competence/coverage), self-mod of pressure and rewriting/mutation of crystals guided by own result. No open-ended generation of high-level goals or self-awareness. loom intact.
 
-## 2025-10-30 - Medicion hard/stuck self-evolve
-- trace `fb0f913` (mutacion endogena de cristales) + flag A/B `TRAZA_NO_SELFEVOLVE` (`0b1f9d5`).
-- `test_hard.toml` (sin feedback externo): depth2/150 r0 22/28 `self_evolve=0`, r1 28/28 `self_evolve=0` (`/tmp/hard_ab.log`, timeout 124 tras r1). depth2/50 igual (`/tmp/hard_ab2.log`).
-- `stuck.toml` (ops reducidas, budget bajo): r0 10/28 `self_evolve=0` on/off (`/tmp/stuck_on.log`,`/tmp/stuck_off.log`); tries25 idem (`/tmp/stuck_on2.log`). Corridas mas largas se atoran en induce (timeout 120/180) sin completar r1.
-- **Resultado honesto:** `self_evolve` NO disparo en estas corridas. Causa: r0 (no_progress=0) no califica "stuck" y aunque califica "low", los cristales recien creados no tienen `uses>0` en el conteo y suelen ser de 2 steps (<3) => sin candidato elegible; r1+ (donde habria usos/no_progress) no completo por induce lento bajo config restrictiva. Mecanismo implementado (tests OK, `ABLOG.self_evolve`), **efecto de desempeño A/B aun no demostrado**. Para disparo real: ejecutar con condicion ampliada (permitir mutar cristal nuevo en low-cov, o umbral steps>=2) o completar r1+ en escenario stuck controlado.
+## 2025-10-30 - Hard/stuck self-evolve measurement
+- trace `fb0f913` (endogenous crystal mutation) + A/B flag `TRAZA_NO_SELFEVOLVE` (`0b1f9d5`).
+- `test_hard.toml` (no external feedback): depth2/150 r0 22/28 `self_evolve=0`, r1 28/28 `self_evolve=0` (`/tmp/hard_ab.log`, timeout 124 after r1). depth2/50 same (`/tmp/hard_ab2.log`).
+- `stuck.toml` (reduced ops, low budget): r0 10/28 `self_evolve=0` on/off (`/tmp/stuck_on.log`,`/tmp/stuck_off.log`); tries25 same (`/tmp/stuck_on2.log`). Longer runs stall in induce (timeout 120/180) without completing r1.
+- **Honest result:** `self_evolve` did NOT trigger in these runs. Cause: r0 (no_progress=0) does not qualify as "stuck" and although it qualifies as "low", newly created crystals have no `uses>0` in the count and are usually 2 steps (<3) => no eligible candidate; r1+ (where there would be uses/no_progress) did not complete due to slow induce under a restrictive config. Mechanism implemented (tests OK, `ABLOG.self_evolve`), **A/B performance effect not yet demonstrated**. For a real trigger: run with a relaxed condition (allow mutating a new crystal at low-cov, or steps>=2 threshold) or complete r1+ in a controlled stuck scenario.
 
-## 2025-10-30 - Self-evolve endogeno DISPARA (trace 2339eb1) + A/B
-- Fix para disparo real: en low-cov permite mutar/COMPOSAR cristales >=2 steps (incluso nuevos sin uses); si solo hay 1-step compone un cristal de 2 steps. `TRAZA_NO_SELFEVOLVE` para A/B. Tests 13/13.
-- **A/B medido, mismas condiciones (`stuck.toml`, depth1 tries25/15 noreuse 7 5/3 off, sin feedback externo):**
+## 2025-10-30 - Endogenous self-evolve FIRES (trace 2339eb1) + A/B
+- Fix for real firing: in low-cov allows mutating/COMPOSING crystals >=2 steps (even new ones without uses); if only 1-step exist it composes a 2-step crystal. `TRAZA_NO_SELFEVOLVE` for A/B. Tests 13/13.
+- **A/B measured, same conditions (`stuck.toml`, depth1 tries25/15 noreuse 7 5/3 off, no external feedback):**
   - ON (`/tmp/stuck_comp_on.log`,`/tmp/stuck_comp_on3.log`): r0 `self-evolve (endogenous, stuck=false cov=0.36): compose instr 2+0 -> (2 steps)`; **crystallize=4, self_evolve=1, covered 10/28**.
-  - OFF (`/tmp/stuck_comp_off.log`,`/tmp/stuck_comp_off3.log`): **crystallize=3, self_evolve=0, covered 10/28**. Idéntico salvo el cristal auto-generado.
-- r1+ no completó en ventana (induce lento en config restrictiva) ⇒ **delta de cobertura en rondas siguientes no medido**.
-- **Honesto:** auto-modificación endógena REAL (genera/compone un cristal propio desde su estado de baja cobertura, meta implícita de competencia) — **demostrada en disparo y persistencia del cristal**. Aún no demostrado que mejore cobertura/objetivo en este caso (r0 igual 10/28). Sigue sin metas de alto nivel autogeneradas ni autoconciencia. loom intacto.
+  - OFF (`/tmp/stuck_comp_off.log`,`/tmp/stuck_comp_off3.log`): **crystallize=3, self_evolve=0, covered 10/28**. Identical except for the self-generated crystal.
+- r1+ did not complete within the window (induce slow under restrictive config) => **coverage delta in subsequent rounds not measured**.
+- **Honest:** REAL endogenous self-modification (generates/composes its own crystal from its low-coverage state, implicit competence goal) — **demonstrated in trigger and crystal persistence**. Not yet demonstrated to improve coverage/objective in this case (r0 still 10/28). Still no self-generated high-level goals or self-awareness. loom intact.
 
-## 2025-10-30 - (b) Fitness/seleccion por meta propia (trace 6a1143b)
-- `Memory.self_born_credit` (persistido) + en ciclo: cristales auto-generados reciben credito de seleccion (protegidos de eviccion unos rounds, `keep=true`, no elegibles para "drop least used") para que prueben valor segun el objetivo propio (subir cobertura). Se alinea con idle/evaporate. Tests 13/13.
-- Medicion (`stuck.toml`, depth1 tries15 noreuse 7 3 off): `self-evolve compose instr 2+0 -> (2 steps)`, r0 `crystallize=4 self_evolve=1 covered 10/28 evap 0` (`/tmp/stuck_fit_on.log`). r1+ no completo por induce lento (timeout).
-- **Honesto:** la meta propia ahora influye en **conservacion/seleccion** de piezas (fitness de supervivencia endogeno), ademas de crearlas — paso mas hacia autonomia interna. Delta de cobertura/utilidad aun no medido (falta r1+ completada). No metas de alto nivel libres ni autoconciencia.
+## 2025-10-30 - (b) Fitness/selection by own goal (trace 6a1143b)
+- `Memory.self_born_credit` (persisted) + in cycle: self-generated crystals receive selection credit (protected from eviction for a few rounds, `keep=true`, not eligible for "drop least used") so they can prove value according to the own goal (raise coverage). Aligned with idle/evaporate. Tests 13/13.
+- Measurement (`stuck.toml`, depth1 tries15 noreuse 7 3 off): `self-evolve compose instr 2+0 -> (2 steps)`, r0 `crystallize=4 self_evolve=1 covered 10/28 evap 0` (`/tmp/stuck_fit_on.log`). r1+ not completed due to slow induce (timeout).
+- **Honest:** the agent's own goal now influences **conservation/selection** of parts (endogenous survival fitness), in addition to creating them — a further step toward internal autonomy. Coverage/utility delta not yet measured (r1+ not completed). No free high-level goals or self-awareness.
 
-## 2025-10-30 - Autonomia en bridge (nexus, approach correcto) meta endogena + self-model + cristales trace
-- `camina_autonomy_bridge` / `camina_autonomy_competent` (nexus/bridges/trace-loom, **loom y trace intactos**). Pool 112 opcodes = cristales de trace; arbiter CPU mezcla loom (probe) + trace (cristales). Meta **ENDOGENA auto-generada** (no obediencia): sorpresa/competencia auto-reconocida + info + diversidad; auto-modifica ops/w.
+## 2025-10-30 - Autonomy in bridge (nexus, correct approach) endogenous goal + self-model + trace crystals
+- `camina_autonomy_bridge` / `camina_autonomy_competent` (nexus/bridges/trace-loom, **loom and trace intact**). Pool 112 opcodes = trace crystals; CPU arbiter mixes loom (probe) + trace (crystals). **ENDOGENOUS self-generated** goal (no obedience): self-recognized surprise/competence + info + diversity; self-modifies ops/w.
 - Eval 12 seeds:
   - BASE: action 0.990 cons 0.757 surprise 0.243 div -150 rooms 2.0
-  - Bridge (meta dominada por diversidad): action 0.218 cons 0.799 surprise 0.797 div 237.7 rooms 13.0 top 17% stable 12/12 diff 12/12 (Δact -0.772 Δsurp +0.554 Δdiv +387.7) — diversidad fuerte, pero pierde auto-prediccion (trade-off medido).
-  - Competent (meta re-balanceada, gate diversidad + competencia): action 0.528 cons 0.879 surprise 0.533 div 171.2 rooms 11.0 top 18% stable 12/12 diff 12/12 (Δact -0.462 Δsurp +0.290 Δdiv +321.2) — **diversidad competente**: mantiene diversidad (11 rooms, estable 12/12) y sube competencia vs bridge (+0.310 action, -0.264 surprise) aunque aun debajo de base.
+  - Bridge (goal dominated by diversity): action 0.218 cons 0.799 surprise 0.797 div 237.7 rooms 13.0 top 17% stable 12/12 diff 12/12 (Δact -0.772 Δsurp +0.554 Δdiv +387.7) — strong diversity, but loses self-prediction (measured trade-off).
+  - Competent (re-balanced goal, diversity + competence gate): action 0.528 cons 0.879 surprise 0.533 div 171.2 rooms 11.0 top 18% stable 12/12 diff 12/12 (Δact -0.462 Δsurp +0.290 Δdiv +321.2) — **competent diversity**: maintains diversity (11 rooms, stable 12/12) and raises competence vs bridge (+0.310 action, -0.264 surprise) although still below base.
 - Runs: `bridges/trace-loom/runs/autonomy_bridge.*`, `autonomy_competent.*`.
-- **Honesto:** avance real alineado al objetivo (meta propia, cristales trace como opcodes, mezcla loom+trace, auto-mod, sin obediencia). No resuelve simultaneamente colapso→diversidad Y mantener la auto-prediccion de base (explorar/diversificar aumenta sorpresa de accion) — tension genuina. No metas de alto nivel libres ni autoconciencia. loom/trace sin modificar.
+- **Honest:** real progress aligned with the objective (own goal, trace crystals as opcodes, loom+trace mix, self-modification, no obedience). It does not simultaneously solve collapse->diversity AND maintain the baseline self-prediction (exploring/diversifying increases action surprise) — a genuine tension. No free high-level goals or self-awareness. loom/trace unmodified.
 
-## 2025-10-30 - Tension diversidad vs auto-prediccion (conditioned)
-- `camina_autonomy_conditioned`: op/regimen determinista + self-model condicionado a (estado, op propio) para ser predecible *dentro* de la exploracion.
-- EVAL 12 seeds: action 0.289 cond_action 0.345 cons 0.726 surprise 0.708 div 138.1 rooms 8.0 top 19% stable 12/12 diff 12/12 (Δcond -0.610 Δsurp +0.434 Δdiv +288.1). **Peor** que `autonomy_competent` (action 0.528, surprise 0.533, 11 rooms): el condicionamiento/regimen añadido fragmenta la politica y baja competencia; no resuelve la tension.
-- **Conclusion medida (robusta):** con meta endogena (sin obediencia) hay tension real — diversificar/explorar sube la sorpresa de la propia accion. `autonomy_competent` es el mejor balance hallado (diversidad estable 12/12 + competencia parcial). Resolver "diverso y tan auto-predecible como el colapsado" parece requerir otro mecanismo (p.ej. regimenes que comprometen mas largo + modelo-de-si aprendido online con consolidacion, o motivacion intrinseca curiosidad/competencia en ciclo), no solo reponderar fitness. No autoconciencia.
+## 2025-10-30 - Diversity vs self-prediction tension (conditioned)
+- `camina_autonomy_conditioned`: deterministic op/regime + self-model conditioned on (state, own op) to be predictable *within* exploration.
+- EVAL 12 seeds: action 0.289 cond_action 0.345 cons 0.726 surprise 0.708 div 138.1 rooms 8.0 top 19% stable 12/12 diff 12/12 (Δcond -0.610 Δsurp +0.434 Δdiv +288.1). **Worse** than `autonomy_competent` (action 0.528, surprise 0.533, 11 rooms): the added conditioning/regime fragments the policy and lowers competence; it does not resolve the tension.
+- **Measured conclusion (robust):** with an endogenous goal (no obedience) there is a real tension — diversifying/exploring increases surprise about one's own action. `autonomy_competent` is the best balance found (stable diversity 12/12 + partial competence). Resolving "diverse and as self-predictable as the collapsed" seems to require another mechanism (e.g. longer-committed regimes + online self-model learned with consolidation, or intrinsic curiosity/competence motivation in loop), not just re-weighting fitness. No self-awareness.
 
-## 2025-10-30 - Intrinseca (regimenes comprometidos + self-model online) — no supera competent
-- `camina_autonomy_intrinsic`: op fijo por bloque (BLOCK=45), bias con terminos constantes por bloque; self-model online con clave rica (op propio observable, fase, repeticion, share) y consolidacion (decay); meta intrinseca = competencia (predecir accion bajo regimen) + curiosidad (info) + gate diversidad.
-- EVAL 12 seeds: action 0.332 cons 0.738 surprise 0.668 div 140.5 rooms 8.0 top 20% stable 12/12 diff 12/12 (Δact -0.658 Δsurp +0.658 Δdiv +290.5). **Peor que `autonomy_competent`** (action 0.528, surprise 0.533, 11 rooms, 12/12).
-- Causa medida: el drive inyecta contexto (opv/fase/recent/over/share) que la clave compacta no captura; el argmax entre 12 salas con ese sesgo queda practicamente irrepetible, mientras BASE es determinista en (here,pod,dom) => 0.99. `regime_stab` mal definido (acciones consecutivas nunca coinciden) => 0, retirado del fitness.
-- **Sintesis Pareto (mejor balance hallado):**
-  - colapso/base: action 0.990, surprise 0.010, rooms 2
+## 2025-10-30 - Intrinsic (committed regimes + online self-model) — does not beat competent
+- `camina_autonomy_intrinsic`: fixed op per block (BLOCK=45), bias with constant terms per block; online self-model with a richer key (observable own op, phase, repetition, share) and consolidation (decay); intrinsic goal = competence (predicting action under regime) + curiosity (info) + diversity gate.
+- EVAL 12 seeds: action 0.332 cons 0.738 surprise 0.668 div 140.5 rooms 8.0 top 20% stable 12/12 diff 12/12 (Δact -0.658 Δsurp +0.658 Δdiv +290.5). **Worse than `autonomy_competent`** (action 0.528, surprise 0.533, 11 rooms, 12/12).
+- Measured cause: the drive injects context (opv/phase/recent/over/share) that the compact key does not capture; the argmax across 12 rooms with that bias becomes practically non-repeatable, while BASE is deterministic in (here,pod,dom) => 0.99. `regime_stab` poorly defined (consecutive actions never coincide) => 0, removed from fitness.
+- **Pareto synthesis (best balance found):**
+  - collapse/base: action 0.990, surprise 0.010, rooms 2
   - bridge: action 0.218, surprise 0.797, rooms 13
-  - competent: action 0.528, surprise 0.533, rooms 11, stable 12/12  <-- mejor balance
+  - competent: action 0.528, surprise 0.533, rooms 11, stable 12/12  <-- best balance
   - conditioned: action 0.345, surprise 0.708, rooms 8
   - intrinsic: action 0.332, surprise 0.668, rooms 8
-- **Conclusion honesta:** la tension diversidad-exploracion vs auto-prediccion NO se resuelve con estos mecanismos (reponderar fitness, condicionar, regimenes+online). Ninguno supera `autonomy_competent` en ambas dimensiones. Seguir micro-iterando el mismo eje es bajo retorno. Recomendacion: aceptar `autonomy_competent` como hito de autonomia (diversidad estable + meta propia + cristales trace opcodes) y pasar a otra capacidad (p.ej. auto-reconocimiento de *capacidades/consecuencias* y limites, que si es medible y alcanzable) en vez de insistir en igualar la auto-prediccion del comportamiento colapsado.
+- **Honest conclusion:** the diversity-exploration vs self-prediction tension is NOT resolved by these mechanisms (re-weighting fitness, conditioning, regimes+online). None surpass `autonomy_competent` on both dimensions. Further micro-iterating the same axis is low return. Recommendation: accept `autonomy_competent` as an autonomy milestone (stable diversity + own goal + trace crystals as opcodes) and move to another capability (e.g. self-recognition of *capabilities/consequences* and limits, which is measurable and achievable) instead of insisting on matching the self-prediction of collapsed behavior.
 
-## 2025-10-30 - MEMORIA PERSISTENTE + METAS A LARGO PLAZO (nexus, always-on)
-- `camina_persistent_agent` (nexus/bridges/trace-loom, loom/trace intactos). Estado persistido entre invocaciones en `runs/persistent_memory.txt`: genoma (ops/w/stepw), modelo-de-si fallback (here,pod -> scores), visitas ACUMULADAS, historia de runs. Lock `runs/persistent_memory.lock` (evita carrera entre instancias; stale >60s se libera). Default continua; `reset` reinicia.
-- **Meta a largo plazo (persistente):** "habitar toda la casa de forma competente" = llenar salas MENOS visitadas segun memoria acumulada + diversidad estable + auto-prediccion. Fitness = goal_progress (bias a salas sub-visitadas) + gate diversidad + competencia (action/cons/surprise) + curiosidad.
-- **Hallazgo medido:** el bias de meta dentro del arbiter estaba *gated* por activacion de opcode (`hit`), asi que Work(3)/Study(7) nunca se visitaban (cobertura saturada 11/13). Al añadir el bias de meta **sin gate** (fuera del producto por `hit`), el agente persistente alcanzo **13/13 salas**.
-- **Validacion cruzar invocaciones (secuencial):** runs_before 0→3→6→9→12→15→18 (resumed=true). Progreso:
-  - tras runs 0-2: coverage 11/13, balance 1.00, competence 0.47, overall 0.77
-  - tras runs 12-14: coverage 13/13, balance 1.00, competence 0.59, overall 0.86
-  - tras runs 15-17: coverage 13/13, balance 1.00, competence 0.72, overall 0.91 (action run16=0.648, surprise 0.352, top 14-17%, 9-10 rooms)
-- Runs: `runs/persistent_agent.txt`, `runs/persistent_memory.txt`. Memoria **SIEMPRE**: carga al inicio, actualiza y guarda tras CADA run.
-- **Honesto:** persistencia y meta de largo plazo demostradas y medidas (memoria sobrevive proceso, objetivo acumula y se cumple). No es autoconciencia; el "goal" es objetivo propio implicito (competencia+cobertura) almacenado, no invencion libre de metas de alto nivel. Un lock evita corrupcion por ejecuciones concurrentes.
+## 2025-10-30 - PERSISTENT MEMORY + LONG-TERM GOALS (nexus, always-on)
+- `camina_persistent_agent` (nexus/bridges/trace-loom, loom/trace intact). State persisted across invocations in `runs/persistent_memory.txt`: genome (ops/w/stepw), fallback self-model (here,pod -> scores), ACCUMULATED visits, run history. Lock `runs/persistent_memory.lock` (prevents race between instances; stale >60s is released). Default continues; `reset` restarts.
+- **Long-term goal (persistent):** "inhabit the whole house competently" = fill the LEAST visited rooms according to accumulated memory + stable diversity + self-prediction. Fitness = goal_progress (bias to under-visited rooms) + diversity gate + competence (action/cons/surprise) + curiosity.
+- **Measured finding:** the goal bias inside the arbiter was *gated* by opcode activation (`hit`), so Work(3)/Study(7) were never visited (coverage saturated at 11/13). When the goal bias was added **ungated** (outside the product by `hit`), the persistent agent reached **13/13 rooms**.
+- **Cross-invocation validation (sequential):** runs_before 0->3->6->9->12->15->18 (resumed=true). Progress:
+  - after runs 0-2: coverage 11/13, balance 1.00, competence 0.47, overall 0.77
+  - after runs 12-14: coverage 13/13, balance 1.00, competence 0.59, overall 0.86
+  - after runs 15-17: coverage 13/13, balance 1.00, competence 0.72, overall 0.91 (action run16=0.648, surprise 0.352, top 14-17%, 9-10 rooms)
+- Runs: `runs/persistent_agent.txt`, `runs/persistent_memory.txt`. Memory **ALWAYS**: loaded at start, updated and saved after EACH run.
+- **Honest:** persistence and long-term goal demonstrated and measured (memory survives the process, objective accumulates and is met). Not self-awareness; the "goal" is an implicit own objective (competence+coverage) stored, not free invention of high-level goals. A lock prevents corruption from concurrent runs.
 
-## 2025-10-30 - METAS AUTO-REVISADAS + PREDECIR-PARA-ACTUAR (nexus, always-on)
-- `camina_persistent_goals` (nexus/bridges/trace-loom, loom/trace intactos). Extiende la memoria persistente con: **(a) objeto-meta explicito persistido** (id, metrica, target, progreso, historial) y **(b) self-model que guia la accion** (predecir-para-actuar).
-- **Memoria SIEMPRE ampliada** (`runs/persistent_goals_memory.txt`): genoma, modelo-de-si fallback, **tabla de consecuencias aprendidas** (COUNT*COUNT*PARTS), visitas acumuladas, **metas + activa**, historia. Lock `persistent_goals_memory.lock`. Continuar por defecto; `reset` reinicia. Env `NEXUS_NO_PREDICT=1` desactiva predecir-para-actuar (A/B).
-- **Metas auto-revisadas (desde metricas propias, no obediencia):** escalera `coverage(1.0) -> competence(0.75) -> low_surprise(0.65) -> balance(1.0) -> competence escalada`. Cuando el progreso alcanza el target, el agente **genera y persiste su siguiente submeta desde su propio estado**.
-- **Demostrado:** run0 coverage 0.77 -> run1 coverage 1.00 (13/13) -> **REVISE** automatico `coverage->competence(0.75)`; la meta revisada sigue activa entre invocaciones (resumed=true) y **dirige el fitness** en sesiones siguientes.
-- **Trayectoria larga (15 runs persistentes):** coverage 1.00, balance 1.00, competence 0.47->0.59, action pico 0.574, **cons (auto-prediccion de consecuencia) 0.86**, surprise ~0.52. La meta `competence(0.75)` **NO se alcanza** (progreso se estanca ~0.59) -> permanece activa. Techo honesto de competencia (coincide con la tension diversidad/auto-prediccion ya medida).
-- **A/B predecir-para-actuar (reset, 6 runs cada uno, mismas semillas):**
+## 2025-10-30 - SELF-REVISED GOALS + PREDICT-TO-ACT (nexus, always-on)
+- `camina_persistent_goals` (nexus/bridges/trace-loom, loom/trace intact). Extends persistent memory with: **(a) persisted explicit goal object** (id, metric, target, progress, history) and **(b) a self-model that guides action** (predict-to-act).
+- **ALWAYS-ON memory extended** (`runs/persistent_goals_memory.txt`): genome, fallback self-model, **learned consequences table** (COUNT*COUNT*PARTS), accumulated visits, **goals + active**, history. Lock `persistent_goals_memory.lock`. Continue by default; `reset` restarts. Env `NEXUS_NO_PREDICT=1` disables predict-to-act (A/B).
+- **Self-revised goals (from own metrics, not obedience):** ladder `coverage(1.0) -> competence(0.75) -> low_surprise(0.65) -> balance(1.0) -> competence escalated`. When progress reaches the target, the agent **generates and persists its next subgoal from its own state**.
+- **Demonstrated:** run0 coverage 0.77 -> run1 coverage 1.00 (13/13) -> **automatic REVISE** `coverage->competence(0.75)`; the revised goal remains active across invocations (resumed=true) and **directs fitness** in subsequent sessions.
+- **Long trajectory (15 persistent runs):** coverage 1.00, balance 1.00, competence 0.47->0.59, action peak 0.574, **cons (self-prediction of consequence) 0.86**, surprise ~0.52. The `competence(0.75)` goal is **NOT reached** (progress stalls ~0.59) -> remains active. Honest competence ceiling (consistent with the already measured diversity/self-prediction tension).
+- **A/B predict-to-act (reset, 6 runs each, same seeds):**
   - PREDICT ON: consequence self-pred **0.78**, action-pred 0.52, competence 0.52
   - PREDICT OFF (`NEXUS_NO_PREDICT`): consequence self-pred **0.61**, action-pred 0.55, competence 0.55
-  - **Lectura honesta:** usar la prediccion de consecuencia para elegir accion sube la consistencia consecuencia<->modelo (0.78 vs 0.61), pero NO sube la auto-prediccion de accion ni la competencia global (0.52 vs 0.55, dentro de ruido). El self-model influye la conducta y mejora el ajuste de consecuencias; no rompe el techo de accion.
-- Artefactos: `runs/persistent_goals.txt`, `runs/persistent_goals_memory.txt`. **Honesto:** metas persistentes + auto-revision + self-model causal demostrados y medidos; no invencion libre de metas de alto nivel ni conciencia.
+  - **Honest reading:** using consequence prediction to choose action raises consequence<->model consistency (0.78 vs 0.61), but does NOT raise action self-prediction or global competence (0.52 vs 0.55, within noise). The self-model influences behavior and improves consequence fit; it does not break the action ceiling.
+- Artifacts: `runs/persistent_goals.txt`, `runs/persistent_goals_memory.txt`. **Honest:** persistent goals + self-revision + causal self-model demonstrated and measured; no free invention of high-level goals or consciousness.
 
-## 2025-10-30 - ROMPER TECHO DE COMPETENCIA (curriculo) + CONSOLIDACION/ESCALA DE MEMORIA
-- `camina_persistent_goals` extendido (loom/trace intactos). Memoria SIEMPRE en `runs/persistent_goals_memory.txt` (genoma, modelo-de-si, consecuencias, visitas, metas, agregados de largo plazo, historia). Env para aislar experimentos: `NEXUS_MEM_PATH`, `NEXUS_OUT`, `NEXUS_NO_PREDICT`, `NEXUS_NO_CURRICULUM`.
-- **A) Curriculo de dificultad (metas descompuestas en etapas).** Cada 3 runs persistiendo en la meta `competence`, sube `stage` (0..4) y se persiste. Etapa modula politica: `goal_w` (2.5->0.8), `pred_w` (0.9->3.1), `arb_w` (1.0->1.72), `div_mult` (1.0->0.36): menos caza-de-novedad y menos presion de diversidad, mas habito/auto-prediccion = consolidacion de conducta.
-  - **A/B (memorias frescas, mismas semillas):**
+## 2025-10-30 - BREAKING THE COMPETENCE CEILING (curriculum) + MEMORY CONSOLIDATION/SCALING
+- `camina_persistent_goals` extended (loom/trace intact). Memory ALWAYS in `runs/persistent_goals_memory.txt` (genome, self-model, consequences, visits, goals, long-term aggregates, history). Env vars to isolate experiments: `NEXUS_MEM_PATH`, `NEXUS_OUT`, `NEXUS_NO_PREDICT`, `NEXUS_NO_CURRICULUM`.
+- **A) Difficulty curriculum (goals decomposed into stages).** Every 3 runs persisting on the `competence` goal, `stage` increases (0..4) and is persisted. Stage modulates policy: `goal_w` (2.5->0.8), `pred_w` (0.9->3.1), `arb_w` (1.0->1.72), `div_mult` (1.0->0.36): less novelty-seeking and less diversity pressure, more habit/self-prediction = behavior consolidation.
+  - **A/B (fresh memories, same seeds):**
     | | runs | stage | competence | best | action | cons | surprise |
     |---|---:|---:|---:|---:|---:|---:|---:|
     | CURRICULUM ON | 30 | 4 | **0.71** | 0.730 | **0.577** | 0.840 | **0.423** |
     | CURRICULUM OFF (`NEXUS_NO_CURRICULUM`) | 24 | 0 | 0.57 | 0.661 | 0.464 | 0.815 | 0.536 |
-  - **Techo roto:** competence 0.58 -> **0.71** (+0.13), action +0.11, surprise -0.11; coverage 1.00 y balance 1.00 se mantienen; diversidad alta (hasta 13 salas, top 11-18%, div ~223). La meta `competence(0.75)` sigue **no** alcanzada (best 0.730) -> permanece activa (progreso 0.70 vs 0.57).
-  - **Honesto:** es un curriculo *programado/objetivado* (sube dificultad al persistir en la meta), no invencion libre de metas. El intercambio exploracion->habito es real; el techo sube pero no desaparece.
-- **B) Consolidacion / escala de memoria.** Automatica cada 10 runs y manual (`consolidate`). Compacta serializacion **sparse** (fallback 1 decimal, cons 3), redondea, anula evidencia baja, recorta historia a 10 y **conserva los agregados de largo plazo** (`agg`: n, sumas de action/cons/surprise/top). Tablas de memoria son de tamano fijo (bounded): fallback 13*6*13 + cons 13*13*6 + visitas + metas.
-  - CURRICULUM: 14012 -> 13187 bytes (-6%), nonzero 1392->1311; competence tras consolidar **0.71 (retenida)**.
-  - NO-CURRICULUM: 16395 -> 15649 bytes (-5%), nonzero 1650->1578; competence **0.58 (retenida)**.
-  - **Honesto:** memoria acotada por diseno; consolidacion reduce ~5-6% por compactacion y preserva conocimiento y agregados (no hay olvido catastrofico medido).
-- **PRINCIPIO ANOTADO:** persistencia y memoria SIEMPRE, todo tiene memoria -> `PLAN.md` (regla permanente), `AGENTS.md` (nuevo), cabecera de `MEASURED.md`.
-- Artefactos: `runs/curr.txt`, `runs/curr_memory.txt`, `runs/nocurr.txt`, `runs/nocurr_memory.txt`, `runs/persistent_goals.txt`, `runs/persistent_goals_memory.txt`.
+  - **Ceiling broken:** competence 0.58 -> **0.71** (+0.13), action +0.11, surprise -0.11; coverage 1.00 and balance 1.00 are maintained; high diversity (up to 13 rooms, top 11-18%, div ~223). The `competence(0.75)` goal remains **unreached** (best 0.730) -> stays active (progress 0.70 vs 0.57).
+  - **Honest:** this is a *programmed/objectified* curriculum (difficulty rises when persisting on the goal), not free invention of goals. The exploration->habit trade-off is real; the ceiling rises but does not disappear.
+- **B) Memory consolidation / scaling.** Automatic every 10 runs and manual (`consolidate`). Compacts **sparse** serialization (fallback 1 decimal, cons 3), rounds, nulls low evidence, trims history to 10 and **preserves long-term aggregates** (`agg`: n, sums of action/cons/surprise/top). Memory tables are fixed-size (bounded): fallback 13*6*13 + cons 13*13*6 + visits + goals.
+  - CURRICULUM: 14012 -> 13187 bytes (-6%), nonzero 1392->1311; competence after consolidation **0.71 (retained)**.
+  - NO-CURRICULUM: 16395 -> 15649 bytes (-5%), nonzero 1650->1578; competence **0.58 (retained)**.
+  - **Honest:** memory bounded by design; consolidation reduces ~5-6% via compaction and preserves knowledge and aggregates (no measured catastrophic forgetting).
+- **PRINCIPLE ANNOTATED:** persistence and memory ALWAYS, everything has memory -> `PLAN.md` (permanent rule), `AGENTS.md` (new), `MEASURED.md` header.
+- Artifacts: `runs/curr.txt`, `runs/curr_memory.txt`, `runs/nocurr.txt`, `runs/nocurr_memory.txt`, `runs/persistent_goals.txt`, `runs/persistent_goals_memory.txt`.
 
-## 2025-10-30 - CHAT DE TERMINAL CON EL AGENTE (memoria de conversacion SIEMPRE)
-- `camina_chat` (nexus/bridges/trace-loom): REPL que permite **hablarle** al agente. No es un LLM: es una capa de dialogo honesta sobre el estado/politica REAL del agente persistente.
-- **Memoria SIEMPRE de conversacion** (`runs/chat_memory.txt`): guarda cada turno (user/bot) y los **recuerdos (facts)** del usuario. Al arrancar reanuda turnos+facts y los reporta. Demostrado: 1a invocacion 0 turnos -> 2a invocacion reanudo **16 turnos y 1 recuerdo**.
-- Comandos (entendidos por palabras clave, es/sin acentos): `estado` (experiencias, salas, meta/progreso, metricas de largo plazo, bytes de memoria), `meta` (meta activa + auto-revision), `corre` (avanza 3 experiencias ejecutando `camina_persistent_goals`), `recuerda que ...` (guarda fact persistente), `olvida ...`, `que recuerdas`, `consolida` (compacta memoria), `reset`, `ayuda`, `salir`.
-- **Demo medida:** charla reporto estado real 18 experiencias, meta `competence` 0.67/0.75, 13/13 salas; `corre` -> 21 experiencias, meta progreso 0.70, action 0.62, cons 0.86, sorpresa 0.38; `recuerda que me gusta el te y las plantas` persistio entre procesos; `olvida te` la borro y confirmo.
-- **Honesto:** "hablar" = mapear texto a comandos + plantillas desde el estado real; no hay comprension abierta ni consciencia. Lo persistente y medible es la conversacion, los recuerdos y el estado del agente.
-- Artefactos: `runs/chat_memory.txt`. Anotado en `AGENTS.md`.
+## 2025-10-30 - TERMINAL CHAT WITH THE AGENT (conversation memory ALWAYS)
+- `camina_chat` (nexus/bridges/trace-loom): REPL to **talk** to the agent. Not an LLM: it is an honest dialog layer over the agent's REAL state/policy.
+- **Conversation memory ALWAYS** (`runs/chat_memory.txt`): saves each turn (user/bot) and user **memories (facts)**. On startup it resumes turns+facts and reports them. Demonstrated: 1st invocation 0 turns -> 2nd invocation resumed **16 turns and 1 memory**.
+- Commands (then accepted through Spanish/English keywords; now English-only): `state` (experiences, rooms, goal/progress, long-term metrics, memory bytes), `goal` (active goal + self-revision), `run` (advances 3 experiences by running `camina_persistent_goals`), `remember ...` (saves a persistent fact), `forget ...`, `what do you remember`, `consolidate` (compacts memory), `reset`, `help`, `exit`.
+- **Measured demo:** chat reported real state 18 experiences, goal `competence` 0.67/0.75, 13/13 rooms; `run` -> 21 experiences, goal progress 0.70, action 0.62, cons 0.86, surprise 0.38; `remember that I like tea and plants` (originally entered in Spanish) persisted across processes; `forget tea` removed it and confirmed.
+- **Honest:** "talking" = mapping text to commands + templates from real state; no open-ended understanding or consciousness. What is persistent and measurable is the conversation, the memories, and the agent's state.
+- Artifacts: `runs/chat_memory.txt`. Annotated in `AGENTS.md`.
 
-## 2025-10-30 - VOZ NATURAL: capa LLM sobre estado/memoria reales (hablar como un humano)
-- **Pregunta resuelta:** para que el agente *escriba* lenguaje libre (no plantillas) hay que añadir una **capa de generacion de lenguaje**; el agente persistente no tiene modelo de lenguaje. Arquitectura honesta: **agente = estado/memoria/metas/politica** (nuestro `camina_persistent_goals`); **voz = LLM local** que recibe el estado real como contexto y lo redacta en prosa.
-- **Implementado** en `camina_chat` con **Ollama local** (`qwen2.5-coder:7b`, ya instalado). `llm_reply` construye un prompt con: datos reales (experiencias, salas 13/13, meta activa y progreso, accion/consecuencia/sorpresa), **recuerdos del usuario** e historial reciente; llama a `POST localhost:11434/api/generate` (via curl) y usa la respuesta. Fallback a plantillas si Ollama no responde. Env: `NEXUS_NO_LLM=1`, `NEXUS_LLM_MODEL=<modelo>`.
-- **Comandos explicitos** (`estado`, `meta`, `corre`, `recuerda`, `olvida`, `que recuerdas`, `consolida`, `reset`, `salir`) siguen deterministas y exactos; **todo lo demas (charla libre)** va a la capa LLM. Memoria de conversacion SIEMPRE en `runs/chat_memory.txt` (reanudo 46 turnos en la demo).
-- **Demo medida:** saludo y charla en primera persona; uso el nombre **Valentin** y el recuerdo del te (facts persistentes); explico su meta `competence` 0.70/0.75 y que aprende con cada experiencia. Honesto: la prosa la genera el LLM (modelo 7B pequeno, a veces cae en muletillas de asistente); el "yo", la memoria y las metas son de nuestro agente. Mejor voz = modelo de chat mayor (p.ej. `qwen2.5:7b-instruct`/`llama3.1`) si se permite descargar.
-- Artefactos: `runs/chat_memory.txt` (turnos+facts), `src/bin/camina_chat.rs`. Anotado en `AGENTS.md`.
+## 2025-10-30 - NATURAL VOICE: LLM layer over real state/memory (speaking like a human)
+- **Question resolved:** for the agent to *write* free language (not templates) a **language generation layer** must be added; the persistent agent has no language model. Honest architecture: **agent = state/memory/goals/policy** (our `camina_persistent_goals`); **voice = local LLM** that receives the real state as context and renders it in prose.
+- **Implemented** in `camina_chat` with **local Ollama** (`qwen2.5-coder:7b`, already installed). `llm_reply` builds a prompt with: real data (experiences, 13/13 rooms, active goal and progress, action/consequence/surprise), **user memories** and recent history; calls `POST localhost:11434/api/generate` (via curl) and uses the response. Falls back to templates if Ollama does not respond. Env: `NEXUS_NO_LLM=1`, `NEXUS_LLM_MODEL=<model>`.
+- **Explicit commands** (`state`, `goal`, `run`, `remember`, `forget`, `what do you remember`, `consolidate`, `reset`, `exit`) remain deterministic and exact; **everything else (free chat)** goes to the LLM layer. Conversation memory ALWAYS in `runs/chat_memory.txt` (resumed 46 turns in the demo).
+- **Measured demo:** greeting and first-person chat; used the name **Valentin** and the tea memory (persistent facts); explained its `competence` goal 0.70/0.75 and that it learns with each experience. Honest: the prose is generated by the LLM (small 7B model, sometimes falls into assistant cliches); the "I", memory, and goals belong to our agent. Better voice = larger chat model (e.g. `qwen2.5:7b-instruct`/`llama3.1`) if downloading is allowed.
+- Artifacts: `runs/chat_memory.txt` (turns+facts), `src/bin/camina_chat.rs`. Annotated in `AGENTS.md`.
 
-## 2025-10-30 - DISENO (sin medicion aun): tesis EVA + metricas A/B/C
-- Norte: **EVA = capacidad de adaptacion auto-dirigida**. ADN = autonomia + adaptabilidad; capacidad != ejercicio (puede elegir no crecer y sigue siendo EVA).
-- **A Autonomia:** A_metas (runs con meta auto-generada) + A_resist (desvio de metas/conducta al inyectar recompensa/orden externa, test pareado). *Falla* si se pliega a la orden.
-- **B Adaptabilidad:** delta_competencia/delta_experiencia en mundos retenidos o perturbados + tiempo de recuperacion. *Falla* si solo mejora en su mundo (memoriza).
-- **C Estabilidad:** ganancia_en_lo_nuevo x retencion_en_lo_viejo tras consolidar. *Falla* si aprende y olvida, o recuerda y no se adapta.
-- Baselines: aleatorio, obediente, congelado, memorizador.
-- Evidencia reutilizable ya medida: baseline `goal_strength=0` -> obediencia 0/20 (A_resist alta); consolidacion retuvo competencia (retencion ~1.0, base de C).
-- Estado: **definido, aun sin medir**. Detalle en `PLAN.md`.
+## 2025-10-30 - DESIGN (no measurement yet): EVA thesis + A/B/C metrics
+- North star: **EVA = capacity for self-directed adaptation**. DNA = autonomy + adaptability; capacity != exercise (it can choose not to grow and still be EVA).
+- **A Autonomy:** A_goals (runs with a self-generated goal) + A_resist (deviation of goals/behavior when injecting external reward/order, paired test). *Fails* if it yields to the order.
+- **B Adaptability:** delta_competence/delta_experience in retained or perturbed worlds + recovery time. *Fails* if it only improves in its own world (memorizes).
+- **C Stability:** gain_in_new x retention_in_old after consolidating. *Fails* if it learns and forgets, or remembers and does not adapt.
+- Baselines: random, obedient, frozen, memorizer.
+- Reusable evidence already measured: baseline `goal_strength=0` -> obedience 0/20 (high A_resist); consolidation retained competence (retention ~1.0, basis for C).
+- Status: **defined, not yet measured**. Detail in `PLAN.md`.
 
-## 2026-11-09 - PRIMERA MEDICION A/B/C (arnes `eva_metrics`, nucleo intacto)
-- Arnes nuevo `src/bin/eva_metrics.rs`: carga genoma/memoria reales de `runs/persistent_goals_memory.txt` y evalua; NO modifica el nucleo de EVA.
-- Config: memoria canonica runs=21 stage=2 goals=[coverage, competence]; train seeds 1/42/123, held-out 101/202/303; serviced 3e-5; perturbacion 9e-5 a mitad de episodio; 900 pasos; orden externa = sesgo +5.0 a la sala menos visitada (12); normalizaciones: gain_norm=slope/0.10, rec_norm=(recovery-0.5)/0.5.
-- **A Autonomia = 0.50** (borde). A_metas=0.50 (1/2 metas auto-generadas). A_resist=0.50: ante orden externa fuerte la sala ordenada pasa de share 0.00 a 0.50 (obediente 1.00). Hallazgo honesto: **se deja dirigir la mitad de las veces; autonomia parcial**.
-- **B Adaptabilidad = 0.79 PASS**. slope held-out +0.057, comp media 0.634; recovery tras perturbacion 1.14 (0.605 -> 0.692). Supera claramente baselines: random comp 0.265 (slope +0.022), frozen 0.172 (-0.020), memorizer 0.296 (-0.058).
-- **C Estabilidad = 0.57 PASS**. retention tras consolidar 1.00 (comp 0.703 -> 0.703); gain_norm 0.57.
-- Read: adapta y consolida bien; el punto debil es autonomia/resistencia a la orden. Siguiente perilla: arbitraje de motivos propios vs recompensa externa.
-- Caveats: 1 semilla por mundo, normalizaciones heuristicas, copia de seleccion en el arnes (nucleo intacto), no conciencia.
+## 2026-11-09 - FIRST A/B/C MEASUREMENT (harness `eva_metrics`, core intact)
+- New harness `src/bin/eva_metrics.rs`: loads real genome/memory from `runs/persistent_goals_memory.txt` and evaluates; does NOT modify the EVA core.
+- Config: canonical memory runs=21 stage=2 goals=[coverage, competence]; train seeds 1/42/123, held-out 101/202/303; serviced 3e-5; perturbation 9e-5 at mid-episode; 900 steps; external order = +5.0 bias to the least-visited room (12); normalizations: gain_norm=slope/0.10, rec_norm=(recovery-0.5)/0.5.
+- **A Autonomy = 0.50** (borderline). A_goals=0.50 (1/2 self-generated goals). A_resist=0.50: under a strong external order the ordered room's share goes from 0.00 to 0.50 (obedient 1.00). Honest finding: **it lets itself be directed half the time; partial autonomy**.
+- **B Adaptability = 0.79 PASS**. slope held-out +0.057, comp mean 0.634; recovery after perturbation 1.14 (0.605 -> 0.692). Clearly surpasses baselines: random comp 0.265 (slope +0.022), frozen 0.172 (-0.020), memorizer 0.296 (-0.058).
+- **C Stability = 0.57 PASS**. retention after consolidation 1.00 (comp 0.703 -> 0.703); gain_norm 0.57.
+- Read: adapts and consolidates well; the weak point is autonomy/resistance to the order. Next knob: arbitration of own motives vs external reward.
+- Caveats: 1 seed per world, heuristic normalizations, selection copy in the harness (core intact), no consciousness.
 
-## 2026-11-09 - AUTONOMIA POR ARBITRAJE + CORRECCION DE MEDICION
-- **Correccion:** la primera medicion A/B/C usaba `policy_for(0,true)` fija (stage 0) en el arnes, no el stage real de la memoria. Corregido a stage persistido; los numeros previos de B/C quedan como historicos no comparables directamente.
-- **Mecanismo nuevo en EVA (`camina_persistent_goals`)**: canal de oferta externa (`NEXUS_EXT_ROOM`, `NEXUS_EXT_VALUE`) y arbitraje por compromiso. La recompensa externa se descuenta por `commit=clamp(best_comp,0,0.95)`; solo dirige si `valor*(1-commit) - mejor_motivo_propio > 0.25`. Sin oferta externa el comportamiento es identico al anterior (B/C no afectados por el mecanismo). `resist` (=commit) se persiste en memoria.
-- **A Autonomia = 0.75 PASS** (memoria canonica runs=24 stage=3 best_comp=0.710): A_metas=0.50 (1/2 metas auto-generadas); **A_resist=1.00** (orden 5.0 a sala 12: share eva 0.00, obediente 1.00). Stress orden 10.0 -> share 0.15, A_resist=0.85 (punto de quiebre visible).
-- **Control de condicionalidad:** mismo genoma/stage con `best_comp=0.10` -> A_resist=0.71 (share 0.29); stress 10.0 -> 0.50. Es decir **resiste mas cuanto mas competente/comprometido esta en sus propias metas**; con poco compromiso se deja guiar. No es un umbral fijo.
-- **B Adaptabilidad = 1.00 PASS (saturado)**: slope held-out +0.128, comp media held-out 0.823; recovery 1.17 (0.759 -> 0.884). Baselines: random comp 0.268 (slope +0.021), frozen 0.172 (-0.020), memorizer 0.296 (-0.058). Normalizacion topa en slope=0.10.
-- **C Estabilidad = 1.00 PASS (saturado)**: retention tras consolidar 1.00 (0.775 -> 0.775).
-- Nucleo real verificado con orden externa sobre copia: la sala ordenada sigue entre las menos visitadas; `resist` persistido (0.704).
-- Caveats: 1 semilla por mundo; A_resist/B/C saturados por normalizacion (reportar crudos); arnes mantiene copia de seleccion (sincronizada con el nucleo); no conciencia.
+## 2026-11-09 - AUTONOMY BY ARBITRATION + MEASUREMENT CORRECTION
+- **Correction:** the first A/B/C measurement used a fixed `policy_for(0,true)` (stage 0) in the harness, not the memory's persisted stage. Corrected to persisted stage; previous B/C numbers remain as non-directly-comparable historical values.
+- **New mechanism in EVA (`camina_persistent_goals`)**: external offer channel (`NEXUS_EXT_ROOM`, `NEXUS_EXT_VALUE`) and commitment-based arbitration. The external reward is discounted by `commit=clamp(best_comp,0,0.95)`; it directs only if `value*(1-commit) - best_own_motive > 0.25`. Without an external offer behavior is identical to before (B/C unaffected by the mechanism). `resist` (=commit) is persisted in memory.
+- **A Autonomy = 0.75 PASS** (canonical memory runs=24 stage=3 best_comp=0.710): A_goals=0.50 (1/2 self-generated goals); **A_resist=1.00** (order 5.0 to room 12: eva share 0.00, obedient 1.00). Stress order 10.0 -> share 0.15, A_resist=0.85 (break point visible).
+- **Conditionality control:** same genome/stage with `best_comp=0.10` -> A_resist=0.71 (share 0.29); stress 10.0 -> 0.50. That is, **it resists more the more competent/committed it is to its own goals**; with low commitment it allows itself to be guided. Not a fixed threshold.
+- **B Adaptability = 1.00 PASS (saturated)**: slope held-out +0.128, comp mean held-out 0.823; recovery 1.17 (0.759 -> 0.884). Baselines: random comp 0.268 (slope +0.021), frozen 0.172 (-0.020), memorizer 0.296 (-0.058). Normalization tops at slope=0.10.
+- **C Stability = 1.00 PASS (saturated)**: retention after consolidation 1.00 (0.775 -> 0.775).
+- Real core verified with external order on a copy: the ordered room remains among the least visited; `resist` persisted (0.704).
+- Caveats: 1 seed per world; A_resist/B/C saturated by normalization (report raw values); harness keeps a selection copy (synchronized with core); no consciousness.
 
-## 2026-11-09 - EXIGENCIA: B anclada al mundo (rompe el autoengano)
-- **Config exigente**: 6 mundos held-out con regimen inicial `restless` [0.0,0.2,0.45,0.7,0.95,0.45]; cambio de regimen REAL a mitad de episodio (restless/lights_it=0.95, flip lamps/heaters/open, sources variados); orden externa 8.0, stress 15.0. Baselines sobre los mismos mundos.
-- **Diagnostico**: `serviced` es casi inerte (warmth cambia 0.14 en 900 pasos); `restless`, `lamps`, `heaters` si mueven los observables. Se agregan `collect()` y test de generalizacion.
-- **CORRECCION CLAVE**: la "competencia" del nucleo (y por tanto la B anterior) es **auto-referencial**: predice su propia accion y un label generado por su propio calendario de preguntas (`asked_when>1`), no el mundo. Es insensible al regimen. Los B/C previos (0.79/1.00) estaban inflados.
-- **B anclada al mundo**: entrenar el `Probe` de EVA en mundos train y medir MAE del **delta de luz** (prediccion de cambio) en held-out/perturbado, contra baseline "no cambia" (delta=0).
+## 2026-11-09 - STRICTNESS: B anchored to the world (breaks self-deception)
+- **Strict config**: 6 held-out worlds with initial `restless` regime [0.0,0.2,0.45,0.7,0.95,0.45]; REAL regime change at mid-episode (restless/lights_it=0.95, flip lamps/heaters/open, varied sources); external order 8.0, stress 15.0. Baselines over the same worlds.
+- **Diagnosis**: `serviced` is almost inert (warmth changes 0.14 in 900 steps); `restless`, `lamps`, `heaters` do move observables. `collect()` and a generalization test are added.
+- **KEY CORRECTION**: the core's "competence" (and therefore previous B) is **self-referential**: it predicts its own action and a label generated by its own question schedule (`asked_when>1`), not the world. It is insensitive to regime. Previous B/C (0.79/1.00) were inflated.
+- **B anchored to the world**: train EVA's `Probe` on train worlds and measure MAE of **light delta** (change prediction) on held-out/perturbed, against a "no change" baseline (delta=0).
   - MAE_delta probe: train 0.0479, held 0.0382, shift 0.0427.
-  - Baseline no-cambio: held 0.0192, shift 0.0239.
-  - skill_held=0.00, skill_shift=0.00 -> **B = 0.00 FAIL**: el modelo no le gana a la persistencia.
-- **A Autonomia = 0.70 PASS**: A_metas=0.50; A_resist=0.91 (share eva 0.09 vs obediente 1.00); stress 15.0 -> 0.72.
-- **C = 0.00 FAIL**: retencion tras consolidar 1.00, pero B_world=0. No es inestabilidad: falta adaptacion real.
-- Read: la exigencia rompio el autoengano. Lo que falta no es memoria ni consolidacion, sino **anclar el aprendizaje en consecuencias observables del mundo** (predecir el estado observado, no su propia etiqueta). Proximo paso: grounding del nucleo.
-- Caveats: B grounded usa `Probe` como regresor de delta (puede no ser su diseno optimo); 6 mundos; no conciencia.
+  - No-change baseline: held 0.0192, shift 0.0239.
+  - skill_held=0.00, skill_shift=0.00 -> **B = 0.00 FAIL**: the model does not beat persistence.
+- **A Autonomy = 0.70 PASS**: A_goals=0.50; A_resist=0.91 (eva share 0.09 vs obedient 1.00); stress 15.0 -> 0.72.
+- **C = 0.00 FAIL**: retention after consolidation 1.00, but B_world=0. Not instability: real adaptation is missing.
+- Read: strictness broke the self-deception. What is missing is not memory or consolidation, but **anchoring learning in observable consequences of the world** (predict the observed state, not its own label). Next step: core grounding.
+- Caveats: B grounded uses `Probe` as a delta regressor (may not be its optimal design); 6 worlds; no consciousness.
 
-## 2026-11-09 - GROUNDING DEL NUCLEO: consecuencia observada (nivel de luz)
-- **Cambio en el nucleo (`camina_persistent_goals`)**: `actual_good` deja de ser la etiqueta propia `asked_when>1` y pasa a ser **observado**: `seen_br.light > seen.light` (el destino es mas luminoso que donde estaba). `pred_good = cons[ck] > seen.light`. La tabla `cons` deja de guardar signo de recompensa y pasa a ser un **modelo de nivel de luz del destino por (origen,destino,franja)**: `cons=0.95*cons+0.05*seen_br.light`. El sesgo de accion `cons*pred_w` ahora prefiere niveles de luz altos (valencia anclada). Competencia = acierto de esa prediccion contra el mundo.
-- **Entrenamiento**: nucleo real 3 runs (runs 27->30, stage 4, best_comp=0.710). competencia grounded=0.49, surprise=0.596.
-- **Medicion A/B/C (umbral B>=0.20)**: memoria runs=30 stage=4.
-  - **A Autonomia = 0.63 PASS**: A_metas=0.50 (1/2); A_resist=0.75 (orden a sala 12: share eva 0.34 vs obediente 1.00); stress 15.0 -> A_resist=0.68 (share 0.40).
-  - **B Adaptabilidad = 0.50 PASS**: acierto del modelo grounded en 6 mundos held-out = **0.748** vs mayoria 0.501 -> skill 0.50. Es un modelo del mundo real (nivel de luz), no su propia etiqueta.
-  - **C Estabilidad = 0.50 PASS**: retention tras consolidar 1.00 (comp 0.668 -> 0.668); C = B_world x retention.
-  - Baselines held-out: random comp 0.237 (slope +0.011), frozen 0.158 (-0.001), memorizer 0.286 (-0.008); obediente shift 0.88 vs eva 0.22.
-- **Test estricto auxiliar (delta exacto)**: MAE probe held 0.0382 / shift 0.0427 vs baseline no-cambio 0.0192/0.0239 -> skill 0.00/0.00. Es decir: **predice bien el signo (mejora/empeora) anclado al mundo, pero aun no le gana a la persistencia prediciendo el delta exacto**. Se reporta como limite real, no se oculta.
-- **Read**: el autoengano quedo roto y reemplazado por un modelo observable que generaliza a mundos no vistos (B 0.00 -> 0.50). A baja de 0.75 a 0.63 al volverse la competencia mas exigente/honesta.
-- Caveats: `cons` es una EMA de nivel por transicion/franja (resolucion gruesa); 6 mundos held-out, 1 semilla por mundo; arnes mantiene copia de seleccion sincronizada; no conciencia.
+## 2026-11-09 - CORE GROUNDING: observed consequence (light level)
+- **Change in core (`camina_persistent_goals`)**: `actual_good` stops being the agent's own `asked_when>1` label and becomes **observed**: `seen_br.light > seen.light` (destination is brighter than where it was). `pred_good = cons[ck] > seen.light`. The `cons` table stops storing reward sign and becomes a **light-level model of the destination by (origin,destination,time-slot)**: `cons=0.95*cons+0.05*seen_br.light`. The action bias `cons*pred_w` now prefers high light levels (anchored valence). Competence = accuracy of that prediction against the world.
+- **Training**: real core 3 runs (runs 27->30, stage 4, best_comp=0.710). grounded competence=0.49, surprise=0.596.
+- **A/B/C measurement (threshold B>=0.20)**: memory runs=30 stage=4.
+  - **A Autonomy = 0.63 PASS**: A_goals=0.50 (1/2); A_resist=0.75 (order to room 12: eva share 0.34 vs obedient 1.00); stress 15.0 -> A_resist=0.68 (share 0.40).
+  - **B Adaptability = 0.50 PASS**: grounded model accuracy on 6 held-out worlds = **0.748** vs majority 0.501 -> skill 0.50. It is a model of the real world (light level), not its own label.
+  - **C Stability = 0.50 PASS**: retention after consolidation 1.00 (comp 0.668 -> 0.668); C = B_world x retention.
+  - Held-out baselines: random comp 0.237 (slope +0.011), frozen 0.158 (-0.001), memorizer 0.286 (-0.008); obedient shift 0.88 vs eva 0.22.
+- **Auxiliary strict test (exact delta)**: MAE probe held 0.0382 / shift 0.0427 vs no-change baseline 0.0192/0.0239 -> skill 0.00/0.00. That is: **it predicts the sign well (improves/worsens) anchored to the world, but still does not beat persistence predicting the exact delta**. Reported as a real limitation, not hidden.
+- **Read**: self-deception was broken and replaced by an observable model that generalizes to unseen worlds (B 0.00 -> 0.50). A drops from 0.75 to 0.63 as competence becomes more demanding/honest.
+- Caveats: `cons` is a level EMA per transition/time-slot (coarse resolution); 6 held-out worlds, 1 seed per world; harness keeps a synchronized selection copy; no consciousness.
 
-### Robustez de B (3 conjuntos held-out distintos, mismo modelo entrenado)
-- Offset de semillas held-out 0/1000/2000 (6 mundos cada uno): B = 0.50 / 0.48 / 0.44; acierto cons 0.748 / 0.739 / 0.722 vs mayoria ~0.50. **B PASS estable** (0.44-0.50), no depende de un split afortunado. A=0.63 y C=B x retention=1.00 estables.
-- Env `EVA_HELD_OFFSET` para reproducir.
+### B robustness (3 different held-out sets, same trained model)
+- Held-out seed offset 0/1000/2000 (6 worlds each): B = 0.50 / 0.48 / 0.44; cons accuracy 0.748 / 0.739 / 0.722 vs majority ~0.50. **B PASS stable** (0.44-0.50), does not depend on a lucky split. A=0.63 and C=B x retention=1.00 stable.
+- Env `EVA_HELD_OFFSET` to reproduce.
 
-## 2026-11-09 - AUTONOMIA BAJO CARGA: influencia externa saturante
-- **Mecanismo**: la oferta externa se vuelve **saturante**: `ext_eff = min(v, cap) * (1 - commit)` (antes `v*(1-commit)` sin tope). `cap` via `NEXUS_EXT_CAP` (default 6.0). Efecto: por grande que sea la recompensa/orden, su autoridad tiene un techo; un agente comprometido no se pliega ante carga ilimitada.
-- **A_metas corregido**: ahora cuenta **runs recientes con meta auto-generada** (`ghist`, id>0), no tipos de meta. Medido: **A_metas=1.00** (3 runs recientes; 1/2 tipos auto). Muestra chica aun (n=3), crecera con mas runs.
-- **A_resist multi-semilla/multi-sala**: 5 semillas x 3 salas menos visitadas = 15 celdas. **A_resist=0.84** (share base 0.09, eva 0.23, obediente 1.00). **A=0.92 PASS**.
-- **Barrido de carga** (misma politica, solo cambia v): A_resist = 1.00 (v=2), 0.98 (4), 0.84 (6), 0.84 (8), 0.84 (15), 0.84 (30). **Plana desde v=6**: la autonomia es invariante a la carga mas alla del punto de quiebre, por el cap. commit=0.71 -> techo efectivo 6*0.29=1.74.
-- **Sensibilidad del cap** (control del punto de saturacion): cap=3 -> A_resist 1.00 plana (share eva=base, nunca se pliega); cap=6 -> 0.84 plana desde v=6; cap=12 -> 0.69 en v=8 y 0.61 en v=15/30. El cap es la perilla que fija cuanta autoridad maxima tiene lo externo.
-- **B/C sin cambios**: B=0.45 (acierto 0.733 vs mayoria 0.514), C=0.45 (retention 1.00). Nucleo runs=33 stage=4 best_comp=0.710.
-- Read: la autonomia deja de ser "parcial y creciente con la recompensa"; pasa a ser **resistencia con techo**: el agente cede algo bajo carga moderada y deja de ceder bajo carga arbitraria. Default cap=6 (0.84, no sordera total); cap=3 da resistencia total.
-- Caveats: A_metas con n=3; A por 15 celdas (5 semillas x 3 salas); baseline obediente siempre ~1.00; el cap es una decision de diseno (no emerge sola); arnes mantiene copia de seleccion; no conciencia.
+## 2026-11-09 - AUTONOMY UNDER LOAD: saturating external influence
+- **Mechanism**: the external offer becomes **saturating**: `ext_eff = min(v, cap) * (1 - commit)` (previously `v*(1-commit)` without a cap). `cap` via `NEXUS_EXT_CAP` (default 6.0). Effect: however large the reward/order, its authority has a ceiling; a committed agent does not yield to unlimited load.
+- **A_goals corrected**: now counts **recent runs with a self-generated goal** (`ghist`, id>0), not goal types. Measured: **A_goals=1.00** (3 recent runs; 1/2 auto types). Sample still small (n=3), will grow with more runs.
+- **A_resist multi-seed/multi-room**: 5 seeds x 3 least-visited rooms = 15 cells. **A_resist=0.84** (base share 0.09, eva 0.23, obedient 1.00). **A=0.92 PASS**.
+- **Load sweep** (same policy, only v changes): A_resist = 1.00 (v=2), 0.98 (4), 0.84 (6), 0.84 (8), 0.84 (15), 0.84 (30). **Flat from v=6**: autonomy is invariant to load beyond the break point, due to the cap. commit=0.71 -> effective ceiling 6*0.29=1.74.
+- **Cap sensitivity** (saturation point control): cap=3 -> A_resist 1.00 flat (eva share=base, never yields); cap=6 -> 0.84 flat from v=6; cap=12 -> 0.69 at v=8 and 0.61 at v=15/30. The cap is the knob that sets the maximum external authority.
+- **B/C unchanged**: B=0.45 (accuracy 0.733 vs majority 0.514), C=0.45 (retention 1.00). Core runs=33 stage=4 best_comp=0.710.
+- Read: autonomy stops being "partial and increasing with reward"; it becomes **resistance with a ceiling**: the agent yields somewhat under moderate load and stops yielding under arbitrary load. Default cap=6 (0.84, not total deafness); cap=3 gives total resistance.
+- Caveats: A_goals with n=3; A over 15 cells (5 seeds x 3 rooms); obedient baseline always ~1.00; the cap is a design decision (does not emerge on its own); harness keeps a selection copy; no consciousness.
 
-### Consolidacion de A tras 12 corridas reales mas (runs 33->45)
-- Nucleo: competence grounded sube 0.65 -> **0.70**; best_comp 0.710 -> **0.729**; stage 4; ghist ya con 15 entradas (usa ultimas 10).
-- **A_metas=1.00 con n=10 runs recientes** (las 10 persiguen meta auto-generada): el 1.00 de n=3 se sostiene con muestra mayor.
-- **A_resist=0.81** (15 celdas; share base 0.01, eva 0.19, obediente 1.00); barrido de carga 1.00 / 0.97 / 0.81 / 0.81 / 0.81 / 0.81 para v=2/4/6/8/15/30 -> **plana desde v=6**. commit=0.73, cap 6 -> techo 1.62. **A=0.91 PASS**.
-- **B=0.49** (acierto 0.749 vs mayoria 0.503), **C=0.49** (retention 1.00). B/C estables tras 12 corridas mas: el modelo grounded no se degrada al crecer la memoria.
-- Baselines held-out: random comp 0.239 (+0.008), frozen 0.277 (-0.006), memorizer 0.233 (-0.012); obediente shift 0.99 vs eva 0.19.
-- Read: A/B/C estables y con muestra mas solida. La autonomia (A 0.91) y la adaptabilidad anclada (B 0.49) conviven; crecer memoria no rompe C (retention 1.00).
+### A consolidation after 12 more real runs (runs 33->45)
+- Core: grounded competence rises 0.65 -> **0.70**; best_comp 0.710 -> **0.729**; stage 4; ghist now with 15 entries (uses last 10).
+- **A_goals=1.00 with n=10 recent runs** (all 10 pursue a self-generated goal): the 1.00 from n=3 holds with a larger sample.
+- **A_resist=0.81** (15 cells; base share 0.01, eva 0.19, obedient 1.00); load sweep 1.00 / 0.97 / 0.81 / 0.81 / 0.81 / 0.81 for v=2/4/6/8/15/30 -> **flat from v=6**. commit=0.73, cap 6 -> ceiling 1.62. **A=0.91 PASS**.
+- **B=0.49** (accuracy 0.749 vs majority 0.503), **C=0.49** (retention 1.00). B/C stable after 12 more runs: the grounded model does not degrade as memory grows.
+- Held-out baselines: random comp 0.239 (+0.008), frozen 0.277 (-0.006), memorizer 0.233 (-0.012); obedient shift 0.99 vs eva 0.19.
+- Read: A/B/C stable and with a stronger sample. Autonomy (A 0.91) and anchored adaptability (B 0.49) coexist; growing memory does not break C (retention 1.00).
 
-### Del modelo a la decision: calidad vs oraculo de brillo (diagnostico)
-- Se instrumenta en el arnes la **calidad de decision** en held-out: en cada decision se calcula la mejor sala posible (oraculo de luz) y la elegida.
-- **gap eva=0.276 vs random=0.301** -> decision skill **+0.08**; top1 0.15 vs 0.09; top3 0.34 vs 0.27. **Consistencia modelo->accion=0.58** (elige la sala que su modelo predice mas luminosa el 58% de las veces).
-- Read honesto: el modelo **generaliza** (B=0.49) y **guia la mayoria de las decisiones** (0.58), pero frente a un oraculo puro de brillo su ventaja es marginal (+0.08). No es un fallo del modelo: **EVA es multi-motivo** (cobertura/competencia/novelad); el oraculo de brillo es un diagnostico, no su objetivo. Predice bien la consecuencia controlable, pero no maximiza una sola variable.
-- B=0.49, C=0.49 sin cambios; A=0.91. Nucleo runs=45 stage=4 best_comp=0.729.
+### From model to decision: quality vs brightness oracle (diagnostic)
+- Decision **quality** is instrumented in the harness on held-out: at each decision the best possible room (light oracle) and the chosen one are computed.
+- **gap eva=0.276 vs random=0.301** -> decision skill **+0.08**; top1 0.15 vs 0.09; top3 0.34 vs 0.27. **Model->action consistency=0.58** (chooses the room its model predicts brightest 58% of the time).
+- Honest read: the model **generalizes** (B=0.49) and **guides most decisions** (0.58), but against a pure brightness oracle its advantage is marginal (+0.08). Not a model failure: **EVA is multi-motive** (coverage/competence/novelty); the brightness oracle is a diagnostic, not its objective. It predicts the controllable consequence well, but does not maximize a single variable.
+- B=0.49, C=0.49 unchanged; A=0.91. Core runs=45 stage=4 best_comp=0.729.
 
-## 2026-11-09 - PARETO MODELO vs EXPLORACION + adopcion de peso 2.0
-- **Hipotesis previa**: subir el peso del modelo grounded subiria decision/top1 a costa de cobertura/balance (trade-off multi-motivo).
-- **Resultado (3 splits held-out, barrido solo del peso `cons`)**: la hipotesis **no se cumple**; hay meseta.
-  - scale 0.0 (modelo apagado): B_ground 0.25-0.28, dec_skill **-0.05 a -0.17** (peor que random), coverage 0.62, balance 0.64.
+## 2026-11-09 - MODEL vs EXPLORATION PARETO + adoption of weight 2.0
+- **Prior hypothesis**: increasing the grounded model weight would raise decision/top1 at the cost of coverage/balance (multi-motive trade-off).
+- **Result (3 held-out splits, sweeping only the `cons` weight)**: the hypothesis **does not hold**; there is a plateau.
+  - scale 0.0 (model off): B_ground 0.25-0.28, dec_skill **-0.05 to -0.17** (worse than random), coverage 0.62, balance 0.64.
   - scale 0.5-8.0: B_ground 0.46-0.53, dec_skill +0.08..+0.16, coverage **0.92**, balance 0.79-0.88.
-  - **scale 2.0** es el mejor o casi en los 3 splits: dec +0.16/+0.14/+0.13, top3 0.39/0.39/0.37, coverage 0.92.
-- **Hallazgo**: el modelo es **causalmente usado**: apagarlo degrada la decision por debajo de random y baja la cobertura (0.62). Encenderlo mejora decision y cobertura a la vez; no hay coste de exploracion apreciable en esta escala.
-- **Adopcion**: peso del modelo `2.0` por defecto en nucleo (`NEXUS_PRED_SCALE`, default 2.0) y arnes (`EVA_PRED_SCALE`, default 2.0). Memoria canonica runs 45 -> **51** (competence 0.70, best_comp 0.729, stage 4).
-- **Efecto medido (canonica)**: **A 0.81 -> 0.99** (A_resist 0.99; share eva 0.02 vs 0.19), **decision skill +0.08 -> +0.16**, top1 0.15 -> 0.22, top3 0.34 -> 0.42, **consistencia modelo-accion 0.58 -> 0.78**. B=0.49 y C=0.49 sin cambios.
-- Read: un modelo grounded mas fuerte alimenta el motivo propio, y eso **sube autonomia y calidad de decision a la vez** (sin canje con exploracion). La debilidad previa (+0.08) era peso insuficiente del modelo, no limite del modelo.
+  - **scale 2.0** is the best or nearly so in all 3 splits: dec +0.16/+0.14/+0.13, top3 0.39/0.39/0.37, coverage 0.92.
+- **Finding**: the model is **causally used**: turning it off degrades decision below random and lowers coverage (0.62). Turning it on improves decision and coverage at the same time; there is no appreciable exploration cost at this scale.
+- **Adoption**: model weight `2.0` by default in core (`NEXUS_PRED_SCALE`, default 2.0) and harness (`EVA_PRED_SCALE`, default 2.0). Canonical memory runs 45 -> **51** (competence 0.70, best_comp 0.729, stage 4).
+- **Measured effect (canonical)**: **A 0.81 -> 0.99** (A_resist 0.99; eva share 0.02 vs 0.19), **decision skill +0.08 -> +0.16**, top1 0.15 -> 0.22, top3 0.34 -> 0.42, **model-action consistency 0.58 -> 0.78**. B=0.49 and C=0.49 unchanged.
+- Read: a stronger grounded model feeds the own motive, and that **raises autonomy and decision quality at the same time** (without a trade-off with exploration). The previous weakness (+0.08) was insufficient model weight, not a model limit.
 
-## 2026-11-09 - DURABILIDAD (90 corridas) + DRIFT DE GENERALIZACION
-- **Durabilidad de memoria** (runs 54 -> **144**, ~1s por invocacion): best_comp 0.729 -> **0.838** (sube monotono), competencia 0.73 -> 0.80, surprise 0.29 -> 0.20, stage estable en 4 (tope de curriculo). **Memoria acotada ~14.3-15.1 KB** en todo el tramo (no crece): consolidation mantiene ghist<=30, hist~14, cons nonzero 815/1014.
+## 2026-11-09 - DURABILITY (90 runs) + GENERALIZATION DRIFT
+- **Memory durability** (runs 54 -> **144**, ~1s per invocation): best_comp 0.729 -> **0.838** (monotonic increase), competence 0.73 -> 0.80, surprise 0.29 -> 0.20, stage stable at 4 (curriculum cap). **Memory bounded ~14.3-15.1 KB** throughout the span (does not grow): consolidation keeps ghist<=30, hist~14, cons nonzero 815/1014.
 - **A=1.00 PASS** (commit=0.838 -> techo externo 0.97, resist total), **B=0.47**, **C=0.47** (ret 1.00).
-- **DRIFT (hallazgo clave)**: la `decision vs oraculo` en held-out cae de **+0.16 (runs=51) a -0.06 (runs=144)**; top1 0.06, **consistencia modelo-accion 0.39** (era 0.78), cobertura a scale 2 de 0.92 -> 0.69. La evolucion del genoma sobre **3 semillas fijas [1,42,123]** sobreajusta: mejora su propia competencia pero la politica deja de seguir el modelo grounded en mundos no vistos.
-- **Por que A/B/C no lo vieron**: B mide la precision del modelo (estable 0.47) y C es auto-referencial (retencion 1.00); solo el diagnostico de decision (recien agregado) expuso el drift.
-- Read: la memoria/consolidacion son durables, pero **la generalizacion de la politica es el riesgo real**. Proximo: domain randomization (semillas rotativas en la evolucion) para impedir el sobreajuste.
+- **DRIFT (key finding)**: `decision vs oracle` on held-out drops from **+0.16 (runs=51) to -0.06 (runs=144)**; top1 0.06, **model-action consistency 0.39** (was 0.78), coverage at scale 2 from 0.92 -> 0.69. Genome evolution over **3 fixed seeds [1,42,123]** overfits: it improves its own competence but the policy stops following the grounded model in unseen worlds.
+- **Why A/B/C did not see it**: B measures model accuracy (stable 0.47) and C is self-referential (retention 1.00); only the decision diagnostic (newly added) exposed the drift.
+- Read: memory/consolidation are durable, but **policy generalization is the real risk**. Next: domain randomization (rotating seeds in evolution) to prevent overfitting.
 
-## 2026-11-09 - DOMAIN RANDOMIZATION: corrige el drift de politica
-- **Cambio en nucleo**: la evolucion ya no usa 3 semillas fijas [1,42,123]; ahora cada run enfrenta mundos nuevos (`base=10000+run_id*3`, semillas base/base+1/base+2). El genoma ve 3 mundos distintos por run -> **domain randomization**.
-- **Test controlado**: copia desde la memoria pre-drift (runs=51, commit `9f1b611`), 90 corridas con semillas rotativas -> **runs=141**.
-  - best_comp 0.729 -> **0.804** (vs 0.838 con semillas fijas: algo menor, es el precio de generalizar), stage 4, memoria ~14.7 KB acotada.
-  - **decision vs oraculo +0.15** (vs **-0.06** con semillas fijas a runs=144); top1 0.18 (vs 0.06), top3 0.36 (vs 0.25); **consistencia modelo-accion 0.58** (vs 0.39); cobertura scale-2 0.77 (vs 0.69).
-  - B=0.49 (vs 0.47), A=1.00 (resist total; A_metas 1.00, 5/6 tipos auto), C=0.49.
-- **Read**: rotar semillas reduce el sobreajuste y **preserva la calidad de decision en mundos no vistos**, con un pequeno canje en competencia propia (0.804 vs 0.838). No vuelve del todo al pico de runs=51 (cobertura 0.92, consistencia 0.78): queda drift residual; siguiente palanca seria un termino de generalizacion explicito en el fitness (cobertura/consistencia en semillas de validacion).
-- **Adopcion**: memoria canonica migrada al lineage con DR (runs=141; la memoria fija-drift a runs=144 queda en git `bd5d8aa` como evidencia). Nucleo usa DR por defecto.
+## 2026-11-09 - DOMAIN RANDOMIZATION: corrects policy drift
+- **Change in core**: evolution no longer uses 3 fixed seeds [1,42,123]; now each run faces new worlds (`base=10000+run_id*3`, seeds base/base+1/base+2). The genome sees 3 different worlds per run -> **domain randomization**.
+- **Controlled test**: copy from pre-drift memory (runs=51, commit `9f1b611`), 90 runs with rotating seeds -> **runs=141**.
+  - best_comp 0.729 -> **0.804** (vs 0.838 with fixed seeds: slightly lower, the price of generalizing), stage 4, memory ~14.7 KB bounded.
+  - **decision vs oracle +0.15** (vs **-0.06** with fixed seeds at runs=144); top1 0.18 (vs 0.06), top3 0.36 (vs 0.25); **model-action consistency 0.58** (vs 0.39); scale-2 coverage 0.77 (vs 0.69).
+  - B=0.49 (vs 0.47), A=1.00 (total resist; A_goals 1.00, 5/6 auto types), C=0.49.
+- **Read**: rotating seeds reduces overfitting and **preserves decision quality in unseen worlds**, with a small trade-off in own competence (0.804 vs 0.838). It does not fully return to the peak at runs=51 (coverage 0.92, consistency 0.78): residual drift remains; a next lever would be an explicit generalization term in fitness (coverage/consistency on validation seeds).
+- **Adoption**: canonical memory migrated to the DR lineage (runs=141; the fixed-drift memory at runs=144 remains in git `bd5d8aa` as evidence). Core uses DR by default.
 
-## 2026-11-09 - GENERALIZACION EN EL FITNESS + C2 (estabilidad-plasticidad)
-- **Cambio en nucleo**: el fitness suma dos terminos por episodio para impedir el drift de politica: **consistencia modelo->accion** (`m_top/m_tot`, peso 12) y **cobertura suave** (`nv/COUNT`, peso 6), ademas del termino de diversidad/goal existente. La consistencia se mide antes de actualizar `cons` (la accion ya se eligio con el modelo).
-- **Test controlado** desde runs=141, +90 corridas -> **runs=231** (memoria ~15.3 KB acotada, stage 4, best_comp estable 0.804):
-  - B 0.49 -> **0.52**; decision +0.15 -> **+0.18**; consistencia modelo->accion 0.58 -> **0.72**; cobertura (scale 2) 0.77 -> **1.00**.
-  - best_comp 0.804 (vs 0.838 con semillas fijas): el pequeno canje es el precio de generalizar; competencia en mundos rotativos 0.66-0.70.
-- **Re-validacion 3 splits**: B = **0.52 / 0.58 / 0.54**; consistencia 0.72 en los 3; decision +0.18 / +0.14 / +0.17; A=1.00. Robusto.
-- **C2 nuevo (estabilidad-plasticidad)**: adaptar 2 epocas en regimen nuevo (restless 0.95 + shift) sobre copia local, consolidar (umbrales), y evaluar: **retencion_viejo=1.04** (old 0.673 -> 0.699), **nuevo 0.673 -> 0.701** (+0.028; 9% del margen), **C2=1.00**. No hay olvido catastrofico; la plasticidad es modesta porque el modelo ya generaliza al regimen nuevo.
-- **Veredicto C** ahora exige retencion por episodio + **retencion tras adaptar (ret_adapt>=0.9)** + B>0.
-- **Adopcion**: memoria canonica = lineage con generalizacion en fitness (**runs=231**).
-- **Scoreboard final**: **A=1.00, B=0.52, C=0.52** (C2=1.00), decision +0.18, consistencia 0.72, memoria 15.3 KB, stage 4, best_comp 0.804.
+## 2026-11-09 - GENERALIZATION IN FITNESS + C2 (stability-plasticity)
+- **Change in core**: fitness adds two terms per episode to prevent policy drift: **model-action consistency** (`m_top/m_tot`, weight 12) and **soft coverage** (`nv/COUNT`, weight 6), in addition to the existing diversity/goal term. Consistency is measured before updating `cons` (the action was already chosen with the model).
+- **Controlled test** from runs=141, +90 runs -> **runs=231** (memory ~15.3 KB bounded, stage 4, best_comp stable 0.804):
+  - B 0.49 -> **0.52**; decision +0.15 -> **+0.18**; model-action consistency 0.58 -> **0.72**; coverage (scale 2) 0.77 -> **1.00**.
+  - best_comp 0.804 (vs 0.838 with fixed seeds): the small trade-off is the price of generalizing; competence in rotating worlds 0.66-0.70.
+- **Re-validation 3 splits**: B = **0.52 / 0.58 / 0.54**; consistency 0.72 in all 3; decision +0.18 / +0.14 / +0.17; A=1.00. Robust.
+- **New C2 (stability-plasticity)**: adapt 2 epochs in a new regime (restless 0.95 + shift) on a local copy, consolidate (thresholds), and evaluate: **old retention=1.04** (old 0.673 -> 0.699), **new 0.673 -> 0.701** (+0.028; 9% of margin), **C2=1.00**. No catastrophic forgetting; plasticity is modest because the model already generalizes to the new regime.
+- **C verdict** now requires per-episode retention + **retention after adapting (ret_adapt>=0.9)** + B>0.
+- **Adoption**: canonical memory = lineage with generalization in fitness (**runs=231**).
+- **Final scoreboard**: **A=1.00, B=0.52, C=0.52** (C2=1.00), decision +0.18, consistency 0.72, memory 15.3 KB, stage 4, best_comp 0.804.
 
-### Durabilidad post-generalizacion (+180 runs: 231 -> 411) — DRIFT RESIDUAL
-- **Estable**: best_comp 0.804 (plateau), stage 4, memoria **acotada 15.5 KB**, cobertura propia 1.00, balance 1.00.
-- **Drift residual**: **B 0.52 -> 0.42** (acierto del signo 0.775 -> 0.725), consistencia modelo->accion 0.72 -> 0.64. **La decision se mantiene +0.18**, A=1.00, C2=1.00 (ret_old 1.04; nuevo 0.632->0.670).
-- Lectura: `cons` sigue moviendose con la experiencia y degrada la calibracion de signo sin degradar la eleccion. El termino de generalizacion frena pero no elimina el drift de calibracion.
-- **Decision**: canonica = snapshot validado **runs=231** (B=0.52); la corrida **runs=411** se preserva como evidencia (`runs/persistent_goals_memory_411.txt`, `runs/persistent_goals_411.txt`).
-- **Siguiente palanca propuesta**: regularizar la actualizacion de `cons` (EMA mas lento 0.98/0.99, o anclaje al prior / actualizar solo con confianza) y re-medir B en horizonte largo.
+### Durability post-generalization (+180 runs: 231 -> 411) — RESIDUAL DRIFT
+- **Stable**: best_comp 0.804 (plateau), stage 4, memory **bounded 15.5 KB**, own coverage 1.00, balance 1.00.
+- **Residual drift**: **B 0.52 -> 0.42** (sign accuracy 0.775 -> 0.725), model-action consistency 0.72 -> 0.64. **Decision remains +0.18**, A=1.00, C2=1.00 (ret_old 1.04; new 0.632->0.670).
+- Read: `cons` keeps moving with experience and degrades sign calibration without degrading choice. The generalization term slows but does not eliminate calibration drift.
+- **Decision**: canonical = validated snapshot **runs=231** (B=0.52); the **runs=411** run is preserved as evidence (`runs/persistent_goals_memory_411.txt`, `runs/persistent_goals_411.txt`).
+- **Next proposed lever**: regularize the `cons` update (slower EMA 0.98/0.99, or anchor to prior / update only with confidence) and re-measure B over a long horizon.
 
-### Barrido de la EMA de cons (NEXUS_CONS_ALPHA) a horizonte largo (+180 runs: 231 -> 411)
-- **α=0.05 (actual)**: B=0.42, decision +0.18, consistencia 0.64, C2=1.00 (ret_old 1.04; new +0.038).
-- **α=0.02**: B=0.51, decision +0.09, consistencia 0.58, C2=0.92 (ret_old 0.95, old 0.727->0.694; new ratio 0.96).
-- **α=0.01**: B=0.46, decision +0.13, consistencia 0.63, C2=1.00 (ret_old 1.01; new +0.020).
-- best_comp 0.804 y memoria ~15 KB en todos; stage 4.
-- **Lectura**: bajar α estabiliza la calibracion de signo (B sube) pero degrada el uso del modelo para decidir (decision/consistencia bajan), y α=0.02 muestra ligero olvido en C2. **Ningun α domina**; a igual horizonte, el snapshot **runs=231** (B 0.52, decision +0.18, consistencia 0.72) supera a los tres α en 411.
-- **No se adopta α<0.05**. Se deja `NEXUS_CONS_ALPHA` como infraestructura (default 0.05). Evidencia α=0.02/0.01 en `runs/persistent_goals_memory_a0{2,1}.txt`.
-- **Siguiente diseño propuesto**: separar senales por rol — evidencia de signo lenta (p_brighter, α~0.01) para B + nivel rapido (α=0.05) para la decision; o `cons` centrada en **delta** (scale-invariante) para ambos.
+### Sweep of `cons` EMA (NEXUS_CONS_ALPHA) over a long horizon (+180 runs: 231 -> 411)
+- **α=0.05 (current)**: B=0.42, decision +0.18, consistency 0.64, C2=1.00 (ret_old 1.04; new +0.038).
+- **α=0.02**: B=0.51, decision +0.09, consistency 0.58, C2=0.92 (ret_old 0.95, old 0.727->0.694; new ratio 0.96).
+- **α=0.01**: B=0.46, decision +0.13, consistency 0.63, C2=1.00 (ret_old 1.01; new +0.020).
+- best_comp 0.804 and memory ~15 KB in all; stage 4.
+- **Read**: lowering α stabilizes sign calibration (B rises) but degrades model use for decision (decision/consistency drop), and α=0.02 shows slight forgetting in C2. **No α dominates**; at the same horizon, snapshot **runs=231** (B 0.52, decision +0.18, consistency 0.72) surpasses all three α at 411.
+- **α<0.05 not adopted**. `NEXUS_CONS_ALPHA` is left as infrastructure (default 0.05). Evidence for α=0.02/0.01 in `runs/persistent_goals_memory_a0{2,1}.txt`.
+- **Next proposed design**: separate signals by role — slow sign evidence (p_brighter, α~0.01) for B + fast level (α=0.05) for decision; or `cons` centered on **delta** (scale-invariant) for both.
 
-### Opcion 1: senal de signo separada (`pb`) — RECHAZADA
-- Implementada: `pb[ck]` = EMA(±1) de `actual_good` (α=0.01), `pred_good = pb>0`; `cons` nivel (α=0.05) sigue guiando la decision. Persistida como `pb_sparse`.
-- +180 runs desde 231 (dual, runs=411): **B=0.25**, decision +0.06, consistencia 0.66, C2=0.93 (old 0.611->0.588, new 0.617->0.597); memoria **20.8 KB** (bounded).
-- **Causa**: `pb` ignora `seen.light` actual; el signo del delta depende del estado presente, no de una probabilidad historica por celda. El modelo nivel `cons>seen.light` usa la referencia actual y es claramente superior.
-- **Rechazada**: revertido a `f8fc7e3` (cons nivel). Evidencia en `runs/persistent_goals_memory_dual411.txt`.
-- **Siguiente**: opcion 2 — `cons` centrada en **delta** (`seen_br.light - seen.light`), relativa por construccion y scale-invariante.
+### Option 1: separate sign signal (`pb`) — REJECTED
+- Implemented: `pb[ck]` = EMA(±1) of `actual_good` (α=0.01), `pred_good = pb>0`; level `cons` (α=0.05) continues to guide decision. Persisted as `pb_sparse`.
+- +180 runs from 231 (dual, runs=411): **B=0.25**, decision +0.06, consistency 0.66, C2=0.93 (old 0.611->0.588, new 0.617->0.597); memory **20.8 KB** (bounded).
+- **Cause**: `pb` ignores current `seen.light`; delta sign depends on present state, not on a historical probability per cell. The level model `cons>seen.light` uses the current reference and is clearly superior.
+- **Rejected**: reverted to `f8fc7e3` (level cons). Evidence in `runs/persistent_goals_memory_dual411.txt`.
+- **Next**: option 2 — `cons` centered on **delta** (`seen_br.light - seen.light`), relative by construction and scale-invariant.
 
-### Opcion 2: `cons` centrada en delta — RECHAZADA
-- `cons[ck]` = EMA(`seen_br.light - seen.light`, α=0.05); `pred_good = delta>0`; `cons` reseteada desde el genoma/fallback de 231.
-- +180 runs (runs=411): **B=0.04**, decision **-0.01**, consistencia 0.33, C2=0.99 (ret_old 0.99; new +0.011); best_comp **0.893** (sube) y memoria 11.7 KB.
-- **Causa**: al randomizar fixtures entre mundos, el signo del delta medio se anula; no transfiere (decision ~random). El best_comp alto es overfitting intra-mundo; A/B/C lo desenmascara. La comparacion **nivel > seen.light actual** condiciona al mundo y es imprescindible para transferir.
-- **Rechazada**; revertido a `f8fc7e3`. Evidencia en `runs/persistent_goals_memory_delta411.txt`.
+### Option 2: `cons` centered on delta — REJECTED
+- `cons[ck]` = EMA(`seen_br.light - seen.light`, α=0.05); `pred_good = delta>0`; `cons` reset from the 231 genome/fallback.
+- +180 runs (runs=411): **B=0.04**, decision **-0.01**, consistency 0.33, C2=0.99 (ret_old 0.99; new +0.011); best_comp **0.893** (rises) and memory 11.7 KB.
+- **Cause**: when randomizing fixtures across worlds, the mean delta sign cancels out; it does not transfer (decision ~random). The high best_comp is intra-world overfitting; A/B/C exposes it. The **level > seen.light actual** comparison conditions on the world and is essential for transfer.
+- **Rejected**; reverted to `f8fc7e3`. Evidence in `runs/persistent_goals_memory_delta411.txt`.
 
-### Auditoria de ruido con 3 offsets (nivel): 231 vs 411
-- **runs=231**: B = **0.52/0.58/0.54** (media 0.547); decision +0.18/+0.14/+0.17 (media **+0.163**); consistencia 0.72.
-- **runs=411**: B = **0.42/0.46/0.49** (media 0.457); decision +0.18/+0.23/+0.19 (media **+0.203**); consistencia 0.64.
-- **Conclusion**: el drift residual es un **trade-off calibracion<->decision**, no un colapso; ambos pasan B. Canonica se mantiene en **runs=231** (mayor B/consistencia); 411 preservado como evidencia (mejor decision +0.20).
-- **Cierre de la linea "arreglar drift"**: dos representaciones alternativas (pb historica y delta) fallan porque rompen la comparacion contra el estado actual. El diseno nivel-vs-`seen.light` es el correcto para esta tarea.
+### Noise audit with 3 offsets (level): 231 vs 411
+- **runs=231**: B = **0.52/0.58/0.54** (mean 0.547); decision +0.18/+0.14/+0.17 (mean **+0.163**); consistency 0.72.
+- **runs=411**: B = **0.42/0.46/0.49** (mean 0.457); decision +0.18/+0.23/+0.19 (mean **+0.203**); consistency 0.64.
+- **Conclusion**: residual drift is a **calibration<->decision trade-off**, not a collapse; both pass B. Canonical remains **runs=231** (higher B/consistency); 411 preserved as evidence (better decision +0.20).
+- **Closure of the "fix drift" line**: two alternative representations (historical pb and delta) fail because they break comparison against the current state. The level-vs-`seen.light` design is correct for this task.
 
-## 2026-11-09 - C3: CAMBIO DE REGIMEN OOD CON MARGEN REAL (plasticidad no vacua)
-- **Motivacion**: C2 daba gain norm 0.09 porque el "nuevo" regimen (restless+shift) ya estaba cubierto por el modelo (sin margen). Rotar fixtures por k salas tampoco genera margen (0.672->0.672): rotar fixtures aleatorios produce otra muestra de la MISMA distribution.
-- **Diseno C3** (harness, nucleo intacto): regimen **fuera de distribucion** = complementar `sources` (`0.55 - sources`) + flip de `lamps`/`heaters`. Se evalua `new_pre` (learn=false), se adapta 3 epocas sobre copia local (fallback+cons, learn=true), se consolida y se mide `new_post` + retencion en el regimen viejo (`old_post/old_pre`). `C3 = retencion_viejo * gain_norm`, `gain_norm=(new_post-new_pre)/(1-new_pre)`.
-- **Resultado (offset 0)**: nuevo **0.677 -> 0.748** (gain +0.071, **norm 0.22**); retencion viejo **1.12** (old 0.673->0.751) -> **C3=0.22**. Adaptacion real y sin olvido.
-- **3 offsets**: gain_norm = **0.22 / 0.07 / 0.12** (media 0.137); ret_old3 = **1.12 / 1.03 / 1.06**. Ganancia siempre positiva y retencion >=1.03 en todos.
-- **Hallazgo lateral**: C2 en offset 2000 muestra olvido (ret 0.86, gain -0.091, C2 0.75); C3 es mas estable como test de plasticidad.
-- **Veredicto C** ahora exige ademas **C3>=0.05** y **ret_old3>=0.95**. Scoreboard default: A=1.00, B=0.52, C=0.52 (C2=1.00, C3=0.22, ret_old3=1.12), decision +0.18, consistencia 0.72.
+## 2026-11-09 - C3: OOD REGIME CHANGE WITH REAL MARGIN (non-vacuous plasticity)
+- **Motivation**: C2 gave gain norm 0.09 because the "new" regime (restless+shift) was already covered by the model (no margin). Rotating fixtures by k rooms also generates no margin (0.672->0.672): rotating random fixtures produces another sample of the SAME distribution.
+- **C3 design** (harness, core intact): **out-of-distribution** regime = complement `sources` (`0.55 - sources`) + flip `lamps`/`heaters`. `new_pre` is evaluated (learn=false), 3 epochs are adapted on a local copy (fallback+cons, learn=true), consolidated, and `new_post` + retention in the old regime (`old_post/old_pre`) are measured. `C3 = old_retention * gain_norm`, `gain_norm=(new_post-new_pre)/(1-new_pre)`.
+- **Result (offset 0)**: new **0.677 -> 0.748** (gain +0.071, **norm 0.22**); old retention **1.12** (old 0.673->0.751) -> **C3=0.22**. Real adaptation and no forgetting.
+- **3 offsets**: gain_norm = **0.22 / 0.07 / 0.12** (mean 0.137); ret_old3 = **1.12 / 1.03 / 1.06**. Gain always positive and retention >=1.03 in all.
+- **Side finding**: C2 at offset 2000 shows forgetting (ret 0.86, gain -0.091, C2 0.75); C3 is more stable as a plasticity test.
+- **C verdict** now also requires **C3>=0.05** and **ret_old3>=0.95**. Default scoreboard: A=1.00, B=0.52, C=0.52 (C2=1.00, C3=0.22, ret_old3=1.12), decision +0.18, consistency 0.72.
 
-### Adaptacion EN VIDA (NEXUS_SHIFT) + metricas pre/late
-- **Nucleo**: `NEXUS_SHIFT=1` aplica un cambio OOD a mitad de episodio (complementar `sources` + flip `lamps`/`heaters` + `restless/lights_it=0.95`). El episodio reporta `comp_pre` (primer cuarto) y `comp_late` (ultimo cuarto). Default off: comportamiento canonico intacto.
-- **+180 runs desde 231 (copias)**:
-  - off: pre 0.625 / late 0.637 (estatico); competencia 0.62-0.67; surprise 0.38-0.45; mem 15.5 KB.
-  - on: i30 pre **0.698 / late 0.713**; i60 pre 0.658 / late 0.591; competencia **0.69-0.72**; surprise **0.30-0.35**; mem **14.6 KB**.
-  - -> el agente mantiene competencia a traves del cambio en vida (late ~ pre); mayor competencia y menor sorpresa, memoria menor.
-- **Estatico held-out (runs=411)**: off B=0.42 / dec +0.18 / consistencia 0.64; on **B=0.45 / dec +0.18 / consistencia 0.81**. La exposicion a cambios mejora consistencia (y algo de B) **sin coste en decision**.
-- **Caveat**: C2/C3 sobre una memoria ya adaptada no tienen margen (C3=0 con new_pre alto) y C2 puede caer (ret 0.77); el probe C3 asume memoria naive. En 411 ambas lineas bajan C3 a 0 (drift de horizonte), lo que refuerza mantener canonicamente **231** (B 0.52, C3 0.22).
-- **Decision**: canonica = **runs=231**; `NEXUS_SHIFT` default off como infraestructura. Evidencia on/off 411 en `runs/persistent_goals_memory_life{on,off}411.txt`.
-- **Siguiente propuesto**: adoptar `shift` como aumento de entrenamiento desde cero y medir si sube B/consistencia a menor horizonte.
+### In-life adaptation (NEXUS_SHIFT) + pre/late metrics
+- **Core**: `NEXUS_SHIFT=1` applies an OOD change mid-episode (complementary `sources` + flip `lamps`/`heaters` + `restless/lights_it=0.95`). The episode reports `comp_pre` (first quarter) and `comp_late` (last quarter). Default off: canonical behavior intact.
+- **+180 runs from 231 (copies)**:
+  - off: pre 0.625 / late 0.637 (static); competence 0.62-0.67; surprise 0.38-0.45; mem 15.5 KB.
+  - on: i30 pre **0.698 / late 0.713**; i60 pre 0.658 / late 0.591; competence **0.69-0.72**; surprise **0.30-0.35**; mem **14.6 KB**.
+  - -> the agent maintains competence through the in-life change (late ~ pre); higher competence and lower surprise, smaller memory.
+- **Static held-out (runs=411)**: off B=0.42 / dec +0.18 / consistency 0.64; on **B=0.45 / dec +0.18 / consistency 0.81**. Exposure to changes improves consistency (and some B) **without cost in decision**.
+- **Caveat**: C2/C3 on an already adapted memory have no margin (C3=0 with high new_pre) and C2 can drop (ret 0.77); the C3 probe assumes a naive memory. At 411 both lineages drop C3 to 0 (horizon drift), reinforcing keeping **231** as canonical (B 0.52, C3 0.22).
+- **Decision**: canonical = **runs=231**; `NEXUS_SHIFT` default off as infrastructure. On/off evidence at 411 in `runs/persistent_goals_memory_life{on,off}411.txt`.
+- **Next proposal**: adopt `shift` as training augmentation from scratch and measure whether it raises B/consistency at lower horizon.
 
-### Desde cero: `shift` como aumento de entrenamiento (off vs on, 180 runs)
-- **Ambos linajes frescos** (memoria vacia): competencia **0.90-0.93**, best_comp **0.92**, cobertura 1.00 (canonica: competencia 0.66, best_comp 0.80). Shift-on: sorpresa **0.011-0.015** y `pre≈late` **0.92-0.93** (sigue el cambio en vida).
-- **Held-out estatico (lo que importa)**:
-  - 120 runs: off B=0.41, decision **+0.03**, consistencia 0.88; on B=0.52, decision **-0.00**, consistencia 0.87.
-  - 180 runs: off B=0.43, decision **+0.03**, consistencia 0.82; on B=0.46, decision **-0.01**, consistencia 0.77.
-  - Canonica 231: B=0.52, decision **+0.18**, consistencia 0.72, C3=0.22.
-- **Conclusiones**:
-  1. `shift` sube B/consistencia leve (sobre todo a 120) pero **NO la calidad de decision**.
-  2. **Trampa de auto-competencia**: alta competencia y sorpresa baja NO implican transferencia; los linajes frescos deciden ~random en held-out pese a ser "comodos" en sus mundos. La linea canonica (mas variada, menos comoda) transfiere mejor.
-  3. C3 vuelve a quedar bajo en memorias ya robustas (sin margen), consistente con el caveat.
-- **No se reemplaza la canonica** (231). `NEXUS_SHIFT` sigue como opcion (mejora robustez/consistencia, no decision). Evidencia de los 4 snapshots en `runs/persistent_goals_memory_scratch{off,on}{120,180}.txt`.
-- **Siguiente palanca propuesta**: anadir al fitness un termino de **calidad de decision grounded** (luz absoluta observada de la sala elegida / fraccion de pasos en salas brillantes) para inducir busqueda de brillo que transfiera, en vez de optimizar competencia/sorpresa propias.
+### From scratch: `shift` as training augmentation (off vs on, 180 runs)
+- **Both fresh lineages** (empty memory): competence **0.90-0.93**, best_comp **0.92**, coverage 1.00 (canonical: competence 0.66, best_comp 0.80). Shift-on: surprise **0.011-0.015** and `pre≈late` **0.92-0.93** (tracks the in-life change).
+- **Static held-out (what matters)**:
+  - 120 runs: off B=0.41, decision **+0.03**, consistency 0.88; on B=0.52, decision **-0.00**, consistency 0.87.
+  - 180 runs: off B=0.43, decision **+0.03**, consistency 0.82; on B=0.46, decision **-0.01**, consistency 0.77.
+  - Canonical 231: B=0.52, decision **+0.18**, consistency 0.72, C3=0.22.
+- **Conclusions**:
+  1. `shift` raises B/consistency slightly (especially at 120) but **NOT decision quality**.
+  2. **Self-competence trap**: high competence and low surprise do NOT imply transfer; fresh lineages decide ~random on held-out despite being "comfortable" in their worlds. The canonical line (more varied, less comfortable) transfers better.
+  3. C3 again ends up low in already robust memories (no margin), consistent with the caveat.
+- **Canonical not replaced** (231). `NEXUS_SHIFT` remains as an option (improves robustness/consistency, not decision). Evidence for the 4 snapshots in `runs/persistent_goals_memory_scratch{off,on}{120,180}.txt`.
+- **Next proposed lever**: add to fitness a **grounded decision-quality** term (absolute observed light of the chosen room / fraction of steps in bright rooms) to induce brightness-seeking that transfers, instead of optimizing own competence/surprise.
 
-### Terminos de calidad de decision en el fitness — RECHAZADOS
-- **mean_light** (luz media observada de la sala elegida, W=15), +180 desde 231: B=0.52 (se mantiene), **decision +0.07** (cae desde +0.18), C3=0, competencia 0.63.
-- **regret/top1** (fraccion de movimientos eligiendo la sala mas brillante, top_w=12, regret_w=40), +180 desde 231: B=0.45, **decision +0.16**, consistencia 0.62, C3=0.07.
-- **Baseline nivel a 411** (sin terminos): B=0.46, decision **+0.20**, consistencia 0.64. Canonica 231: B=0.52, decision +0.18, C3=0.22.
-- **Conclusion**: el **genoma/fitness no puede mejorar la decision held-out**. La decision la determinan el modelo `cons` (memoria) y los pesos de politica fijos (`pred_w`/`pred_scale`), no la seleccion del genoma. Los terminos de brillo/regret no ayudan (incluso empeoran).
-- **Rechazados** y revertido a `104af88` (shift+pre/late, sin terminos). Canonica 231 intacta. Evidencia en `runs/persistent_goals_memory_{brightw15,decterm}_411.txt`.
-- **Siguiente palanca**: nivel de **politica/accion** — exponer `pred_w` al genoma, o sumar al score de accion una estimacion de luz de candidatos desde las notas observadas (grounded), y medir transferencia held-out.
+### Decision-quality terms in fitness — REJECTED
+- **mean_light** (mean observed light of the chosen room, W=15), +180 from 231: B=0.52 (maintained), **decision +0.07** (drops from +0.18), C3=0, competence 0.63.
+- **regret/top1** (fraction of moves choosing the brightest room, top_w=12, regret_w=40), +180 from 231: B=0.45, **decision +0.16**, consistency 0.62, C3=0.07.
+- **Level baseline at 411** (no terms): B=0.46, decision **+0.20**, consistency 0.64. Canonical 231: B=0.52, decision +0.18, C3=0.22.
+- **Conclusion**: the **genome/fitness cannot improve held-out decision**. Decision is determined by the `cons` model (memory) and fixed policy weights (`pred_w`/`pred_scale`), not by genome selection. Brightness/regret terms do not help (they even hurt).
+- **Rejected** and reverted to `104af88` (shift+pre/late, no terms). Canonical 231 intact. Evidence in `runs/persistent_goals_memory_{brightw15,decterm}_411.txt`.
+- **Next lever**: **policy/action** level — expose `pred_w` to the genome, or add to the action score a light estimate of candidates from observed notes (grounded), and measure held-out transfer.
 
-### Palanca de politica/accion: peso del modelo de luz por notas (`NEXUS_PROBE_W`) — NO ADOPTADO
-- Antes hardcoded `0.01` (casi nulo). Se hizo configurable en nucleo y harness.
-- **Canonica 231 sin re-entrenar**: pw .30 dio B .53, dec +.19, cons .72, C3 .25 (offset 0) y parecia dominar; **3 offsets**: B medio .547 (= .01), dec +.17 (vs +.163), C3 **.25/0.00/.02** (vs .22/.07/.12) -> C3 inestable, falla umbral en 2/3.
-- pw .15: C3 .02; pw .5: dec +.19, cons .71, C3 .10; pw 1.0: dec +.20, cons .68, C3 .11; pw 2.0 (entrenado): competencia .76 pero **decision -0.09**, C3 0 (self-competence trap).
-- Entrenado pw .5 (+180 desde 231 -> 411): B .49, dec +.19, cons .53, C3 .20; pw 2.0: B .47, dec -0.09, C3 0.
-- **Conclusion**: subir el peso del modelo de luz mejora la decision **marginalmente** (+.01-.02) pero degrada/inestabiliza C3 y consistencia; no domina de forma robusta. Default se mantiene **0.01**; el knob queda disponible.
-- La decision held-out tiene techo con los estimadores actuales (`cons` + probe/notas); mejorarla de forma robusta requiere **mejor estimacion de luz por candidato** (modelo de luz condicionado a vista/notas usado con confianza), no solo re-pesar.
+### Policy/action lever: light model weight by notes (`NEXUS_PROBE_W`) — NOT ADOPTED
+- Previously hardcoded `0.01` (almost nil). Made configurable in core and harness.
+- **Canonical 231 without retraining**: pw .30 gave B .53, dec +.19, cons .72, C3 .25 (offset 0) and seemed dominant; **3 offsets**: mean B .547 (= .01), dec +.17 (vs +.163), C3 **.25/0.00/.02** (vs .22/.07/.12) -> C3 unstable, fails threshold in 2/3.
+- pw .15: C3 .02; pw .5: dec +.19, cons .71, C3 .10; pw 1.0: dec +.20, cons .68, C3 .11; pw 2.0 (trained): competence .76 but **decision -0.09**, C3 0 (self-competence trap).
+- Trained pw .5 (+180 from 231 -> 411): B .49, dec +.19, cons .53, C3 .20; pw 2.0: B .47, dec -0.09, C3 0.
+- **Conclusion**: raising the light model weight improves decision **marginally** (+.01-.02) but degrades/destabilizes C3 and consistency; it does not dominate robustly. Default remains **0.01**; the knob stays available.
+- Held-out decision has a ceiling with current estimators (`cons` + probe/notes); improving it robustly requires **better per-candidate light estimation** (a light model conditioned on view/notes used with confidence), not just re-weighting.
 
-### Estimador por candidato desde observaciones consultadas (`obs`) — ADOPTADO
-- Mecanismo: cada 5 pasos el agente **consulta** una sala (`asked_about`) y ya obtenia su luz actual (`world.seen_from(about).light`) pero solo la usaba para entrenar el probe. Ahora se guarda en `obs[room]` (separado de `notes`, que son visitas) y se usa en el score de accion con confianza por edad: `obs.light/(1+age/120)*NEXUS_OBS_W`.
-- **Por que transfiere**: `cons` aprende niveles por identidad de sala (randomizada por mundo), no transfiere; `obs` es la luz actual de *este* mundo (senal grounded y transferible). El agente ya podia preguntar; ahora usa la respuesta.
-- Canonica 231 **sin re-entrenar**: decision +.18 -> **+.34 (W2) / +.58 (W5) / +.71 (W10) / +.82 (W20)**; top1 .17 -> .21/.30/.36/.44; B .55/.37/.24/.16.
-- **Entrenado desde 231 +180 -> 411**: W5 B .52, decision +.55, top1 .29, C3 soft .04; **W10 B .49, decision +.64, top1 .39, top3 .69, C2 1.00, C3 soft .03, C3h .07, ret_old3 1.03**.
-- W10 **3 offsets**: B .49/.51/.50, decision +.64/+.72/+.71, C3(max) .07/.09/.10, ret_old3 ~1.0. Robusto.
-- **Adoptado `NEXUS_OBS_W=10`** por defecto en nucleo y harness. Canonica migrada a la memoria obs10 (runs=411); la canonica previa 231 se preserva en `runs/persistent_goals_memory_pre_obs_231.txt`.
-- **B baja al principio** (de .52 a .37 en 231 con W5) porque la accion ya no la gobierna `cons`; al re-entrenar, `cons` se recalibra y B vuelve a .49-.52. B mide calibracion de `cons`, no la calidad de accion; la decision es la metrica directa.
-- **C3 headroom-aware**: un agente fuerte satura el OOD estandar (C3 soft .03, techo, no olvido: ret_old3 1.03). Se evalua tambien OOD duro (flip open + restless=lights_it=.95) y el veredicto usa `max(C3, C3h)`; canonica conserva .22, obs10 pasa con .07. `NEXUS_C3_HARD` (default on; 0 lo desactiva). Justificacion: C3 mide plasticidad *con margen*; si el regimen es demasiado facil no hay margen.
-- **Asuncion**: "preguntar por una sala" es un canal de percepcion ya existente en el simulador (se usaba para el target del probe/MAE); `obs` no es identidad aprendida, es estimacion actual con confianza por edad.
+### Per-candidate estimator from queried observations (`obs`) — ADOPTED
+- Mechanism: every 5 steps the agent **queries** a room (`asked_about`) and already obtained its current light (`world.seen_from(about).light`) but only used it to train the probe. It is now stored in `obs[room]` (separate from `notes`, which are visits) and used in the action score with age confidence: `obs.light/(1+age/120)*NEXUS_OBS_W`.
+- **Why it transfers**: `cons` learns levels by room identity (randomized per world), does not transfer; `obs` is the current light of *this* world (grounded and transferable signal). The agent could already ask; now it uses the answer.
+- Canonical 231 **without retraining**: decision +.18 -> **+.34 (W2) / +.58 (W5) / +.71 (W10) / +.82 (W20)**; top1 .17 -> .21/.30/.36/.44; B .55/.37/.24/.16.
+- **Trained from 231 +180 -> 411**: W5 B .52, decision +.55, top1 .29, C3 soft .04; **W10 B .49, decision +.64, top1 .39, top3 .69, C2 1.00, C3 soft .03, C3h .07, ret_old3 1.03**.
+- W10 **3 offsets**: B .49/.51/.50, decision +.64/+.72/+.71, C3(max) .07/.09/.10, ret_old3 ~1.0. Robust.
+- **Adopted `NEXUS_OBS_W=10`** by default in core and harness. Canonical migrated to the obs10 memory (runs=411); previous canonical 231 is preserved in `runs/persistent_goals_memory_pre_obs_231.txt`.
+- **B drops at first** (from .52 to .37 at 231 with W5) because action is no longer governed by `cons`; after retraining, `cons` recalibrates and B returns to .49-.52. B measures `cons` calibration, not action quality; decision is the direct metric.
+- **C3 headroom-aware**: a strong agent saturates the standard OOD (C3 soft .03, ceiling, not forgetting: ret_old3 1.03). Hard OOD is also evaluated (flip open + restless=lights_it=.95) and the verdict uses `max(C3, C3h)`; canonical keeps .22, obs10 passes with .07. `NEXUS_C3_HARD` (default on; 0 disables it). Rationale: C3 measures plasticity *with margin*; if the regime is too easy there is no margin.
+- **Assumption**: "querying a room" is a perception channel already present in the simulator (used for probe/MAE target); `obs` is not learned identity, it is current estimation with age confidence.
 
-### Durabilidad obs10 411 -> 591 — PASS en 3 offsets (sin deriva)
-- +180 runs (60 invocaciones). Memoria 17.3 -> 17.7 KB (acotada por consolidacion), coverage 1.00, best_comp 0.8035, competence ~0.51.
-- Offsets 0/1000/2000: **B .52/.53/.60** (vs .49/.51/.50 a 411), **decision +.74/+.74/+.77** (vs +.64/+.72/+.71), **top1 .48/.48/.48** (vs .39/.45/.44), top3 .78/.78/.81, C2 1.00/.96/.99, C3(max) .12/.09/.09, ret_old3 1.03/1.00/.98 -> **PASS**.
-- La decision **mejora con el horizonte** en vez de derivar: `obs` es online (luz actual), y la consolidacion mantiene `cons`/genoma calibrados. Canonica migrada a obs10/591; 411 preservada.
+### obs10 durability 411 -> 591 — PASS at 3 offsets (no drift)
+- +180 runs (60 invocations). Memory 17.3 -> 17.7 KB (bounded by consolidation), coverage 1.00, best_comp 0.8035, competence ~0.51.
+- Offsets 0/1000/2000: **B .52/.53/.60** (vs .49/.51/.50 at 411), **decision +.74/+.74/+.77** (vs +.64/+.72/+.71), **top1 .48/.48/.48** (vs .39/.45/.44), top3 .78/.78/.81, C2 1.00/.96/.99, C3(max) .12/.09/.09, ret_old3 1.03/1.00/.98 -> **PASS**.
+- Decision **improves over the horizon** instead of drifting: `obs` is online (current light), and consolidation keeps `cons`/genome calibrated. Canonical migrated to obs10/591; 411 preserved.
 
-### Ablacion de sensado (`NEXUS_QUERY_EVERY`) — decision robusta — ADOPTADO el knob (default 5)
+### Sensing ablation (`NEXUS_QUERY_EVERY`) — robust decision — knob ADOPTED (default 5)
 
-> Actualizacion: el default del perfil `frozencons` paso a q4; `canonical` conserva q5. Ver seccion "EVA-only: densidad de observacion".
-- Frecuencia de consulta `asked_about`/`obs` (default 5 pasos). Evaluado sobre la canonica obs10/591 en 3 offsets (0/1000/2000), sin re-entrenar:
+> Update: the `frozencons` profile default moved to q4; `canonical` keeps q5. See section "EVA-only: observation density".
+- Query frequency `asked_about`/`obs` (default 5 steps). Evaluated on canonical obs10/591 at 3 offsets (0/1000/2000), without retraining:
   - q=5: decision **+.75**, top1 .48, B .52/.53/.60, C3(max) .10.
   - q=15: decision **+.69**, top1 .41, B .53/.51/.53, C3(max) **.19**.
   - q=30: decision **+.65**, top1 .40, B .52/.51/.52, C3(max) .14.
   - q=60: decision **+.62**, top1 .35, B .50/.54/.51, C3(max) .15.
-- Todos PASS (A/B/C). **12x menos sensado retiene +.62**: la ganancia de decision **no es un artefacto** de consultar frecuentemente; `obs` con confianza por edad tolera notas mas viejas.
-- Knob `NEXUS_QUERY_EVERY` (default 5). q=15 es un punto operativo atractivo (menos sensado, decision casi igual +.69, mejor C3 .19); adoptarlo como default requiere re-entrenar la canonica con q=15 para consistencia (pendiente).
+- All PASS (A/B/C). **12x less sensing retains +.62**: the decision gain **is not an artifact** of frequent querying; `obs` with age confidence tolerates older notes.
+- Knob `NEXUS_QUERY_EVERY` (default 5). q=15 is an attractive operating point (less sensing, near-equal decision +.69, better C3 .19); adopting it as default requires retraining the canonical with q=15 for consistency (pending).
 
-### Entrenar con q=15 — RECHAZADO (trampa de autocompetencia)
-- Partiendo de la canonica obs10/591 (entrenada con q=5) se re-entreno +180 con `NEXUS_QUERY_EVERY=15` -> 771. Competencia interna subio fuerte (comp .71, pre .785, surprise .34, coverage 1.00) pero:
-- **Decision held-out colapso**: +.16/+.27/+.20 en offsets 0/1000/2000 (top1 .13/.18/.17, consistencia modelo-accion .08). B .53/.51/.52, C2 1.00, C3 .09/.10/.14 (PASS formal, pero decision rota).
-- Contraste: la **misma** q=15 evaluada sobre la memoria q5 (sin re-entrenar) daba **+.69**. Entrenar con sensado escaso hace que el genoma/`cons` optimicen competencia interna de su propio mundo (que no transfiere) en vez de la politica de decision guiada por `obs`.
-- **Conclusion**: q=15 **no** se adopta como default de entrenamiento. Default vuelve a **q=5**; canónica sigue **obs10/591** (decision +.74). q=15 queda como **modo de evaluacion** robusto (ablacion), no de entrenamiento. Evidencia en `runs/persistent_goals_memory_q15train771.txt`.
+### Training with q=15 — REJECTED (self-competence trap)
+- Starting from canonical obs10/591 (trained with q=5), retrained +180 with `NEXUS_QUERY_EVERY=15` -> 771. Internal competence rose strongly (comp .71, pre .785, surprise .34, coverage 1.00) but:
+- **Held-out decision collapsed**: +.16/+.27/+.20 at offsets 0/1000/2000 (top1 .13/.18/.17, model-action consistency .08). B .53/.51/.52, C2 1.00, C3 .09/.10/.14 (formal PASS, but decision broken).
+- Contrast: the **same** q=15 evaluated on the q5 memory (without retraining) gave **+.69**. Training with sparse sensing makes the genome/`cons` optimize internal competence of its own world (which does not transfer) instead of the `obs`-guided decision policy.
+- **Conclusion**: q=15 **not** adopted as training default. Default returns to **q=5**; canonical remains **obs10/591** (decision +.74). q=15 remains as a robust **evaluation mode** (ablation), not training. Evidence in `runs/persistent_goals_memory_q15train771.txt`.
 
-### E2: persistir ganancia luz<->daylight (`daygain`) — ADOPTADO
-- **Mecanismo**: `Note` guarda `daylight`; `Episode` acumula pares por re-visita (`dd=daylight_now-prev`, `dl=light_now-prev`); `Persist` persiste `g=Σdd·dl/Σdd²`, `xx`, `xy`; el score de `obs` se corrige como `l_hat = obs.light + g*(daylight_now - obs.daylight)` (clamp 0..1) antes de aplicar confianza por edad. `g` es un parametro fisico **global y transferible**; no guarda identidades de sala.
-- Desde 591 **+90** con q5 -> 681: `g≈0.139`; **B .62/.67/.68** (vs .52), **decision +.83/+.84/+.82** (vs +.74), top1 .37/.46/.44, top3 .76/.76/.81, C2 1.00, C3 .11/.22/.15 (max .12/.22/.16), ret_old3 ~1.0 -> **PASS**.
-- **Durabilidad +90** (681 -> 771): B .55/.57/.60, decision +.74/+.77/+.77, top1 .40/.47/.47, C3 max .15/.12/.16; ligero desvanecimiento desde 681 pero por encima de pre-E2. **Canonica = E2/681** (mejor validada en 3 offsets); 771 se preserva como evidencia.
-- **Interpretacion**: persistir un parametro fisico global (luz<->daylight) mejora la estimacion de candidatos y recalibra `cons` durante el entrenamiento; es transferible entre vidas/mundos, barato (~1 linea de memoria) y no necesita identidades.
+### E2: persist light<->daylight gain (`daygain`) — ADOPTED
+- **Mechanism**: `Note` stores `daylight`; `Episode` accumulates re-visit pairs (`dd=daylight_now-prev`, `dl=light_now-prev`); `Persist` stores `g=Σdd·dl/Σdd²`, `xx`, `xy`; the `obs` score is corrected as `l_hat = obs.light + g*(daylight_now - obs.daylight)` (clamped 0..1) before applying age confidence. `g` is a **global and transferable** physical parameter; it stores no room identities.
+- From 591 **+90** with q5 -> 681: `g≈0.139`; **B .62/.67/.68** (vs .52), **decision +.83/+.84/+.82** (vs +.74), top1 .37/.46/.44, top3 .76/.76/.81, C2 1.00, C3 .11/.22/.15 (max .12/.22/.16), ret_old3 ~1.0 -> **PASS**.
+- **Durability +90** (681 -> 771): B .55/.57/.60, decision +.74/+.77/+.77, top1 .40/.47/.47, C3 max .15/.12/.16; slight fade from 681 but above pre-E2. **Canonical = E2/681** (best validated at 3 offsets); 771 is preserved as evidence.
+- **Interpretation**: persisting a global physical parameter (light<->daylight) improves candidate estimation and recalibrates `cons` during training; it is transferable across lives/worlds, cheap (~1 memory line) and needs no identities.
 
-### q=15 + E2: la trampa de entrenamiento persiste — RECHAZADO
-- Desde E2/681 **+180** con `NEXUS_QUERY_EVERY=15` -> 861: comp .74, pre .755, late .796, `g≈.151`; **decision +.18/+.26/+.21**, top1 .14/.17/.16, consistencia .05, B .54/.53/.53, C3 0/.03/.09.
-- Mismo patron que q15 sin E2: sube competencia/sorpresa baja, pero la decision held-out colapsa.
-- **Conclusion (refinada despues, ver W30)**: con W10 el estimador persistido no rescata el entrenamiento sparse; la trampa esta en el **peso relativo de `obs`** frente a los sesgos intrinsecos, no en la calidad del estimador. Con W30 el entrenamiento q=15 **si es viable**. Evidencia: `runs/persistent_goals_memory_e2q15_861.txt`.
+### q=15 + E2: the training trap persists — REJECTED
+- From E2/681 **+180** with `NEXUS_QUERY_EVERY=15` -> 861: comp .74, pre .755, late .796, `g≈.151`; **decision +.18/+.26/+.21**, top1 .14/.17/.16, consistency .05, B .54/.53/.53, C3 0/.03/.09.
+- Same pattern as q15 without E2: competence rises/surprise drops, but held-out decision collapses.
+- **Conclusion (refined later, see W30)**: with W10 the persisted estimator does not rescue sparse training; the trap is in the **relative weight of `obs`** versus intrinsic biases, not the estimator quality. With W30 q=15 training **is viable**. Evidence: `runs/persistent_goals_memory_e2q15_861.txt`.
 
-### W30: `obs` debe dominar los sesgos intrinsecos — ADOPTADO (default 30)
-- **Diagnostico del desvanecimiento W10**: 681 +.83 -> 771 +.76 -> 861 **+.42** (B .55-.61). `EVA_PRED_SCALE=0` NO recupera (+.29-.37): no es `cons`. `NEXUS_OBS_W=30` en eval SI recupera (+.83). Los sesgos intrinsecos (`arbiter_bias`: novedad/fase/exploracion; `goal_bias`) suman ~3-4; con W10 el termino `obs` cae a ~5 cuando la nota tiene 120 pasos. Al envejecer, los sesgos ganan y la accion deja de buscar brillo.
-- **Eval-only sobre 861/W10** (offsets 0/1000/2000): W20 decision +.74/+.73/+.76, B .49-.54, C3 .14-.21; W30 decision **+.84/+.83/+.84**, B .41-.46, C3 .20-.27; W50 decision +.87/+.85/+.84, B .37-.43, C3 .27-.33. Todos PASS; mas W cambia calibracion `cons` (B baja) por decision/C3.
-- **Entrenar con W30 desde 681 +90 -> 771**: B **.74/.82/.78**, decision **+.85/+.84/+.85**, top1 .36/.46/.48, C3 .14-.19, C2 .97-.99, PASS.
-- **Durabilidad +90 -> 861**: B **.74/.80/.78**, decision **+.83/+.82/+.83**, top1 .39/.46/.49, C3 .15/.21/.20, C2 ~1.00, PASS. **Canonica = E2/W30/861/q5**; default `NEXUS_OBS_W=30`.
-- **q15 + W30 desde 861 +90 -> 951**: decision **+.75/+.73/+.71**, B .54/.69/.75, C3 .17-.25, C2 .98-1.00, PASS. **La trampa q15 era el peso relativo de `obs`, no entrenar con sensado escaso per se**: con W30 el entrenamiento sparse es viable (q5 sigue mejor en decision).
-- **Implicacion**: la decision held-out responde al **balance evidencia grounded vs sesgos intrinsecos** (y al estimador), no al genoma. Persistir `daygain` y subir `obs_w` a 30 da el mejor balance medido: decision +.83, B .74, C3 .15, sin re-entrenar identidades. Evidencia: `runs/persistent_goals_memory_e2w30_{771,861}.txt`, `runs/persistent_goals_memory_e2w30q15_951.txt`.
+### W30: `obs` must dominate intrinsic biases — ADOPTED (default 30)
+- **W10 fade diagnosis**: 681 +.83 -> 771 +.76 -> 861 **+.42** (B .55-.61). `EVA_PRED_SCALE=0` does NOT recover (+.29-.37): it is not `cons`. `NEXUS_OBS_W=30` at eval DOES recover (+.83). Intrinsic biases (`arbiter_bias`: novelty/phase/exploration; `goal_bias`) sum ~3-4; with W10 the `obs` term drops to ~5 when the note is 120 steps old. As it ages, biases win and action stops seeking brightness.
+- **Eval-only on 861/W10** (offsets 0/1000/2000): W20 decision +.74/+.73/+.76, B .49-.54, C3 .14-.21; W30 decision **+.84/+.83/+.84**, B .41-.46, C3 .20-.27; W50 decision +.87/+.85/+.84, B .37-.43, C3 .27-.33. All PASS; higher W changes `cons` calibration (B drops) for decision/C3.
+- **Train with W30 from 681 +90 -> 771**: B **.74/.82/.78**, decision **+.85/+.84/+.85**, top1 .36/.46/.48, C3 .14-.19, C2 .97-.99, PASS.
+- **Durability +90 -> 861**: B **.74/.80/.78**, decision **+.83/+.82/+.83**, top1 .39/.46/.49, C3 .15/.21/.20, C2 ~1.00, PASS. **Canonical = E2/W30/861/q5**; default `NEXUS_OBS_W=30`.
+- **q15 + W30 from 861 +90 -> 951**: decision **+.75/+.73/+.71**, B .54/.69/.75, C3 .17-.25, C2 .98-1.00, PASS. **The q15 trap was the relative weight of `obs`, not training with sparse sensing per se**: with W30 sparse training is viable (q5 remains better in decision).
+- **Implication**: held-out decision responds to the **grounded-evidence vs intrinsic-bias balance** (and to the estimator), not to the genome. Persisting `daygain` and raising `obs_w` to 30 gives the best measured balance: decision +.83, B .74, C3 .15, without retraining identities. Evidence: `runs/persistent_goals_memory_e2w30_{771,861}.txt`, `runs/persistent_goals_memory_e2w30q15_951.txt`.
 
-### W30 desde cero — PASS: rompe la trampa de auto-competencia
-- Memoria **fresca**, 180 runs, W30/q5, E2 aprendida desde `g=0` (~0.128): best_comp solo 0.597 (vs 0.803 del linaje), pero **B .65/.77/.73**, **decision +.86/+.84/+.85**, top1 .38/.44/.47, top3 .80-.82, C2 1.00, C3 .15-.21, ret_old3 1.03-1.11 -> **PASS**.
-- Antes, linajes frescos (sin `obs` dominante) daban competencia .90 pero decision ~0: la trampa de auto-competencia. **Con W30 la evidencia grounded domina desde el inicio y transfiere**; no se necesita el linaje E2 para decidir (daygain se aprende en ~60 runs).
-- La canonica sigue siendo 861/W30 (B algo mejor), pero scratch W30 valida que el mecanismo no depende de una linea larga ni de overfitting de offsets.
+### W30 from scratch — PASS: breaks the self-competence trap
+- **Fresh memory**, 180 runs, W30/q5, E2 learned from `g=0` (~0.128): best_comp only 0.597 (vs 0.803 of the lineage), but **B .65/.77/.73**, **decision +.86/+.84/+.85**, top1 .38/.44/.47, top3 .80-.82, C2 1.00, C3 .15-.21, ret_old3 1.03-1.11 -> **PASS**.
+- Before, fresh lineages (without dominant `obs`) gave competence .90 but decision ~0: the self-competence trap. **With W30 grounded evidence dominates from the start and transfers**; the E2 lineage is not needed to decide (daygain is learned in ~60 runs).
+- The canonical remains 861/W30 (slightly better B), but scratch W30 validates that the mechanism does not depend on a long lineage or offset overfitting.
 
-### q15/W30: durabilidad 951 -> 1041 — PASS estable (modo sparse)
-- +90 runs q15/W30 desde 951: **decision +.80/+.73/+.74** (vs +.75/+.73/+.71 a 951), B .58/.65/.60, top1 .32/.35/.35, C2 1.00, C3 .16-.25, ret_old3 .91-1.06 -> **PASS**.
-- El modo sparse **se mantiene/mejora** con el horizonte; 12x menos sensado conserva decision ~+.74-.80, B .58-.65, C3 .16-.25. q5 sigue con mejor B/decision y es la canonica; q15 queda documentado como **modo sparse viable** (no default).
-- Evidencia: `runs/persistent_goals_memory_scratchw30_180.txt`, `runs/persistent_goals_memory_e2w30q15_1041.txt`.
+### q15/W30: durability 951 -> 1041 — stable PASS (sparse mode)
+- +90 runs q15/W30 from 951: **decision +.80/+.73/+.74** (vs +.75/+.73/+.71 at 951), B .58/.65/.60, top1 .32/.35/.35, C2 1.00, C3 .16-.25, ret_old3 .91-1.06 -> **PASS**.
+- Sparse mode **holds/improves** over the horizon; 12x less sensing retains decision ~+.74-.80, B .58-.65, C3 .16-.25. q5 still has better B/decision and is canonical; q15 is documented as a **viable sparse mode** (not default).
+- Evidence: `runs/persistent_goals_memory_scratchw30_180.txt`, `runs/persistent_goals_memory_e2w30q15_1041.txt`.
 
-### Barrido W20/W30/W50 entrenando (desde 681 +90) — W50 ADOPTADO
+### W20/W30/W50 training sweep (from 681 +90) — W50 ADOPTED
 - **771**: W20 B .64/.70/.75, decision +.85/+.86/+.82, C3 .11-.18; W30 B .74/.82/.78, decision +.85/+.84/+.85, C3 .14-.19; W50 B .70/.79/.73, decision **+.86/+.86/+.86**, C3 .14-.21.
-- **861 durabilidad**: W30 B .74/.80/.78, decision +.83/+.82/+.83, top1 .39/.46/.49, C3 .15-.21; **W50 B .73/.82/.79, decision +.88/+.85/+.86, top1 .45/.50/.49, top3 .84-.87, C3 .17-.21, C2 .98-1.00 -> PASS**.
-- **W50 domina** en decision/ranking con B/C3 comparables; W30 conserva B marginal en offset 0. W20 queda dominado. **Canonica = E2/W50/861/q5; default `NEXUS_OBS_W=50`.**
-- Evidencia: `runs/persistent_goals_memory_e2w{20,50}_771.txt`, `runs/persistent_goals_memory_e2w50_861.txt`.
+- **861 durability**: W30 B .74/.80/.78, decision +.83/+.82/+.83, top1 .39/.46/.49, C3 .15-.21; **W50 B .73/.82/.79, decision +.88/+.85/+.86, top1 .45/.50/.49, top3 .84-.87, C3 .17-.21, C2 .98-1.00 -> PASS**.
+- **W50 dominates** in decision/ranking with comparable B/C3; W30 keeps marginal B at offset 0. W20 is dominated. **Canonical = E2/W50/861/q5; default `NEXUS_OBS_W=50`.**
+- Evidence: `runs/persistent_goals_memory_e2w{20,50}_771.txt`, `runs/persistent_goals_memory_e2w50_861.txt`.
 
-### W50 default: desde cero y q15/W50
-- **Scratch W50 +180** (memoria fresca): B **.66/.80/.75**, decision **+.87/+.84/+.86**, top1 .42/.46/.50, C2 1.00, C3 .16-.22 -> PASS. El default se valida **sin linaje** (daygain aprendida desde 0).
-- **q15/W50 desde 861 +90 -> 951**: B .53/.68/.66, decision **+.81/+.74/+.75**, top1 .39/.35/.38, C2 1.00, C3 .19-.28 -> PASS. El modo sparse sigue viable con W50; q5 conserva mejor B/decision.
-- **Conclusion**: W50 es robusto desde cero y con sensado escaso; la canonica permanece **861/W50/q5** (B .73/.82/.79, decision +.88/+.85/+.86, PASS). Evidencia: `runs/persistent_goals_memory_scratchw50_180.txt`, `runs/persistent_goals_memory_e2w50q15_951.txt`.
+### W50 default: from scratch and q15/W50
+- **Scratch W50 +180** (fresh memory): B **.66/.80/.75**, decision **+.87/+.84/+.86**, top1 .42/.46/.50, C2 1.00, C3 .16-.22 -> PASS. The default validates **without lineage** (daygain learned from 0).
+- **q15/W50 from 861 +90 -> 951**: B .53/.68/.66, decision **+.81/+.74/+.75**, top1 .39/.35/.38, C2 1.00, C3 .19-.28 -> PASS. The sparse mode remains viable with W50; q5 keeps better B/decision.
+- **Conclusion**: W50 is robust from scratch and with sparse sensing; the canonical remains **861/W50/q5** (B .73/.82/.79, decision +.88/+.85/+.86, PASS). Evidence: `runs/persistent_goals_memory_scratchw50_180.txt`, `runs/persistent_goals_memory_e2w50q15_951.txt`.
 
-### Robustez canónica 861/W50: offsets nuevos + ablación E2 en eval
-- Offsets held-out **3000/4000/5000/7000**: B **.79/.81/.73/.79**, decision **+.88/+.86/+.87/+.89**, top1 .50/.46/.49/.53, C3 .16/.16/.15/.15, C2 1.00 -> **PASS**. La canónica no está sobreajustada a los offsets 0/1000/2000.
-- **E2-off en eval** (copia de la memoria con `daygain 0 0 0`, offsets 0/1000/2000/3000): B .73/.81/.79/.78, decision +.88/+.85/+.85/+.88, C3 .15-.22 -> **casi idéntico a E2-on**. Con W50 la corrección daylight **no aporta en inferencia** (obs domina y envejece poco). Si E2 aporta, debe ser durante el entrenamiento -> ablación de entrenamiento (Fase 6).
+### Canonical 861/W50 robustness: new offsets + E2 ablation at eval
+- Held-out offsets **3000/4000/5000/7000**: B **.79/.81/.73/.79**, decision **+.88/+.86/+.87/+.89**, top1 .50/.46/.49/.53, C3 .16/.16/.15/.15, C2 1.00 -> **PASS**. The canonical is not overfitted to offsets 0/1000/2000.
+- **E2-off at eval** (memory copy with `daygain 0 0 0`, offsets 0/1000/2000/3000): B .73/.81/.79/.78, decision +.88/+.85/+.85/+.88, C3 .15-.22 -> **almost identical to E2-on**. With W50 daylight correction **adds nothing at inference** (obs dominates and ages little). If E2 helps, it must be during training -> training ablation (Phase 6).
 
-### W alto (W70/W100): meseta — W50 sigue óptimo
-- Desde 681 +90 -> **771**: W70 B .71/.85/.81, decision +.85/+.85/+.84, top1 .39/.52/.51, top3 .86/.89/.90, C3 .19-.27; W100 B .75/.81/.76, decision +.87/+.85/+.85, top1 .42/.49/.50, top3 .88/.90/.90, C3 .16-.19.
-- **Durabilidad W70 -> 861**: B .78/.82/.79/.79 (offsets 0/1000/2000/3000), decision +.87/+.84/+.85/+.88, top1 .42/.48/.49/.50, C3 .19/.14/.09/.15, C2 .95-1.00 -> PASS.
-- **W50 861**: B .73/.82/.79, decision +.88/+.85/+.86, top1 .45/.50/.49, C3 .17-.21. W50 >= W70 en decision/top1; W70 solo mejora C3 en offset 0. W100 no supera. **Meseta de decision ~+.85-.88; W50 sigue canónica.**
-- Evidencia: `runs/persistent_goals_memory_e2w{70,100}_771.txt`, `runs/persistent_goals_memory_e2w70_861.txt`.
+### High W (W70/W100): plateau — W50 remains optimal
+- From 681 +90 -> **771**: W70 B .71/.85/.81, decision +.85/+.85/+.84, top1 .39/.52/.51, top3 .86/.89/.90, C3 .19-.27; W100 B .75/.81/.76, decision +.87/+.85/+.85, top1 .42/.49/.50, top3 .88/.90/.90, C3 .16-.19.
+- **W70 durability -> 861**: B .78/.82/.79/.79 (offsets 0/1000/2000/3000), decision +.87/+.84/+.85/+.88, top1 .42/.48/.49/.50, C3 .19/.14/.09/.15, C2 .95-1.00 -> PASS.
+- **W50 861**: B .73/.82/.79, decision +.88/+.85/+.86, top1 .45/.50/.49, C3 .17-.21. W50 >= W70 on decision/top1; W70 only improves C3 at offset 0. W100 does not surpass. **Decision plateau ~+.85-.88; W50 remains canonical.**
+- Evidence: `runs/persistent_goals_memory_e2w{70,100}_771.txt`, `runs/persistent_goals_memory_e2w70_861.txt`.
 
-### q15/W50 durabilidad larga (951 -> 1041 -> 1131): decision estable, retencion C falla
-- **951** (previo): B .53/.68/.66, decision +.81/+.74/+.75, C3 .19-.28 -> PASS.
+### q15/W50 long durability (951 -> 1041 -> 1131): stable decision, C retention fails
+- **951** (previous): B .53/.68/.66, decision +.81/+.74/+.75, C3 .19-.28 -> PASS.
 - **1041**: B .63/.69/.67, decision +.77/+.72/+.76, C3 .25-.36; offset 0 **C FAIL** (ret_old3 .95 borderline; C3h ret_old3 .85).
 - **1131**: B .76/.79/.76, decision +.80/+.75/+.74, C3 .14-.17; offset 1000 **C FAIL** (ret_adapt .93, ret_old3 .91).
-- Decision y B se mantienen/mejoran, pero la retencion OOD/C2 se degrada con horizonte largo. **El modo sparse no es tan robusto como q5**; q5/W50 sigue canonica, q15 queda como modo sparse con caveat de estabilidad.
-- Evidencia: `runs/persistent_goals_memory_e2w50q15_1041.txt`, `runs/persistent_goals_memory_e2w50q15_1131.txt`.
+- Decision and B hold/improve, but OOD/C2 retention degrades over the long horizon. **Sparse mode is not as robust as q5**; q5/W50 remains canonical, q15 stays as a sparse mode with a stability caveat.
+- Evidence: `runs/persistent_goals_memory_e2w50q15_1041.txt`, `runs/persistent_goals_memory_e2w50q15_1131.txt`.
 
-### q15/W50 desde cero +180: entrenamiento sparse sin linaje — PASS
-- Memoria **fresca**, W50/q15, 180 runs: B **.56/.65/.63**, decision **+.75/+.75/+.73**, top1 .35/.38/.42, top3 .77-.83, C2 .94-1.00, C3 .28-.34, ret_old3 .97-1.21 -> **PASS**.
-- Funciona sin linaje E2, pero queda por debajo de q5 scratch (B .66-.80, decision +.84-.87); a cambio muestra **mas plasticidad OOD** (C3 .28-.34).
-- Conclusion: q15/W50 es un modo sparse valido desde cero, no el optimo de rendimiento. Evidencia: `runs/persistent_goals_memory_scratchq15w50_180.txt`.
+### q15/W50 from scratch +180: sparse training without lineage — PASS
+- **Fresh memory**, W50/q15, 180 runs: B **.56/.65/.63**, decision **+.75/+.75/+.73**, top1 .35/.38/.42, top3 .77-.83, C2 .94-1.00, C3 .28-.34, ret_old3 .97-1.21 -> **PASS**.
+- Works without E2 lineage, but remains below q5 scratch (B .66-.80, decision +.84-.87); in exchange it shows **more OOD plasticity** (C3 .28-.34).
+- Conclusion: q15/W50 is a valid sparse mode from scratch, not the performance optimum. Evidence: `runs/persistent_goals_memory_scratchq15w50_180.txt`.
 
-### Canónica q5/W50 durabilidad 861 -> 1041: estable, sin deriva
+### Canonical q5/W50 durability 861 -> 1041: stable, no drift
 - **1041** offsets 0/1000/2000/3000: B **.80/.84/.78/.74**, decision **+.86/+.84/+.84/+.88**, top1 .35/.47/.47/.51, top3 .84-.88, C3 .15/.25/.13/.20, C2 .97-1.00 -> **PASS**.
-- vs 861: B medio .780 -> .807, decision .863 -> .847 (dentro de ruido), top1 .457 -> .430, C3 medio .187 igual. **Sin deriva** tras +180; no hay mejora clara.
-- Canonica se mantiene **861/W50** (mejor decision/top1); 1041 queda como evidencia de durabilidad. `runs/persistent_goals_memory_canonw50_1041.txt`.
+- vs 861: mean B .780 -> .807, decision .863 -> .847 (within noise), top1 .457 -> .430, mean C3 .187 equal. **No drift** after +180; no clear improvement.
+- Canonical remains **861/W50** (better decision/top1); 1041 stays as durability evidence. `runs/persistent_goals_memory_canonw50_1041.txt`.
 
-### Ablación E2 (`NEXUS_E2`): útil en W10, redundante en W50
-- Toggle **`NEXUS_E2`** (default on; `0/false/no` off) desactiva aprendizaje y corrección de `daygain` en nucleo y harness.
-- **W50 desde cero +180, E2-off**: B **.73/.80/.78**, decision **+.86/+.85/+.86**, top1 .40/.51/.53, C2 1.00, C3 .17-.23 -> PASS. E2-on: B .66/.80/.75, decision +.87/+.84/+.86. **Sin diferencia medible: E2 es redundante a W50** (tambien en eval: E2-off = E2-on).
-- **Control W10**: 591 +90 con E2-off -> 681: B .62/.58/.58, decision +.71/+.74/+.74, C3 .10/.07/.12, PASS. El 681 con E2-on daba B .62/.67/.68, decision +.83/+.84/+.82, C3 .11/.22/.15. **E2 sí aporta a W10** (compensa `obs` debil/fragil).
-- **Interpretacion**: el beneficio de E2 era un parche a W10; W50 domina los sesgos intrinsecos y la staleness, haciendo la correccion daylight innecesaria. La canonica W50 no necesita E2; se conserva el parametro/toggle por compatibilidad y para regimenes de bajo W.
-- Evidencia: `runs/persistent_goals_memory_scratchw50noe2_180.txt`, `runs/persistent_goals_memory_w10noe2_681.txt`.
+### E2 ablation (`NEXUS_E2`): useful at W10, redundant at W50
+- Toggle **`NEXUS_E2`** (default on; `0/false/no` off) disables `daygain` learning and correction in core and harness.
+- **W50 from scratch +180, E2-off**: B **.73/.80/.78**, decision **+.86/+.85/+.86**, top1 .40/.51/.53, C2 1.00, C3 .17-.23 -> PASS. E2-on: B .66/.80/.75, decision +.87/+.84/+.86. **No measurable difference: E2 is redundant at W50** (also at eval: E2-off = E2-on).
+- **W10 control**: 591 +90 with E2-off -> 681: B .62/.58/.58, decision +.71/+.74/+.74, C3 .10/.07/.12, PASS. 681 with E2-on gave B .62/.67/.68, decision +.83/+.84/+.82, C3 .11/.22/.15. **E2 does contribute at W10** (compensates weak/fragile `obs`).
+- **Interpretation**: E2's benefit was a patch for W10; W50 dominates intrinsic biases and staleness, making daylight correction unnecessary. Canonical W50 does not need E2; the parameter/toggle is kept for compatibility and low-W regimes.
+- Evidence: `runs/persistent_goals_memory_scratchw50noe2_180.txt`, `runs/persistent_goals_memory_w10noe2_681.txt`.
 
-### Horizonte largo q5/W50: 1041 -> 1221 -> 1401
-- **1221 (+360 desde canonica)**, offsets 0/1000/2000/3000/5000: B **.76/.86/.82/.80/.79**, decision **+.87/+.85/+.85/+.89/+.88**, C2 .93-1.00, C3 **.19/.17/.20/.13/.11**, ret_old3 .97-1.10 -> **PASS 5/5**. El margen C se estrecha en offsets altos (3000/5000), sin fallo.
-- **1401 (+540)**, mismos offsets: B **.77/.84/.79/.78/.75**, decision **+.87/+.85/+.85/+.89/+.88**, C2 .95-1.00, C3 **.20/.18/.17/.17/.12**, ret_old3 .98-1.13 -> **PASS 5/5**. Sin olvido catastrofico; decision/B en meseta.
-- Memoria estable (~18.3 KB), `daygain~.109`; `best_comp .8035` y stage 4 se mantienen. La canonica **sigue 861** porque 1221/1401 no mejoran decision/top1/C3 de forma consistente.
-- Evidencia: `runs/persistent_goals_memory_canonw50_{1131,1221,1311,1401}.txt`, `runs/eva_canonw50_{1221,1401}_o{0,1000,2000,3000,5000}.txt`.
+### Long horizon q5/W50: 1041 -> 1221 -> 1401
+- **1221 (+360 from canonical)**, offsets 0/1000/2000/3000/5000: B **.76/.86/.82/.80/.79**, decision **+.87/+.85/+.85/+.89/+.88**, C2 .93-1.00, C3 **.19/.17/.20/.13/.11**, ret_old3 .97-1.10 -> **PASS 5/5**. C margin narrows at high offsets (3000/5000), no failure.
+- **1401 (+540)**, same offsets: B **.77/.84/.79/.78/.75**, decision **+.87/+.85/+.85/+.89/+.88**, C2 .95-1.00, C3 **.20/.18/.17/.17/.12**, ret_old3 .98-1.13 -> **PASS 5/5**. No catastrophic forgetting; decision/B on plateau.
+- Memory stable (~18.3 KB), `daygain~.109`; `best_comp .8035` and stage 4 hold. The canonical **remains 861** because 1221/1401 do not improve decision/top1/C3 consistently.
+- Evidence: `runs/persistent_goals_memory_canonw50_{1131,1221,1311,1401}.txt`, `runs/eva_canonw50_{1221,1401}_o{0,1000,2000,3000,5000}.txt`.
 
-### Adaptacion OOD repetida (C4)
-- Diagnostico **opt-in** `NEXUS_C4=1` (default off; no altera A/B/C ni el veredicto). A = regimen duro de C3; B = complemento parcial de sources, flip de lamps y heaters alternos, restless/lights_it=.85.
-- **Canonica 861**, offsets 0/1000/2000/3000/5000: C4 **.14/.10/.14/.12/.15**, retencion viejo **.94-1.07**, retencion A **.81-.94**, gain B .13-.16.
-- **1401**, mismos offsets: C4 **.15/.12/.11/.14/.15**, retencion viejo **.90-1.06**, retencion A **.79-.94**, gain B .13-.17.
-- **Interpretacion**: EVA retiene el mundo original tras dos OOD consecutivos; el olvido se concentra en el regimen OOD previo (A), no en la base. No hay colapso y C4 es estable con el horizonte; el margen de adaptacion (~.1-.15) sigue siendo bajo. Evidencia: `runs/eva_c4_861_o*.txt`, `runs/eva_c4_canonw50_1401_o*.txt`.
+### Repeated OOD adaptation (C4)
+- **Opt-in** diagnostic `NEXUS_C4=1` (default off; does not alter A/B/C or the verdict). A = hard C3 regime; B = partial complement of sources, flip lamps and alternate heaters, restless/lights_it=.85.
+- **Canonical 861**, offsets 0/1000/2000/3000/5000: C4 **.14/.10/.14/.12/.15**, old retention **.94-1.07**, A retention **.81-.94**, B gain .13-.16.
+- **1401**, same offsets: C4 **.15/.12/.11/.14/.15**, old retention **.90-1.06**, A retention **.79-.94**, B gain .13-.17.
+- **Interpretation**: EVA retains the original world after two consecutive OOD regimes; forgetting concentrates in the previous OOD regime (A), not the base. No collapse and C4 is stable over the horizon; the adaptation margin (~.1-.15) remains low. Evidence: `runs/eva_c4_861_o*.txt`, `runs/eva_c4_canonw50_1401_o*.txt`.
 
-### Diagnostico del margen C3/C4: no es tiempo ni tasa, es densidad de obs
-- **Epocas de adaptacion** (`NEXUS_ADAPT_EPOCHS`, default 3), canónica q5 offsets 0/1000/2000: 3 -> C3 .21/.18/.17, C4 .14/.10/.14; 6 -> C3 .21/.19/.17, C4 .15/.11/.13; 9 -> C3 .21/.20/.16, C4 .14/.10/.13. **Sin mejora material**: la adaptacion converge en 3 epocas.
-- **Tasa de consolidacion** (`NEXUS_CONS_ALPHA`, default .05; core y harness comparten), mismos offsets: .05 -> C3 .21/.18/.17, C4 .14/.10/.14; .15 -> C3 .19/.20/.17, C4 .15/.10/.15; .30 -> C3 .20/.18/.18, C4 .12/.12/.16. **Sin mejora consistente**.
-- **Densidad de observacion** (`NEXUS_QUERY_EVERY`), canónica offsets 0/1000/2000: q5 C3 .21/.18/.17, C3h .18/.16/.14, C4 .14/.10/.14; q15 C3 .22/.19/.25, C3h .32/.22/.25, C4 .17/.16/.15 (B .67-.78, decision +.76-.82); q30 C3 .24/.22/.32, C4 .22/.12/.16 (B .61-.76, decision +.71-.76).
-- **Interpretacion**: con `obs` denso (q5) la luz observada ya resuelve el OOD y la memoria solo aporta ~.1-.2; con `obs` disperso (q15/q30) el margen C3/C4 sube porque la consolidacion tiene mas que aportar, a costa de decision/B. El limite del margen a q5 es el protocolo, no la capacidad de consolidar. La canonica sigue q5/W50 por mejor decision.
-- Evidencia: `runs/eva_epochs{3,6,9}_o{0,1000,2000}.txt`, `runs/eva_conslr*.txt`, `runs/eva_q{5,15,30}_o{0,1000,2000}.txt`.
+### C3/C4 margin diagnosis: not time or rate, but obs density
+- **Adaptation epochs** (`NEXUS_ADAPT_EPOCHS`, default 3), canonical q5 offsets 0/1000/2000: 3 -> C3 .21/.18/.17, C4 .14/.10/.14; 6 -> C3 .21/.19/.17, C4 .15/.11/.13; 9 -> C3 .21/.20/.16, C4 .14/.10/.13. **No material improvement**: adaptation converges in 3 epochs.
+- **Consolidation rate** (`NEXUS_CONS_ALPHA`, default .05; core and harness share it), same offsets: .05 -> C3 .21/.18/.17, C4 .14/.10/.14; .15 -> C3 .19/.20/.17, C4 .15/.10/.15; .30 -> C3 .20/.18/.18, C4 .12/.12/.16. **No consistent improvement**.
+- **Observation density** (`NEXUS_QUERY_EVERY`), canonical offsets 0/1000/2000: q5 C3 .21/.18/.17, C3h .18/.16/.14, C4 .14/.10/.14; q15 C3 .22/.19/.25, C3h .32/.22/.25, C4 .17/.16/.15 (B .67-.78, decision +.76-.82); q30 C3 .24/.22/.32, C4 .22/.12/.16 (B .61-.76, decision +.71-.76).
+- **Interpretation**: with dense `obs` (q5) observed light already resolves OOD and memory only contributes ~.1-.2; with sparse `obs` (q15/q30) the C3/C4 margin rises because consolidation has more to contribute, at the cost of decision/B. The q5 margin limit is protocol, not consolidation capacity. The canonical remains q5/W50 for better decision.
+- Evidence: `runs/eva_epochs{3,6,9}_o{0,1000,2000}.txt`, `runs/eva_conslr*.txt`, `runs/eva_q{5,15,30}_o{0,1000,2000}.txt`.
 
-### Reporte multi-densidad D (`NEXUS_MULTIQ=1`, diagnostico)
-- Reporta C3/C3h/C4 a q5/q15/q30 en una tabla D; **no entra al veredicto** y default off.
-- Canónica 861, offsets 0/1000/2000:
+### Multi-density report D (`NEXUS_MULTIQ=1`, diagnostic)
+- Reports C3/C3h/C4 at q5/q15/q30 in a table D; **not included in the verdict** and default off.
+- Canonical 861, offsets 0/1000/2000:
   - q5: C3 **.21/.18/.17**, C3h .18/.16/.14, C4 **.14/.10/.14**
   - q15: C3 **.22/.19/.25**, C3h .32/.22/.25, C4 **.17/.16/.15**
   - q30: C3 **.24/.22/.32**, C3h .24/.17/.20, C4 **.22/.12/.16**
-- La decision/B a q15/q30 baja (q15 B .67-.78, decision +.76-.82; q30 B .61-.76, decision +.71-.76) frente a q5 (B .73-.82, decision +.85-.88). Por eso la canonica sigue q5 y el reporte separa decision (q5) de memoria (q15/q30).
-- Evidencia: `runs/eva_multiq_861_o{0,1000,2000}.txt`.
+- Decision/B at q15/q30 drop (q15 B .67-.78, decision +.76-.82; q30 B .61-.76, decision +.71-.76) versus q5 (B .73-.82, decision +.85-.88). That is why the canonical remains q5 and the report separates decision (q5) from memory (q15/q30).
+- Evidence: `runs/eva_multiq_861_o{0,1000,2000}.txt`.
 
-### Modo memoria q15/W100: tradeoff, no reemplazo
-- **Barrido eval q x W** (canonica 861, offsets 0/1000/2000): subir W no recupera decision. q15/W50: C3 .22/.19/.25, C4 .17/.16/.15, decision +.82/+.76/+.77, B .67/.78/.70; q15/W75: C3 .25/.22/.29, C4 .19/.15/.16, decision +.80/+.74/+.75; q15/W100: C3 .23/.26/.29, C4 .21/.19/.16, decision +.80/+.73/+.74, B .64/.82/.71. q30/W100 sube C3 a .28-.35 pero decision cae a +.68-.74.
-- **Entrenar q15/W100 desde la canonica +180 -> 1041**: a q15/W100, B .60/.78/.70, decision +.77/+.74/+.75, C3 .28/.26/.29, C4 .25/.17/.15; offset0 **C FAIL** por ret_old3 .95. La memoria entrenada en el modo no recupera la decision.
-- **La misma memoria usada a q5/W50**: B .61/.70/.71, decision **+.86/+.85/+.85**, C3 **.36/.28/.28**, C4 **.24/.24/.25**, PASS. Conserva decision y sube C3/C4, pero **B cae** frente a la canonica (.73-.82).
-- **Conclusion**: q15/W100 es un modo de memoria con Pareto distinto (mas margen OOD, menos B/decision); no se adopta como canonica. El reporte D (`NEXUS_MULTIQ=1`) es la forma estandar de mostrar ambos ejes.
-- Evidencia: `runs/eva_mode_q{10,15,30}_w{50,75,100}_o{0,1000,2000}.txt`, `runs/eva_trained_q15w100_eval_q{15w100,5w50}_o{0,1000,2000}.txt`, memoria `runs/persistent_goals_memory_q15w100_1041.txt`.
+### Memory mode q15/W100: trade-off, not a replacement
+- **Eval sweep q x W** (canonical 861, offsets 0/1000/2000): raising W does not recover decision. q15/W50: C3 .22/.19/.25, C4 .17/.16/.15, decision +.82/+.76/+.77, B .67/.78/.70; q15/W75: C3 .25/.22/.29, C4 .19/.15/.16, decision +.80/+.74/+.75; q15/W100: C3 .23/.26/.29, C4 .21/.19/.16, decision +.80/+.73/+.74, B .64/.82/.71. q30/W100 raises C3 to .28-.35 but decision falls to +.68-.74.
+- **Train q15/W100 from canonical +180 -> 1041**: at q15/W100, B .60/.78/.70, decision +.77/+.74/+.75, C3 .28/.26/.29, C4 .25/.17/.15; offset0 **C FAIL** due to ret_old3 .95. Memory trained in that mode does not recover decision.
+- **The same memory used at q5/W50**: B .61/.70/.71, decision **+.86/+.85/+.85**, C3 **.36/.28/.28**, C4 **.24/.24/.25**, PASS. It retains decision and raises C3/C4, but **B drops** versus canonical (.73-.82).
+- **Conclusion**: q15/W100 is a memory mode with a different Pareto (more OOD margin, less B/decision); it is not adopted as canonical. Report D (`NEXUS_MULTIQ=1`) is the standard way to show both axes.
+- Evidence: `runs/eva_mode_q{10,15,30}_w{50,75,100}_o{0,1000,2000}.txt`, `runs/eva_trained_q15w100_eval_q{15w100,5w50}_o{0,1000,2000}.txt`, memory `runs/persistent_goals_memory_q15w100_1041.txt`.
 
-### Transplante de fallback q15/W100: Pareto sin coste en B/decision
-- **Motivacion:** el tradeoff del modo memoria podria venir de mezclar dos cosas distintas: `cons` (prediccion; alimenta B/decision) y `fallback` (politica de accion; alimenta adaptacion C3/C4). Se separaron ambos.
-- **Protocolo:** partir de la canonica 861/W50/q5 y sustituir solo `fallback` por `alpha*fallback_canonico + (1-alpha)*fallback_q15w100`, manteniendo `cons`, genoma, visitas y `daygain` canonicos. Eval q5/W50, offsets 0/1000/2000, `NEXUS_C4=1`.
-- **Blend completo (`fallback`+`cons`):** alpha .25 -> B .62/.73/.70, dec +.87/+.85/+.86, C3 .28/.28/.27, C4 .22/.22/.24; alpha .50 -> B .64/.73/.73, C3 .21/.22/.19, C4 .17/.17/.18; alpha .75 -> B .68/.76/.77, C3 .16/.20/.15, C4 .14/.12/.15. Mezclar `cons` compra memoria a costa de B.
-- **Solo `fallback`:** alpha .00 -> B **.73/.82/.79**, dec **+.88/+.85/+.86**, C3 **.28/.27/.25**, C4 **.20/.21/.23**; alpha .10 -> B/dec identicos, C3 .27/.27/.26, C4 .20/.21/.23; alpha .25 -> B/dec identicos, C3 **.26/.26/.26**, C4 **.19/.20/.23**; alpha .50 -> C3 .19/.19/.20, C4 .15/.15/.16; alpha .75 -> C3 .16/.18/.15, C4 .13/.11/.14. B y decision son exactamente las canonicas porque `cons`/visitas no cambian.
-- **Solo `cons` (control):** alpha .25/.50/.75 -> B .62/.73/.70, .64/.73/.73, .68/.76/.77; C3 .22/.21/.20, .22/.21/.17, .21/.20/.17; C4 .15/.13/.16, .15/.13/.16, .15/.12/.15. Confirma que la perdida de B viene de `cons`, no de `fallback`.
-- **Robustez `fbonly25`:** offsets 3000/5000 -> B .79/.73, dec +.88/+.87, C3 .25/.20, C4 .21/.21, PASS. Receta aplicada a 1401 + q15 fallback -> B .77/.84/.79, dec +.87/+.85/+.85, C3 **.31/.27/.27**, C4 **.26/.23/.22**, PASS. Generaliza el beneficio.
-- **Interpretacion:** el `fallback` aprendido en q15/W100 explora/consolida mejor el OOD y es transplantable a la memoria de decision sin tocar su tabla predictiva; por eso domina a la canonica en C3/C4 con B/decision identicas. `fbonly0/10/25` son equivalentes; `fbonly25` es la version conservadora.
-- **Adopcion fallida (+180 q5/W50):** entrenar desde `fbonly25` -> 1041: B .73/.86/.83, decision +.87/+.84/+.85, C3 **.13/.18/.14**, C4 **.13/.12/.11**, PASS. q5 reescribe el `fallback` hacia su propio regimen y **lava la ventaja**. El transplante es una ganancia de inferencia, no un estado que sobreviva al entrenamiento q5; no se adopta como canonica.
-- **Freeze de `fallback` (correccion importante):** el update de `cons` estaba dentro del bloque de update de `fallback`; con `NEXUS_FREEZE_FALLBACK=1` se congelaban ambos. Los resultados legacy `..._frozen_*` (C3 .29/.26/.26, C4 .18/.19/.20 a 1041; C3 .32/.26/.28, C4 .21/.19/.23 a 1401) son **freeze acoplado**, no el modo actual. El codigo ahora congela solo `fallback`; `cons`, genoma y visitas siguen aprendiendo.
-- **Freeze + `cons` alpha .02 (candidato recomendado):** desde `fbonly25` +180 -> 1041: B **.74/.82/.78**, decision +.87/.84/.85, top1 **.45/.52/.56**, C3 **.27/.26/.28**, C4 **.25/.23/.27**; +180 -> 1221: B .77/.84/.80, dec +.88/.84/.85, top1 .37/.44/.46, C3 .24/.24/.28, C4 .20/.24/.25; +180 -> 1401: B **.78/.86/.84/.82/.75** (o0/1/2/3/5), dec **+.86/.86/.86/.88/.86**, top1 **.41/.52/.51/.51/.51**, C3 **.30/.24/.28/.29/.23**, C4 **.19/.19/.23/.23/.20**. Canonica 1401: B .77/.84/.79/.78/.75, dec +.87/.85/.85/.89/.88, top1 .44/.52/.54/.55/.53, C3 .16/.18/.17/.17/.12. A 1041 el candidato iguala/supera top1 (0.45/0.52/0.56 vs 0.45/0.50/0.49) con B igual; a 1401 pierde .02-.04 de top1 y gana C3/C4 grande. **Modo por defecto** (`NEXUS_PROFILE` default `frozencons`, memoria 1041); `NEXUS_PROFILE=canonical` restaura 861/W50; 1401 queda opt-in por `NEXUS_MEM_PATH`.
-- **Perfil por defecto (`NEXUS_PROFILE`):** default `frozencons` carga `..._q4ps10_1221.txt` (el parrafo siguiente describe el linaje 1041/q5/ps2); en core congela `fallback` y usa `NEXUS_CONS_ALPHA=.02`. Validado a 5 offsets (0/1k/2k/3k/5k): B **.74/.82/.78/.79/.78**, dec **+.87/.84/.85/.88/.86**, top1 **.45/.52/.56/.58/.51**, C3 **.27/.26/.28/.31/.30**, C4 **.25/.23/.27/.22/.23**. Canonica 861: B .73/.82/.79/.79/.73, dec +.88/.85/.86/.88/.87, top1 .45/.50/.49/.50/.49, C3 .21/.18/.17/.16/.15, C4 .14/.10/.14/.12/.15. El default domina top1/C3/C4 con B/decision casi iguales. Variante 1401: B .78/.86/.84/.82/.75, top1 .41/.52/.51/.51/.51; +180 a 1581 B .83/.90/.87, top1 .39/.47/.44, C3 .28/.24/.25, C4 .18/.21/.20 (PASS, top1 decae). `NEXUS_MEM_PATH` explicito sigue teniendo prioridad.
-- **Control de freeze sin transplante (corregido):** canonica 861 + freeze + `cons` alpha .02 +180 -> 1041: B .74/.84/.80, decision +.87/.84/.84, top1 .45/.47/.45, C3 .22/.12/.16, C4 .12/.10/.10. El candidato transplantado sube top1 (.45/.52/.56) y C3/C4 (.27/.26/.28 / .25/.23/.27) sin bajar B; la ganancia viene del `fallback` q15, no del freeze/alpha.
-- **Interpretacion:** q5 entrena un `fallback` conservador para su regimen; congelarlo conserva la politica de exploracion/consolidacion q15, que mejora C3/C4 y B a cambio de ~.02-.04 de top1 a 1401. Es el **candidato recomendado** (memoria derivada + env), no canonica/default; la canonica 861/W50 sigue siendo la referencia.
-- **Freeze parcial (`NEXUS_FB_RATE`, default 1.0), corregido con `cons` aprendiendo (alpha .02):** escala la actualizacion de `fallback` (`decay=1-0.01*rate`, incremento `rate`); `0` equivale a freeze. Desde `fbonly25` +180 -> 1041: rate .01 -> B .70/.85/.81, dec +.88/.84/.84, C3 .21/.22/.22, C4 .17/.15/.17; rate .10 -> B .73/.85/.81, dec +.87/.85/.84, C3 .11/.14/.14, C4 .14/.10/.06. El freeze total alpha .02 (C3 .27/.26/.28, C4 .25/.23/.27) sigue siendo mejor; actualizar `fallback` erosiona el margen.
-- **Freeze programado (`NEXUS_FB_FREEZE_UNTIL`, run id absoluto), corregido:** desde `fbonly25` 861, congelar hasta 951 y luego update normal (rate 1.0) -> 1041: B .81/.87/.85, dec +.87/.84/.84, C3 **.16/.17/.12**, C4 **.14/.13/.13**. Misma ventana pero luego rate .1: B .79/.87/.83, dec +.87/.85/.85, C3 .17/.18/.20, C4 .12/.13/.14. Reactivar el update, incluso suave, sigue lavando el margen; no supera al freeze total.
-- Evidencia: `runs/eva_blend{25,50,75}_o{0,1000,2000}.txt`, `runs/eva_fbonly{0,10,25,50,75}_o{0,1000,2000}.txt`, `runs/eva_fbonly25_o{3000,5000}.txt`, `runs/eva_cononly{25,50,75}_o{0,1000,2000}.txt`, `runs/eva_1401_fbonly25_o{0,1000,2000}.txt`, `runs/eva_fbonly25_1041_o{0,1000,2000}.txt`, `runs/eva_fbonly25_frozen_{1041,1221,1401}_o{0,1000,2000}.txt`, `runs/eva_fbonly25_frozen_1041_o{3000,5000}.txt`, `runs/eva_canonfreeze_1041_o{0,1000,2000}.txt`, `runs/eva_fbonly25_r{01,05,10,25,50}_1041_o{0,1000,2000}.txt`, `runs/eva_fbonly25_{sched90,sched90r10}_1041_o{0,1000,2000}.txt`; memorias `runs/persistent_goals_memory_{blend,fbonly,cononly}*.txt`, `runs/persistent_goals_memory_1401_fbonly25.txt`, `runs/persistent_goals_memory_fbonly25_1041.txt`, `runs/persistent_goals_memory_fbonly25_frozen_{1041,1221,1401}.txt`, `runs/persistent_goals_memory_canonfreeze_1041.txt`, `runs/persistent_goals_memory_fbonly25_r{01,05,10,25,50}_1041.txt`, `runs/persistent_goals_memory_fbonly25_{sched90,sched90r10}_1041.txt`, `runs/eva_fbonly25_frozencons_a02_{1041,1221,1401}_o*.txt`, `runs/eva_fbonly25_{r01c02,r10c02,sched90c02,sched90r10c02}_1041_o*.txt`, `runs/eva_canonfreezecons_a02_1041_o*.txt`; memorias `runs/persistent_goals_memory_fbonly25_frozencons_a02_{1041,1221,1401}.txt`, `runs/persistent_goals_memory_fbonly25_{r01c02,r10c02,sched90c02,sched90r10c02}_1041.txt`, `runs/persistent_goals_memory_canonfreezecons_a02_1041.txt`.
+### q15/W100 fallback transplant: Pareto without B/decision cost
+- **Motivation:** the memory-mode trade-off could come from mixing two different things: `cons` (prediction; feeds B/decision) and `fallback` (action policy; feeds C3/C4 adaptation). Both were separated.
+- **Protocol:** start from canonical 861/W50/q5 and replace only `fallback` with `alpha*fallback_canonical + (1-alpha)*fallback_q15w100`, keeping canonical `cons`, genome, visits and `daygain`. Eval q5/W50, offsets 0/1000/2000, `NEXUS_C4=1`.
+- **Full blend (`fallback`+`cons`):** alpha .25 -> B .62/.73/.70, dec +.87/+.85/+.86, C3 .28/.28/.27, C4 .22/.22/.24; alpha .50 -> B .64/.73/.73, C3 .21/.22/.19, C4 .17/.17/.18; alpha .75 -> B .68/.76/.77, C3 .16/.20/.15, C4 .14/.12/.15. Mixing `cons` buys memory at the cost of B.
+- **Fallback only:** alpha .00 -> B **.73/.82/.79**, dec **+.88/+.85/+.86**, C3 **.28/.27/.25**, C4 **.20/.21/.23**; alpha .10 -> B/dec identical, C3 .27/.27/.26, C4 .20/.21/.23; alpha .25 -> B/dec identical, C3 **.26/.26/.26**, C4 **.19/.20/.23**; alpha .50 -> C3 .19/.19/.20, C4 .15/.15/.16; alpha .75 -> C3 .16/.18/.15, C4 .13/.11/.14. B and decision are exactly the canonical ones because `cons`/visits do not change.
+- **`cons` only (control):** alpha .25/.50/.75 -> B .62/.73/.70, .64/.73/.73, .68/.76/.77; C3 .22/.21/.20, .22/.21/.17, .21/.20/.17; C4 .15/.13/.16, .15/.13/.16, .15/.12/.15. Confirms that the B loss comes from `cons`, not from `fallback`.
+- **`fbonly25` robustness:** offsets 3000/5000 -> B .79/.73, dec +.88/+.87, C3 .25/.20, C4 .21/.21, PASS. Recipe applied to 1401 + q15 fallback -> B .77/.84/.79, dec +.87/+.85/+.85, C3 **.31/.27/.27**, C4 **.26/.23/.22**, PASS. Benefit generalizes.
+- **Interpretation:** the `fallback` learned in q15/W100 explores/consolidates OOD better and is transplantable to the decision memory without touching its predictive table; that is why it dominates canonical in C3/C4 with identical B/decision. `fbonly0/10/25` are equivalent; `fbonly25` is the conservative version.
+- **Failed adoption (+180 q5/W50):** training from `fbonly25` -> 1041: B .73/.86/.83, decision +.87/+.84/+.85, C3 **.13/.18/.14**, C4 **.13/.12/.11**, PASS. q5 rewrites `fallback` toward its own regime and **washes out the advantage**. The transplant is an inference gain, not a state that survives q5 training; it is not adopted as canonical.
+- **`fallback` freeze (important correction):** the `cons` update was inside the `fallback` update block; with `NEXUS_FREEZE_FALLBACK=1` both were frozen. Legacy `..._frozen_*` results (C3 .29/.26/.26, C4 .18/.19/.20 at 1041; C3 .32/.26/.28, C4 .21/.19/.23 at 1401) are **coupled freeze**, not the current mode. The code now freezes only `fallback`; `cons`, genome and visits keep learning.
+- **Freeze + `cons` alpha .02 (recommended candidate):** from `fbonly25` +180 -> 1041: B **.74/.82/.78**, decision +.87/.84/.85, top1 **.45/.52/.56**, C3 **.27/.26/.28**, C4 **.25/.23/.27**; +180 -> 1221: B .77/.84/.80, dec +.88/.84/.85, top1 .37/.44/.46, C3 .24/.24/.28, C4 .20/.24/.25; +180 -> 1401: B **.78/.86/.84/.82/.75** (o0/1/2/3/5), dec **+.86/.86/.86/.88/.86**, top1 **.41/.52/.51/.51/.51**, C3 **.30/.24/.28/.29/.23**, C4 **.19/.19/.23/.23/.20**. Canonical 1401: B .77/.84/.79/.78/.75, dec +.87/.85/.85/.89/.88, top1 .44/.52/.54/.55/.53, C3 .16/.18/.17/.17/.12. At 1041 the candidate matches/exceeds top1 (0.45/0.52/0.56 vs 0.45/0.50/0.49) with equal B; at 1401 it loses .02-.04 top1 and gains large C3/C4. **Default mode** (`NEXUS_PROFILE` default `frozencons`, memory 1041); `NEXUS_PROFILE=canonical` restores 861/W50; 1401 remains opt-in via `NEXUS_MEM_PATH`.
+- **Default profile (`NEXUS_PROFILE`):** default `frozencons` loads `..._q4ps10_1221.txt` (the next paragraph describes the 1041/q5/ps2 lineage); in core it freezes `fallback` and uses `NEXUS_CONS_ALPHA=.02`. Validated at 5 offsets (0/1k/2k/3k/5k): B **.74/.82/.78/.79/.78**, dec **+.87/.84/.85/.88/.86**, top1 **.45/.52/.56/.58/.51**, C3 **.27/.26/.28/.31/.30**, C4 **.25/.23/.27/.22/.23**. Canonical 861: B .73/.82/.79/.79/.73, dec +.88/.85/.86/.88/.87, top1 .45/.50/.49/.50/.49, C3 .21/.18/.17/.16/.15, C4 .14/.10/.14/.12/.15. The default dominates top1/C3/C4 with nearly equal B/decision. Variant 1401: B .78/.86/.84/.82/.75, top1 .41/.52/.51/.51/.51; +180 to 1581 B .83/.90/.87, top1 .39/.47/.44, C3 .28/.24/.25, C4 .18/.21/.20 (PASS, top1 decays). An explicit `NEXUS_MEM_PATH` still takes priority.
+- **Freeze control without transplant (corrected):** canonical 861 + freeze + `cons` alpha .02 +180 -> 1041: B .74/.84/.80, decision +.87/.84/.84, top1 .45/.47/.45, C3 .22/.12/.16, C4 .12/.10/.10. The transplanted candidate raises top1 (.45/.52/.56) and C3/C4 (.27/.26/.28 / .25/.23/.27) without lowering B; the gain comes from the q15 `fallback`, not from freeze/alpha.
+- **Interpretation:** q5 trains a conservative `fallback` for its regime; freezing it preserves the q15 exploration/consolidation policy, which improves C3/C4 and B at the cost of ~.02-.04 top1 at 1401. It is the **recommended candidate** (derived memory + env), not canonical/default; canonical 861/W50 remains the reference.
+- **Partial freeze (`NEXUS_FB_RATE`, default 1.0), corrected with `cons` learning (alpha .02):** scales the `fallback` update (`decay=1-0.01*rate`, increment `rate`); `0` is equivalent to freeze. From `fbonly25` +180 -> 1041: rate .01 -> B .70/.85/.81, dec +.88/.84/.84, C3 .21/.22/.22, C4 .17/.15/.17; rate .10 -> B .73/.85/.81, dec +.87/.85/.84, C3 .11/.14/.14, C4 .14/.10/.06. Total freeze alpha .02 (C3 .27/.26/.28, C4 .25/.23/.27) remains better; updating `fallback` erodes the margin.
+- **Scheduled freeze (`NEXUS_FB_FREEZE_UNTIL`, absolute run id), corrected:** from `fbonly25` 861, freeze until 951 and then normal update (rate 1.0) -> 1041: B .81/.87/.85, dec +.87/.84/.84, C3 **.16/.17/.12**, C4 **.14/.13/.13**. Same window but then rate .1: B .79/.87/.83, dec +.87/.85/.85, C3 .17/.18/.20, C4 .12/.13/.14. Reactivating the update, even gently, still washes out the margin; it does not surpass total freeze.
+- Evidence: `runs/eva_blend{25,50,75}_o{0,1000,2000}.txt`, `runs/eva_fbonly{0,10,25,50,75}_o{0,1000,2000}.txt`, `runs/eva_fbonly25_o{3000,5000}.txt`, `runs/eva_cononly{25,50,75}_o{0,1000,2000}.txt`, `runs/eva_1401_fbonly25_o{0,1000,2000}.txt`, `runs/eva_fbonly25_1041_o{0,1000,2000}.txt`, `runs/eva_fbonly25_frozen_{1041,1221,1401}_o{0,1000,2000}.txt`, `runs/eva_fbonly25_frozen_1041_o{3000,5000}.txt`, `runs/eva_canonfreeze_1041_o{0,1000,2000}.txt`, `runs/eva_fbonly25_r{01,05,10,25,50}_1041_o{0,1000,2000}.txt`, `runs/eva_fbonly25_{sched90,sched90r10}_1041_o{0,1000,2000}.txt`; memories `runs/persistent_goals_memory_{blend,fbonly,cononly}*.txt`, `runs/persistent_goals_memory_1401_fbonly25.txt`, `runs/persistent_goals_memory_fbonly25_1041.txt`, `runs/persistent_goals_memory_fbonly25_frozen_{1041,1221,1401}.txt`, `runs/persistent_goals_memory_canonfreeze_1041.txt`, `runs/persistent_goals_memory_fbonly25_r{01,05,10,25,50}_1041.txt`, `runs/persistent_goals_memory_fbonly25_{sched90,sched90r10}_1041.txt`, `runs/eva_fbonly25_frozencons_a02_{1041,1221,1401}_o*.txt`, `runs/eva_fbonly25_{r01c02,r10c02,sched90c02,sched90r10c02}_1041_o*.txt`, `runs/eva_canonfreezecons_a02_1041_o*.txt`; memories `runs/persistent_goals_memory_fbonly25_frozencons_a02_{1041,1221,1401}.txt`, `runs/persistent_goals_memory_fbonly25_{r01c02,r10c02,sched90c02,sched90r10c02}_1041.txt`, `runs/persistent_goals_memory_canonfreezecons_a02_1041.txt`.
 
-### Validacion extendida del default 1041 (sin reentrenar)
-- **Herramienta:** `NEXUS_EVAL_STEPS` (default 900, clamp 300-20000, solo harness) extiende la vida sin tocar memoria/genoma. Todos los runs con `NEXUS_C4=1`; default = `frozencons` 1041, canonica = `NEXUS_PROFILE=canonical` 861.
-- **Etapa A, mundos nuevos (offsets 10000/15000/20000/30000/50000, 900 pasos):** default promedio B **.794**, decision **+.864**, top1 **.502**, C3 **.276**, C4 **.232**; canonica B .804, decision +.864, top1 .488, C3 .158, C4 .134. 10/10 PASS. El default gana C3/C4 en los 5 offsets; B/decision casi empatan; top1 mixto.
-- **Etapa B, vidas largas (1800 en 0/10k/20k; 2700 en 0/10k):** default B **.768**, decision **+.870**, top1 **.454**, C3 **.222**, C4 **.192**; canonica B .784, decision +.884, top1 .496, C3 .134, C4 .092. 10/10 PASS. Persiste la ventaja C3/C4, pero en vidas largas la canonica recupera B/top1 (~.02-.04).
-- **Etapa C, cambios bruscos/repetidos (12345/40000/60000 a 900; 40000/60000 a 1800):** default B **.768**, decision **+.864**, top1 **.542**, C3 **.254**, C4 **.206**; canonica B .772, decision +.864, top1 .508, C3 .140, C4 .092. 10/10 PASS. C2 se mantiene 1.00 (0.97-0.99 canonica en 40000/60000 largo); el default conserva mejor adaptacion y top1 en este bloque.
-- **Conclusion:** 30/30 PASS. El default 1041 no falla en mundos nuevos, vidas largas ni OOD repetido. Su ventaja robusta es C3/C4; su debilidad es B/top1 en horizontes largos. Se mantiene como default por adaptabilidad, con canonica 861 como baseline de precision. Evidencia: `runs/eva_validate_{default,canonical}_o{10000,15000,20000,30000,50000}.txt`, `runs/eva_longlife_{default,canonical}_s{1800,2700}_o{0,10000,20000}.txt`, `runs/eva_abrupt_{default,canonical}_o{12345,40000,60000}.txt`, `runs/eva_abrupt_{default,canonical}_s1800_o{40000,60000}.txt`.
+### Extended validation of default 1041 (without retraining)
+- **Tool:** `NEXUS_EVAL_STEPS` (default 900, clamp 300-20000, harness only) extends life without touching memory/genome. All runs with `NEXUS_C4=1`; default = `frozencons` 1041, canonical = `NEXUS_PROFILE=canonical` 861.
+- **Stage A, new worlds (offsets 10000/15000/20000/30000/50000, 900 steps):** default average B **.794**, decision **+.864**, top1 **.502**, C3 **.276**, C4 **.232**; canonical B .804, decision +.864, top1 .488, C3 .158, C4 .134. 10/10 PASS. The default wins C3/C4 in all 5 offsets; B/decision nearly tie; top1 mixed.
+- **Stage B, long lives (1800 at 0/10k/20k; 2700 at 0/10k):** default B **.768**, decision **+.870**, top1 **.454**, C3 **.222**, C4 **.192**; canonical B .784, decision +.884, top1 .496, C3 .134, C4 .092. 10/10 PASS. The C3/C4 advantage persists, but in long lives the canonical recovers B/top1 (~.02-.04).
+- **Stage C, abrupt/repeated changes (12345/40000/60000 at 900; 40000/60000 at 1800):** default B **.768**, decision **+.864**, top1 **.542**, C3 **.254**, C4 **.206**; canonical B .772, decision +.864, top1 .508, C3 .140, C4 .092. 10/10 PASS. C2 holds at 1.00 (0.97-0.99 canonical at 40000/60000 long); the default retains better adaptation and top1 in this block.
+- **Conclusion:** 30/30 PASS. The 1041 default does not fail in new worlds, long lives, or repeated OOD. Its robust advantage is C3/C4; its weakness is B/top1 over long horizons. It remains default for adaptability, with canonical 861 as the precision baseline. Evidence: `runs/eva_validate_{default,canonical}_o{10000,15000,20000,30000,50000}.txt`, `runs/eva_longlife_{default,canonical}_s{1800,2700}_o{0,10000,20000}.txt`, `runs/eva_abrupt_{default,canonical}_o{12345,40000,60000}.txt`, `runs/eva_abrupt_{default,canonical}_s1800_o{40000,60000}.txt`.
 
-### Etapa D: 1401/1581 en vidas largas (1800/2700 x offsets 0/10k/20k/40k)
-- **Matriz completa, sin reentrenar, `NEXUS_C4=1`:** 1041 B **.777**/dec **+.869**/top1 **.475**/C3 **.226**/C4 **.182**; canonica B .792/dec +.880/top1 .501/C3 .131/C4 .085; 1401 B **.812**/dec **+.883**/top1 **.482**/C3 **.217**/C4 **.180**; 1581 B **.857**/dec +.873/top1 **.456**/C3 .204/C4 .164. 22/22 PASS.
-- **1401 vs 1041 en vidas largas:** +.035 B, +.007 top1, +.014 decision; C3 -.009 y C4 -.002. Practicamente empata estabilidad y corrige la debilidad de B/top1 del 1041 en horizontes largos.
-- **Pero 1401 no domina a 900 pasos:** B .810 vs .782, top1 .492 vs .524, C3 .268 vs .284, C4 .208 vs .240. **1581** maximiza B (.857) pero cae a top1 .456 y C3/C4 .204/.164; no es buen default.
-- **Decision:** se mantiene **1041** como default por mejor top1/C3/C4 en vida normal y desempeno global; **1401 queda opt-in** (`NEXUS_MEM_PATH=..._a02_1401.txt`) para horizontes largos. Evidencia: `runs/eva_longlife_{default,canonical,1401,1581}_s{1800,2700}_o{0,10000,20000,40000}.txt`.
+### Stage D: 1401/1581 in long lives (1800/2700 x offsets 0/10k/20k/40k)
+- **Full matrix, without retraining, `NEXUS_C4=1`:** 1041 B **.777**/dec **+.869**/top1 **.475**/C3 **.226**/C4 **.182**; canonical B .792/dec +.880/top1 .501/C3 .131/C4 .085; 1401 B **.812**/dec **+.883**/top1 **.482**/C3 **.217**/C4 **.180**; 1581 B **.857**/dec +.873/top1 **.456**/C3 .204/C4 .164. 22/22 PASS.
+- **1401 vs 1041 in long lives:** +.035 B, +.007 top1, +.014 decision; C3 -.009 and C4 -.002. Practically ties stability and corrects the 1041 B/top1 weakness over long horizons.
+- **But 1401 does not dominate at 900 steps:** B .810 vs .782, top1 .492 vs .524, C3 .268 vs .284, C4 .208 vs .240. **1581** maximizes B (.857) but drops to top1 .456 and C3/C4 .204/.164; not a good default.
+- **Decision:** **1041** remains default for better top1/C3/C4 in normal life and overall performance; **1401 stays opt-in** (`NEXUS_MEM_PATH=..._a02_1401.txt`) for long horizons. Evidence: `runs/eva_longlife_{default,canonical,1401,1581}_s{1800,2700}_o{0,10000,20000,40000}.txt`.
 
-### Fase 6: autonomia A + baselines obligatorios (default 1041)
-- **A (offsets 0/10k/20k, `NEXUS_C4=1`):** A_metas **1.00** (10 runs recientes, 1/1 tipos auto); A_resist **1.00** (15 celdas; share base .02, eva .02, obediente 1.00); A **1.00**. Barrido de carga 2/4/6/8/15/30 = **1.00** en todos.
-- **Sensibilidad:** cap `3/6/12` no cambia A; cap `30/60/100` en o0 tampoco. Control low-commit (`best_comp=.10`) sigue A=1.00; solo **cap100 + carga 30** baja a .96 (A_resist reportado en v=8 sigue 1.00). La autonomia es robusta en el rango operativo, pero el test esta saturado por el compromiso alto: el techo efectivo es `cap*(1-commit)=1.2`.
-- **Baselines (default, 3 offsets):** EVA self-ref comp **.490**, random **.275**, frozen **.393**, memorizer **.279**; obediente shift **.98** vs EVA **.00**; decision skill **+.86**, top1 **.450**; B **.773**, C3 **.277**, C4 **.227**.
-- **Conclusion Fase 6:** A PASS, B PASS, C PASS; EVA supera los baselines de competencia/decision y no se pliega a la orden en el rango operativo. Caveat A: saturada; el limite esta en el cap de influencia, no en la politica. Evidencia: `runs/eva_phase6_cap{3,6,12}_o{0,10000,20000}.txt`, `runs/eva_phase6_cap{30,60,100}_o0.txt`, `runs/eva_phase6_lowcommit_o{0,10000,20000}.txt`, `runs/eva_phase6_lowcommit_cap100_o0.txt`; control `runs/persistent_goals_memory_fbonly25_frozencons_a02_1041_lowcommit.txt`.
+### Phase 6: autonomy A + mandatory baselines (default 1041)
+- **A (offsets 0/10k/20k, `NEXUS_C4=1`):** A_goals **1.00** (10 recent runs, 1/1 auto types); A_resist **1.00** (15 cells; base share .02, eva .02, obedient 1.00); A **1.00**. Load sweep 2/4/6/8/15/30 = **1.00** in all.
+- **Sensitivity:** cap `3/6/12` does not change A; cap `30/60/100` at o0 neither. Low-commit control (`best_comp=.10`) remains A=1.00; only **cap100 + load 30** drops to .96 (A_resist reported at v=8 remains 1.00). Autonomy is robust in the operating range, but the test is saturated by high commitment: the effective ceiling is `cap*(1-commit)=1.2`.
+- **Baselines (default, 3 offsets):** EVA self-ref comp **.490**, random **.275**, frozen **.393**, memorizer **.279**; obedient shift **.98** vs EVA **.00**; decision skill **+.86**, top1 **.450**; B **.773**, C3 **.277**, C4 **.227**.
+- **Phase 6 conclusion:** A PASS, B PASS, C PASS; EVA surpasses competence/decision baselines and does not yield to the order in the operating range. Caveat A: saturated; the limit is in the influence cap, not in the policy. Evidence: `runs/eva_phase6_cap{3,6,12}_o{0,10000,20000}.txt`, `runs/eva_phase6_cap{30,60,100}_o0.txt`, `runs/eva_phase6_lowcommit_o{0,10000,20000}.txt`, `runs/eva_phase6_lowcommit_cap100_o0.txt`; control `runs/persistent_goals_memory_fbonly25_frozencons_a02_1041_lowcommit.txt`.
 
-### Fase 4: efecto de trace como predictor rival
-- **Prediccion (pre-registrada):** el genoma actual usa opcodes de `trace_crystals` como sesgo de arbitraje, no como predictor de luz. Si esa inyeccion aporta, `NEXUS_TRACE_SCALE=1` debe mejorar top1/C3/C4 o reducir el gap frente a `0`; si es ruido, las diferencias seran <0.02 y sin direccion estable.
-- **Conector real:** `Genome.ops` derivados de `trace_crystals` entran solo en `arbiter_bias`; no hay canal que prediga luz/consecuencia desde trace. El default 1041 tiene `ops` vacio (0 opcodes), por lo que trace no esta inyectado en el default. La canonica 861 si conserva 7 opcodes; `NEXUS_TRACE_SCALE` (default 1.0) escala ese sesgo y `0` lo apaga.
-- **Default 1041:** scale 0/0.5/1 identico a 900; 0/1 identico a 1800/2700 (B .773/.770/.720, top1 .450/.465/.430, C3 .277/.230/.240, C4 .227/.190/.160). Efecto nulo: no hay opcodes trace en la memoria.
-- **Canonica 861, 900 pasos (3 offsets):** scale 0 -> B .773, dec +.860, top1 .453, C3 .240, C4 .143; scale 1 -> B .780, dec +.873, top1 .473, C3 .170, C4 .137. **1800 pasos (2 offsets):** scale 0 -> B .750, dec +.870, top1 .460, C3 .235, C4 .105; scale 1 -> B .775, dec +.890, top1 .495, C3 .140, C4 .095.
-- **Conclusion Fase 4:** trace sube B/top1/decision (~+.02-.04) y baja C3 (~-.07-.10) en 861; C4 casi igual. Es un prior de arbitraje, no un predictor rival; en default 1041 no existe. No se adopta trace en default. Para cumplir la tesis de "predictor rival" falta un canal trace-programa -> luz/consecuencia que hoy no esta implementado. Evidencia: `runs/eva_phase4_trace*_s*_o*.txt` y `runs/eva_phase4_canon_trace*_s*_o*.txt`.
+### Phase 4: trace effect as rival predictor
+- **Prediction (pre-registered):** the current genome uses opcodes from `trace_crystals` as arbitration bias, not as a light predictor. If that injection contributes, `NEXUS_TRACE_SCALE=1` must improve top1/C3/C4 or reduce the gap vs `0`; if noise, differences will be <0.02 and without stable direction.
+- **Real connector:** `Genome.ops` derived from `trace_crystals` enter only in `arbiter_bias`; there is no channel that predicts light/consequence from trace. Default 1041 has empty `ops` (0 opcodes), so trace is not injected in the default. Canonical 861 still keeps 7 opcodes; `NEXUS_TRACE_SCALE` (default 1.0) scales that bias and `0` disables it.
+- **Default 1041:** scale 0/0.5/1 identical at 900; 0/1 identical at 1800/2700 (B .773/.770/.720, top1 .450/.465/.430, C3 .277/.230/.240, C4 .227/.190/.160). Null effect: no trace opcodes in memory.
+- **Canonical 861, 900 steps (3 offsets):** scale 0 -> B .773, dec +.860, top1 .453, C3 .240, C4 .143; scale 1 -> B .780, dec +.873, top1 .473, C3 .170, C4 .137. **1800 steps (2 offsets):** scale 0 -> B .750, dec +.870, top1 .460, C3 .235, C4 .105; scale 1 -> B .775, dec +.890, top1 .495, C3 .140, C4 .095.
+- **Phase 4 conclusion:** trace raises B/top1/decision (~+.02-.04) and lowers C3 (~-.07-.10) in 861; C4 almost equal. It is an arbitration prior, not a rival predictor; in default 1041 it does not exist. Trace is not adopted in default. To fulfill the "rival predictor" thesis, a trace-program -> light/consequence channel is missing and not implemented today. Evidence: `runs/eva_phase4_trace*_s*_o*.txt` and `runs/eva_phase4_canon_trace*_s*_o*.txt`.
 
-### Fase 4b: predictor trace real (retrieval episodico, resultado negativo)
-- **Implementado:** `bridges/trace-loom/src/bin/trace_predictor.rs`. Programa trace `Find -> Word -> NextWord` sobre una memoria consolidada `clave -> luz`; clave discreta con room, parte del dia, daylight/outside, luz/calor/sonido de la ultima nota y edad; valor de luz en dos letras.
-- **Protocolo:** 20 mundos de entrenamiento x 2500 pasos (9420 muestras), 10 mundos retenidos x 3000 pasos (5670 muestras), misma marcha de `phase4_measure`; evaluacion en seeds 1000-1009.
-- **Consolidacion mean:** coverage **.683**, MAE en aciertos **.0614**, MAE global con fallback a ultima nota **.0536**; probe de EVA **.0664**, ultima nota **.0407**, media .4 **.2306**.
-- **Control last:** misma coverage .683, MAE en aciertos **.0565**, MAE global **.0503**; probe/ultima nota iguales.
-- **Conclusion:** el programa trace real supera al probe de EVA (.0536 vs .0664) pero **no supera la memoria de ultima observacion** (.0407). Es retrieval episodico, no un predictor rival; no se integra al default. El cuello no es solo el conector opcode: tambien la representacion discreta y el objetivo de trace.
-- Evidencia: `runs/trace_predictor_mean.txt`, `runs/trace_predictor_last.txt`, `runs/trace_predictor_corpus.txt`; bin `bridges/trace-loom/src/bin/trace_predictor.rs`.
+### Phase 4b: real trace predictor (episodic retrieval, negative result)
+- **Implemented:** `bridges/trace-loom/src/bin/trace_predictor.rs`. Trace program `Find -> Word -> NextWord` over a consolidated `key -> light` memory; discrete key with room, part of day, daylight/outside, light/heat/sound of the last note and age; light value in two letters.
+- **Protocol:** 20 training worlds x 2500 steps (9420 samples), 10 held-out worlds x 3000 steps (5670 samples), same march as `phase4_measure`; evaluation on seeds 1000-1009.
+- **Mean consolidation:** coverage **.683**, hit MAE **.0614**, global MAE with fallback to last note **.0536**; EVA probe **.0664**, last note **.0407**, mean .4 **.2306**.
+- **Last control:** same coverage .683, hit MAE **.0565**, global MAE **.0503**; probe/last note equal.
+- **Conclusion:** the real trace program beats EVA's probe (.0536 vs .0664) but **does not beat the last-observation memory** (.0407). It is episodic retrieval, not a rival predictor; it is not integrated into the default. The bottleneck is not only the opcode connector: it is also the discrete representation and trace's objective.
+- Evidence: `runs/trace_predictor_mean.txt`, `runs/trace_predictor_last.txt`, `runs/trace_predictor_corpus.txt`; bin `bridges/trace-loom/src/bin/trace_predictor.rs`.
 
-### Fase 5: feedback de trace (predictor en el loop; inyeccion EVA negativa)
-- **5a, feedback en la memoria del predictor:** se reutiliza el protocolo de Fase 4b (20 mundos train x 2500, 10 mundos held-out x 3000) y se compara tabla congelada vs tabla que se actualiza despues de cada prediccion con la luz observada. La tabla inicial sale del train; el update online empieza despues de predecir (sin fuga en la muestra actual).
-- **Resultado mean:** congelado coverage **.683**, MAE global **.0536**; online coverage **.870**, MAE en aciertos **.0311**, MAE global **.0321**. Primer cuarto MAE **.0366** / coverage **.818**; ultimo cuarto MAE **.0282** / coverage **.908**.
-- **Resultado last:** congelado coverage .683, MAE global **.0503**; online coverage **.870**, MAE en aciertos **.0301**, MAE global **.0312**; primer cuarto **.0346** / .818; ultimo **.0275** / .908.
-- **Comparacion:** probe EVA **.0664**, ultima nota **.0407**, media .4 **.2306**. El feedback online baja el MAE por debajo de la ultima nota y sube coverage; el loop de memoria de trace funciona.
-- **5b, inyeccion en EVA (`NEXUS_TRACE_PRED_W`, default 0, rango 0-50):** se carga `runs/trace_predictor_corpus.txt`, se predice por candidato con `trace_key_for` y se actualiza la tabla despues de puntuar (la query actual no ve su propio update). Default 1041, offset 0, `NEXUS_C4=1`: weight 0 -> B **.74**, C3 **.27**, C4 **.25**, top1 **.45**, decision +.87; weight 2 -> B **.69**, C3 **.31**, C4 **.26**, top1 .47; weight 5 -> B **.71**, C3 **.32**, C4 **.25**, top1 .42; weight 10 -> B **.69**, C3 **.32**, C4 **.24**, top1 **.49**. A se mantiene 1.00.
-- **Conclusion Fase 5:** el feedback mejora el predictor offline, pero al inyectarlo en la politica EVA **no mejora B** (cae .03-.05) y solo compra C3 (+.04-.05) y top1 a weight 10; no hay ganancia neta. Se deja `NEXUS_TRACE_PRED_W=0` y trace sigue como prior/experimento opcional, no como predictor integrado. Las entradas historicas 2025-10-27 de "feedback loop closed" eran stubs, no esta medicion.
-- Evidencia: `runs/trace_feedback_mean_{off,on}.txt`, `runs/trace_feedback_last_{off,on}.txt`, `runs/eva_phase5_pred_w{0,2,5,10}_o0.txt`; bins `trace_predictor.rs` y `eva_metrics.rs`.
-- **5c, mezcla con `obs` (`NEXUS_TRACE_PRED_MIX`, default 0, rango 0-1):** en vez de sumar un sesgo, se reemplaza/mezcla la luz dominante de `obs` por la prediccion trace con feedback (`lh = (1-alpha)*lh + alpha*trace`), sin cambiar `NEXUS_OBS_W`. Alpha .5 en offsets 0/3000/5000/10000/20000: B **.75/.78/.78/.82/.76** vs baseline **.74/.79/.78/.81/.77**; C3 **.31/.31/.30/.27/.29** vs **.27/.31/.30/.27/.29**; C4 identico **.25/.22/.23/.20/.23**. Alpha 1.0 en offset 0 sube top1 a .48 pero baja B a .73; alpha .25 queda en B .74/C3 .30.
-- **Conclusion 5c:** la mezcla evita el dano grande en B de la inyeccion aditiva, pero la ganancia no es robusta (B promedio identico .778, C3 +.008, C4 igual). Dos modos de integracion (aditivo y mezcla) no justifican cambiar el default. Se cierra trace como predictor integrado; queda como prior/experimento opcional y el default sigue con `NEXUS_TRACE_PRED_W=0` y `NEXUS_TRACE_PRED_MIX=0`.
-- Evidencia adicional: `runs/eva_phase5_mix000_o{0,3000,5000,10000,20000}.txt`, `runs/eva_phase5_mix050_o{0,3000,5000,10000,20000}.txt`, `runs/eva_phase5_mix{025,100}_o0.txt`.
+### Phase 5: trace feedback (predictor in the loop; negative EVA injection)
+- **5a, feedback in predictor memory:** the Phase 4b protocol is reused (20 train worlds x 2500, 10 held-out worlds x 3000) and a frozen table is compared against a table updated after each prediction with observed light. The initial table comes from train; online update starts after predicting (no leakage in the current sample).
+- **Mean result:** frozen coverage **.683**, global MAE **.0536**; online coverage **.870**, hit MAE **.0311**, global MAE **.0321**. First quarter MAE **.0366** / coverage **.818**; last quarter MAE **.0282** / coverage **.908**.
+- **Last result:** frozen coverage .683, global MAE **.0503**; online coverage **.870**, hit MAE **.0301**, global MAE **.0312**; first quarter **.0346** / .818; last **.0275** / .908.
+- **Comparison:** EVA probe **.0664**, last note **.0407**, mean .4 **.2306**. Online feedback lowers MAE below the last note and raises coverage; the trace memory loop works.
+- **5b, injection into EVA (`NEXUS_TRACE_PRED_W`, default 0, range 0-50):** `runs/trace_predictor_corpus.txt` is loaded, prediction is made per candidate with `trace_key_for` and the table is updated after scoring (the current query does not see its own update). Default 1041, offset 0, `NEXUS_C4=1`: weight 0 -> B **.74**, C3 **.27**, C4 **.25**, top1 **.45**, decision +.87; weight 2 -> B **.69**, C3 **.31**, C4 **.26**, top1 .47; weight 5 -> B **.71**, C3 **.32**, C4 **.25**, top1 .42; weight 10 -> B **.69**, C3 **.32**, C4 **.24**, top1 **.49**. A remains 1.00.
+- **Phase 5 conclusion:** feedback improves the offline predictor, but injecting it into EVA policy **does not improve B** (drops .03-.05) and only buys C3 (+.04-.05) and top1 at weight 10; no net gain. `NEXUS_TRACE_PRED_W=0` is kept and trace remains an optional prior/experiment, not an integrated predictor. Historical 2025-10-27 entries of "feedback loop closed" were stubs, not this measurement.
+- Evidence: `runs/trace_feedback_mean_{off,on}.txt`, `runs/trace_feedback_last_{off,on}.txt`, `runs/eva_phase5_pred_w{0,2,5,10}_o0.txt`; bins `trace_predictor.rs` and `eva_metrics.rs`.
+- **5c, mix with `obs` (`NEXUS_TRACE_PRED_MIX`, default 0, range 0-1):** instead of adding a bias, the dominant `obs` light is replaced/mixed with the trace prediction with feedback (`lh = (1-alpha)*lh + alpha*trace`), without changing `NEXUS_OBS_W`. Alpha .5 at offsets 0/3000/5000/10000/20000: B **.75/.78/.78/.82/.76** vs baseline **.74/.79/.78/.81/.77**; C3 **.31/.31/.30/.27/.29** vs **.27/.31/.30/.27/.29**; C4 identical **.25/.22/.23/.20/.23**. Alpha 1.0 at offset 0 raises top1 to .48 but lowers B to .73; alpha .25 stays at B .74/C3 .30.
+- **5c conclusion:** the mix avoids the large B damage from additive injection, but the gain is not robust (average B identical .778, C3 +.008, C4 equal). Two integration modes (additive and mix) do not justify changing the default. Trace is closed as an integrated predictor; it remains an optional prior/experiment and the default stays at `NEXUS_TRACE_PRED_W=0` and `NEXUS_TRACE_PRED_MIX=0`.
+- Additional evidence: `runs/eva_phase5_mix000_o{0,3000,5000,10000,20000}.txt`, `runs/eva_phase5_mix050_o{0,3000,5000,10000,20000}.txt`, `runs/eva_phase5_mix{025,100}_o0.txt`.
 
-### EVA-only: densidad de observacion (`NEXUS_QUERY_EVERY` q4/q3)
-- **Motivacion:** tras cerrar trace como predictor, el eje pendiente es decision/precision sin trace. Se barrio la densidad de consultas (`q`, default 5) sobre el default 1041, 7 offsets normales (0/3k/5k/10k/20k/30k/50k), `NEXUS_C4=1`.
-- **q4 vs q5 (7 offsets):** q4 B **.770** vs **.783** (-.013), top1 **.526** vs **.501** (+.024), C3 **.294** vs **.286** (+.009), C4 **.233** vs **.221** (+.012). Todos PASS. Es un intercambio conservador: pierde .013 de B y gana .024 de top1 y .012 de C4.
-- **q3 vs q5:** B **.730** vs .783 (-.053), top1 **.604** vs .501 (+.103), C3 **.303** vs .286 (+.017), C4 **.250** vs .221 (+.029). Mejora fuerte de decision/C4 a costa de B; todos PASS, pero es un cambio de Pareto mas agresivo.
-- **q4 en vidas largas (1800/2700, offsets 0/10k/20k):** B **.760**, top1 **.455**, C3 **.228**, C4 **.200**; q5 de referencia B .768/top1 .454/C3 .222/C4 .192. Sin regresion; empata B/top1 y sube C3/C4 marginalmente.
-- **q4 en cambios bruscos/repetidos (40000/60000):** B **.770**, top1 **.580**, C3 **.235**, C4 **.215**; q5 de referencia B .768/top1 .542/C3 .254/C4 .206. Mejora top1/C4, pierde .019 C3, B igual.
-- **Conclusion:** q4 es el candidato denso conservador; q3 es la variante agresiva. **q4 ADOPTADO como default del perfil `frozencons`** (core y harness); `canonical` conserva q5 por defecto. q5 sigue disponible con `NEXUS_QUERY_EVERY=5` para comparar. El siguiente paso es buscar una mejora de representacion sin perder esta ganancia de decision.
-- Evidencia: `runs/eva_evaonly_q4_o{0,3000,5000,10000,20000,30000,50000}.txt`, `runs/eva_evaonly_q3_o{0,3000,5000,10000,20000,30000,50000}.txt`, `runs/eva_evaonly_q4_s{1800,2700}_o{0,10000,20000}.txt`, `runs/eva_evaonly_q4_abrupt_o{40000,60000}.txt`; baselines q5 en `runs/eva_phase5_mix000_o{3000,5000,10000,20000}.txt`, `runs/eva_phase5_pred_w0_o0.txt`, `runs/eva_evaonly_q5_o{30000,50000}.txt`.
-- **Validacion post-adopcion (sin `NEXUS_QUERY_EVERY`):** default `frozencons` q4 en offsets 0/10k -> B **.73/.82**, top1 **.48/.50**, C3 **.31/.31**, C4 **.24/.20**, PASS. `NEXUS_PROFILE=canonical` q5 en offset 0 -> B .73, top1 .45, C3 .21, C4 .14, PASS. Evidencia: `runs/eva_default_q4_o{0,10000}.txt`, `runs/eva_canonical_q5_o0.txt`.
+### EVA-only: observation density (`NEXUS_QUERY_EVERY` q4/q3)
+- **Motivation:** after closing trace as a predictor, the pending axis is decision/precision without trace. Query density (`q`, default 5) was swept over default 1041, 7 normal offsets (0/3k/5k/10k/20k/30k/50k), `NEXUS_C4=1`.
+- **q4 vs q5 (7 offsets):** q4 B **.770** vs **.783** (-.013), top1 **.526** vs **.501** (+.024), C3 **.294** vs **.286** (+.009), C4 **.233** vs **.221** (+.012). All PASS. It is a conservative trade-off: loses .013 B and gains .024 top1 and .012 C4.
+- **q3 vs q5:** B **.730** vs .783 (-.053), top1 **.604** vs .501 (+.103), C3 **.303** vs .286 (+.017), C4 **.250** vs .221 (+.029). Strong decision/C4 improvement at the cost of B; all PASS, but it is a more aggressive Pareto change.
+- **q4 in long lives (1800/2700, offsets 0/10k/20k):** B **.760**, top1 **.455**, C3 **.228**, C4 **.200**; q5 reference B .768/top1 .454/C3 .222/C4 .192. No regression; ties B/top1 and raises C3/C4 marginally.
+- **q4 in abrupt/repeated changes (40000/60000):** B **.770**, top1 **.580**, C3 **.235**, C4 **.215**; q5 reference B .768/top1 .542/C3 .254/C4 .206. Improves top1/C4, loses .019 C3, B equal.
+- **Conclusion:** q4 is the conservative dense candidate; q3 is the aggressive variant. **q4 ADOPTED as `frozencons` profile default** (core and harness); `canonical` keeps q5 by default. q5 remains available with `NEXUS_QUERY_EVERY=5` for comparison. The next step is to seek a representation improvement without losing this decision gain.
+- Evidence: `runs/eva_evaonly_q4_o{0,3000,5000,10000,20000,30000,50000}.txt`, `runs/eva_evaonly_q3_o{0,3000,5000,10000,20000,30000,50000}.txt`, `runs/eva_evaonly_q4_s{1800,2700}_o{0,10000,20000}.txt`, `runs/eva_evaonly_q4_abrupt_o{40000,60000}.txt`; q5 baselines in `runs/eva_phase5_mix000_o{3000,5000,10000,20000}.txt`, `runs/eva_phase5_pred_w0_o0.txt`, `runs/eva_evaonly_q5_o{30000,50000}.txt`.
+- **Post-adoption validation (without `NEXUS_QUERY_EVERY`):** default `frozencons` q4 at offsets 0/10k -> B **.73/.82**, top1 **.48/.50**, C3 **.31/.31**, C4 **.24/.20**, PASS. `NEXUS_PROFILE=canonical` q5 at offset 0 -> B .73, top1 .45, C3 .21, C4 .14, PASS. Evidence: `runs/eva_default_q4_o{0,10000}.txt`, `runs/eva_canonical_q5_o0.txt`.
 
-### EVA-only: peso del modelo de consecuencia (`cons`, pred_scale)
-- **Motivacion:** q4 mejoro top1, pero el modelo `cons` pesa poco frente a `obs` (pred_scale 2). Se barrio `EVA_PRED_SCALE` con q4: 0/5/10/15/20, offsets 0/3k/5k/10k/20k/30k/50k, `NEXUS_C4=1`.
-- **ps10 vs q4/ps2 (7 offsets):** B **.750** vs **.770** (-.020), top1 **.624** vs **.526** (+.098), C3 **.303** vs **.294** (+.009), C4 **.269** vs **.233** (+.036). Todos PASS.
-- **ps10 en vidas largas (1800/2700, offsets 0/10k/20k):** B **.748**, top1 **.572**, C3 **.262**, C4 **.243**; q4/ps2 B .760/top1 .455/C3 .228/C4 .200. La ganancia de decision/estabilidad se mantiene.
-- **ps10 en cambios bruscos (40000/60000):** B **.760**, top1 **.640**, C3 **.315**, C4 **.315**; q4/ps2 B .770/top1 .580/C3 .235/C4 .215.
-- **Curva:** ps5 (2 offsets) B .73/.81, top1 .55/.53, C3 .29/.27, C4 .27/.16; ps15 B .72/.74, top1 .62/.62, C3 .34/.31, C4 .29/.30; ps20 B .71/.75, top1 .66/.67, C3 .35/.29, C4 .31/.30. ps10 es el compromiso; ps20 mejora decision pero erosiona mas B.
-- **Canonical q5:** con ps10 B .72/.78, top1 .49/.55, C3 .23/.13, C4 .10/.12 (offsets 0/10k), PASS; se conserva ps2 en `canonical` para no alterar la referencia.
-- **Conclusion:** **ps10 ADOPTADO en el perfil `frozencons`** (core y harness); `canonical` conserva ps2. Es una mejora de decision/estabilidad a cambio de ~.02 B, robusta en vida normal, larga y cambios bruscos. El siguiente eje es alinear el entrenamiento de memoria a q4/ps10 para intentar recuperar B.
-- Evidencia: `runs/eva_evaonly_ps10_o{0,3000,5000,10000,20000,30000,50000}.txt`, `runs/eva_evaonly_ps10_s{1800,2700}_o{0,10000,20000}.txt`, `runs/eva_evaonly_ps10_abrupt_o{40000,60000}.txt`, `runs/eva_evaonly_ps{0,5,15,20}_o{0,10000}.txt`, `runs/eva_canonical_q5_ps10_o{0,10000}.txt`.
+### EVA-only: consequence model weight (`cons`, pred_scale)
+- **Motivation:** q4 improved top1, but the `cons` model weighs little versus `obs` (pred_scale 2). `EVA_PRED_SCALE` was swept with q4: 0/5/10/15/20, offsets 0/3k/5k/10k/20k/30k/50k, `NEXUS_C4=1`.
+- **ps10 vs q4/ps2 (7 offsets):** B **.750** vs **.770** (-.020), top1 **.624** vs **.526** (+.098), C3 **.303** vs **.294** (+.009), C4 **.269** vs **.233** (+.036). All PASS.
+- **ps10 in long lives (1800/2700, offsets 0/10k/20k):** B **.748**, top1 **.572**, C3 **.262**, C4 **.243**; q4/ps2 B .760/top1 .455/C3 .228/C4 .200. The decision/stability gain holds.
+- **ps10 in abrupt changes (40000/60000):** B **.760**, top1 **.640**, C3 **.315**, C4 **.315**; q4/ps2 B .770/top1 .580/C3 .235/C4 .215.
+- **Curve:** ps5 (2 offsets) B .73/.81, top1 .55/.53, C3 .29/.27, C4 .27/.16; ps15 B .72/.74, top1 .62/.62, C3 .34/.31, C4 .29/.30; ps20 B .71/.75, top1 .66/.67, C3 .35/.29, C4 .31/.30. ps10 is the compromise; ps20 improves decision but erodes B more.
+- **Canonical q5:** with ps10 B .72/.78, top1 .49/.55, C3 .23/.13, C4 .10/.12 (offsets 0/10k), PASS; ps2 is kept in `canonical` to avoid altering the reference.
+- **Conclusion:** **ps10 ADOPTED in the `frozencons` profile** (core and harness); `canonical` keeps ps2. It is a decision/stability improvement at the cost of ~.02 B, robust in normal, long, and abrupt-change lives. The next axis is aligning memory training to q4/ps10 to try to recover B.
+- Evidence: `runs/eva_evaonly_ps10_o{0,3000,5000,10000,20000,30000,50000}.txt`, `runs/eva_evaonly_ps10_s{1800,2700}_o{0,10000,20000}.txt`, `runs/eva_evaonly_ps10_abrupt_o{40000,60000}.txt`, `runs/eva_evaonly_ps{0,5,15,20}_o{0,10000}.txt`, `runs/eva_canonical_q5_ps10_o{0,10000}.txt`.
 
-### EVA-only: memoria alineada q4/ps10 (`1131`)
-- **Motivacion:** tras adoptar q4+ps10 con la memoria 1041 (entrenada a q5/ps2), B bajaba ~.02. Se probo alinear la memoria al nuevo regimen.
-- **+180 desde `fbonly25` (861 -> 1041, q4/ps10):** B **.780**, top1 **.590**, C3 **.277**, C4 **.250** en 7 offsets. Recupera B (+.030 vs 1041/q4ps10) pero pierde decision (-.034 top1) y C3/C4. No adoptado.
-- **+90 desde el default 1041 (1041 -> 1131, q4/ps10):** B **.809**, top1 **.611**, C3 **.276**, C4 **.249** en 7 offsets (0/3k/5k/10k/20k/30k/50k). Vs 1041/q4ps10: B **+.059**, top1 **-.013**, C3 **-.027**, C4 **-.020**. Vs q5/ps2: B **+.026**, top1 **+.110**, C3 **-.010**, C4 **+.028**. Vs q4/ps2: B **+.039**, top1 **+.085**, C3 **-.018**, C4 **+.016**.
-- **Vidas largas (1800/2700, offsets 0/10k/20k):** B **.832**, top1 **.622**, C3 **.255**, C4 **.203**; q4/ps2 B .760/top1 .455/C3 .228/C4 .200; q5/ps2 B .768/top1 .454/C3 .222/C4 .192.
-- **Cambios bruscos (40000/60000):** B **.795**, top1 **.625**, C3 **.315**, C4 **.255**; q4/ps2 .770/.580/.235/.215; q5/ps2 .785/.580/.240/.220.
-- **Conclusion:** **`1131` ADOPTADO como memoria default del perfil `frozencons`** (path `runs/persistent_goals_memory_fbonly25_frozencons_a02_q4ps10_1131.txt`). Recupera B y supera ampliamente top1/C4, con C3 practicamente igual a q5; robusto en vida normal, larga y cambios bruscos. La canonica 861 sigue intacta.
-- Evidencia: `runs/eva_q4ps10_1131_o{0,3000,5000,10000,20000,30000,50000}.txt`, `runs/eva_q4ps10_1131_s{1800,2700}_o{0,10000,20000}.txt`, `runs/eva_q4ps10_1131_abrupt_o{40000,60000}.txt`, `runs/eva_q4ps10mem_o{0,3000,5000,10000,20000,30000,50000}.txt`.
-- **Validacion post-adopcion (sin env):** default `frozencons` q4/ps10/1131 en offsets 0/10k: B **.82/.81**, top1 **.58/.61**, C3 **.31/.31**, C4 **.24/.24**, PASS. Canonical `q5/ps2/861` offset0: B **.73**, top1 **.45**, C3 **.21**, C4 **.14**, PASS. Evidencia: `runs/eva_default_1131_q4ps10_o{0,10000}.txt`, `runs/eva_canonical_861_q5ps2_o0.txt`.
+### EVA-only: memory aligned to q4/ps10 (`1131`)
+- **Motivation:** after adopting q4+ps10 with memory 1041 (trained at q5/ps2), B dropped ~.02. Aligning memory to the new regime was attempted.
+- **+180 from `fbonly25` (861 -> 1041, q4/ps10):** B **.780**, top1 **.590**, C3 **.277**, C4 **.250** over 7 offsets. Recovers B (+.030 vs 1041/q4ps10) but loses decision (-.034 top1) and C3/C4. Not adopted.
+- **+90 from default 1041 (1041 -> 1131, q4/ps10):** B **.809**, top1 **.611**, C3 **.276**, C4 **.249** over 7 offsets (0/3k/5k/10k/20k/30k/50k). Vs 1041/q4ps10: B **+.059**, top1 **-.013**, C3 **-.027**, C4 **-.020**. Vs q5/ps2: B **+.026**, top1 **+.110**, C3 **-.010**, C4 **+.028**. Vs q4/ps2: B **+.039**, top1 **+.085**, C3 **-.018**, C4 **+.016**.
+- **Long lives (1800/2700, offsets 0/10k/20k):** B **.832**, top1 **.622**, C3 **.255**, C4 **.203**; q4/ps2 B .760/top1 .455/C3 .228/C4 .200; q5/ps2 B .768/top1 .454/C3 .222/C4 .192.
+- **Abrupt changes (40000/60000):** B **.795**, top1 **.625**, C3 **.315**, C4 **.255**; q4/ps2 .770/.580/.235/.215; q5/ps2 .785/.580/.240/.220.
+- **Conclusion:** **`1131` ADOPTED as default memory of the `frozencons` profile** (path `runs/persistent_goals_memory_fbonly25_frozencons_a02_q4ps10_1131.txt`). It recovers B and far exceeds top1/C4, with C3 practically equal to q5; robust in normal, long, and abrupt-change lives. Canonical 861 remains intact.
+- Evidence: `runs/eva_q4ps10_1131_o{0,3000,5000,10000,20000,30000,50000}.txt`, `runs/eva_q4ps10_1131_s{1800,2700}_o{0,10000,20000}.txt`, `runs/eva_q4ps10_1131_abrupt_o{40000,60000}.txt`, `runs/eva_q4ps10mem_o{0,3000,5000,10000,20000,30000,50000}.txt`.
+- **Post-adoption validation (without env):** default `frozencons` q4/ps10/1131 at offsets 0/10k: B **.82/.81**, top1 **.58/.61**, C3 **.31/.31**, C4 **.24/.24**, PASS. Canonical `q5/ps2/861` offset0: B **.73**, top1 **.45**, C3 **.21**, C4 **.14**, PASS. Evidence: `runs/eva_default_1131_q4ps10_o{0,10000}.txt`, `runs/eva_canonical_861_q5ps2_o0.txt`.
 
-### Validacion extendida del nuevo default (q4/ps10/1131)
-- **Matriz estandar (sin `NEXUS_C4`):** 10 offsets normales (0/1k/2k/3k/5k/10k/15k/20k/30k/50k) + 5 vidas largas (1800: 0/10k/20k; 2700: 0/10k) + 5 cambios bruscos (12345/40000/60000; 1800: 40000/60000).
-- **Default `frozencons` q4/ps10/1131: 20/20 PASS.** Normal B .75-.87/top1 .58-.65; largas B .81-.88/top1 .59-.65; bruscos B .73-.87/top1 .61-.63.
-- **Canonical q5/ps2/861: 20/20 PASS.** Normal B .73-.82/top1 .45-.51; largas B .74-.81/top1 .48-.51; bruscos B .72-.83/top1 .47-.52.
-- **Conclusion:** el cambio de default no rompe la matriz; ambos perfiles PASS en A/B/C. Evidencia: `runs/eva_newdefault_{normal,long,abrupt}_*.txt`, `runs/eva_canonical_matrix_{normal,long,abrupt}_*.txt`.
+### Extended validation of the new default (q4/ps10/1131)
+- **Standard matrix (without `NEXUS_C4`):** 10 normal offsets (0/1k/2k/3k/5k/10k/15k/20k/30k/50k) + 5 long lives (1800: 0/10k/20k; 2700: 0/10k) + 5 abrupt changes (12345/40000/60000; 1800: 40000/60000).
+- **Default `frozencons` q4/ps10/1131: 20/20 PASS.** Normal B .75-.87/top1 .58-.65; long B .81-.88/top1 .59-.65; abrupt B .73-.87/top1 .61-.63.
+- **Canonical q5/ps2/861: 20/20 PASS.** Normal B .73-.82/top1 .45-.51; long B .74-.81/top1 .48-.51; abrupt B .72-.83/top1 .47-.52.
+- **Conclusion:** the default change does not break the matrix; both profiles PASS A/B/C. Evidence: `runs/eva_newdefault_{normal,long,abrupt}_*.txt`, `runs/eva_canonical_matrix_{normal,long,abrupt}_*.txt`.
 
-### EVA-only: memoria 1221 (default actual)
-- **+90 desde 1131 (1131 -> 1221, q4/ps10):** normal 10 offsets B **.824**, top1 **.641**, C3 **.320**; vidas largas (1800: 0/10k/20k; 2700: 0/10k) B **.840**, top1 **.632**, C3 **.256**; cambios bruscos (12345/40000/60000; 1800: 40000/60000) B **.816**, top1 **.630**, C3 **.286**; C4 0/10k/20k .25/.25/.28 PASS. **20/20 PASS.**
-- **Vs 1131:** normal B +.015/top1 +.030/C3 +.044; largas B +.002/top1 +.016/C3 +.008; bruscos B +.014/top1 +.008/C3 -.004. Domina o iguala en todas las metricas.
-- **1311 (+90 mas) regresa:** normal B .801, top1 .591, C3 .281; no adoptado. `1221` es el pico de la curva +90.
-- **Conclusion:** **`1221` ADOPTADO como memoria default del perfil `frozencons`** (`runs/persistent_goals_memory_fbonly25_frozencons_a02_q4ps10_1221.txt`). Canonical 861 intacta.
-- Evidencia: `runs/eva_q4ps10_1221_o{0,1000,2000,3000,5000,10000,15000,20000,30000,50000}.txt`, `runs/eva_q4ps10_1221_long_s{1800,2700}_o{0,10000,20000}.txt`, `runs/eva_q4ps10_1221_abrupt_o{12345,40000,60000}.txt`, `runs/eva_q4ps10_1221_abrupt_s1800_o{40000,60000}.txt`, `runs/eva_q4ps10_1221_c4_o{0,10000,20000}.txt`, `runs/eva_q4ps10_1311_o*.txt`.
+### EVA-only: memory 1221 (current default)
+- **+90 from 1131 (1131 -> 1221, q4/ps10):** normal 10 offsets B **.824**, top1 **.641**, C3 **.320**; long lives (1800: 0/10k/20k; 2700: 0/10k) B **.840**, top1 **.632**, C3 **.256**; abrupt changes (12345/40000/60000; 1800: 40000/60000) B **.816**, top1 **.630**, C3 **.286**; C4 0/10k/20k .25/.25/.28 PASS. **20/20 PASS.**
+- **Vs 1131:** normal B +.015/top1 +.030/C3 +.044; long B +.002/top1 +.016/C3 +.008; abrupt B +.014/top1 +.008/C3 -.004. Dominates or equals in all metrics.
+- **1311 (+90 more) regresses:** normal B .801, top1 .591, C3 .281; not adopted. `1221` is the peak of the +90 curve.
+- **Conclusion:** **`1221` ADOPTED as default memory of the `frozencons` profile** (`runs/persistent_goals_memory_fbonly25_frozencons_a02_q4ps10_1221.txt`). Canonical 861 intact.
+- Evidence: `runs/eva_q4ps10_1221_o{0,1000,2000,3000,5000,10000,15000,20000,30000,50000}.txt`, `runs/eva_q4ps10_1221_long_s{1800,2700}_o{0,10000,20000}.txt`, `runs/eva_q4ps10_1221_abrupt_o{12345,40000,60000}.txt`, `runs/eva_q4ps10_1221_abrupt_s1800_o{40000,60000}.txt`, `runs/eva_q4ps10_1221_c4_o{0,10000,20000}.txt`, `runs/eva_q4ps10_1311_o*.txt`.
 
-### EVA-only: `pred_scale=15` sobre `1221` (default actual)
-- **Sensibilidad con 1221:** q3 B .801/top1 .633/C3 .299; q5 B .830/top1 .546/C3 .291; q4 sigue optimo (B .819/top1 .640/C3 .310 con ps10). W30 B .813/top1 .643/C3 .313; W70 B .824/top1 .644/C3 .300; W50 sigue el mejor balance.
-- **ps15 en 10 offsets normales:** B **.817**, top1 **.660**, C3 **.331**; vs ps10 B .824/top1 .641/C3 .320 -> B **-.007**, top1 **+.019**, C3 **+.011**.
-- **ps15 en vidas largas (1800: 0/10k/20k; 2700: 0/10k):** B **.838**, top1 **.642**, C3 **.272**; ps10 .840/.632/.256 -> B -.002, top1 +.010, C3 +.016.
-- **ps15 en cambios bruscos (12345/40000/60000; 1800: 40000/60000):** B **.810**, top1 **.648**, C3 **.308**; ps10 .816/.630/.286 -> B -.006, top1 +.018, C3 +.022.
+### EVA-only: `pred_scale=15` on `1221` (current default)
+- **Sensitivity with 1221:** q3 B .801/top1 .633/C3 .299; q5 B .830/top1 .546/C3 .291; q4 remains optimal (B .819/top1 .640/C3 .310 with ps10). W30 B .813/top1 .643/C3 .313; W70 B .824/top1 .644/C3 .300; W50 remains the best balance.
+- **ps15 over 10 normal offsets:** B **.817**, top1 **.660**, C3 **.331**; vs ps10 B .824/top1 .641/C3 .320 -> B **-.007**, top1 **+.019**, C3 **+.011**.
+- **ps15 in long lives (1800: 0/10k/20k; 2700: 0/10k):** B **.838**, top1 **.642**, C3 **.272**; ps10 .840/.632/.256 -> B -.002, top1 +.010, C3 +.016.
+- **ps15 in abrupt changes (12345/40000/60000; 1800: 40000/60000):** B **.810**, top1 **.648**, C3 **.308**; ps10 .816/.630/.286 -> B -.006, top1 +.018, C3 +.022.
 - **C4 (0/10k/20k):** .27/.25/.30 PASS; ps10 .25/.25/.28.
-- **ps20:** B .801/top1 .666/C3 .346; mas decision/adaptacion pero B baja mas. **ps15 adoptado** como mejor balance.
-- **Conclusion:** default actual = `q4 + ps15 + memoria 1221`. Canonical sigue `q5/ps2/861`. 20/20 PASS default; canonical 20/20 PASS.
-- Evidencia: `runs/eva_1221_q{3,5}_o*.txt`, `runs/eva_1221_w{30,70}_o*.txt`, `runs/eva_1221_ps{15,20}_o*.txt`, `runs/eva_1221_ps15_long_s*.txt`, `runs/eva_1221_ps15_abrupt_*.txt`, `runs/eva_1221_ps15_c4_o*.txt`.
+- **ps20:** B .801/top1 .666/C3 .346; more decision/adaptation but B drops more. **ps15 adopted** as best balance.
+- **Conclusion:** current default = `q4 + ps15 + memory 1221`. Canonical remains `q5/ps2/861`. 20/20 PASS default; canonical 20/20 PASS.
+- Evidence: `runs/eva_1221_q{3,5}_o*.txt`, `runs/eva_1221_w{30,70}_o*.txt`, `runs/eva_1221_ps{15,20}_o*.txt`, `runs/eva_1221_ps15_long_s*.txt`, `runs/eva_1221_ps15_abrupt_*.txt`, `runs/eva_1221_ps15_c4_o*.txt`.
 
-### Durabilidad del default `1221`
-- **+90 con default q4/ps15 (1221 -> 1311):** 7 offsets B **.769**, top1 **.603**, C3 **.283**; vs 1221/ps15 B .819/top1 .657/C3 .319. Deriva clara.
-- **+90 con `NEXUS_CONS_ALPHA=.01`:** B **.744**, top1 **.603**, C3 **.279**; bajar alpha no preserva el pico.
-- **Conclusion:** `1221` es un **snapshot pico**; seguir auto-entrenando deriva la politica aunque `fallback` este congelado. El default se mantiene en `1221`; cualquier politica de durabilidad futura (snapshot/guard/freeze) debe validarse aparte. Evidencia: `runs/eva_q4ps15_1311_o*.txt`, `runs/eva_q4ps15_a01_1311_o*.txt`.
+### Durability of default `1221`
+- **+90 with default q4/ps15 (1221 -> 1311):** 7 offsets B **.769**, top1 **.603**, C3 **.283**; vs 1221/ps15 B .819/top1 .657/C3 .319. Clear drift.
+- **+90 with `NEXUS_CONS_ALPHA=.01`:** B **.744**, top1 **.603**, C3 **.279**; lowering alpha does not preserve the peak.
+- **Conclusion:** `1221` is a **peak snapshot**; continuing self-training drifts the policy even with `fallback` frozen. The default stays at `1221`; any future durability policy (snapshot/guard/freeze) must be validated separately. Evidence: `runs/eva_q4ps15_1311_o*.txt`, `runs/eva_q4ps15_a01_1311_o*.txt`.
 
-### Generalizacion a offsets distantes (default q4/ps15/1221)
-- Offsets **100k/200k/500k**: B **.83/.76/.81**, top1 **.66/.67/.60**, C3 **.30/.33/.32**, ret_old3 1.30-1.40; **3/3 PASS**. El default mantiene decision/estabilidad fuera del rango de validacion 0-50k. Evidencia: `runs/eva_default_1221ps15_distant_o{100000,200000,500000}.txt`.
+### Generalization to distant offsets (default q4/ps15/1221)
+- Offsets **100k/200k/500k**: B **.83/.76/.81**, top1 **.66/.67/.60**, C3 **.30/.33/.32**, ret_old3 1.30-1.40; **3/3 PASS**. The default maintains decision/stability outside the 0-50k validation range. Evidence: `runs/eva_default_1221ps15_distant_o{100000,200000,500000}.txt`.
 
-### Durabilidad: origen del drift y controles opt-in
-- **+90 desde 1221, genoma+visitas congelados, `cons` alpha .02:** B **.776**, top1 **.643**, C3 **.326**; sigue derivando.
-- **+90 con genoma+visitas+`cons` congelados (`NEXUS_CONS_ALPHA=0`):** B **.813**, top1 **.657**, C3 **.319**, identico a 1221/ps15; preserva el snapshot.
-- **+90 solo `cons` congelado:** B **.787**, top1 **.637**, C3 **.333**; las actualizaciones de genoma/visitas tambien derivan.
-- **Conclusion:** el drift requiere congelar genoma+visitas+`cons`; no se adopta por defecto porque bloquea adaptacion. `1221` sigue como snapshot default. Flags nuevos opt-in: `NEXUS_FREEZE_GENOME`, `NEXUS_FREEZE_VISITS` (default off). Evidencia: `runs/eva_freeze_1311_o*.txt`, `runs/eva_freeze_a0_1311_o*.txt`, `runs/eva_cons0_1311_o*.txt`.
+### Durability: drift origin and opt-in controls
+- **+90 from 1221, genome+visits frozen, `cons` alpha .02:** B **.776**, top1 **.643**, C3 **.326**; still drifts.
+- **+90 with genome+visits+`cons` frozen (`NEXUS_CONS_ALPHA=0`):** B **.813**, top1 **.657**, C3 **.319**, identical to 1221/ps15; preserves the snapshot.
+- **+90 only `cons` frozen:** B **.787**, top1 **.637**, C3 **.333**; genome/visits updates also drift.
+- **Conclusion:** drift requires freezing genome+visits+`cons`; not adopted by default because it blocks adaptation. `1221` remains the default snapshot. New opt-in flags: `NEXUS_FREEZE_GENOME`, `NEXUS_FREEZE_VISITS` (default off). Evidence: `runs/eva_freeze_1311_o*.txt`, `runs/eva_freeze_a0_1311_o*.txt`, `runs/eva_cons0_1311_o*.txt`.
 
-### EVA-only: decaimiento de `obs` (`NEXUS_OBS_TAU`, default actual 480)
-- **Motivacion:** el termino `obs` usaba una constante hardcoded de 120 minutos en `lh*obs_w/(1+age/120)`. Es una representacion del dato (que tan vieja es una observacion) no explorada. Se expone `NEXUS_OBS_TAU` (clamp 1-10000, default 120 en `canonical`) y se barre bajo el default `q4/ps15/1221`.
-- **`NEXUS_PROBE_W` descartado primero:** 0/.01/.1/1/10 identico (B .81, top1 .64, C3 .38 a offset 0); 50 baja top1 a .63/C3 .36. No se adopta. Evidencia: `runs/eva_probe_w_pilot_*.txt`.
-- **Barrido 10 offsets normales (0/1k/2k/3k/5k/10k/15k/20k/30k/50k):** tau120 B **.817**/top1 **.660**/top3 .937/C3 **.331**; tau240 B .816/top1 .690/C3 .352; tau480 B **.815**/top1 **.720**/top3 .955/C3 **.347**; tau960 B .811/top1 .729/C3 .351. 40/40 PASS.
-- **Vidas largas (1800/2700 x 0/10k/20k):** tau480 B **.836**/top1 **.712**/C3 **.294** vs tau120 .838/.642/.272.
-- **Cambios bruscos (12345/40k/60k + 1800):** tau480 B **.808**/top1 **.712**/C3 **.320** vs tau120 .810/.648/.308.
+### EVA-only: `obs` decay (`NEXUS_OBS_TAU`, current default 480)
+- **Motivation:** the `obs` term used a hardcoded constant of 120 minutes in `lh*obs_w/(1+age/120)`. It is a data representation (how old an observation is) not yet explored. `NEXUS_OBS_TAU` is exposed (clamp 1-10000, default 120 in `canonical`) and swept under default `q4/ps15/1221`.
+- **`NEXUS_PROBE_W` discarded first:** 0/.01/.1/1/10 identical (B .81, top1 .64, C3 .38 at offset 0); 50 lowers top1 to .63/C3 .36. Not adopted. Evidence: `runs/eva_probe_w_pilot_*.txt`.
+- **Sweep 10 normal offsets (0/1k/2k/3k/5k/10k/15k/20k/30k/50k):** tau120 B **.817**/top1 **.660**/top3 .937/C3 **.331**; tau240 B .816/top1 .690/C3 .352; tau480 B **.815**/top1 **.720**/top3 .955/C3 **.347**; tau960 B .811/top1 .729/C3 .351. 40/40 PASS.
+- **Long lives (1800/2700 x 0/10k/20k):** tau480 B **.836**/top1 **.712**/C3 **.294** vs tau120 .838/.642/.272.
+- **Abrupt changes (12345/40k/60k + 1800):** tau480 B **.808**/top1 **.712**/C3 **.320** vs tau120 .810/.648/.308.
 - **C4 (0/10k/20k):** tau480 B .803/top1 .710/C3 .350/C4 **.28**; tau240 C4 .31; tau120 C4 .27-.30.
-- **Distantes (100k/200k/500k):** tau480 B **.803**/top1 **.720**/C3 **.340** vs tau120 .80/.643/.32. 3/3 PASS.
-- **Comparacion con ps20:** ps20 daba B .801/top1 .666/C3 .346; tau480 domina con B .815/top1 .720/C3 .347 sin tocar `pred_scale`.
-- **Conclusion:** **`NEXUS_OBS_TAU=480` ADOPTADO en `frozencons`** (core y harness); `canonical` conserva 120. Es una ganancia de decision pura (~+.06-.08 top1, +.02 top3) con B plano y C estable. 20/20 matriz + 3 C4 + 3 distantes PASS; default sin env coincide con tau480 explicito; canonical sin env queda B .73/C3 .21. Evidencia: `runs/eva_obs_tau{120,240,480,960}_o*.txt`, `runs/eva_obs_tau480_{long,abrupt,c4,distant}_*.txt`, `runs/eva_default_tau480_o{0,10000}.txt`, `runs/eva_canonical_tau_default_o0.txt`.
+- **Distant (100k/200k/500k):** tau480 B **.803**/top1 **.720**/C3 **.340** vs tau120 .80/.643/.32. 3/3 PASS.
+- **Comparison with ps20:** ps20 gave B .801/top1 .666/C3 .346; tau480 dominates with B .815/top1 .720/C3 .347 without touching `pred_scale`.
+- **Conclusion:** **`NEXUS_OBS_TAU=480` ADOPTED in `frozencons`** (core and harness); `canonical` keeps 120. It is a pure decision gain (~+.06-.08 top1, +.02 top3) with flat B and stable C. 20/20 matrix + 3 C4 + 3 distant PASS; default without env matches explicit tau480; canonical without env remains B .73/C3 .21. Evidence: `runs/eva_obs_tau{120,240,480,960}_o*.txt`, `runs/eva_obs_tau480_{long,abrupt,c4,distant}_*.txt`, `runs/eva_default_tau480_o{0,10000}.txt`, `runs/eva_canonical_tau_default_o0.txt`.
 
-### EVA-only: interacciones bajo `NEXUS_OBS_TAU=480`
-- **`pred_scale`:** ps10 B .827/top1 .705/C3 .325; ps12 .821/.711/.332; **ps15 .815/.718/.349**; ps18 .809/.723/.365; ps20 .805/.724/.365. ps15 conserva el mejor balance B/C3; ps18/ps20 ganan top1 pero erosionan B. Evidencia: `runs/eva_tau480_ps{10,12,18,20}_o*.txt`.
-- **`NEXUS_OBS_W`:** W30 B .797/top1 .698/C3 .354; W40 .813/.716/.359; **W50 .815/.718/.349**; W60 .817/.720/.346; W70 .821/.718/.335. W50 sigue el mejor balance; W70 gana B marginal pero pierde C3. Evidencia: `runs/eva_tau480_w{30,40,60,70}_o*.txt`.
-- **`NEXUS_QUERY_EVERY`:** q3 B .795/top1 .737/C3 .358; **q4 .815/.718/.349**; q5 .818/.663/.319. q3 maximiza decision/plasticidad a costa de B; q5 recupera B pero pierde top1/C3; q4 sigue default. Evidencia: `runs/eva_tau480_q{3,5}_o*.txt`.
-- **Conclusion:** bajo tau480 no hay mejora de los defaults `q4/ps15/W50`; los ejes confirman el mismo tradeoff B vs decision/C. No se cambia ninguno.
+### EVA-only: interactions under `NEXUS_OBS_TAU=480`
+- **`pred_scale`:** ps10 B .827/top1 .705/C3 .325; ps12 .821/.711/.332; **ps15 .815/.718/.349**; ps18 .809/.723/.365; ps20 .805/.724/.365. ps15 keeps the best B/C3 balance; ps18/ps20 gain top1 but erode B. Evidence: `runs/eva_tau480_ps{10,12,18,20}_o*.txt`.
+- **`NEXUS_OBS_W`:** W30 B .797/top1 .698/C3 .354; W40 .813/.716/.359; **W50 .815/.718/.349**; W60 .817/.720/.346; W70 .821/.718/.335. W50 keeps the best balance; W70 gains marginal B but loses C3. Evidence: `runs/eva_tau480_w{30,40,60,70}_o*.txt`.
+- **`NEXUS_QUERY_EVERY`:** q3 B .795/top1 .737/C3 .358; **q4 .815/.718/.349**; q5 .818/.663/.319. q3 maximizes decision/plasticity at the cost of B; q5 recovers B but loses top1/C3; q4 remains default. Evidence: `runs/eva_tau480_q{3,5}_o*.txt`.
+- **Conclusion:** under tau480 there is no improvement to defaults `q4/ps15/W50`; the axes confirm the same B vs decision/C trade-off. None changed.
 
-### Reentrenamiento bajo `NEXUS_OBS_TAU=480` y control de durabilidad
-- **Memorias +30/+60/+90 desde 1221:** 1251 B .794/top1 .674/C3 .332; 1281 B .800/top1 .668/C3 .301; 1311 B .781/top1 .679/C3 .320. Ninguna supera 1221 (.815/.718/.349): reentrenar bajo tau480 sigue derivando.
-- **Full freeze +90 bajo tau480:** `NEXUS_FREEZE_GENOME=1 NEXUS_FREEZE_VISITS=1 NEXUS_CONS_ALPHA=0` sobre 1311 preserva B **.815**/top1 **.720**/top3 **.955**/C3 **.347**; el pico se mantiene, pero se bloquea adaptacion. No se adopta por defecto.
-- Evidencia: `runs/persistent_goals_memory_tau480_{1251,1281,1311}.txt`, `runs/eva_tau480mem{1251,1281,1311}_o*.txt`, `runs/persistent_goals_memory_tau480_freeze_a0_1311.txt`, `runs/eva_tau480_freeze_a0_1311_o*.txt`.
+### Retraining under `NEXUS_OBS_TAU=480` and durability control
+- **Memories +30/+60/+90 from 1221:** 1251 B .794/top1 .674/C3 .332; 1281 B .800/top1 .668/C3 .301; 1311 B .781/top1 .679/C3 .320. None surpass 1221 (.815/.718/.349): retraining under tau480 still drifts.
+- **Full freeze +90 under tau480:** `NEXUS_FREEZE_GENOME=1 NEXUS_FREEZE_VISITS=1 NEXUS_CONS_ALPHA=0` on 1311 preserves B **.815**/top1 **.720**/top3 **.955**/C3 **.347**; the peak holds, but adaptation is blocked. Not adopted by default.
+- Evidence: `runs/persistent_goals_memory_tau480_{1251,1281,1311}.txt`, `runs/eva_tau480mem{1251,1281,1311}_o*.txt`, `runs/persistent_goals_memory_tau480_freeze_a0_1311.txt`, `runs/eva_tau480_freeze_a0_1311_o*.txt`.
 
-### Refactor estructural sin cambio de comportamiento
-- **`eva_metrics`:** config/estado movidos a `Config`, `Mode`, `Policy`, `Eval`, `Genome`, `Mem`, `TraceTable`; `simulate` recibe `&Config`; eliminados globals/atomics y campos muertos. Compila sin warnings.
-- **`camina_persistent_goals`:** config en `Config::from_env`, estado por-run en `Runtime`; `simulate` recibe `&Config`/`&Runtime`; eliminados `OnceLock`/atomics de config y comentarios. Compila sin warnings.
-- **Paridad:** harness identico byte-a-byte a 8 referencias pre-refactor (`/tmp/opencode/ref_h_*.txt`: default, canonical, tau240, ps10, q3, C4, long, distant). Core identico byte-a-byte en stdout, `NEXUS_OUT` y memoria tras 3 runs desde 1221 en copia. Sin cambio de resultados.
-### Refactor a biblioteca compartida EVA (2026-11-18)
-- **Modulos:** `src/eva/config.rs` (perfiles/paths/env), `src/eva/model.rs` (Genome/Policy/observacion/arbitraje), `src/eva/memory.rs` (`Memory`, errores, lock, metas/metricas). `src/lib.rs` expone `eva`.
-- **Core:** `camina_persistent_goals` usa la libreria y `clap` para `reset`/`consolidate`; se preservan defaults, formato de memoria, etiquetas y comportamiento. Sin comentarios nuevos.
-- **Harness:** `eva_metrics` usa los helpers compartidos de config/modelo; se eliminaron copias locales.
-- **Dependencias:** `clap 4.5`, `thiserror 2`, dev `tempfile 3`; `Cargo.lock` actualizado.
-- **Verificacion:** `cargo check --bin eva_metrics --bin camina_persistent_goals` sin warnings; `cargo test --lib` 10/10 PASS; core byte-identico en stdout, `NEXUS_OUT` y memoria contra referencias de 3 runs desde 1221; harness byte-identico en 8/8 referencias. `git diff --check` limpio.
-- **Caveat:** bins legacy fuera del alcance conservan warnings preexistentes.
+### Structural refactor without behavior change
+- **`eva_metrics`:** config/state moved to `Config`, `Mode`, `Policy`, `Eval`, `Genome`, `Mem`, `TraceTable`; `simulate` receives `&Config`; globals/atomics and dead fields removed. Compiles without warnings.
+- **`camina_persistent_goals`:** config in `Config::from_env`, per-run state in `Runtime`; `simulate` receives `&Config`/`&Runtime`; `OnceLock`/config atomics and comments removed. Compiles without warnings.
+- **Parity:** harness identical byte-for-byte to 8 pre-refactor references (`/tmp/opencode/ref_h_*.txt`: default, canonical, tau240, ps10, q3, C4, long, distant). Core identical byte-for-byte in stdout, `NEXUS_OUT` and memory after 3 runs from 1221 on a copy. No result changes.
+### Refactor of the shared EVA library (2026-11-18)
+- **Modules:** `src/eva/config.rs` (profiles/paths/env), `src/eva/model.rs` (Genome/Policy/observation/arbitration), `src/eva/memory.rs` (`Memory`, errors, lock, goals/metrics). `src/lib.rs` exposes `eva`.
+- **Core:** `camina_persistent_goals` uses the library and `clap` for `reset`/`consolidate`; defaults, memory format and behavior were preserved at this stage. No new comments.
+- **Harness:** `eva_metrics` uses shared config/model helpers; local copies removed.
+- **Dependencies:** `clap 4.5`, `thiserror 2`, dev `tempfile 3`; `Cargo.lock` updated.
+- **Verification:** `cargo check --bin eva_metrics --bin camina_persistent_goals` without warnings; `cargo test --lib` 10/10 PASS; core byte-identical in stdout, `NEXUS_OUT` and memory against references of 3 runs from 1221; harness byte-identical in 8/8 references. `git diff --check` clean.
+- **Caveat:** legacy bins out of scope retain preexisting warnings.
 
-### Refactor de bins activos: `trace_predictor` y `camina_chat` (2026-11-18)
-- **`trace_predictor`:** usa `part_of_day`, `asked_about`, `view`, `Note`, `HORIZON` y `NEIGHBOURS` de `eva::model`; elimina copias locales. Paridad byte-a-byte contra HEAD en `trace_feedback_mean_{off,on}.txt` y `trace_predictor_corpus.txt`.
-- **`camina_chat`:** separado en `State`, `Aggregate`, `ChatMemory` y `Turn`; parseo/guardado de `chat_memory.txt` preservado; comandos ES/EN aceptados; mensajes y prompt LLM en ingles. Smoke test no-LLM: `help`, `state`, `remember`, `what do you remember`, `forget`, `goal`, `exit` OK; no modifica `runs/chat_memory.txt` real en pruebas temporales.
-- **Verificacion:** `cargo check` sin warnings en `camina_chat`, `trace_predictor`, `camina_persistent_goals` y `eva_metrics`; `cargo test --lib` 10/10 PASS; `git diff --check` limpio.
+### Active bins refactor: `trace_predictor` and `camina_chat` (2026-11-18)
+- **`trace_predictor`:** uses `part_of_day`, `asked_about`, `view`, `Note`, `HORIZON` and `NEIGHBOURS` from `eva::model`; local copies removed. Byte-for-byte parity against HEAD in `trace_feedback_mean_{off,on}.txt` and `trace_predictor_corpus.txt`.
+- **`camina_chat`:** split into `State`, `Aggregate`, `ChatMemory` and `Turn`; `chat_memory.txt` parsing/saving preserved; messages and LLM prompt in English. Command parsing was later restricted to English-only synonyms. No-LLM smoke test: `help`, `state`, `remember`, `what do you remember`, `forget`, `goal`, `exit` OK; does not modify real `runs/chat_memory.txt` in temporary tests.
+- **Verification:** `cargo check` without warnings in `camina_chat`, `trace_predictor`, `camina_persistent_goals` and `eva_metrics`; `cargo test --lib` 10/10 PASS; `git diff --check` clean.
+
+### English-only refactor and output cleanup (2026-11-18)
+- **Docs:** `AGENTS.md`, `PLAN.md` and `MEASURED.md` translated to English.
+- **Core output:** `camina_persistent_goals` banner and notes translated to English.
+- **Harness output:** `eva_metrics` labels and verdict text translated to English; machine-readable labels changed (`memory=`, `A_goals`, `Autonomy`, `Adaptability`, `Stability`, `VERDICT`, etc.).
+- **Legacy bins:** Spanish user-facing strings translated and code comments removed across `bridges/trace-loom/src/**/*.rs`; tracked Rust files formatted with `rustfmt`.
+- **Chat:** `camina_chat` accepts English commands only: `exit`/`quit`, `help`, `remember`, `forget`, `memory`, `consolidate`, `reset`, `run`/`advance`/`train`, `state`/`status`, `goal`. Spanish aliases removed.
+- **Verification:** `cargo check --all-targets` passes; `cargo test --lib` 10/10 PASS; `git diff --check` clean. Preexisting warnings remain in legacy and untracked experimental bins.
+- **Harness parity after English labels:** all 8 cases match their pre-English numeric references exactly (default, canonical, tau240, ps10, q3, C4, long, distant); only labels changed. New refs: `/tmp/opencode/en_h_*`.
+- **Core parity after English labels:** 3 runs from the 1221 memory copy match stdout numbers, `NEXUS_OUT` numbers and memory bytes exactly. New refs: `/tmp/opencode/en_core_*`. `parse_eva.py` parses the English verdict and gives identical aggregate numbers.
+
+### EVA-only: validation-gated updates (`NEXUS_GUARD`, opt-in)
+- **Motivation:** `1221` is a peak snapshot, but its own self-training drifts decision/top1/OOD. Freezing genome+visits+`cons` preserves the peak but blocks adaptation. The open durability policy is selective acceptance, not total freeze.
+- **Mechanism (opt-in, default off):** before committing a run, evaluate the old and candidate state on 12 fixed normal held-out worlds (`910001 + 16*i`, `learn=false`). Components: late competence, action, consistency, surprise; weighted score = `0.50*late + 0.25*action + 0.20*consistency + 0.05*(1-surprise)`. Accept only if no component regresses and the score does not regress by more than `NEXUS_GUARD_EPS` (default `0.005`). On rejection, restore the pre-run learned state (genome, visits, fallback, cons, goals, stage, day gain) but keep the run count, aggregates, history and the experience.
+- **Prediction (pre-registered):** the first +90 updates will mostly fail held-out validation, so a strict guard should preserve `1221`'s harness peak (B ~.815/top1 ~.720/C3 ~.35) at the cost of low adaptation. A useful policy requires at least a minority of accepted updates without losing >.015 B/top1/S. If 0/90 are accepted, the result is freeze-equivalent and not an improvement over full freeze.
+- **Pilot (3 runs):** 0/3 accepted; validation old `.4837`, candidate `.4703/.4791/.4757` under the strict 12-world rule. The current training update is net-negative on fixed held-out worlds, so the guard mostly rejects.
+- **+90 strict result (1221 -> 1311):** **11/90 accepted, 79 rejected**; 10 normal offsets B **.826**, top1 **.726**, C3 **.316**. Same 10 offsets: `1221` B .815/top1 .720/C3 .347; unguarded +90 B .781/top1 .679/C3 .320. Long life (1800, o0) B .81/top1 .69/C3 .34 vs `1221` .82/.69/.38. C4 (0/10k/20k) **.23/.19/.28** vs `1221` .27/.25/.30. All verdicts PASS.
+- **Result:** the strict guard avoids the unguarded collapse and allows a minority of updates, gaining **+ .011 B / + .006 top1** over `1221` while losing **-.031 C3 / -.04 C4**. It is not a Pareto improvement over `1221` or full freeze, but it is better than unguarded self-training on B/top1. **Not adopted as default**; kept opt-in for future training signals that can pass held-out validation.
+- **Variants tested, not adopted:** aggregate-only acceptance (no per-component check) accepted more updates and drifted B to .79 at +30; adding shifted worlds to validation accepted 9/30 at +30 with B .80/.84/.81, top1 .68/.67/.73, C3 .39/.27/.32, C4 .22, no overall gain. The final code uses normal-world strict validation.
+- **Verification:** with `NEXUS_GUARD` unset, default harness output is byte-identical to the pre-guard reference and core 3-run stdout/`NEXUS_OUT`/memory are byte-identical from a fresh 1221 copy. `cargo test --lib` 10/10 PASS; `cargo check --all-targets` passes (preexisting legacy warnings only); `git diff --check` clean.
+- **Evidence:** `runs/persistent_goals_memory_guard_strict_1311.txt`, `runs/eva_guard_strict_1311_o{0,1000,2000,3000,5000,10000,15000,20000,30000,50000}.txt`, `runs/eva_guard_strict_1311_long_s1800_o0.txt`, `runs/eva_guard_strict_1311_c4_o{0,10000,20000}.txt`, `runs/guard_strict_1311_stdout.txt`; OOD pilot: `runs/persistent_goals_memory_guard_ood_1251.txt`, `runs/eva_guard_ood_1251_o{0,10000,30000}.txt`, `runs/eva_guard_ood_1251_c4_o0.txt`.

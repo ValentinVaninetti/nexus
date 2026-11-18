@@ -454,61 +454,47 @@ impl ChatMemory {
 }
 
 fn is_exit(text: &str) -> bool {
-    text.contains("salir") || text.contains("adios") || text == "exit" || text == "quit"
+    text == "exit" || text == "quit"
 }
 
 fn is_help(text: &str) -> bool {
-    text.contains("ayuda") || text.contains("help")
+    text.contains("help")
 }
 
 fn is_remember(text: &str) -> bool {
-    ["recuerda ", "apunta ", "memoriza ", "guarda ", "remember "]
-        .iter()
-        .any(|prefix| text.starts_with(prefix))
+    text.starts_with("remember ")
 }
 
 fn is_forget(text: &str) -> bool {
-    text.starts_with("olvida ") || text.starts_with("forget ")
+    text.starts_with("forget ")
 }
 
 fn is_memory(text: &str) -> bool {
-    [
-        "que recuerdas",
-        "memoria",
-        "que sabes de mi",
-        "what do you remember",
-        "memory",
-    ]
-    .iter()
-    .any(|needle| text.contains(needle))
+    ["what do you remember", "memory"]
+        .iter()
+        .any(|needle| text.contains(needle))
 }
 
 fn is_consolidate(text: &str) -> bool {
-    text.contains("consolida") || text.contains("consolidate")
+    text.contains("consolidate")
 }
 
 fn is_reset(text: &str) -> bool {
-    text.contains("reset") || text.contains("reinicia")
+    text.contains("reset")
 }
 
 fn is_run(text: &str) -> bool {
-    [
-        "corre", "ejecuta", "entrena", "avanza", "sigue", "advance", "train", "run",
-    ]
-    .iter()
-    .any(|needle| text.contains(needle))
+    ["advance", "train", "run"]
+        .iter()
+        .any(|needle| text.contains(needle))
 }
 
 fn is_state(text: &str) -> bool {
-    text == "estado"
-        || text == "status"
-        || text == "state"
-        || text.contains("dame el estado")
-        || text.contains("estado exacto")
+    text == "status" || text == "state"
 }
 
 fn is_goal(text: &str) -> bool {
-    text == "meta" || text == "objetivo" || text == "goal" || text.contains("meta activa")
+    text == "goal"
 }
 
 fn main() {

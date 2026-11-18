@@ -1,7 +1,7 @@
-use telar::house::ROOMS;
-use telar::world::World;
 use std::fs;
 use std::path::Path;
+use telar::house::ROOMS;
+use telar::world::World;
 
 fn main() -> anyhow::Result<()> {
     let mut out = Vec::new();
@@ -25,9 +25,17 @@ fn main() -> anyhow::Result<()> {
             let sval = ((sound[idx] * 1000.0) as i32).max(0);
             out.extend_from_slice(format!("{:04}", sval).as_bytes());
             out.push(b' ');
-            if w.lamps[idx] { out.push(b'1'); } else { out.push(b'0'); }
+            if w.lamps[idx] {
+                out.push(b'1');
+            } else {
+                out.push(b'0');
+            }
             out.push(b' ');
-            if w.open[idx] { out.push(b'1'); } else { out.push(b'0'); }
+            if w.open[idx] {
+                out.push(b'1');
+            } else {
+                out.push(b'0');
+            }
             out.push(b'\n');
         }
         out.push(b'-');

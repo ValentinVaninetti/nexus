@@ -42,7 +42,7 @@ fn main() -> anyhow::Result<()> {
     println!("=== camina with trace as rival ===");
     let crystals = fs::read_to_string(Path::new("../../runs/trace_crystals.json"))?;
     println!("trace crystals loaded: {} bytes", crystals.len());
-    
+
     let mut world = World::new(42);
     world.serviced = 0.000_03;
     let mut here = Room::Living;
@@ -52,7 +52,7 @@ fn main() -> anyhow::Result<()> {
     let mut lived: Vec<(Vec<f64>, f64)> = Vec::new();
     let mut probe: Option<Probe> = None;
     let (mut cost, mut n) = (0.0, 0usize);
-    
+
     let steps = 50000;
     for step in 0..steps {
         world.step();
@@ -63,7 +63,7 @@ fn main() -> anyhow::Result<()> {
             warmth: seen.warmth,
             sound: seen.sound,
         });
-        
+
         if step % 5 == 0 {
             let about = asked_about(world.minute, world.minute / 7 + step as u64 * 31);
             if about != here {
@@ -82,7 +82,7 @@ fn main() -> anyhow::Result<()> {
                 }
             }
         }
-        
+
         let best = |worth: &dyn Fn(Room) -> f64| {
             ROOMS
                 .iter()
@@ -92,22 +92,24 @@ fn main() -> anyhow::Result<()> {
                 .unwrap_or(here)
         };
         let rotting = |r: Room| (world.minute - notes[r.index()].map_or(0, |n| n.when)) as f64;
-        
-        // Use ahead gait but with trace influence
+
         let trace_boost = if crystals.len() > 0 { 1.1f64 } else { 1.0f64 };
         here = here.step_towards(best(&|r| {
             let doors = here.doors_away(r).max(1);
             let arriving = world.minute + doors as u64 * STEP_MINUTES;
             rotting(r) * asked_when[r.index()][part_of_day(arriving)] / doors as f64 * trace_boost
         }));
-        
+
         if step % SETTLE == SETTLE - 1 && lived.len() > 400 {
             probe = Some(Probe::learn(&probe::thinned(&lived, 5000), NEIGHBOURS));
         }
     }
-    
+
     let mae = if n > 0 { cost / n as f64 } else { 0.0 };
     println!("trace-injected camina MAE: {}", mae);
-    fs::write(Path::new("../../runs/camina_trace_real.txt"), format!("{}\n", mae).as_bytes())?;
+    fs::write(
+        Path::new("../../runs/camina_trace_real.txt"),
+        format!("{}\n", mae).as_bytes(),
+    )?;
     Ok(())
 }

@@ -62,8 +62,7 @@ impl Genome {
         let mut ops = Vec::new();
         let count = 8 + ((rnd(&mut state) * 0.5 + 0.5) * 6.0) as usize;
         for _ in 0..count {
-            let index = ((rnd(&mut state) * 0.5 + 0.5) * (pool.len() as f64)) as usize
-                % pool.len();
+            let index = ((rnd(&mut state) * 0.5 + 0.5) * (pool.len() as f64)) as usize % pool.len();
             ops.push(pool[index]);
         }
         let mut weights = [0.0; COUNT];
@@ -86,8 +85,8 @@ impl Genome {
             let index = ((rnd(&mut state) * 0.5 + 0.5) * (genome.ops.len() as f64)) as usize
                 % genome.ops.len();
             if rnd(&mut state) > 0.4 {
-                let pool_index = ((rnd(&mut state) * 0.5 + 0.5) * (pool.len() as f64)) as usize
-                    % pool.len();
+                let pool_index =
+                    ((rnd(&mut state) * 0.5 + 0.5) * (pool.len() as f64)) as usize % pool.len();
                 genome.ops[index] = pool[pool_index];
             } else {
                 genome.ops.remove(index);

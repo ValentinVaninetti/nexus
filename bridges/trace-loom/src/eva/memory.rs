@@ -429,7 +429,11 @@ pub fn acquire_lock(path: &str) -> Option<MemoryLock> {
         }
         if let Ok(metadata) = fs::metadata(path) {
             if let Ok(modified) = metadata.modified() {
-                if modified.elapsed().map(|age| age.as_secs() > 60).unwrap_or(false) {
+                if modified
+                    .elapsed()
+                    .map(|age| age.as_secs() > 60)
+                    .unwrap_or(false)
+                {
                     let _ = fs::remove_file(path);
                     continue;
                 }

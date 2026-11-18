@@ -2,7 +2,6 @@ use telar::house::{Room, ROOMS};
 use telar::world::World;
 
 fn main() -> anyhow::Result<()> {
-    // Test on unseen seeds
     let mut maes = Vec::new();
     for seed in 200..210 {
         let mut world = World::new(seed);
@@ -11,7 +10,7 @@ fn main() -> anyhow::Result<()> {
         for _ in 0..5000 {
             let here = Room::at(count % ROOMS.len());
             let seen = world.seen_from(here);
-            // simple baseline
+
             total_err += (seen.light - 0.5).abs();
             count += 1;
             world.step();

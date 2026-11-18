@@ -5,7 +5,7 @@ use telar::world::World;
 
 fn main() -> anyhow::Result<()> {
     let mut corpus = Vec::new();
-    // Generate many diverse world states
+
     for seed in 0..200 {
         let mut w = World::new(seed);
         for _ in 0..50 {
@@ -18,18 +18,26 @@ fn main() -> anyhow::Result<()> {
             corpus.push(b'R');
             corpus.push(b'0' + (r as u8));
             corpus.push(b' ');
-            corpus.extend_from_slice(format!("{:04}", ((light[r])*1000.0) as i32).as_bytes());
+            corpus.extend_from_slice(format!("{:04}", ((light[r]) * 1000.0) as i32).as_bytes());
             corpus.push(b' ');
-            corpus.extend_from_slice(format!("{:04}", ((warmth[r])*1000.0) as i32).as_bytes());
+            corpus.extend_from_slice(format!("{:04}", ((warmth[r]) * 1000.0) as i32).as_bytes());
             corpus.push(b' ');
-            corpus.extend_from_slice(format!("{:04}", ((sound[r])*1000.0) as i32).as_bytes());
+            corpus.extend_from_slice(format!("{:04}", ((sound[r]) * 1000.0) as i32).as_bytes());
             corpus.push(b' ');
-            if w.lamps[r] { corpus.push(b'L'); } else { corpus.push(b'l'); }
+            if w.lamps[r] {
+                corpus.push(b'L');
+            } else {
+                corpus.push(b'l');
+            }
             corpus.push(b' ');
-            if w.open[r] { corpus.push(b'O'); } else { corpus.push(b'o'); }
+            if w.open[r] {
+                corpus.push(b'O');
+            } else {
+                corpus.push(b'o');
+            }
             corpus.push(b'\n');
         }
-        // scatter
+
         for _ in 0..((seed * 11) % 40) {
             corpus.push(b'\n');
         }

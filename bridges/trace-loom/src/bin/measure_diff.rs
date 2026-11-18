@@ -26,6 +26,9 @@ fn main() -> anyhow::Result<()> {
         diff += (states1[i].0 - states2[i].0).abs();
     }
     println!("avg diff: {}", diff / states1.len() as f64);
-    fs::write(Path::new("../../runs/diff.txt"), format!("{}\n", diff/states1.len() as f64).as_bytes())?;
+    fs::write(
+        Path::new("../../runs/diff.txt"),
+        format!("{}\n", diff / states1.len() as f64).as_bytes(),
+    )?;
     Ok(())
 }

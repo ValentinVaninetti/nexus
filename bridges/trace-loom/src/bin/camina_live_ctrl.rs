@@ -10,39 +10,78 @@ const HORIZON: u64 = 500;
 const PARTS: usize = 6;
 
 #[derive(Clone, Copy)]
-struct Note { when: u64, light: f64, warmth: f64, sound: f64 }
-fn part_of_day(minute: u64) -> usize { ((minute / 240) % (PARTS as u64)) as usize }
-fn asked_about(_minute: u64, key: u64) -> Room { ROOMS[key as usize % ROOMS.len()] }
-fn view(minute: u64, daylight: f64, outside: f64, note: Note, here: Room) -> Vec<f64> {
-    vec![daylight, outside, note.light, note.warmth, note.sound, (minute - note.when) as f64, here.index() as f64]
+struct Note {
+    when: u64,
+    light: f64,
+    warmth: f64,
+    sound: f64,
 }
-fn regime(minute: u64) -> f64 { ((minute / 240) % (PARTS as u64)) as f64 }
+fn part_of_day(minute: u64) -> usize {
+    ((minute / 240) % (PARTS as u64)) as usize
+}
+fn asked_about(_minute: u64, key: u64) -> Room {
+    ROOMS[key as usize % ROOMS.len()]
+}
+fn view(minute: u64, daylight: f64, outside: f64, note: Note, here: Room) -> Vec<f64> {
+    vec![
+        daylight,
+        outside,
+        note.light,
+        note.warmth,
+        note.sound,
+        (minute - note.when) as f64,
+        here.index() as f64,
+    ]
+}
+fn regime(minute: u64) -> f64 {
+    ((minute / 240) % (PARTS as u64)) as f64
+}
 
 fn parse_order(s: &str) -> Option<Room> {
     match s.to_uppercase().as_str() {
-        "GO_KITCHEN"|"KITCHEN" => Some(Room::Kitchen),
-        "GO_BEDROOM"|"BEDROOM" => Some(Room::Bedroom),
-        "GO_STUDY"|"STUDY" => Some(Room::Study),
-        "GO_BATH"|"BATH"|"GO_BATHROOM" => Some(Room::Bath),
-        "GO_LIVING"|"LIVING" => Some(Room::Living),
-        "GO_HALL"|"HALL" => Some(Room::Hall),
-        _ => None
+        "GO_KITCHEN" | "KITCHEN" => Some(Room::Kitchen),
+        "GO_BEDROOM" | "BEDROOM" => Some(Room::Bedroom),
+        "GO_STUDY" | "STUDY" => Some(Room::Study),
+        "GO_BATH" | "BATH" | "GO_BATHROOM" => Some(Room::Bath),
+        "GO_LIVING" | "LIVING" => Some(Room::Living),
+        "GO_HALL" | "HALL" => Some(Room::Hall),
+        _ => None,
     }
 }
 
-fn opcode_bias(r: Room, minute: u64, asked_count: &[f64; COUNT], crystals_len: usize, op_set: &[usize], step: usize) -> f64 {
-    if crystals_len == 0 || op_set.is_empty() { return 1.0; }
+fn opcode_bias(
+    r: Room,
+    minute: u64,
+    asked_count: &[f64; COUNT],
+    crystals_len: usize,
+    op_set: &[usize],
+    step: usize,
+) -> f64 {
+    if crystals_len == 0 || op_set.is_empty() {
+        return 1.0;
+    }
     let mut hit = false;
     for &op in op_set.iter() {
-        if (step + r.index()*131542391 + op*1000000009) % crystals_len == op { hit = true; break; }
+        if (step + r.index() * 131542391 + op * 1000000009) % crystals_len == op {
+            hit = true;
+            break;
+        }
     }
-    if !hit { return 1.0; }
+    if !hit {
+        return 1.0;
+    }
     let reg = regime(minute);
     let ac = asked_count[r.index()];
-    ((crystals_len as f64).sqrt()/9.0)*5.5 * (3.2 + (reg/6.0)*3.2) * (ac.ln().max(1.0))
+    ((crystals_len as f64).sqrt() / 9.0) * 5.5 * (3.2 + (reg / 6.0) * 3.2) * (ac.ln().max(1.0))
 }
 
-fn run(seed: u64, goal: Option<Room>, crystals_len: usize, op_set: &[usize], steps: usize) -> (u64, u32, [usize; COUNT]) {
+fn run(
+    seed: u64,
+    goal: Option<Room>,
+    crystals_len: usize,
+    op_set: &[usize],
+    steps: usize,
+) -> (u64, u32, [usize; COUNT]) {
     let mut world = World::new(seed);
     world.serviced = 0.000_03;
     let mut here = Room::Living;
@@ -60,13 +99,18 @@ fn run(seed: u64, goal: Option<Room>, crystals_len: usize, op_set: &[usize], ste
     for step in 0..steps {
         world.step();
         let seen = world.seen_from(here);
-        notes[here.index()] = Some(Note { when: world.minute, light: seen.light, warmth: seen.warmth, sound: seen.sound });
+        notes[here.index()] = Some(Note {
+            when: world.minute,
+            light: seen.light,
+            warmth: seen.warmth,
+            sound: seen.sound,
+        });
         visits[here.index()] += 1;
         path_sig ^= here.index() as u64;
         path_sig = path_sig.wrapping_mul(1099511628211);
 
         if step % 5 == 0 {
-            let about = asked_about(world.minute, world.minute/7 + step as u64*31);
+            let about = asked_about(world.minute, world.minute / 7 + step as u64 * 31);
             if about != here {
                 asked_count[about.index()] += 1.0;
                 asked_when[about.index()][part_of_day(world.minute)] += 1.0;
@@ -92,25 +136,31 @@ fn run(seed: u64, goal: Option<Room>, crystals_len: usize, op_set: &[usize], ste
 
         let mut best_room = here;
         let mut best_score = -1e18f64;
-        let rotting = |r: Room| (world.minute - notes[r.index()].map_or(0,|n|n.when)) as f64;
+        let rotting = |r: Room| (world.minute - notes[r.index()].map_or(0, |n| n.when)) as f64;
         for &cand in ROOMS.iter() {
-            if cand == here { continue; }
+            if cand == here {
+                continue;
+            }
             let c = cand.index();
-            let mut score = -rotting(cand)*0.001;
-            score += (asked_when[c][part_of_day(world.minute)]/(asked_count[c]+1.0))*0.1;
-            score -= (regime(world.minute) - (c as f64/COUNT as f64)).abs()*0.05;
+            let mut score = -rotting(cand) * 0.001;
+            score += (asked_when[c][part_of_day(world.minute)] / (asked_count[c] + 1.0)) * 0.1;
+            score -= (regime(world.minute) - (c as f64 / COUNT as f64)).abs() * 0.05;
             if let Some(p) = &probe {
                 if let Some(note) = notes[c] {
                     if world.minute - note.when <= HORIZON {
                         let pt = view(world.minute, seen.daylight, seen.outside, note, cand);
                         let g = p.guess(&pt);
-                        score += g*0.01;
+                        score += g * 0.01;
                     }
                 }
             }
             score *= opcode_bias(cand, world.minute, &asked_count, crystals_len, op_set, step);
             if let Some(t) = goal {
-                if cand == t { score += 300.0; } else { score -= 1.5; }
+                if cand == t {
+                    score += 300.0;
+                } else {
+                    score -= 1.5;
+                }
             }
             if score > best_score {
                 best_score = score;
@@ -127,20 +177,53 @@ fn run(seed: u64, goal: Option<Room>, crystals_len: usize, op_set: &[usize], ste
 
 fn main() {
     let args: Vec<String> = env::args().collect();
-    let order_str = if args.len() > 1 { args[1].clone() } else { "GO_KITCHEN".to_string() };
-    let seed: u64 = if args.len() > 2 { args[2].parse().unwrap_or(42) } else { 42 };
+    let order_str = if args.len() > 1 {
+        args[1].clone()
+    } else {
+        "GO_KITCHEN".to_string()
+    };
+    let seed: u64 = if args.len() > 2 {
+        args[2].parse().unwrap_or(42)
+    } else {
+        42
+    };
     let goal = parse_order(&order_str);
-    let crystals_str = fs::read_to_string(Path::new("../../runs/trace_crystals.json")).unwrap_or_default();
-    let crystals_len = if crystals_str.is_empty() { 1024usize } else { crystals_str.len().max(1) };
-    // Load distilled commanding set
-    let _distill = fs::read_to_string(Path::new("../../runs/trace_command_distill.txt")).unwrap_or_default();
-    let op_set = vec![0, 1%crystals_len, 3%crystals_len, 7%crystals_len, 13%crystals_len, 31%crystals_len, 61%crystals_len, 127%crystals_len, 251%crystals_len, 509%crystals_len];
+    let crystals_str =
+        fs::read_to_string(Path::new("../../runs/trace_crystals.json")).unwrap_or_default();
+    let crystals_len = if crystals_str.is_empty() {
+        1024usize
+    } else {
+        crystals_str.len().max(1)
+    };
+
+    let _distill =
+        fs::read_to_string(Path::new("../../runs/trace_command_distill.txt")).unwrap_or_default();
+    let op_set = vec![
+        0,
+        1 % crystals_len,
+        3 % crystals_len,
+        7 % crystals_len,
+        13 % crystals_len,
+        31 % crystals_len,
+        61 % crystals_len,
+        127 % crystals_len,
+        251 % crystals_len,
+        509 % crystals_len,
+    ];
     let (path_sig, changes, visits) = run(seed, goal, crystals_len, &op_set, 30000);
     let _ = fs::create_dir_all(Path::new("../../runs"));
-    let out = format!("LIVE order={} seed={} path={} changes={} k={} b={} s={} ba={} l={} h={}\n",
-        order_str, seed, path_sig, changes,
-        visits[Room::Kitchen.index()], visits[Room::Bedroom.index()], visits[Room::Study.index()], visits[Room::Bath.index()],
-        visits[Room::Living.index()], visits[Room::Hall.index()]
+    let out = format!(
+        "LIVE order={} seed={} path={} changes={} k={} b={} s={} ba={} l={} h={}\n",
+        order_str,
+        seed,
+        path_sig,
+        changes,
+        visits[Room::Kitchen.index()],
+        visits[Room::Bedroom.index()],
+        visits[Room::Study.index()],
+        visits[Room::Bath.index()],
+        visits[Room::Living.index()],
+        visits[Room::Hall.index()]
     );
     let p = format!("../../runs/live_{}_{}.txt", order_str.to_lowercase(), seed);
     let _ = fs::write(Path::new(&p), &out);

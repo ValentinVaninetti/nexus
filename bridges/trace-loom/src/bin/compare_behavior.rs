@@ -2,7 +2,6 @@ use telar::house::{Room, ROOMS};
 use telar::world::World;
 
 fn main() -> anyhow::Result<()> {
-    // Compare behavior
     let mut w1 = World::new(123);
     let mut w2 = World::new(123);
     for _ in 0..1000 {

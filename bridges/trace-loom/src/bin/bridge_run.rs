@@ -10,10 +10,21 @@ fn main() -> anyhow::Result<()> {
     fs::create_dir_all(corpus_dir)?;
     fs::write(corpus_dir.join("prose.txt"), &obs)?;
     fs::write(corpus_dir.join("dictionary.txt"), b"dictionary\n")?;
-    
+
     let cfg = Config::load(Path::new("../../../trace/bare.toml"))?;
-    let base = Flat::load_with(&[corpus_dir.join("prose.txt").as_path(), corpus_dir.join("dictionary.txt").as_path()], &["dictionary"] as &[&str]).unwrap();
-    let store = base.with_code(&[]).with_life(&[]).with_past(&[]).with_scratch(cfg.machine.scratch);
+    let base = Flat::load_with(
+        &[
+            corpus_dir.join("prose.txt").as_path(),
+            corpus_dir.join("dictionary.txt").as_path(),
+        ],
+        &["dictionary"] as &[&str],
+    )
+    .unwrap();
+    let store = base
+        .with_code(&[])
+        .with_life(&[])
+        .with_past(&[])
+        .with_scratch(cfg.machine.scratch);
     let prose = store.span_of("prose").expect("prose");
     let all = traza::exam::exams_bytes(&store, prose);
     println!("got {} exams", all.len());

@@ -30,7 +30,7 @@ fn main() -> anyhow::Result<()> {
             cnt += 1;
         }
     }
-    println!("baseline mae: {}", err/(cnt as f64));
+    println!("baseline mae: {}", err / (cnt as f64));
     fs::write(Path::new("../../runs/bridge_status.txt"), b"operational\n")?;
     Ok(())
 }

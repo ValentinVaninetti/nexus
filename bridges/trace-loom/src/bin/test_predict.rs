@@ -1,6 +1,6 @@
 use telar::house::{Room, ROOMS};
+use telar::probe::{thinned, Probe};
 use telar::world::World;
-use telar::probe::{Probe, thinned};
 
 fn main() -> anyhow::Result<()> {
     let mut world = World::new(7);
@@ -12,13 +12,13 @@ fn main() -> anyhow::Result<()> {
         lived.push((point, seen.light));
         world.step();
     }
-    let half = lived.len()/2;
+    let half = lived.len() / 2;
     let probe = Probe::learn(&thinned(&lived[..half], 4000), 8);
     let ask = thinned(&lived[half..], 1200);
     let mut total = 0.0;
-    for (p,a) in ask.iter() {
-        total += (probe.guess(p)-a).abs();
+    for (p, a) in ask.iter() {
+        total += (probe.guess(p) - a).abs();
     }
-    println!("mae: {}", total/ask.len() as f64);
+    println!("mae: {}", total / ask.len() as f64);
     Ok(())
 }

@@ -12,11 +12,16 @@ fn main() -> anyhow::Result<()> {
         }
         let (light, warmth, sound) = w.truth();
         for r in 0..ROOMS.len() {
-            data.extend_from_slice(format!("{} {} {} {}\n", 
-                r, ((light[r]*100.0) as i32), 
-                ((warmth[r]*100.0) as i32),
-                ((sound[r]*100.0) as i32)
-            ).as_bytes());
+            data.extend_from_slice(
+                format!(
+                    "{} {} {} {}\n",
+                    r,
+                    ((light[r] * 100.0) as i32),
+                    ((warmth[r] * 100.0) as i32),
+                    ((sound[r] * 100.0) as i32)
+                )
+                .as_bytes(),
+            );
         }
     }
     fs::write(Path::new("../../runs/loom_for_trace.txt"), &data)?;

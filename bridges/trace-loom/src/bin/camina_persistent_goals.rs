@@ -21,6 +21,8 @@ use trace_loom_bridge::eva::model::{
 };
 
 const STEPS: usize = 900;
+const GUARD_WORLDS: usize = 12;
+const GUARD_SEED_BASE: u64 = 910_001;
 
 #[derive(Parser)]
 #[command(
@@ -62,14 +64,21 @@ struct Config {
     shift: bool,
     ext_offer: Option<(usize, f64)>,
     ext_cap: f64,
+    guard: bool,
+    guard_eps: f64,
 }
 
 impl Config {
     fn from_env(command: Option<Command>) -> Self {
         let frozen = profile_frozen();
         let freeze_fallback = env_flag("NEXUS_FREEZE_FALLBACK").unwrap_or(frozen);
-        let base_rate = env_f64("NEXUS_FB_RATE").unwrap_or(if freeze_fallback { 0.0 } else { 1.0 }).clamp(0.0, 1.0);
-        let ext_offer = match (env_usize("NEXUS_EXT_ROOM"), env_f64("NEXUS_EXT_VALUE").unwrap_or(0.0)) {
+        let base_rate = env_f64("NEXUS_FB_RATE")
+            .unwrap_or(if freeze_fallback { 0.0 } else { 1.0 })
+            .clamp(0.0, 1.0);
+        let ext_offer = match (
+            env_usize("NEXUS_EXT_ROOM"),
+            env_f64("NEXUS_EXT_VALUE").unwrap_or(0.0),
+        ) {
             (Some(room), value) if value > 0.0 && room < COUNT => Some((room, value)),
             _ => None,
         };
@@ -77,7 +86,10 @@ impl Config {
             Ok(v) => !(v == "0" || v.eq_ignore_ascii_case("false") || v.eq_ignore_ascii_case("no")),
             Err(_) => true,
         };
-        let shift = matches!(env::var("NEXUS_SHIFT").ok().as_deref(), Some("1") | Some("true") | Some("yes"));
+        let shift = matches!(
+            env::var("NEXUS_SHIFT").ok().as_deref(),
+            Some("1") | Some("true") | Some("yes")
+        );
         Self {
             mem_path: env::var("NEXUS_MEM_PATH").unwrap_or_else(|_| default_mem().to_string()),
             out_path: env::var("NEXUS_OUT").unwrap_or_else(|_| DEF_OUT.to_string()),
@@ -91,22 +103,33 @@ impl Config {
             freeze_visits: env_flag("NEXUS_FREEZE_VISITS").unwrap_or(false),
             pool: load_crystal_pool(),
             pred_scale: env_f64("NEXUS_PRED_SCALE").unwrap_or(if frozen { 15.0 } else { 2.0 }),
-            cons_alpha: env_f64("NEXUS_CONS_ALPHA").unwrap_or(if frozen { 0.02 } else { 0.05 }).clamp(0.0, 1.0),
+            cons_alpha: env_f64("NEXUS_CONS_ALPHA")
+                .unwrap_or(if frozen { 0.02 } else { 0.05 })
+                .clamp(0.0, 1.0),
             e2,
-            query_every: env_usize("NEXUS_QUERY_EVERY").unwrap_or(if frozen { 4 } else { 5 }).max(1),
+            query_every: env_usize("NEXUS_QUERY_EVERY")
+                .unwrap_or(if frozen { 4 } else { 5 })
+                .max(1),
             obs_w: env_f64("NEXUS_OBS_W").unwrap_or(50.0),
-            obs_tau: env_f64("NEXUS_OBS_TAU").unwrap_or(if frozen { 480.0 } else { 120.0 }).clamp(1.0, 10000.0),
+            obs_tau: env_f64("NEXUS_OBS_TAU")
+                .unwrap_or(if frozen { 480.0 } else { 120.0 })
+                .clamp(1.0, 10000.0),
             probe_w: env_f64("NEXUS_PROBE_W").unwrap_or(0.01),
             trace_scale: env_f64("NEXUS_TRACE_SCALE").unwrap_or(1.0).clamp(0.0, 2.0),
             shift,
             ext_offer,
             ext_cap: env_f64("NEXUS_EXT_CAP").unwrap_or(6.0),
+            guard: env_flag("NEXUS_GUARD").unwrap_or(false),
+            guard_eps: env_f64("NEXUS_GUARD_EPS").unwrap_or(0.005).clamp(0.0, 1.0),
         }
     }
 }
 
 #[derive(Clone, Copy)]
-struct Runtime { fb_rate: f64, day_g: f64 }
+struct Runtime {
+    fb_rate: f64,
+    day_g: f64,
+}
 
 fn apply_shift(w: &mut World) {
     w.restless = 0.95;
@@ -137,7 +160,20 @@ struct Episode {
     day_xy: f64,
 }
 
-fn simulate(cfg: &Config, rt: &Runtime, seed: u64, g: &Genome, use_self: bool, base_visits: &[u64; COUNT], fallback: &mut [f64], cons: &mut [f64], learn: bool, predict: bool, pol: &Policy, commit: f64) -> Episode {
+fn simulate(
+    cfg: &Config,
+    rt: &Runtime,
+    seed: u64,
+    g: &Genome,
+    use_self: bool,
+    base_visits: &[u64; COUNT],
+    fallback: &mut [f64],
+    cons: &mut [f64],
+    learn: bool,
+    predict: bool,
+    pol: &Policy,
+    commit: f64,
+) -> Episode {
     let mut world = World::new(seed);
     world.serviced = 0.000_03;
     let mut here = Room::Living;
@@ -192,7 +228,13 @@ fn simulate(cfg: &Config, rt: &Runtime, seed: u64, g: &Genome, use_self: bool, b
                 }
             }
         }
-        notes[here.index()] = Some(Note { when: world.minute, light: seen.light, warmth: seen.warmth, sound: seen.sound, daylight: seen.daylight });
+        notes[here.index()] = Some(Note {
+            when: world.minute,
+            light: seen.light,
+            warmth: seen.warmth,
+            sound: seen.sound,
+            daylight: seen.daylight,
+        });
         obs[here.index()] = notes[here.index()];
         last_visit[here.index()] = step as u64;
         visits[here.index()] += 1;
@@ -202,11 +244,20 @@ fn simulate(cfg: &Config, rt: &Runtime, seed: u64, g: &Genome, use_self: bool, b
                 asked_count[about.index()] += 1.0;
                 asked_when[about.index()][part_of_day(world.minute)] += 1.0;
                 let sa = world.seen_from(about);
-                obs[about.index()] = Some(Note { when: world.minute, light: sa.light, warmth: sa.warmth, sound: sa.sound, daylight: sa.daylight });
+                obs[about.index()] = Some(Note {
+                    when: world.minute,
+                    light: sa.light,
+                    warmth: sa.warmth,
+                    sound: sa.sound,
+                    daylight: sa.daylight,
+                });
                 if let Some(note) = notes[about.index()] {
                     let age = world.minute - note.when;
                     if age <= HORIZON {
-                        lived.push((view(world.minute, seen.daylight, seen.outside, note, about), sa.light));
+                        lived.push((
+                            view(world.minute, seen.daylight, seen.outside, note, about),
+                            sa.light,
+                        ));
                     }
                 }
             }
@@ -246,19 +297,26 @@ fn simulate(cfg: &Config, rt: &Runtime, seed: u64, g: &Genome, use_self: bool, b
             if let Some(p) = &probe {
                 if let Some(note) = notes[c] {
                     if world.minute - note.when <= HORIZON {
-                        sc += p.guess(&view(world.minute, seen.daylight, seen.outside, note, cand)) * cfg.probe_w;
+                        sc += p.guess(&view(world.minute, seen.daylight, seen.outside, note, cand))
+                            * cfg.probe_w;
                     }
                 }
             }
             if let Some(o) = obs[c] {
                 let age = world.minute - o.when;
                 if age <= HORIZON {
-                    let lh = if cfg.e2 { (o.light + rt.day_g * (seen.daylight - o.daylight)).clamp(0.0, 1.0) } else { o.light };
+                    let lh = if cfg.e2 {
+                        (o.light + rt.day_g * (seen.daylight - o.daylight)).clamp(0.0, 1.0)
+                    } else {
+                        o.light
+                    };
                     sc += lh * cfg.obs_w / (1.0 + age as f64 / cfg.obs_tau);
                 }
             }
             if use_self {
-                sc += arbiter_bias(g, cand, step, &last_visit, &visits, &recent, surprise) * pol.arb_w * cfg.trace_scale;
+                sc += arbiter_bias(g, cand, step, &last_visit, &visits, &recent, surprise)
+                    * pol.arb_w
+                    * cfg.trace_scale;
                 sc += goal_bias[c] * pol.goal_w;
             }
             if use_self && predict {
@@ -341,7 +399,11 @@ fn simulate(cfg: &Config, rt: &Runtime, seed: u64, g: &Genome, use_self: bool, b
             if !act_ok {
                 surp += 1;
             }
-            surprise = if a_tot > 0 { surp as f64 / a_tot as f64 } else { 0.5 };
+            surprise = if a_tot > 0 {
+                surp as f64 / a_tot as f64
+            } else {
+                0.5
+            };
             let fr = rt.fb_rate;
             if learn {
                 if fr > 0.0 {
@@ -375,14 +437,114 @@ fn simulate(cfg: &Config, rt: &Runtime, seed: u64, g: &Genome, use_self: bool, b
             prev_ent = ent;
         }
     }
-    let ar = if a_tot > 0 { a_ok as f64 / a_tot as f64 } else { 0.0 };
-    let cr = if c_tot > 0 { c_ok as f64 / c_tot as f64 } else { 0.0 };
-    let sr = if a_tot > 0 { surp as f64 / a_tot as f64 } else { 1.0 };
-    let cpf = if p_t > 0 { p_a as f64 / p_t as f64 } else { 0.0 };
-    let ccf = if p_d > 0 { p_c as f64 / p_d as f64 } else { 0.0 };
-    let cpl = if l_t > 0 { l_a as f64 / l_t as f64 } else { 0.0 };
-    let ccl = if l_d > 0 { l_c as f64 / l_d as f64 } else { 0.0 };
-    Episode { visits, trans, act_rate: ar, cons_rate: cr, surprise_rate: sr, info_gain, m_top, m_tot, comp_pre: 0.7 * cpf + 0.3 * ccf, comp_late: 0.7 * cpl + 0.3 * ccl, day_xx: d_xx, day_xy: d_xy }
+    let ar = if a_tot > 0 {
+        a_ok as f64 / a_tot as f64
+    } else {
+        0.0
+    };
+    let cr = if c_tot > 0 {
+        c_ok as f64 / c_tot as f64
+    } else {
+        0.0
+    };
+    let sr = if a_tot > 0 {
+        surp as f64 / a_tot as f64
+    } else {
+        1.0
+    };
+    let cpf = if p_t > 0 {
+        p_a as f64 / p_t as f64
+    } else {
+        0.0
+    };
+    let ccf = if p_d > 0 {
+        p_c as f64 / p_d as f64
+    } else {
+        0.0
+    };
+    let cpl = if l_t > 0 {
+        l_a as f64 / l_t as f64
+    } else {
+        0.0
+    };
+    let ccl = if l_d > 0 {
+        l_c as f64 / l_d as f64
+    } else {
+        0.0
+    };
+    Episode {
+        visits,
+        trans,
+        act_rate: ar,
+        cons_rate: cr,
+        surprise_rate: sr,
+        info_gain,
+        m_top,
+        m_tot,
+        comp_pre: 0.7 * cpf + 0.3 * ccf,
+        comp_late: 0.7 * cpl + 0.3 * ccl,
+        day_xx: d_xx,
+        day_xy: d_xy,
+    }
+}
+
+struct Validation {
+    score: f64,
+    late: f64,
+    action: f64,
+    consistency: f64,
+    surprise: f64,
+}
+
+fn validation(
+    cfg: &Config,
+    rt: &Runtime,
+    g: &Genome,
+    visits: &[u64; COUNT],
+    fallback: &[f64],
+    cons: &[f64],
+    pol: &Policy,
+    commit: f64,
+) -> Validation {
+    let mut late = 0.0;
+    let mut action = 0.0;
+    let mut consistency = 0.0;
+    let mut surprise = 0.0;
+    for i in 0..GUARD_WORLDS {
+        let seed = GUARD_SEED_BASE + i as u64 * 16;
+        let mut fb = fallback.to_vec();
+        let mut cc = cons.to_vec();
+        let ep = simulate(
+            cfg,
+            rt,
+            seed,
+            g,
+            true,
+            visits,
+            &mut fb,
+            &mut cc,
+            false,
+            cfg.predict,
+            pol,
+            commit,
+        );
+        late += ep.comp_late;
+        action += ep.act_rate;
+        consistency += ep.cons_rate;
+        surprise += ep.surprise_rate;
+    }
+    let n = GUARD_WORLDS as f64;
+    late /= n;
+    action /= n;
+    consistency /= n;
+    surprise /= n;
+    Validation {
+        score: 0.50 * late + 0.25 * action + 0.20 * consistency + 0.05 * (1.0 - surprise),
+        late,
+        action,
+        consistency,
+        surprise,
+    }
 }
 
 fn diversity(vis: &[usize; COUNT], tr: &[u32; COUNT * COUNT]) -> (f64, usize, f64) {
@@ -408,14 +570,33 @@ fn diversity(vis: &[usize; COUNT], tr: &[u32; COUNT * COUNT]) -> (f64, usize, f6
             tent -= p * p.ln();
         }
     }
-    let pen = if top > 0.22 { (top - 0.22) * 650.0 } else if nv < 8 { (8 - nv) as f64 * 160.0 } else { 0.0 };
-    let div = ent / (COUNT as f64).ln().max(1.0) * 26.0 + (nv as f64) * 10.0 + tent * 6.0 + (tnz as f64) * 0.4;
+    let pen = if top > 0.22 {
+        (top - 0.22) * 650.0
+    } else if nv < 8 {
+        (8 - nv) as f64 * 160.0
+    } else {
+        0.0
+    };
+    let div = ent / (COUNT as f64).ln().max(1.0) * 26.0
+        + (nv as f64) * 10.0
+        + tent * 6.0
+        + (tnz as f64) * 0.4;
     ((div - pen).max(-200.0), nv, top)
 }
 
 fn fitness(ep: &Episode, goal_bias: &[f64; COUNT], goal: &Goal, pol: &Policy) -> (f64, f64, f64) {
     let (dscore, nv, top) = diversity(&ep.visits, &ep.trans);
-    let gate = if nv < 5 { -180.0 + (nv as f64) * 20.0 } else if top > 0.45 { -120.0 * (top - 0.45) / 0.55 } else if nv >= 8 && top <= 0.28 { 18.0 } else if nv >= 7 && top <= 0.35 { 8.0 } else { 0.0 };
+    let gate = if nv < 5 {
+        -180.0 + (nv as f64) * 20.0
+    } else if top > 0.45 {
+        -120.0 * (top - 0.45) / 0.55
+    } else if nv >= 8 && top <= 0.28 {
+        18.0
+    } else if nv >= 7 && top <= 0.35 {
+        8.0
+    } else {
+        0.0
+    };
     let mut under = 0.0;
     let mut under_n = 0.0;
     for r in 0..COUNT {
@@ -429,15 +610,35 @@ fn fitness(ep: &Episode, goal_bias: &[f64; COUNT], goal: &Goal, pol: &Policy) ->
         "coverage" => gp * 55.0,
         "competence" => ep.act_rate * 50.0 + ep.cons_rate * 25.0,
         "low_surprise" => (1.0 - ep.surprise_rate) * 55.0,
-        "balance" => if top <= 0.28 { 25.0 } else { 25.0 * (0.45 - top).max(0.0) / 0.17 },
+        "balance" => {
+            if top <= 0.28 {
+                25.0
+            } else {
+                25.0 * (0.45 - top).max(0.0) / 0.17
+            }
+        }
         _ => gp * 45.0,
     };
     let base = (1.0 - ep.surprise_rate) * 12.0 + ep.act_rate * 10.0 + ep.cons_rate * 8.0;
     let curiosity = (ep.info_gain * 3.0).min(8.0);
     let d = (dscore * 0.12 * pol.div_mult).clamp(-16.0, 16.0);
-    let consistency = if ep.m_tot > 0 { ep.m_top as f64 / ep.m_tot as f64 } else { 0.0 };
+    let consistency = if ep.m_tot > 0 {
+        ep.m_top as f64 / ep.m_tot as f64
+    } else {
+        0.0
+    };
     let cov_soft = nv as f64 / COUNT as f64;
-    (gate * pol.div_mult + goal_term + base + curiosity + d + consistency * 12.0 + cov_soft * 6.0, nv as f64, top)
+    (
+        gate * pol.div_mult
+            + goal_term
+            + base
+            + curiosity
+            + d
+            + consistency * 12.0
+            + cov_soft * 6.0,
+        nv as f64,
+        top,
+    )
 }
 
 fn main() {
@@ -447,7 +648,9 @@ fn main() {
     let mut mem = if cfg.reset {
         Memory::new()
     } else {
-        Memory::load(&cfg.mem_path).unwrap_or(None).unwrap_or_default()
+        Memory::load(&cfg.mem_path)
+            .unwrap_or(None)
+            .unwrap_or_default()
     };
     let mut rt = Runtime {
         fb_rate: cfg.base_rate,
@@ -459,19 +662,33 @@ fn main() {
     if cfg.consolidate_only {
         let (b, a, nb, na) = mem.consolidate();
         let _ = mem.save(&cfg.mem_path);
-        println!("CONSOLIDATE bytes {} -> {} ({}%, nonzero {} -> {}) file={}", b, a, if b > 0 { 100 - (a * 100 / b) } else { 0 }, nb, na, cfg.mem_path);
+        println!(
+            "CONSOLIDATE bytes {} -> {} ({}%, nonzero {} -> {}) file={}",
+            b,
+            a,
+            if b > 0 { 100 - (a * 100 / b) } else { 0 },
+            nb,
+            na,
+            cfg.mem_path
+        );
         return;
     }
     let resumed = !cfg.reset && mem.runs > 0;
     let runs_this = 3usize;
     let mut out = String::new();
-    out.push_str("=== PERSISTENT GOALS (nexus): memoria SIEMPRE + metas auto-revisadas + predecir-para-actuar + curriculo/consolidacion ===\n");
+    out.push_str("=== PERSISTENT GOALS (nexus): memory always + self-revised goals + predict-to-act + curriculum/consolidation ===\n");
     out.push_str(&format!("session_start runs_before={} resumed={} stage={} predict_to_act={} curriculum={} crystal_pool={} mem={}\n", mem.runs, resumed, mem.stage, cfg.predict, cfg.use_curr, cfg.pool.len(), cfg.mem_path));
     let mut last_pre = 0.0f64;
     let mut last_late = 0.0f64;
+    let mut guard_accept = 0usize;
+    let mut guard_reject = 0usize;
     for run in 0..runs_this {
         let run_id = mem.runs;
-        rt.fb_rate = if run_id < cfg.freeze_until { 0.0 } else { cfg.base_rate };
+        rt.fb_rate = if run_id < cfg.freeze_until {
+            0.0
+        } else {
+            cfg.base_rate
+        };
         let base = 10_000u64 + run_id * 3;
         let seeds = [base, base + 1, base + 2];
         let goal = mem.goals[mem.active].clone();
@@ -489,7 +706,20 @@ fn main() {
             for &sd in &seeds {
                 let mut fb = mem.fallback.clone();
                 let mut cc = mem.cons.clone();
-                let ep = simulate(&cfg, &rt, sd, &best, true, &mem.visits, &mut fb, &mut cc, false, cfg.predict, &pol, commit);
+                let ep = simulate(
+                    &cfg,
+                    &rt,
+                    sd,
+                    &best,
+                    true,
+                    &mem.visits,
+                    &mut fb,
+                    &mut cc,
+                    false,
+                    cfg.predict,
+                    &pol,
+                    commit,
+                );
                 let (f, _, _) = fitness(&ep, &goal_bias, &goal, &pol);
                 s += f;
             }
@@ -498,15 +728,34 @@ fn main() {
         for gen in 0..4usize {
             for i in 0..8usize {
                 let c = if run == 0 && gen == 0 && i < 4 {
-                    Genome::random(&cfg.pool, 81000 + run as u64 * 1000 + gen as u64 * 100 + i as u64)
+                    Genome::random(
+                        &cfg.pool,
+                        81000 + run as u64 * 1000 + gen as u64 * 100 + i as u64,
+                    )
                 } else {
-                    best.mutate(&cfg.pool, 82000 + run as u64 * 2000 + gen as u64 * 200 + i as u64 * 17)
+                    best.mutate(
+                        &cfg.pool,
+                        82000 + run as u64 * 2000 + gen as u64 * 200 + i as u64 * 17,
+                    )
                 };
                 let mut fsum = 0.0;
                 for &sd in &seeds {
                     let mut fb = mem.fallback.clone();
                     let mut cc = mem.cons.clone();
-                    let ep = simulate(&cfg, &rt, sd, &c, true, &mem.visits, &mut fb, &mut cc, false, cfg.predict, &pol, commit);
+                    let ep = simulate(
+                        &cfg,
+                        &rt,
+                        sd,
+                        &c,
+                        true,
+                        &mem.visits,
+                        &mut fb,
+                        &mut cc,
+                        false,
+                        cfg.predict,
+                        &pol,
+                        commit,
+                    );
                     let (f, _, _) = fitness(&ep, &goal_bias, &goal, &pol);
                     fsum += f;
                 }
@@ -517,8 +766,37 @@ fn main() {
                 }
             }
         }
+        let guard = if cfg.guard {
+            let before = mem.clone();
+            let validation = validation(
+                &cfg,
+                &rt,
+                &before.genome,
+                &before.visits,
+                &before.fallback,
+                &before.cons,
+                &pol,
+                commit,
+            );
+            Some((before, validation))
+        } else {
+            None
+        };
         let sd = seeds[run % seeds.len()];
-        let ep = simulate(&cfg, &rt, sd, &best, true, &mem.visits, &mut mem.fallback, &mut mem.cons, true, cfg.predict, &pol, commit);
+        let ep = simulate(
+            &cfg,
+            &rt,
+            sd,
+            &best,
+            true,
+            &mem.visits,
+            &mut mem.fallback,
+            &mut mem.cons,
+            true,
+            cfg.predict,
+            &pol,
+            commit,
+        );
         last_pre = ep.comp_pre;
         last_late = ep.comp_late;
         if cfg.e2 {
@@ -541,11 +819,19 @@ fn main() {
         mem.agg_cons += ep.cons_rate;
         mem.agg_surp += ep.surprise_rate;
         mem.agg_top += top;
-        mem.hist.push((run_id, nv as f64, top, ep.act_rate, ep.cons_rate, ep.surprise_rate));
+        mem.hist.push((
+            run_id,
+            nv as f64,
+            top,
+            ep.act_rate,
+            ep.cons_rate,
+            ep.surprise_rate,
+        ));
         if mem.hist.len() > 30 {
             mem.hist.remove(0);
         }
-        mem.ghist.push((run_id, mem.goals.get(mem.active).map(|g| g.id).unwrap_or(0)));
+        mem.ghist
+            .push((run_id, mem.goals.get(mem.active).map(|g| g.id).unwrap_or(0)));
         if mem.ghist.len() > 30 {
             mem.ghist.remove(0);
         }
@@ -557,7 +843,10 @@ fn main() {
         let mut newly_comp = false;
         if reached(&goal, &m) {
             let ng = next_goal(&m, goal.id);
-            revised = format!("REVISE goal {} {} {:.2} -> {} {} {:.2}", goal.id, goal.metric, goal.target, ng.id, ng.metric, ng.target);
+            revised = format!(
+                "REVISE goal {} {} {:.2} -> {} {} {:.2}",
+                goal.id, goal.metric, goal.target, ng.id, ng.metric, ng.target
+            );
             if ng.metric == "competence" {
                 newly_comp = true;
             }
@@ -588,24 +877,130 @@ fn main() {
         if !curr_evt.is_empty() {
             out.push_str(&format!("  {}\n", curr_evt));
         }
+        if let Some((before, old)) = guard {
+            let new = validation(
+                &cfg,
+                &rt,
+                &mem.genome,
+                &mem.visits,
+                &mem.fallback,
+                &mem.cons,
+                &pol,
+                commit,
+            );
+            let regressed = new.score + cfg.guard_eps < old.score
+                || new.late + cfg.guard_eps < old.late
+                || new.action + cfg.guard_eps < old.action
+                || new.consistency + cfg.guard_eps < old.consistency
+                || new.surprise > old.surprise + cfg.guard_eps;
+            if regressed {
+                let mut restored = before;
+                restored.runs = run_id + 1;
+                restored.agg_n += 1;
+                restored.agg_act += ep.act_rate;
+                restored.agg_cons += ep.cons_rate;
+                restored.agg_surp += ep.surprise_rate;
+                restored.agg_top += top;
+                restored.hist.push((
+                    run_id,
+                    nv as f64,
+                    top,
+                    ep.act_rate,
+                    ep.cons_rate,
+                    ep.surprise_rate,
+                ));
+                if restored.hist.len() > 30 {
+                    restored.hist.remove(0);
+                }
+                restored.ghist.push((
+                    run_id,
+                    restored
+                        .goals
+                        .get(restored.active)
+                        .map(|g| g.id)
+                        .unwrap_or(0),
+                ));
+                if restored.ghist.len() > 30 {
+                    restored.ghist.remove(0);
+                }
+                mem = restored;
+                rt.day_g = mem.day_g;
+                guard_reject += 1;
+                out.push_str(&format!(
+                    "  GUARD reject old={:.4} new={:.4} eps={:.3}\n",
+                    old.score, new.score, cfg.guard_eps
+                ));
+            } else {
+                guard_accept += 1;
+                out.push_str(&format!(
+                    "  GUARD accept old={:.4} new={:.4}\n",
+                    old.score, new.score
+                ));
+            }
+        }
         let _ = mem.save(&cfg.mem_path);
         if mem.runs % 10 == 0 {
             let (b, a, nb, na) = mem.consolidate();
             let _ = mem.save(&cfg.mem_path);
-            out.push_str(&format!("  CONSOLIDATE(bytes {} -> {}, nonzero {} -> {})\n", b, a, nb, na));
+            out.push_str(&format!(
+                "  CONSOLIDATE(bytes {} -> {}, nonzero {} -> {})\n",
+                b, a, nb, na
+            ));
         }
     }
     let m = metrics(&mem.visits, &mem.hist);
     let cur = mem.goals[mem.active].clone();
-    out.push_str(&format!("ACTIVE GOAL {} {} target={:.2} progress={:.3}\n", cur.id, cur.metric, cur.target, progress(&cur, &m)));
-    out.push_str(&format!("GOALS history: {}\n", mem.goals.iter().map(|g| format!("{}:{}({:.2})", g.id, g.metric, g.target)).collect::<Vec<_>>().join(" -> ")));
+    out.push_str(&format!(
+        "ACTIVE GOAL {} {} target={:.2} progress={:.3}\n",
+        cur.id,
+        cur.metric,
+        cur.target,
+        progress(&cur, &m)
+    ));
+
+    out.push_str(&format!(
+        "GOALS history: {}\n",
+        mem.goals
+            .iter()
+            .map(|g| format!("{}:{}({:.2})", g.id, g.metric, g.target))
+            .collect::<Vec<_>>()
+            .join(" -> ")
+    ));
     out.push_str(&format!("METRICS coverage={:.2} balance={:.2} competence={:.2} surprise={:.3} stage={} best_comp={:.3} comp_runs={} pre={:.3} late={:.3} shift={}\n", m.coverage, m.balance, m.competence, m.surprise, mem.stage, mem.best_comp, mem.comp_runs, last_pre, last_late, cfg.shift));
-    let long_act = if mem.agg_n > 0 { mem.agg_act / mem.agg_n as f64 } else { 0.0 };
-    let long_cons = if mem.agg_n > 0 { mem.agg_cons / mem.agg_n as f64 } else { 0.0 };
-    let long_surp = if mem.agg_n > 0 { mem.agg_surp / mem.agg_n as f64 } else { 0.0 };
-    out.push_str(&format!("LONGTERM(n={}) action={:.3} cons={:.3} surprise={:.3} mem_bytes={}\n", mem.agg_n, long_act, long_cons, long_surp, mem.serialize().len()));
-    out.push_str(&format!("MEMORY persisted: runs={} file={} predict_to_act={} curriculum={}\n", mem.runs, cfg.mem_path, cfg.predict, cfg.use_curr));
-    out.push_str("NOTA: persistencia y memoria SIEMPRE (genoma, modelo-de-si, consecuencias, visitas, metas, agregados, historia) + metas auto-revisadas + self-model guia accion + curriculo de dificultad + consolidacion/compactacion. nexus glue, loom/trace intactos. no conciencia.\n");
+    let long_act = if mem.agg_n > 0 {
+        mem.agg_act / mem.agg_n as f64
+    } else {
+        0.0
+    };
+    let long_cons = if mem.agg_n > 0 {
+        mem.agg_cons / mem.agg_n as f64
+    } else {
+        0.0
+    };
+    let long_surp = if mem.agg_n > 0 {
+        mem.agg_surp / mem.agg_n as f64
+    } else {
+        0.0
+    };
+    out.push_str(&format!(
+        "LONGTERM(n={}) action={:.3} cons={:.3} surprise={:.3} mem_bytes={}\n",
+        mem.agg_n,
+        long_act,
+        long_cons,
+        long_surp,
+        mem.serialize().len()
+    ));
+    if cfg.guard {
+        out.push_str(&format!(
+            "GUARD updates accepted={} rejected={}\n",
+            guard_accept, guard_reject
+        ));
+    }
+    out.push_str(&format!(
+        "MEMORY persisted: runs={} file={} predict_to_act={} curriculum={}\n",
+        mem.runs, cfg.mem_path, cfg.predict, cfg.use_curr
+    ));
+    out.push_str("NOTE: persistence and memory always (genome, self-model, consequences, visits, goals, aggregates, history) + self-revised goals + self-model guides action + difficulty curriculum + consolidation/compaction. nexus glue, loom/trace untouched. no consciousness.\n");
     if let Some(parent) = Path::new(&cfg.out_path).parent() {
         let _ = fs::create_dir_all(parent);
     }

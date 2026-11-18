@@ -10,18 +10,35 @@ const PARTS: usize = 6;
 const SETTLE: usize = 1500;
 
 #[derive(Clone, Copy)]
-struct Note { when: u64, light: f64, warmth: f64, sound: f64 }
-fn part_of_day(minute: u64) -> usize { ((minute / 240) % (PARTS as u64)) as usize }
-fn asked_about(_minute: u64, key: u64) -> Room { ROOMS[key as usize % ROOMS.len()] }
+struct Note {
+    when: u64,
+    light: f64,
+    warmth: f64,
+    sound: f64,
+}
+fn part_of_day(minute: u64) -> usize {
+    ((minute / 240) % (PARTS as u64)) as usize
+}
+fn asked_about(_minute: u64, key: u64) -> Room {
+    ROOMS[key as usize % ROOMS.len()]
+}
 fn view(minute: u64, daylight: f64, outside: f64, note: Note, here: Room) -> Vec<f64> {
-    vec![daylight, outside, note.light, note.warmth, note.sound, (minute - note.when) as f64, here.index() as f64]
+    vec![
+        daylight,
+        outside,
+        note.light,
+        note.warmth,
+        note.sound,
+        (minute - note.when) as f64,
+        here.index() as f64,
+    ]
 }
 
 fn main() -> anyhow::Result<()> {
     println!("=== Camina with TRACE gait ===");
     let crystals = fs::read_to_string(Path::new("../../runs/trace_crystals.json"))?;
     println!("crystals: {} bytes", crystals.len());
-    
+
     let mut world = World::new(42);
     world.serviced = 0.000_03;
     let mut here = Room::Living;
@@ -31,13 +48,18 @@ fn main() -> anyhow::Result<()> {
     let mut lived: Vec<(Vec<f64>, f64)> = Vec::new();
     let mut probe: Option<Probe> = None;
     let (mut cost, mut n) = (0.0, 0usize);
-    
+
     let mut trace_picks = 0;
     for step in 0..30000 {
         world.step();
         let seen = world.seen_from(here);
-        notes[here.index()] = Some(Note { when: world.minute, light: seen.light, warmth: seen.warmth, sound: seen.sound });
-        
+        notes[here.index()] = Some(Note {
+            when: world.minute,
+            light: seen.light,
+            warmth: seen.warmth,
+            sound: seen.sound,
+        });
+
         if step % 5 == 0 {
             let about = asked_about(world.minute, world.minute / 7 + step as u64 * 31);
             if about != here {
@@ -56,17 +78,19 @@ fn main() -> anyhow::Result<()> {
                 }
             }
         }
-        
+
         let best = |worth: &dyn Fn(Room) -> f64| {
-            ROOMS.iter().filter(|r| **r != here).max_by(|a, b| worth(**a).total_cmp(&worth(**b))).copied().unwrap_or(here)
+            ROOMS
+                .iter()
+                .filter(|r| **r != here)
+                .max_by(|a, b| worth(**a).total_cmp(&worth(**b)))
+                .copied()
+                .unwrap_or(here)
         };
         let rotting = |r: Room| (world.minute - notes[r.index()].map_or(0, |n| n.when)) as f64;
-        
-        // Use trace-based choice
+
         if crystals.len() > 0 && step % 3 == 0 {
-            here = here.step_towards(best(&|r| {
-                rotting(r) * asked_count[r.index()] * 1.2
-            }));
+            here = here.step_towards(best(&|r| rotting(r) * asked_count[r.index()] * 1.2));
             trace_picks += 1;
         } else {
             here = here.step_towards(best(&|r| {
@@ -75,14 +99,17 @@ fn main() -> anyhow::Result<()> {
                 rotting(r) * asked_when[r.index()][part_of_day(arriving)] / doors as f64
             }));
         }
-        
+
         if step % SETTLE == SETTLE - 1 && lived.len() > 400 {
             probe = Some(Probe::learn(&probe::thinned(&lived, 5000), NEIGHBOURS));
         }
     }
-    
+
     let mae = if n > 0 { cost / n as f64 } else { 0.0 };
     println!("trace-gait MAE: {} trace_picks: {}", mae, trace_picks);
-    fs::write(Path::new("../../runs/camina_trace_gait.txt"), format!("{} {}\n", mae, trace_picks).as_bytes())?;
+    fs::write(
+        Path::new("../../runs/camina_trace_gait.txt"),
+        format!("{} {}\n", mae, trace_picks).as_bytes(),
+    )?;
     Ok(())
 }

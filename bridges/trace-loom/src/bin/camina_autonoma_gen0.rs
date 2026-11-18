@@ -10,27 +10,52 @@ const PARTS: usize = 6;
 const STEPS: usize = 15000;
 
 #[derive(Clone, Copy)]
-struct Note { when: u64, light: f64, warmth: f64, sound: f64 }
-fn part_of_day(minute: u64) -> usize { ((minute / 240) % (PARTS as u64)) as usize }
-fn asked_about(_minute: u64, key: u64) -> Room { ROOMS[key as usize % ROOMS.len()] }
-fn view(minute: u64, daylight: f64, outside: f64, note: Note, here: Room) -> Vec<f64> {
-    vec![daylight, outside, note.light, note.warmth, note.sound, (minute - note.when) as f64, here.index() as f64]
+struct Note {
+    when: u64,
+    light: f64,
+    warmth: f64,
+    sound: f64,
 }
-fn regime(minute: u64) -> f64 { ((minute / 240) % (PARTS as u64)) as f64 }
+fn part_of_day(minute: u64) -> usize {
+    ((minute / 240) % (PARTS as u64)) as usize
+}
+fn asked_about(_minute: u64, key: u64) -> Room {
+    ROOMS[key as usize % ROOMS.len()]
+}
+fn view(minute: u64, daylight: f64, outside: f64, note: Note, here: Room) -> Vec<f64> {
+    vec![
+        daylight,
+        outside,
+        note.light,
+        note.warmth,
+        note.sound,
+        (minute - note.when) as f64,
+        here.index() as f64,
+    ]
+}
+fn regime(minute: u64) -> f64 {
+    ((minute / 240) % (PARTS as u64)) as f64
+}
 
 #[derive(Clone)]
 struct Genome {
     w: [[f64; 6]; COUNT],
 }
 
-fn genome_zero() -> Genome { Genome { w: [[0.0f64; 6]; COUNT] } }
+fn genome_zero() -> Genome {
+    Genome {
+        w: [[0.0f64; 6]; COUNT],
+    }
+}
 
 fn genome_from_seed(seed: u64) -> Genome {
     let mut g = genome_zero();
     let mut x = seed ^ 0x9E3779B97F4A7C15u64;
     for r in 0..COUNT {
         for k in 0..6 {
-            x ^= x << 13; x ^= x >> 7; x ^= x << 17;
+            x ^= x << 13;
+            x ^= x >> 7;
+            x ^= x << 17;
             let v = ((x as f64) / (u64::MAX as f64)) * 2.0 - 1.0;
             g.w[r][k] = v;
         }
@@ -43,17 +68,31 @@ fn genome_mutate(base: &Genome, seed: u64, scale: f64) -> Genome {
     let mut x = seed ^ 0xD1B54A32D192ED03u64;
     for r in 0..COUNT {
         for k in 0..6 {
-            x ^= x << 13; x ^= x >> 7; x ^= x << 17;
+            x ^= x << 13;
+            x ^= x >> 7;
+            x ^= x << 17;
             let v = ((x as f64) / (u64::MAX as f64)) * 2.0 - 1.0;
             g.w[r][k] += v * scale;
-            if g.w[r][k] > 5.0 { g.w[r][k] = 5.0; }
-            if g.w[r][k] < -5.0 { g.w[r][k] = -5.0; }
+            if g.w[r][k] > 5.0 {
+                g.w[r][k] = 5.0;
+            }
+            if g.w[r][k] < -5.0 {
+                g.w[r][k] = -5.0;
+            }
         }
     }
     g
 }
 
-fn genome_score(g: &Genome, room: Room, world_minute: u64, asked_count: &[f64; COUNT], asked_when: &[[f64; PARTS]; COUNT], last_visit: &[u64; COUNT], probe_val: f64) -> f64 {
+fn genome_score(
+    g: &Genome,
+    room: Room,
+    world_minute: u64,
+    asked_count: &[f64; COUNT],
+    asked_when: &[[f64; PARTS]; COUNT],
+    last_visit: &[u64; COUNT],
+    probe_val: f64,
+) -> f64 {
     let r = room.index();
     let reg = regime(world_minute);
     let reg_match = 1.0 - (reg - (r as f64 / COUNT as f64)).abs() / (PARTS as f64);
@@ -61,7 +100,12 @@ fn genome_score(g: &Genome, room: Room, world_minute: u64, asked_count: &[f64; C
     let novelty = ((world_minute.saturating_sub(last_visit[r])) as f64 / 500.0).min(5.0);
     let self_bias = 1.0;
     let w = g.w[r];
-    w[0]*0.1 + w[1]*asked + w[2]*reg_match + w[3]*probe_val + w[4]*novelty + w[5]*self_bias
+    w[0] * 0.1
+        + w[1] * asked
+        + w[2] * reg_match
+        + w[3] * probe_val
+        + w[4] * novelty
+        + w[5] * self_bias
 }
 
 fn run(seed: u64, g: &Genome, use_genome: bool) -> (u64, [usize; COUNT], f64) {
@@ -81,7 +125,12 @@ fn run(seed: u64, g: &Genome, use_genome: bool) -> (u64, [usize; COUNT], f64) {
     for step in 0..STEPS {
         world.step();
         let seen = world.seen_from(here);
-        notes[here.index()] = Some(Note { when: world.minute, light: seen.light, warmth: seen.warmth, sound: seen.sound });
+        notes[here.index()] = Some(Note {
+            when: world.minute,
+            light: seen.light,
+            warmth: seen.warmth,
+            sound: seen.sound,
+        });
         last_visit[here.index()] = world.minute;
         visits[here.index()] += 1;
         path_sig ^= here.index() as u64;
@@ -99,7 +148,8 @@ fn run(seed: u64, g: &Genome, use_genome: bool) -> (u64, [usize; COUNT], f64) {
                         let truth = world.seen_from(about).light;
                         if let Some(p) = &probe {
                             let err = (p.guess(&point) - truth).abs();
-                            info_quality += (1.0 - err.min(1.0)) * (1.0 - (age as f64 / HORIZON as f64).min(1.0));
+                            info_quality += (1.0 - err.min(1.0))
+                                * (1.0 - (age as f64 / HORIZON as f64).min(1.0));
                         }
                         lived.push((point, truth));
                     }
@@ -121,7 +171,9 @@ fn run(seed: u64, g: &Genome, use_genome: bool) -> (u64, [usize; COUNT], f64) {
         let mut best_score = -1e18f64;
         let rotting = |r: Room| (world.minute - notes[r.index()].map_or(0, |n| n.when)) as f64;
         for &cand in ROOMS.iter() {
-            if cand == here { continue; }
+            if cand == here {
+                continue;
+            }
             let c = cand.index();
             let mut score = -rotting(cand) * 0.001;
             score += (asked_when[c][part_of_day(world.minute)] / (asked_count[c] + 1.0)) * 0.1;
@@ -138,11 +190,24 @@ fn run(seed: u64, g: &Genome, use_genome: bool) -> (u64, [usize; COUNT], f64) {
                 }
             }
             if use_genome {
-                score += genome_score(g, cand, world.minute, &asked_count, &asked_when, &last_visit, probe_val);
+                score += genome_score(
+                    g,
+                    cand,
+                    world.minute,
+                    &asked_count,
+                    &asked_when,
+                    &last_visit,
+                    probe_val,
+                );
             }
-            if score > best_score { best_score = score; best_room = cand; }
+            if score > best_score {
+                best_score = score;
+                best_room = cand;
+            }
         }
-        if best_room != here { here = best_room; }
+        if best_room != here {
+            here = best_room;
+        }
     }
     (path_sig, visits, info_quality)
 }
@@ -156,7 +221,9 @@ fn fitness(g: &Genome, use_genome: bool, seeds: &[u64]) -> (f64, f64, i32) {
         let (pg, _vg, qg) = run(s, g, use_genome);
         total_q += qg;
         paths.insert(pg);
-        if pg != pb { diff_from_base += 1; }
+        if pg != pb {
+            diff_from_base += 1;
+        }
     }
     let diversity = paths.len() as f64;
     (total_q, diversity, diff_from_base)
@@ -167,12 +234,15 @@ fn main() {
     let eval_seeds = [1u64, 7, 21, 42, 69, 123, 256, 777, 1024, 1337];
 
     let mut out = String::new();
-    out.push_str("=== AUTONOMIA GEN0: impulso propio (sin ordenes) ===\n");
-    out.push_str("Fitness: calidad de experiencia + diversidad + diferencia vs base\n\n");
+    out.push_str("=== AUTONOMY GEN0: own impulse (without orders) ===\n");
+    out.push_str("Fitness: experience quality + diversity + difference vs base\n\n");
 
     let g0 = genome_zero();
     let (bq, bd, bdiff) = fitness(&g0, false, &seeds);
-    out.push_str(&format!("BASE loom_only q={:.2} div={:.0} diff={}\n", bq, bd, bdiff));
+    out.push_str(&format!(
+        "BASE loom_only q={:.2} div={:.0} diff={}\n",
+        bq, bd, bdiff
+    ));
 
     let mut best_g = g0.clone();
     let mut best_fit = -1e18f64;
@@ -182,42 +252,74 @@ fn main() {
 
     let trials = 60usize;
     for i in 0..trials {
-        let g = if i == 0 { genome_zero() } else { genome_from_seed(1000 + i as u64) };
+        let g = if i == 0 {
+            genome_zero()
+        } else {
+            genome_from_seed(1000 + i as u64)
+        };
         let g = genome_mutate(&g, 5000 + i as u64 * 17, 0.8);
         let (q, div, diff) = fitness(&g, true, &seeds);
         let fit = q + div * 5.0 + (diff as f64) * 20.0;
         if fit > best_fit {
-            best_fit = fit; best_g = g; best_q = q; best_div = div; best_diff = diff;
+            best_fit = fit;
+            best_g = g;
+            best_q = q;
+            best_div = div;
+            best_diff = diff;
         }
         if i % 15 == 0 {
-            out.push_str(&format!("trial {:>2} q={:.2} div={:.0} diff={} fit={:.2}\n", i, q, div, diff, fit));
+            out.push_str(&format!(
+                "trial {:>2} q={:.2} div={:.0} diff={} fit={:.2}\n",
+                i, q, div, diff, fit
+            ));
         }
     }
 
-    out.push_str(&format!("\nBEST q={:.2} div={:.0} diff={} fit={:.2}\n", best_q, best_div, best_diff, best_fit));
+    out.push_str(&format!(
+        "\nBEST q={:.2} div={:.0} diff={} fit={:.2}\n",
+        best_q, best_div, best_diff, best_fit
+    ));
 
     let (eq, ed, ediff) = fitness(&best_g, true, &eval_seeds);
     let (ebq, ebd, ebdiff) = fitness(&g0, false, &eval_seeds);
-    out.push_str(&format!("EVAL base q={:.2} div={:.0} diff={} | best q={:.2} div={:.0} diff={}\n", ebq, ebd, ebdiff, eq, ed, ediff));
+    out.push_str(&format!(
+        "EVAL base q={:.2} div={:.0} diff={} | best q={:.2} div={:.0} diff={}\n",
+        ebq, ebd, ebdiff, eq, ed, ediff
+    ));
 
     for &s in &eval_seeds {
         let (pb, vb, _qb) = run(s, &g0, false);
         let (pg, vg, _qg) = run(s, &best_g, true);
-        out.push_str(&format!("seed={} changed={} loom(l{} k{} b{} s{} ba{}) auto(l{} k{} b{} s{} ba{})\n", s, pb!=pg || vb!=vg,
-            vb[Room::Living.index()], vb[Room::Kitchen.index()], vb[Room::Bedroom.index()], vb[Room::Study.index()], vb[Room::Bath.index()],
-            vg[Room::Living.index()], vg[Room::Kitchen.index()], vg[Room::Bedroom.index()], vg[Room::Study.index()], vg[Room::Bath.index()]));
+        out.push_str(&format!(
+            "seed={} changed={} loom(l{} k{} b{} s{} ba{}) auto(l{} k{} b{} s{} ba{})\n",
+            s,
+            pb != pg || vb != vg,
+            vb[Room::Living.index()],
+            vb[Room::Kitchen.index()],
+            vb[Room::Bedroom.index()],
+            vb[Room::Study.index()],
+            vb[Room::Bath.index()],
+            vg[Room::Living.index()],
+            vg[Room::Kitchen.index()],
+            vg[Room::Bedroom.index()],
+            vg[Room::Study.index()],
+            vg[Room::Bath.index()]
+        ));
     }
 
-    // save genome as plain text
     let mut gj = String::from("[\n");
     for r in 0..COUNT {
         gj.push('[');
         for k in 0..6 {
             gj.push_str(&format!("{:.6}", best_g.w[r][k]));
-            if k < 5 { gj.push(','); }
+            if k < 5 {
+                gj.push(',');
+            }
         }
         gj.push(']');
-        if r < COUNT-1 { gj.push(','); }
+        if r < COUNT - 1 {
+            gj.push(',');
+        }
         gj.push('\n');
     }
     gj.push(']');
