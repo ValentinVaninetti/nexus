@@ -1115,3 +1115,31 @@ Predictions before runs, corrections kept. Every claim needs a number.
 - **+90 con genoma+visitas+`cons` congelados (`NEXUS_CONS_ALPHA=0`):** B **.813**, top1 **.657**, C3 **.319**, identico a 1221/ps15; preserva el snapshot.
 - **+90 solo `cons` congelado:** B **.787**, top1 **.637**, C3 **.333**; las actualizaciones de genoma/visitas tambien derivan.
 - **Conclusion:** el drift requiere congelar genoma+visitas+`cons`; no se adopta por defecto porque bloquea adaptacion. `1221` sigue como snapshot default. Flags nuevos opt-in: `NEXUS_FREEZE_GENOME`, `NEXUS_FREEZE_VISITS` (default off). Evidencia: `runs/eva_freeze_1311_o*.txt`, `runs/eva_freeze_a0_1311_o*.txt`, `runs/eva_cons0_1311_o*.txt`.
+
+### EVA-only: decaimiento de `obs` (`NEXUS_OBS_TAU`, default actual 480)
+- **Motivacion:** el termino `obs` usaba una constante hardcoded de 120 minutos en `lh*obs_w/(1+age/120)`. Es una representacion del dato (que tan vieja es una observacion) no explorada. Se expone `NEXUS_OBS_TAU` (clamp 1-10000, default 120 en `canonical`) y se barre bajo el default `q4/ps15/1221`.
+- **`NEXUS_PROBE_W` descartado primero:** 0/.01/.1/1/10 identico (B .81, top1 .64, C3 .38 a offset 0); 50 baja top1 a .63/C3 .36. No se adopta. Evidencia: `runs/eva_probe_w_pilot_*.txt`.
+- **Barrido 10 offsets normales (0/1k/2k/3k/5k/10k/15k/20k/30k/50k):** tau120 B **.817**/top1 **.660**/top3 .937/C3 **.331**; tau240 B .816/top1 .690/C3 .352; tau480 B **.815**/top1 **.720**/top3 .955/C3 **.347**; tau960 B .811/top1 .729/C3 .351. 40/40 PASS.
+- **Vidas largas (1800/2700 x 0/10k/20k):** tau480 B **.836**/top1 **.712**/C3 **.294** vs tau120 .838/.642/.272.
+- **Cambios bruscos (12345/40k/60k + 1800):** tau480 B **.808**/top1 **.712**/C3 **.320** vs tau120 .810/.648/.308.
+- **C4 (0/10k/20k):** tau480 B .803/top1 .710/C3 .350/C4 **.28**; tau240 C4 .31; tau120 C4 .27-.30.
+- **Distantes (100k/200k/500k):** tau480 B **.803**/top1 **.720**/C3 **.340** vs tau120 .80/.643/.32. 3/3 PASS.
+- **Comparacion con ps20:** ps20 daba B .801/top1 .666/C3 .346; tau480 domina con B .815/top1 .720/C3 .347 sin tocar `pred_scale`.
+- **Conclusion:** **`NEXUS_OBS_TAU=480` ADOPTADO en `frozencons`** (core y harness); `canonical` conserva 120. Es una ganancia de decision pura (~+.06-.08 top1, +.02 top3) con B plano y C estable. 20/20 matriz + 3 C4 + 3 distantes PASS; default sin env coincide con tau480 explicito; canonical sin env queda B .73/C3 .21. Evidencia: `runs/eva_obs_tau{120,240,480,960}_o*.txt`, `runs/eva_obs_tau480_{long,abrupt,c4,distant}_*.txt`, `runs/eva_default_tau480_o{0,10000}.txt`, `runs/eva_canonical_tau_default_o0.txt`.
+
+### EVA-only: interacciones bajo `NEXUS_OBS_TAU=480`
+- **`pred_scale`:** ps10 B .827/top1 .705/C3 .325; ps12 .821/.711/.332; **ps15 .815/.718/.349**; ps18 .809/.723/.365; ps20 .805/.724/.365. ps15 conserva el mejor balance B/C3; ps18/ps20 ganan top1 pero erosionan B. Evidencia: `runs/eva_tau480_ps{10,12,18,20}_o*.txt`.
+- **`NEXUS_OBS_W`:** W30 B .797/top1 .698/C3 .354; W40 .813/.716/.359; **W50 .815/.718/.349**; W60 .817/.720/.346; W70 .821/.718/.335. W50 sigue el mejor balance; W70 gana B marginal pero pierde C3. Evidencia: `runs/eva_tau480_w{30,40,60,70}_o*.txt`.
+- **`NEXUS_QUERY_EVERY`:** q3 B .795/top1 .737/C3 .358; **q4 .815/.718/.349**; q5 .818/.663/.319. q3 maximiza decision/plasticidad a costa de B; q5 recupera B pero pierde top1/C3; q4 sigue default. Evidencia: `runs/eva_tau480_q{3,5}_o*.txt`.
+- **Conclusion:** bajo tau480 no hay mejora de los defaults `q4/ps15/W50`; los ejes confirman el mismo tradeoff B vs decision/C. No se cambia ninguno.
+
+### Reentrenamiento bajo `NEXUS_OBS_TAU=480` y control de durabilidad
+- **Memorias +30/+60/+90 desde 1221:** 1251 B .794/top1 .674/C3 .332; 1281 B .800/top1 .668/C3 .301; 1311 B .781/top1 .679/C3 .320. Ninguna supera 1221 (.815/.718/.349): reentrenar bajo tau480 sigue derivando.
+- **Full freeze +90 bajo tau480:** `NEXUS_FREEZE_GENOME=1 NEXUS_FREEZE_VISITS=1 NEXUS_CONS_ALPHA=0` sobre 1311 preserva B **.815**/top1 **.720**/top3 **.955**/C3 **.347**; el pico se mantiene, pero se bloquea adaptacion. No se adopta por defecto.
+- Evidencia: `runs/persistent_goals_memory_tau480_{1251,1281,1311}.txt`, `runs/eva_tau480mem{1251,1281,1311}_o*.txt`, `runs/persistent_goals_memory_tau480_freeze_a0_1311.txt`, `runs/eva_tau480_freeze_a0_1311_o*.txt`.
+
+### Refactor estructural sin cambio de comportamiento
+- **`eva_metrics`:** config/estado movidos a `Config`, `Mode`, `Policy`, `Eval`, `Genome`, `Mem`, `TraceTable`; `simulate` recibe `&Config`; eliminados globals/atomics y campos muertos. Compila sin warnings.
+- **`camina_persistent_goals`:** config en `Config::from_env`, estado por-run en `Runtime`; `simulate` recibe `&Config`/`&Runtime`; eliminados `OnceLock`/atomics de config y comentarios. Compila sin warnings.
+- **Paridad:** harness identico byte-a-byte a 8 referencias pre-refactor (`/tmp/opencode/ref_h_*.txt`: default, canonical, tau240, ps10, q3, C4, long, distant). Core identico byte-a-byte en stdout, `NEXUS_OUT` y memoria tras 3 runs desde 1221 en copia. Sin cambio de resultados.
+- **Pendiente:** commit de los cambios actuales (no solicitado aun) y actualizacion de docs de resumen si aplica.
