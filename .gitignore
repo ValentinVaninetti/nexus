@@ -3,3 +3,8 @@ runs/*
 !runs/.gitkeep
 *.log
 .DS_Store
+
+# Rust build artifacts
+target/
+*.rlib
+*.rmeta
