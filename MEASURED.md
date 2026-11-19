@@ -1262,3 +1262,11 @@ Predictions before runs, corrections kept. Every claim needs a number.
 - **Conclusion:** allowing component tradeoffs loses B without a reproducible top1 gain; the decision term does not improve held-out decision. **Rejected**; the opt-in knobs remain for diagnostics, defaults stay `NEXUS_GUARD_SOFT=0` and `NEXUS_GUARD_DEC_W=0`, and the default profile remains strict `guarded`/`1401`/eps 0.
 - **Parity check:** default 3 invocations from 1401 rejected **9/9** updates and preserved learned state exactly.
 - **Evidence:** `runs/guardcons_1401_to_1491_soft15_stdout.txt`, `runs/persistent_goals_memory_guardcons_1491_soft15.txt`, `runs/eva_guardcons_1491_soft15_o*.txt`, `runs/eva_guardcons_1491_soft15_20_o*.txt`, `runs/guardcons_1401_to_1491_soft30_stdout.txt`, `runs/persistent_goals_memory_guardcons_1491_soft30.txt`, `runs/eva_guardcons_1491_soft30_o*.txt`, `runs/eva_guardcons_1491_soft30_20_o*.txt`, `runs/guardcons_1401_to_1491_soft00_stdout.txt`, `runs/persistent_goals_memory_guardcons_1491_soft00.txt`, `runs/eva_guardcons_1491_soft00_o*.txt`, `runs/guardcons_soft00_identity.txt`.
+
+### Cons-rate sweep under guard: `NEXUS_CONS_ALPHA` (NOT ADOPTED)
+- **Motivation:** with genome, visits and fallback frozen, only `cons` learns. The strict guard accepts very few updates at `1401`; a larger or smaller cons step could change the accepted set without relaxing the guard.
+- **`alpha=.04` (from 1401, eps 0, +90):** **0/90 accepted**. Learned state is exactly preserved (only `runs`/`agg`/`hist`/`ghist` differ); larger steps cannot pass the guard, so no eval was needed.
+- **`alpha=.01` (from 1401, eps 0, +90):** **2/90 accepted**, 88/90 rejected.
+  - 20 offsets: B **.820** vs .827, top1 **.728** vs .728, top3 .961 vs .961, C3 **.338** vs .337, ret_old3 1.284 vs 1.275.
+- **Conclusion:** the cons-rate lever is closed. `.04` is inert under the guard; `.01` accepts two updates but loses B **-.007** with flat top1 and C3 +.001. Default `NEXUS_CONS_ALPHA=.02` stays; memory remains `guardcons_1401`.
+- **Evidence:** `runs/guardcons_1401_to_1491_alpha04_stdout.txt`, `runs/persistent_goals_memory_guardcons_1491_alpha04.txt`, `runs/guardcons_alpha04_identity.txt`, `runs/guardcons_1401_to_1491_alpha01_stdout.txt`, `runs/persistent_goals_memory_guardcons_1491_alpha01.txt`, `runs/eva_guardcons_1491_alpha01_20_o*.txt`.
