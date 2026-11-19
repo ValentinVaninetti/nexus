@@ -1194,6 +1194,15 @@ Predictions before runs, corrections kept. Every claim needs a number.
 - **Reproduction:** phase 1 uses `NEXUS_GUARD=1 NEXUS_GUARD_EPS=0.005 NEXUS_FREEZE_GENOME=1 NEXUS_FREEZE_VISITS=1` from 1221 for +90; phase 2 uses the same with `NEXUS_GUARD_EPS=0.0` for +90. A fresh default run from `guardcons_1401` rejects the next 3/3 updates and preserves the state (`runs` advances, learned state does not).
 - **Evidence:** `runs/persistent_goals_memory_guardcons_1311.txt`, `runs/persistent_goals_memory_guardcons_1401.txt`, `runs/eva_guardcons_1401_o{0,1000,2000,3000,5000,10000,15000,20000,30000,50000}.txt`, `runs/eva_guardcons_1401_abrupt_o{0,1000,2000}.txt`, `runs/eva_guardcons_1401_long_s1800_o{0,10000,20000}.txt`, `runs/eva_guardcons_1401_distant_o{100000,200000,500000}.txt`, `runs/eva_guardcons_1401_c4_o{0,10000,20000}.txt`, `runs/eva_guardcons_control_1311_o*.txt`, `runs/guardcons_1221_to_1311_stdout.txt`, `runs/guardcons_1311_to_1401_stdout.txt`.
 
+### Extended validation of adopted default 1401 (15/15 PASS)
+- **Setup:** the same 15-case extended suite previously run on `1041`, now on the adopted default (`NEXUS_PROFILE=guarded`, memory `guardcons_1401`), all with `NEXUS_C4=1`.
+- **Stage A, new worlds (10000/15000/20000/30000/50000 at 900):** B **.840**, top1 **.724**, C3 **.336**, C4 **.276**. `1041` reference: .794/.502/.276/.232.
+- **Stage B, long lives (1800 at 0/10k/20k; 2700 at 0/10k):** B **.862**, top1 **.712**, C3 **.284**, C4 **.238**. `1041`: .768/.454/.222/.192.
+- **Stage C, abrupt/repeated (12345/40000/60000 at 900; 40000/60000 at 1800):** B **.834**, top1 **.722**, C3 **.320**, C4 **.264**. `1041`: .768/.542/.254/.206.
+- **Aggregate:** `1401` B **.845**/top1 **.719**/C3 **.313**/C4 **.259** vs `1041` .777/.499/.251/.210. All **15/15** verdicts PASS; the adopted default dominates the older default on every stage average.
+- **Conclusion:** the guarded default is validated on the extended suite; **no profile or memory change**.
+- **Evidence:** `runs/eva_guardcons_1401_ext_new_o{10000,15000,20000,30000,50000}.txt`, `runs/eva_guardcons_1401_ext_long_s{1800,2700}_o*.txt`, `runs/eva_guardcons_1401_ext_abrupt_o{12345,40000,60000}.txt`, `runs/eva_guardcons_1401_ext_abrupt_s1800_o{40000,60000}.txt`.
+
 ### Durability check: `guardcons_1401` -> `1581` (PASS; 1401 kept as default)
 - **Motivation:** the adopted 1401 checkpoint was selected after 3/90 accepted updates, but it had never been continued under the actual default settings. If `eps=0.0` still drifts over a longer horizon, the profile is not durable.
 - **Prediction (pre-run):** continuing with the default profile should accept few or no updates; metrics should stay at 1401 levels. A small accepted minority may improve B without C3 loss.
