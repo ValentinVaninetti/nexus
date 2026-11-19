@@ -1,0 +1,2 @@
+bankdefault learned-state-same True
+bank24 learned-state-same True

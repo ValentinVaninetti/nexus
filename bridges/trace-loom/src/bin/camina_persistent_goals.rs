@@ -69,6 +69,8 @@ struct Config {
     guard_eps: f64,
     guard_soft: bool,
     guard_dec_w: f64,
+    guard_worlds: usize,
+    guard_seed_base: u64,
 }
 
 impl Config {
@@ -129,6 +131,10 @@ impl Config {
                 .clamp(0.0, 1.0),
             guard_soft: env_flag("NEXUS_GUARD_SOFT").unwrap_or(false),
             guard_dec_w: env_f64("NEXUS_GUARD_DEC_W").unwrap_or(0.0).clamp(0.0, 0.5),
+            guard_worlds: env_usize("NEXUS_GUARD_WORLDS")
+                .unwrap_or(GUARD_WORLDS)
+                .clamp(1, 64),
+            guard_seed_base: env_u64("NEXUS_GUARD_SEED_BASE").unwrap_or(GUARD_SEED_BASE),
         }
     }
 }
@@ -544,8 +550,8 @@ fn validation(
     let mut surprise = 0.0;
     let mut top1 = 0u64;
     let mut dec = 0u64;
-    for i in 0..GUARD_WORLDS {
-        let seed = GUARD_SEED_BASE + i as u64 * 16;
+    for i in 0..cfg.guard_worlds {
+        let seed = cfg.guard_seed_base + i as u64 * 16;
         let mut fb = fallback.to_vec();
         let mut cc = cons.to_vec();
         let ep = simulate(
@@ -570,7 +576,7 @@ fn validation(
         top1 += ep.top1;
         dec += ep.dec;
     }
-    let n = GUARD_WORLDS as f64;
+    let n = cfg.guard_worlds as f64;
     late /= n;
     action /= n;
     consistency /= n;

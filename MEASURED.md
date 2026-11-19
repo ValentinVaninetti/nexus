@@ -1270,3 +1270,12 @@ Predictions before runs, corrections kept. Every claim needs a number.
   - 20 offsets: B **.820** vs .827, top1 **.728** vs .728, top3 .961 vs .961, C3 **.338** vs .337, ret_old3 1.284 vs 1.275.
 - **Conclusion:** the cons-rate lever is closed. `.04` is inert under the guard; `.01` accepts two updates but loses B **-.007** with flat top1 and C3 +.001. Default `NEXUS_CONS_ALPHA=.02` stays; memory remains `guardcons_1401`.
 - **Evidence:** `runs/guardcons_1401_to_1491_alpha04_stdout.txt`, `runs/persistent_goals_memory_guardcons_1491_alpha04.txt`, `runs/guardcons_alpha04_identity.txt`, `runs/guardcons_1401_to_1491_alpha01_stdout.txt`, `runs/persistent_goals_memory_guardcons_1491_alpha01.txt`, `runs/eva_guardcons_1491_alpha01_20_o*.txt`.
+
+### Guard-bank sensitivity: `NEXUS_GUARD_WORLDS` / `NEXUS_GUARD_SEED_BASE` (12 stays)
+- **Motivation:** the adopted guard validates on 12 fixed worlds (`910001 + 16*i`). If `1401` is overfit to that bank, a disjoint or larger bank could accept better updates.
+- **Implementation:** added opt-in `NEXUS_GUARD_WORLDS` (default 12, clamp 1..64) and `NEXUS_GUARD_SEED_BASE` (default 910001). Default path is byte-identical: +90 from 1401 accepted **0/90** and preserved learned state exactly.
+- **Disjoint 12-world bank (`920001`):** **3/90 accepted**, 87/90 rejected.
+  - 20 offsets: B **.822** vs .827, top1 **.725** vs .728, top3 .960 vs .961, C3 **.334** vs .337, ret_old3 **1.286** vs 1.275.
+- **24-world superset (`NEXUS_GUARD_WORLDS=24`, base 910001):** **0/90 accepted** and learned state exactly equal to 1401.
+- **Conclusion:** the guard is bank-sensitive at 12 worlds, but the disjoint-bank state is worse on B/top1/C3; a larger bank is more conservative and confirms 1401. The default **12/910001** stays; the knobs are diagnostic/opt-in.
+- **Evidence:** `runs/guardcons_1401_to_1491_bankdefault_stdout.txt`, `runs/persistent_goals_memory_guardcons_1491_bankdefault.txt`, `runs/guardcons_1401_to_1491_bank920001_stdout.txt`, `runs/persistent_goals_memory_guardcons_1491_bank920001.txt`, `runs/eva_guardcons_1491_bank920001_20_o*.txt`, `runs/guardcons_1401_to_1491_bank24_stdout.txt`, `runs/persistent_goals_memory_guardcons_1491_bank24.txt`, `runs/guardcons_guardbank_identity.txt`.
