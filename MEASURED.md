@@ -1279,6 +1279,14 @@ Predictions before runs, corrections kept. Every claim needs a number.
 - **Conclusion:** C4/retention improve slightly, but B falls **-.010** on 20 offsets and **-.024** on C4 with no top1 gain. The proxy gate is **rejected**; default stays `NEXUS_GUARD_C4_GATE=0` and `guardcons_1401`.
 - **Evidence:** `runs/guard_c4gate_default_stdout.txt`, `runs/guard_c4gate_default_identity.txt`, `runs/guard_c4gate_1221_1311_stdout.txt`, `runs/persistent_goals_memory_c4gate_1221_1311.txt`, `runs/guard_c4gate_1311_1401_stdout.txt`, `runs/persistent_goals_memory_c4gate_1401.txt`, `runs/eva_c4gate_1401_20_o*.txt`, `runs/eva_c4gate_1401_c4_o*.txt`.
 
+### Sparse observation under guard (`NEXUS_QUERY_EVERY=15`) — NOT ADOPTED
+- **Motivation:** q15 raises C3/C4 margin in the earlier uncoupled history; under the guard it might preserve that margin without the old decision/B collapse.
+- **Lineage from `1221`:** phase 1 (eps `.005`) accepted **24/90**, phase 2 (eps 0) accepted **1/90**.
+  - 20 offsets under the default q4 harness: B **.788** vs .827, top1 **.714** vs .728, top3 .960 vs .961, C3 **.335** vs .337, ret_old3 1.276 vs 1.275.
+  - C4 under default q4: B **.787** vs .837, top1 **.693** vs .713, C3 **.333** vs .340, C4 **.290** vs .287, ret_old3 **1.310** vs 1.273.
+- **Conclusion:** q15 under guard collapses B **-.039** and top1 **-.014** with no C3 gain at default inference. **Rejected**; default stays q4 and `guardcons_1401`.
+- **Evidence:** `runs/guard_q15guard_1221_1311_stdout.txt`, `runs/persistent_goals_memory_q15guard_1221_1311.txt`, `runs/guard_q15guard_1311_1401_stdout.txt`, `runs/persistent_goals_memory_q15guard_1401.txt`, `runs/eva_q15guard_1401_20_o*.txt`, `runs/eva_q15guard_1401_c4_o*.txt`.
+
 ### Cons-rate sweep under guard: `NEXUS_CONS_ALPHA` (NOT ADOPTED)
 - **Motivation:** with genome, visits and fallback frozen, only `cons` learns. The strict guard accepts very few updates at `1401`; a larger or smaller cons step could change the accepted set without relaxing the guard.
 - **`alpha=.04` (from 1401, eps 0, +90):** **0/90 accepted**. Learned state is exactly preserved (only `runs`/`agg`/`hist`/`ghist` differ); larger steps cannot pass the guard, so no eval was needed.
