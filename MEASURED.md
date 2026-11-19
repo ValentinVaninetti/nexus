@@ -1220,3 +1220,16 @@ Predictions before runs, corrections kept. Every claim needs a number.
 - **20 offsets:** `1341` B **.817**/top1 .728/C3 .339; `1371` B **.815**/top1 .726/C3 .337; `1401` B **.827**/top1 **.728**/C3 **.337**.
 - **Conclusion:** `1401` has the best B, tied top1, and tied C3; no intermediate is better. The endpoint choice is confirmed; **no adoption change**.
 - **Evidence:** `runs/guardcons_1311_to_1401_sweep_stdout.txt`, `runs/persistent_goals_memory_guardcons_1341.txt`, `runs/persistent_goals_memory_guardcons_1371.txt`, `runs/eva_guardcons_1341_20_o*.txt`, `runs/eva_guardcons_1371_20_o*.txt`.
+
+### Decision-aware guard (`NEXUS_GUARD_SOFT`, `NEXUS_GUARD_DEC_W`) — NOT ADOPTED
+- **Motivation:** the strict guard has no top1/decision term and gates each component independently. A decision-aware guard might accept updates that improve grounded decision while allowing bounded component tradeoffs.
+- **Implementation:** validation now tracks grounded top1 (`Episode.top1/dec`, only when `track_decision=true`). `NEXUS_GUARD_DEC_W` (default 0) blends decision into the guard score; `NEXUS_GUARD_SOFT` (default off) switches acceptance to weighted score + decision non-regression, instead of per-component gates. Defaults preserve the existing strict guard exactly.
+- **Soft `.15` (from 1401, eps 0, +90):** **3/90 accepted**, 87/90 rejected.
+  - 10 offsets: B **.829** vs .835, top1 .721 vs .721, C3 **.348** vs .345, ret_old3 1.288 vs 1.278.
+  - 20 offsets: B **.821** vs .827, top1 .727 vs .728, C3 .340 vs .337, ret_old3 1.286 vs 1.275.
+- **Soft `.30` (from 1401, eps 0, +90):** **4/90 accepted**, 86/90 rejected.
+  - 10 offsets: B **.832** vs .835, top1 **.723** vs .721, C3 **.349** vs .345, top3 .957 vs .959, ret_old3 1.277 vs 1.278.
+  - 20 offsets: B **.822** vs .827, top1 .727 vs .728, C3 .339 vs .337, top3 .960 vs .961, ret_old3 1.278 vs 1.275.
+- **Conclusion:** allowing component tradeoffs loses B without a reproducible top1 gain; the decision term does not improve held-out decision. **Rejected**; the opt-in knobs remain for diagnostics, defaults stay `NEXUS_GUARD_SOFT=0` and `NEXUS_GUARD_DEC_W=0`, and the default profile remains strict `guarded`/`1401`/eps 0.
+- **Parity check:** default 3 invocations from 1401 rejected **9/9** updates and preserved learned state exactly.
+- **Evidence:** `runs/guardcons_1401_to_1491_soft15_stdout.txt`, `runs/persistent_goals_memory_guardcons_1491_soft15.txt`, `runs/eva_guardcons_1491_soft15_o*.txt`, `runs/eva_guardcons_1491_soft15_20_o*.txt`, `runs/guardcons_1401_to_1491_soft30_stdout.txt`, `runs/persistent_goals_memory_guardcons_1491_soft30.txt`, `runs/eva_guardcons_1491_soft30_o*.txt`, `runs/eva_guardcons_1491_soft30_20_o*.txt`.

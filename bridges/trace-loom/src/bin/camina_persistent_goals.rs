@@ -67,6 +67,8 @@ struct Config {
     ext_cap: f64,
     guard: bool,
     guard_eps: f64,
+    guard_soft: bool,
+    guard_dec_w: f64,
 }
 
 impl Config {
@@ -125,6 +127,8 @@ impl Config {
             guard_eps: env_f64("NEXUS_GUARD_EPS")
                 .unwrap_or(if guarded { 0.0 } else { 0.005 })
                 .clamp(0.0, 1.0),
+            guard_soft: env_flag("NEXUS_GUARD_SOFT").unwrap_or(false),
+            guard_dec_w: env_f64("NEXUS_GUARD_DEC_W").unwrap_or(0.0).clamp(0.0, 0.5),
         }
     }
 }
@@ -158,6 +162,8 @@ struct Episode {
     info_gain: f64,
     m_top: usize,
     m_tot: usize,
+    top1: u64,
+    dec: u64,
     comp_pre: f64,
     comp_late: f64,
     day_xx: f64,
@@ -177,6 +183,7 @@ fn simulate(
     predict: bool,
     pol: &Policy,
     commit: f64,
+    track_decision: bool,
 ) -> Episode {
     let mut world = World::new(seed);
     world.serviced = 0.000_03;
@@ -198,6 +205,8 @@ fn simulate(
     let mut surp = 0u64;
     let mut m_top = 0usize;
     let mut m_tot = 0usize;
+    let mut top1 = 0u64;
+    let mut dec = 0u64;
     let mut d_xx = 0.0f64;
     let mut d_xy = 0.0f64;
     let mut p_a = 0u64;
@@ -372,6 +381,22 @@ fn simulate(
                 }
             }
             let seen_br = world.seen_from(br);
+            if track_decision {
+                let mut best_light = seen_br.light;
+                for &cand in ROOMS.iter() {
+                    if cand == here {
+                        continue;
+                    }
+                    let l = world.seen_from(cand).light;
+                    if l > best_light {
+                        best_light = l;
+                    }
+                }
+                dec += 1;
+                if seen_br.light >= best_light - 1e-9 {
+                    top1 += 1;
+                }
+            }
             let actual_good = seen_br.light > seen.light;
             let pred_good = cons[ck] > seen.light;
             c_tot += 1;
@@ -485,6 +510,8 @@ fn simulate(
         info_gain,
         m_top,
         m_tot,
+        top1,
+        dec,
         comp_pre: 0.7 * cpf + 0.3 * ccf,
         comp_late: 0.7 * cpl + 0.3 * ccl,
         day_xx: d_xx,
@@ -498,6 +525,7 @@ struct Validation {
     action: f64,
     consistency: f64,
     surprise: f64,
+    decision: f64,
 }
 
 fn validation(
@@ -514,6 +542,8 @@ fn validation(
     let mut action = 0.0;
     let mut consistency = 0.0;
     let mut surprise = 0.0;
+    let mut top1 = 0u64;
+    let mut dec = 0u64;
     for i in 0..GUARD_WORLDS {
         let seed = GUARD_SEED_BASE + i as u64 * 16;
         let mut fb = fallback.to_vec();
@@ -531,23 +561,33 @@ fn validation(
             cfg.predict,
             pol,
             commit,
+            true,
         );
         late += ep.comp_late;
         action += ep.act_rate;
         consistency += ep.cons_rate;
         surprise += ep.surprise_rate;
+        top1 += ep.top1;
+        dec += ep.dec;
     }
     let n = GUARD_WORLDS as f64;
     late /= n;
     action /= n;
     consistency /= n;
     surprise /= n;
+    let decision = if dec > 0 {
+        top1 as f64 / dec as f64
+    } else {
+        0.0
+    };
+    let base = 0.50 * late + 0.25 * action + 0.20 * consistency + 0.05 * (1.0 - surprise);
     Validation {
-        score: 0.50 * late + 0.25 * action + 0.20 * consistency + 0.05 * (1.0 - surprise),
+        score: (1.0 - cfg.guard_dec_w) * base + cfg.guard_dec_w * decision,
         late,
         action,
         consistency,
         surprise,
+        decision,
     }
 }
 
@@ -723,6 +763,7 @@ fn main() {
                     cfg.predict,
                     &pol,
                     commit,
+                    false,
                 );
                 let (f, _, _) = fitness(&ep, &goal_bias, &goal, &pol);
                 s += f;
@@ -759,6 +800,7 @@ fn main() {
                         cfg.predict,
                         &pol,
                         commit,
+                        false,
                     );
                     let (f, _, _) = fitness(&ep, &goal_bias, &goal, &pol);
                     fsum += f;
@@ -800,6 +842,7 @@ fn main() {
             cfg.predict,
             &pol,
             commit,
+            false,
         );
         last_pre = ep.comp_pre;
         last_late = ep.comp_late;
@@ -892,11 +935,15 @@ fn main() {
                 &pol,
                 commit,
             );
-            let regressed = new.score + cfg.guard_eps < old.score
-                || new.late + cfg.guard_eps < old.late
-                || new.action + cfg.guard_eps < old.action
-                || new.consistency + cfg.guard_eps < old.consistency
-                || new.surprise > old.surprise + cfg.guard_eps;
+            let regressed = if cfg.guard_soft {
+                new.score + cfg.guard_eps < old.score || new.decision + cfg.guard_eps < old.decision
+            } else {
+                new.score + cfg.guard_eps < old.score
+                    || new.late + cfg.guard_eps < old.late
+                    || new.action + cfg.guard_eps < old.action
+                    || new.consistency + cfg.guard_eps < old.consistency
+                    || new.surprise > old.surprise + cfg.guard_eps
+            };
             if regressed {
                 let mut restored = before;
                 restored.runs = run_id + 1;
