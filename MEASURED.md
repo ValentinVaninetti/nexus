@@ -1213,3 +1213,10 @@ Predictions before runs, corrections kept. Every claim needs a number.
   - 20 offsets: B **.825** vs .827, top1 **.731** vs .728, C3 **.338** vs .337, top3 .958 vs .961, ret_old3 1.286 vs 1.275.
 - **Conclusion:** the component ablation is closed: visits-only is inert, genome-only trades C3 for marginal B, eps `.002` trades B/top3 for top1/C3. No relaxation is a Pareto win at 1401; the guarded cons-only local optimum is flat. **Rejected**; default stays `guarded` / `1401` / eps 0.
 - **Evidence:** `runs/visits_1401_to_1491_stdout.txt`, `runs/persistent_goals_memory_visits_1491.txt`, `runs/eva_visits_1491_o*.txt`, `runs/genome_1401_to_1491_stdout.txt`, `runs/persistent_goals_memory_genome_1491.txt`, `runs/eva_genome_1491_o*.txt`, `runs/eva_genome_1491_20_o*.txt`, `runs/guardcons_1401_to_1491_eps2_stdout.txt`, `runs/persistent_goals_memory_guardcons_1491_eps2.txt`, `runs/eva_guardcons_1491_eps2_o*.txt`, `runs/eva_guardcons_1491_eps2_20_o*.txt`.
+
+### Phase-2 endpoint sweep: `1341`/`1371`/`1401` under eps 0 (1401 CONFIRMED)
+- **Motivation:** phase 2 adopted its endpoint (`1401`), but the intermediate checkpoints had only been measured under eps `.005`. A better 20-offset policy could have existed at 1341/1371 under the final eps-0 guard.
+- **Replay:** from `1311`, 30 default invocations accepted **3/90** and reproduced `1401` **byte-for-byte** (`cmp` exact). This also confirms deterministic training.
+- **20 offsets:** `1341` B **.817**/top1 .728/C3 .339; `1371` B **.815**/top1 .726/C3 .337; `1401` B **.827**/top1 **.728**/C3 **.337**.
+- **Conclusion:** `1401` has the best B, tied top1, and tied C3; no intermediate is better. The endpoint choice is confirmed; **no adoption change**.
+- **Evidence:** `runs/guardcons_1311_to_1401_sweep_stdout.txt`, `runs/persistent_goals_memory_guardcons_1341.txt`, `runs/persistent_goals_memory_guardcons_1371.txt`, `runs/eva_guardcons_1341_20_o*.txt`, `runs/eva_guardcons_1371_20_o*.txt`.
