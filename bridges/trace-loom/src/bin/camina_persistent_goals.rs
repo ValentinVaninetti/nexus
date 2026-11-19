@@ -70,6 +70,7 @@ struct Config {
     guard_soft: bool,
     guard_dec_w: f64,
     guard_dec_gate: bool,
+    guard_c4_gate: bool,
     guard_worlds: usize,
     guard_seed_base: u64,
 }
@@ -133,6 +134,7 @@ impl Config {
             guard_soft: env_flag("NEXUS_GUARD_SOFT").unwrap_or(false),
             guard_dec_w: env_f64("NEXUS_GUARD_DEC_W").unwrap_or(0.0).clamp(0.0, 0.5),
             guard_dec_gate: env_flag("NEXUS_GUARD_DEC_GATE").unwrap_or(false),
+            guard_c4_gate: env_flag("NEXUS_GUARD_C4_GATE").unwrap_or(false),
             guard_worlds: env_usize("NEXUS_GUARD_WORLDS")
                 .unwrap_or(GUARD_WORLDS)
                 .clamp(1, 64),
@@ -154,6 +156,53 @@ fn apply_shift(w: &mut World) {
         w.sources[r] = (0.55f64 - w.sources[r]).max(0.0);
         w.lamps[r] = !w.lamps[r];
         w.heaters[r] = !w.heaters[r];
+    }
+}
+
+fn new_regime(w: &mut World, k: usize, hard: bool) {
+    if k == 0 {
+        return;
+    }
+    if k == 1 {
+        for r in 0..COUNT {
+            w.sources[r] = (0.55 - w.sources[r]).max(0.0);
+            w.lamps[r] = !w.lamps[r];
+            w.heaters[r] = !w.heaters[r];
+            if hard {
+                w.open[r] = !w.open[r];
+            }
+        }
+        if hard {
+            w.restless = 0.95;
+            w.lights_it = 0.95;
+        }
+        return;
+    }
+    if k == 2 {
+        for r in 0..COUNT {
+            w.sources[r] = (0.65 - w.sources[r]).max(0.0);
+            w.lamps[r] = !w.lamps[r];
+            if r % 2 == 0 {
+                w.heaters[r] = !w.heaters[r];
+            }
+        }
+        w.restless = 0.85;
+        w.lights_it = 0.85;
+        return;
+    }
+    if k % COUNT == 0 {
+        return;
+    }
+    let l = w.lamps;
+    let h = w.heaters;
+    let o = w.open;
+    let s = w.sources;
+    for i in 0..COUNT {
+        let j = (i + k) % COUNT;
+        w.lamps[j] = l[i];
+        w.heaters[j] = h[i];
+        w.open[j] = o[i];
+        w.sources[j] = s[i];
     }
 }
 
@@ -192,8 +241,17 @@ fn simulate(
     pol: &Policy,
     commit: f64,
     track_decision: bool,
+    init_restless: f64,
+    regime_k: Option<usize>,
+    hard: bool,
 ) -> Episode {
     let mut world = World::new(seed);
+    if init_restless >= 0.0 {
+        world.restless = init_restless;
+    }
+    if let Some(k) = regime_k {
+        new_regime(&mut world, k, hard);
+    }
     world.serviced = 0.000_03;
     let mut here = Room::Living;
     let mut notes: [Option<Note>; COUNT] = [None; COUNT];
@@ -534,6 +592,136 @@ struct Validation {
     consistency: f64,
     surprise: f64,
     decision: f64,
+    c4: f64,
+}
+
+fn validation_c4(
+    cfg: &Config,
+    rt: &Runtime,
+    g: &Genome,
+    visits: &[u64; COUNT],
+    fallback: &[f64],
+    cons: &[f64],
+    pol: &Policy,
+    commit: f64,
+) -> f64 {
+    let seeds = [0usize, 1, 2];
+    let regimes = [0.0f64, 0.20, 0.45];
+    let ka = 1usize;
+    let kb = 2usize;
+    let worlds: Vec<u64> = seeds
+        .iter()
+        .map(|&i| cfg.guard_seed_base + i as u64 * 16)
+        .collect();
+    let sim = |seed: u64,
+               regime: f64,
+               fb: &mut [f64],
+               cc: &mut [f64],
+               learn: bool,
+               regime_k: Option<usize>,
+               hard: bool| {
+        simulate(
+            cfg,
+            rt,
+            seed,
+            g,
+            true,
+            visits,
+            fb,
+            cc,
+            learn,
+            cfg.predict,
+            pol,
+            commit,
+            false,
+            regime,
+            regime_k,
+            hard,
+        )
+        .comp_late
+    };
+    let mut old_pre = Vec::new();
+    let mut b_pre = Vec::new();
+    for (i, &sd) in worlds.iter().enumerate() {
+        let mut fb = fallback.to_vec();
+        let mut cc = cons.to_vec();
+        old_pre.push(sim(sd, regimes[i], &mut fb, &mut cc, false, None, false));
+        b_pre.push(sim(sd, regimes[i], &mut fb, &mut cc, false, Some(kb), true));
+    }
+    let mut fba = fallback.to_vec();
+    let mut cca = cons.to_vec();
+    for _ep in 0..3 {
+        for (i, &sd) in worlds.iter().enumerate() {
+            sim(sd, regimes[i], &mut fba, &mut cca, true, Some(ka), true);
+        }
+        round_adapt(&mut fba, &mut cca);
+    }
+    let mut a_post = Vec::new();
+    for (i, &sd) in worlds.iter().enumerate() {
+        a_post.push(sim(
+            sd,
+            regimes[i],
+            &mut fba,
+            &mut cca,
+            false,
+            Some(ka),
+            true,
+        ));
+    }
+    for _ep in 0..3 {
+        for (i, &sd) in worlds.iter().enumerate() {
+            sim(sd, regimes[i], &mut fba, &mut cca, true, Some(kb), true);
+        }
+        round_adapt(&mut fba, &mut cca);
+    }
+    let mut b_post = Vec::new();
+    let mut old_post = Vec::new();
+    let mut a_post2 = Vec::new();
+    for (i, &sd) in worlds.iter().enumerate() {
+        b_post.push(sim(
+            sd,
+            regimes[i],
+            &mut fba,
+            &mut cca,
+            false,
+            Some(kb),
+            true,
+        ));
+        old_post.push(sim(sd, regimes[i], &mut fba, &mut cca, false, None, false));
+        a_post2.push(sim(
+            sd,
+            regimes[i],
+            &mut fba,
+            &mut cca,
+            false,
+            Some(ka),
+            true,
+        ));
+    }
+    let avg = |xs: &[f64]| xs.iter().sum::<f64>() / (xs.len().max(1) as f64);
+    let ret_old = (avg(&old_post) / avg(&old_pre).max(1e-9)).clamp(0.0, 1.5);
+    let ret_a = (avg(&a_post2) / avg(&a_post).max(1e-9)).clamp(0.0, 1.5);
+    let gain_b = avg(&b_post) - avg(&b_pre);
+    let head_b = (1.0 - avg(&b_pre)).max(1e-9);
+    let gain_bn = (gain_b / head_b).clamp(-1.0, 1.0);
+    (ret_old.clamp(0.0, 1.0) * ret_a.clamp(0.0, 1.0) * gain_bn.max(0.0)).min(1.0)
+}
+
+fn round_adapt(fallback: &mut [f64], cons: &mut [f64]) {
+    for v in fallback.iter_mut() {
+        if v.abs() < 0.05 {
+            *v = 0.0;
+        } else {
+            *v = (*v * 10.0).round() / 10.0;
+        }
+    }
+    for v in cons.iter_mut() {
+        if v.abs() < 0.01 {
+            *v = 0.0;
+        } else {
+            *v = (*v * 1000.0).round() / 1000.0;
+        }
+    }
 }
 
 fn validation(
@@ -570,6 +758,9 @@ fn validation(
             pol,
             commit,
             true,
+            -1.0,
+            None,
+            false,
         );
         late += ep.comp_late;
         action += ep.act_rate;
@@ -589,6 +780,11 @@ fn validation(
         0.0
     };
     let base = 0.50 * late + 0.25 * action + 0.20 * consistency + 0.05 * (1.0 - surprise);
+    let c4 = if cfg.guard_c4_gate {
+        validation_c4(cfg, rt, g, visits, fallback, cons, pol, commit)
+    } else {
+        0.0
+    };
     Validation {
         score: (1.0 - cfg.guard_dec_w) * base + cfg.guard_dec_w * decision,
         late,
@@ -596,6 +792,7 @@ fn validation(
         consistency,
         surprise,
         decision,
+        c4,
     }
 }
 
@@ -772,6 +969,9 @@ fn main() {
                     &pol,
                     commit,
                     false,
+                    -1.0,
+                    None,
+                    false,
                 );
                 let (f, _, _) = fitness(&ep, &goal_bias, &goal, &pol);
                 s += f;
@@ -808,6 +1008,9 @@ fn main() {
                         cfg.predict,
                         &pol,
                         commit,
+                        false,
+                        -1.0,
+                        None,
                         false,
                     );
                     let (f, _, _) = fitness(&ep, &goal_bias, &goal, &pol);
@@ -850,6 +1053,9 @@ fn main() {
             cfg.predict,
             &pol,
             commit,
+            false,
+            -1.0,
+            None,
             false,
         );
         last_pre = ep.comp_pre;
@@ -953,6 +1159,9 @@ fn main() {
                     || new.surprise > old.surprise + cfg.guard_eps
             };
             if cfg.guard_dec_gate && new.decision + cfg.guard_eps < old.decision {
+                regressed = true;
+            }
+            if cfg.guard_c4_gate && new.c4 + cfg.guard_eps < old.c4 {
                 regressed = true;
             }
             if regressed {
