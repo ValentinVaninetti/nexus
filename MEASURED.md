@@ -1287,6 +1287,14 @@ Predictions before runs, corrections kept. Every claim needs a number.
 - **Conclusion:** q15 under guard collapses B **-.039** and top1 **-.014** with no C3 gain at default inference. **Rejected**; default stays q4 and `guardcons_1401`.
 - **Evidence:** `runs/guard_q15guard_1221_1311_stdout.txt`, `runs/persistent_goals_memory_q15guard_1221_1311.txt`, `runs/guard_q15guard_1311_1401_stdout.txt`, `runs/persistent_goals_memory_q15guard_1401.txt`, `runs/eva_q15guard_1401_20_o*.txt`, `runs/eva_q15guard_1401_c4_o*.txt`.
 
+### Fallback learning under guard (`NEXUS_FREEZE_FALLBACK=0`) — NOT ADOPTED
+- **Motivation:** the guarded profile freezes `fallback`; earlier uncoupled work showed fallback learning washes out C3/C4. The guard might reject those updates or admit a better subset.
+- **From 1401, +90:** **4/90 accepted**, 86/90 rejected; learned state changed.
+  - 20 offsets: only **19/20** verdicts parsed; offset 15000 is **C FAIL** (`ret 1.00`, `ret_adapt 0.90`, C3 .18, `ret_old3 1.03`). Among passing offsets: B **.825** vs .827, top1 **.727** vs .728, C3 **.183** vs .337, ret_old3 **1.051** vs 1.275.
+  - C4 (0/10k/20k): B .837 vs .837, top1 **.707** vs .713, C3 **.207** vs .340, C4 **.150** vs .287, ret_old3 **1.090** vs 1.273.
+- **Conclusion:** allowing `fallback` under the guard collapses retention/C3 and produces a C failure; no replay from `1221` is warranted. **Rejected**; `NEXUS_FREEZE_FALLBACK` stays on in the guarded profile.
+- **Evidence:** `runs/guardcons_1401_to_1491_fblearn_stdout.txt`, `runs/persistent_goals_memory_guardcons_1491_fblearn.txt`, `runs/eva_guardcons_1491_fblearn_20_o*.txt`, `runs/eva_guardcons_1491_fblearn_c4_o*.txt`.
+
 ### Cons-rate sweep under guard: `NEXUS_CONS_ALPHA` (NOT ADOPTED)
 - **Motivation:** with genome, visits and fallback frozen, only `cons` learns. The strict guard accepts very few updates at `1401`; a larger or smaller cons step could change the accepted set without relaxing the guard.
 - **`alpha=.04` (from 1401, eps 0, +90):** **0/90 accepted**. Learned state is exactly preserved (only `runs`/`agg`/`hist`/`ghist` differ); larger steps cannot pass the guard, so no eval was needed.
