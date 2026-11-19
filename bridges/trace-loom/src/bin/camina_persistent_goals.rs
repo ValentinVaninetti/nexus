@@ -69,6 +69,7 @@ struct Config {
     guard_eps: f64,
     guard_soft: bool,
     guard_dec_w: f64,
+    guard_dec_gate: bool,
     guard_worlds: usize,
     guard_seed_base: u64,
 }
@@ -131,6 +132,7 @@ impl Config {
                 .clamp(0.0, 1.0),
             guard_soft: env_flag("NEXUS_GUARD_SOFT").unwrap_or(false),
             guard_dec_w: env_f64("NEXUS_GUARD_DEC_W").unwrap_or(0.0).clamp(0.0, 0.5),
+            guard_dec_gate: env_flag("NEXUS_GUARD_DEC_GATE").unwrap_or(false),
             guard_worlds: env_usize("NEXUS_GUARD_WORLDS")
                 .unwrap_or(GUARD_WORLDS)
                 .clamp(1, 64),
@@ -941,7 +943,7 @@ fn main() {
                 &pol,
                 commit,
             );
-            let regressed = if cfg.guard_soft {
+            let mut regressed = if cfg.guard_soft {
                 new.score + cfg.guard_eps < old.score || new.decision + cfg.guard_eps < old.decision
             } else {
                 new.score + cfg.guard_eps < old.score
@@ -950,6 +952,9 @@ fn main() {
                     || new.consistency + cfg.guard_eps < old.consistency
                     || new.surprise > old.surprise + cfg.guard_eps
             };
+            if cfg.guard_dec_gate && new.decision + cfg.guard_eps < old.decision {
+                regressed = true;
+            }
             if regressed {
                 let mut restored = before;
                 restored.runs = run_id + 1;

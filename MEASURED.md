@@ -1263,6 +1263,14 @@ Predictions before runs, corrections kept. Every claim needs a number.
 - **Parity check:** default 3 invocations from 1401 rejected **9/9** updates and preserved learned state exactly.
 - **Evidence:** `runs/guardcons_1401_to_1491_soft15_stdout.txt`, `runs/persistent_goals_memory_guardcons_1491_soft15.txt`, `runs/eva_guardcons_1491_soft15_o*.txt`, `runs/eva_guardcons_1491_soft15_20_o*.txt`, `runs/guardcons_1401_to_1491_soft30_stdout.txt`, `runs/persistent_goals_memory_guardcons_1491_soft30.txt`, `runs/eva_guardcons_1491_soft30_o*.txt`, `runs/eva_guardcons_1491_soft30_20_o*.txt`, `runs/guardcons_1401_to_1491_soft00_stdout.txt`, `runs/persistent_goals_memory_guardcons_1491_soft00.txt`, `runs/eva_guardcons_1491_soft00_o*.txt`, `runs/guardcons_soft00_identity.txt`.
 
+### Strict decision gate (`NEXUS_GUARD_DEC_GATE`) — NOT ADOPTED
+- **Mechanism (opt-in, default off):** add a strict non-regression check on the 12-world validation decision metric; no component gate is relaxed. Default parity from 1401: 3 invocations rejected **9/9** and preserved learned state exactly.
+- **Lineage from `1221`:** phase 1 (eps `.005`) accepted **42/90** vs **11/90** with the strict 12-world bank; phase 2 (eps 0) accepted **0/90**.
+  - 20 offsets: B **.835** vs .827, top1 **.716** vs .728, top3 .958 vs .961, C3 **.326** vs .337, ret_old3 1.276 vs 1.275.
+  - C4 (0/10k/20k): B **.847** vs .837, top1 **.710** vs .713, C3 **.320** vs .340, C4 **.280** vs .287, ret_old3 1.270 vs 1.273.
+- **Conclusion:** the guard decision metric does not generalize to held-out decision/C3; the B gain comes with top1 **-.012**, C3 **-.011**, and C4 **-.007**. **Rejected**; default stays `NEXUS_GUARD_DEC_GATE=0` and `guardcons_1401`.
+- **Evidence:** `runs/guard_decgate_default_stdout.txt`, `runs/guard_decgate_default_identity.txt`, `runs/guard_decgate_1221_1311_stdout.txt`, `runs/persistent_goals_memory_decgate_1221_1311.txt`, `runs/guard_decgate_1311_1401_stdout.txt`, `runs/persistent_goals_memory_decgate_1401.txt`, `runs/eva_decgate_1401_20_o*.txt`, `runs/eva_decgate_1401_c4_o*.txt`.
+
 ### Cons-rate sweep under guard: `NEXUS_CONS_ALPHA` (NOT ADOPTED)
 - **Motivation:** with genome, visits and fallback frozen, only `cons` learns. The strict guard accepts very few updates at `1401`; a larger or smaller cons step could change the accepted set without relaxing the guard.
 - **`alpha=.04` (from 1401, eps 0, +90):** **0/90 accepted**. Learned state is exactly preserved (only `runs`/`agg`/`hist`/`ghist` differ); larger steps cannot pass the guard, so no eval was needed.
