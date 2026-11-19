@@ -1022,6 +1022,14 @@ Predictions before runs, corrections kept. Every claim needs a number.
 - **Baselines (default, 3 offsets):** EVA self-ref comp **.490**, random **.275**, frozen **.393**, memorizer **.279**; obedient shift **.98** vs EVA **.00**; decision skill **+.86**, top1 **.450**; B **.773**, C3 **.277**, C4 **.227**.
 - **Phase 6 conclusion:** A PASS, B PASS, C PASS; EVA surpasses competence/decision baselines and does not yield to the order in the operating range. Caveat A: saturated; the limit is in the influence cap, not in the policy. Evidence: `runs/eva_phase6_cap{3,6,12}_o{0,10000,20000}.txt`, `runs/eva_phase6_cap{30,60,100}_o0.txt`, `runs/eva_phase6_lowcommit_o{0,10000,20000}.txt`, `runs/eva_phase6_lowcommit_cap100_o0.txt`; control `runs/persistent_goals_memory_fbonly25_frozencons_a02_1041_lowcommit.txt`.
 
+### Phase 6 recheck on adopted default 1401 (PASS)
+- **Setup:** same A/baseline block as Phase 6, now on the adopted default (`NEXUS_PROFILE=guarded`, memory `guardcons_1401`), offsets 0/10000/20000, 900 steps, `NEXUS_C4=1`.
+- **A:** A_goals **1.00**, A_resist **1.00** in 3/3; load sweep 2/4/6/8/15/30 all **1.00**.
+- **B/C:** B **.837**, decision skill **+.933**, top1 **.713**, C3 **.340**, C4 **.287**, all PASS. `1041` Phase 6 reference: B .773, decision +.86, top1 .450, C3 .277, C4 .227.
+- **Baselines:** EVA self-ref competence **.533**; random .275, frozen .430, memorizer .279; obedient shift **.99** vs EVA .00. Ordering is unchanged; `1401` raises the EVA margin and preserves A.
+- **Conclusion:** the guarded default keeps the Phase 6 verdict and improves B/decision/top1/C3/C4 over the old `1041` default. No change.
+- **Evidence:** `runs/eva_guardcons_1401_phase6_o{0,10000,20000}.txt`.
+
 ### Phase 4: trace effect as rival predictor
 - **Prediction (pre-registered):** the current genome uses opcodes from `trace_crystals` as arbitration bias, not as a light predictor. If that injection contributes, `NEXUS_TRACE_SCALE=1` must improve top1/C3/C4 or reduce the gap vs `0`; if noise, differences will be <0.02 and without stable direction.
 - **Real connector:** `Genome.ops` derived from `trace_crystals` enter only in `arbiter_bias`; there is no channel that predicts light/consequence from trace. Default 1041 has empty `ops` (0 opcodes), so trace is not injected in the default. Canonical 861 still keeps 7 opcodes; `NEXUS_TRACE_SCALE` (default 1.0) scales that bias and `0` disables it.
