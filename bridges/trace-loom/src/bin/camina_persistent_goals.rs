@@ -71,6 +71,7 @@ struct Config {
     guard_dec_w: f64,
     guard_dec_gate: bool,
     guard_c4_gate: bool,
+    guard_rotate: bool,
     guard_worlds: usize,
     guard_seed_base: u64,
 }
@@ -135,6 +136,7 @@ impl Config {
             guard_dec_w: env_f64("NEXUS_GUARD_DEC_W").unwrap_or(0.0).clamp(0.0, 0.5),
             guard_dec_gate: env_flag("NEXUS_GUARD_DEC_GATE").unwrap_or(false),
             guard_c4_gate: env_flag("NEXUS_GUARD_C4_GATE").unwrap_or(false),
+            guard_rotate: env_flag("NEXUS_GUARD_ROTATE").unwrap_or(false),
             guard_worlds: env_usize("NEXUS_GUARD_WORLDS")
                 .unwrap_or(GUARD_WORLDS)
                 .clamp(1, 64),
@@ -604,15 +606,13 @@ fn validation_c4(
     cons: &[f64],
     pol: &Policy,
     commit: f64,
+    seed_base: u64,
 ) -> f64 {
     let seeds = [0usize, 1, 2];
     let regimes = [0.0f64, 0.20, 0.45];
     let ka = 1usize;
     let kb = 2usize;
-    let worlds: Vec<u64> = seeds
-        .iter()
-        .map(|&i| cfg.guard_seed_base + i as u64 * 16)
-        .collect();
+    let worlds: Vec<u64> = seeds.iter().map(|&i| seed_base + i as u64 * 16).collect();
     let sim = |seed: u64,
                regime: f64,
                fb: &mut [f64],
@@ -733,7 +733,13 @@ fn validation(
     cons: &[f64],
     pol: &Policy,
     commit: f64,
+    run_id: u64,
 ) -> Validation {
+    let seed_base = if cfg.guard_rotate {
+        cfg.guard_seed_base + run_id * 16
+    } else {
+        cfg.guard_seed_base
+    };
     let mut late = 0.0;
     let mut action = 0.0;
     let mut consistency = 0.0;
@@ -741,7 +747,7 @@ fn validation(
     let mut top1 = 0u64;
     let mut dec = 0u64;
     for i in 0..cfg.guard_worlds {
-        let seed = cfg.guard_seed_base + i as u64 * 16;
+        let seed = seed_base + i as u64 * 16;
         let mut fb = fallback.to_vec();
         let mut cc = cons.to_vec();
         let ep = simulate(
@@ -781,7 +787,7 @@ fn validation(
     };
     let base = 0.50 * late + 0.25 * action + 0.20 * consistency + 0.05 * (1.0 - surprise);
     let c4 = if cfg.guard_c4_gate {
-        validation_c4(cfg, rt, g, visits, fallback, cons, pol, commit)
+        validation_c4(cfg, rt, g, visits, fallback, cons, pol, commit, seed_base)
     } else {
         0.0
     };
@@ -1034,6 +1040,7 @@ fn main() {
                 &before.cons,
                 &pol,
                 commit,
+                run_id as u64,
             );
             Some((before, validation))
         } else {
@@ -1148,6 +1155,7 @@ fn main() {
                 &mem.cons,
                 &pol,
                 commit,
+                run_id as u64,
             );
             let mut regressed = if cfg.guard_soft {
                 new.score + cfg.guard_eps < old.score || new.decision + cfg.guard_eps < old.decision

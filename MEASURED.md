@@ -1311,6 +1311,18 @@ Predictions before runs, corrections kept. Every claim needs a number.
 - **Conclusion:** the useful tolerance is between 0 (0/90) and `.002` (7/90, mixed/worse). `.001` adds no updates; default eps 0 stays.
 - **Evidence:** `runs/guardcons_1401_to_1491_eps1_stdout.txt`, `runs/persistent_goals_memory_guardcons_1491_eps1.txt`, `runs/guardcons_eps1_identity.txt`.
 
+### Rotating validation bank — NOT ADOPTED
+- **Implementation:** opt-in `NEXUS_GUARD_ROTATE=1` slides the 12-world guard window by one world per run (`base + run_id*16`). Default off; default parity 3 invocations from `1401` accepted **0/9** with learned state exact.
+- **From `1401`, +90:** **12/90 accepted**, state changed. 20 offsets: B **.836** vs .827, top1 **.723** vs .728, top3 .960 vs .961, C3 .337 vs .337. C4: B .847 vs .837, top1 .707 vs .713, C4 .283 vs .287. Rejected as mixed.
+- **Lineage from `1221`:** phase 1 (eps `.005`) **76/90** accepted, phase 2 (eps 0) **8/90** accepted.
+  - 20 offsets: B **.831** vs .827, top1 **.726** vs .728, top3 .960 vs .961, C3 **.343** vs .337, ret_old3 1.284 vs 1.275.
+  - C4-20: B **.831** vs .827, top1 **.726** vs .728, top3 .960 vs .961, C3 **.343** vs .337, C4 **.295** vs .290.
+  - Extended 16-case: B **.849** vs .846, top1 .721 vs .721, top3 .958 vs .958, C3 **.317** vs .313, ret_old3 1.256 vs 1.244.
+  - Paired std20: B improved in 14/20 offsets, but top1 regressed in 8/20 and improved in only 3/20.
+- **Hybrid (rotate in phase 1, fixed bank in phase 2):** 4/90 accepted; 20-offset B **.806** vs .827, top1 .733 vs .728. Rejected.
+- **Conclusion:** rotating bank buys small B/C3/C4 gains but a reproducible top1/top3 loss on the canonical 20-offset suites. **Rejected**; fixed 12 worlds at `910001` stays, knob remains opt-in/off.
+- **Evidence:** `runs/guard_rotate_default_stdout.txt`, `runs/guard_rotate_default_identity.txt`, `runs/guard_rotate_1401_1491_stdout.txt`, `runs/persistent_goals_memory_rotate_1491.txt`, `runs/eva_rotate_1491_20_o*.txt`, `runs/eva_rotate_1491_c4_o*.txt`, `runs/guard_rotatelineage_1221_1311_stdout.txt`, `runs/persistent_goals_memory_rotatelineage_1221_1311.txt`, `runs/guard_rotatelineage_1311_1401_stdout.txt`, `runs/persistent_goals_memory_rotatelineage_1401.txt`, `runs/eva_rotatelineage_1401_20_o*.txt`, `runs/eva_rotatelineage_1401_c4_o*.txt`, `runs/eva_rotatelineage_1401_ext_*.txt`, `runs/eva_guardcons_1401_ext16_*.txt`, `runs/eva_rotatelineage_1401_c4_20_o*.txt`, `runs/eva_guardcons_1401_c4_20_o*.txt`, `runs/guard_hybrid_1311_1401_stdout.txt`, `runs/persistent_goals_memory_hybrid_1401.txt`, `runs/eva_hybrid_1401_20_o*.txt`.
+
 ### Cons-rate sweep under guard: `NEXUS_CONS_ALPHA` (NOT ADOPTED)
 - **Motivation:** with genome, visits and fallback frozen, only `cons` learns. The strict guard accepts very few updates at `1401`; a larger or smaller cons step could change the accepted set without relaxing the guard.
 - **`alpha=.04` (from 1401, eps 0, +90):** **0/90 accepted**. Learned state is exactly preserved (only `runs`/`agg`/`hist`/`ghist` differ); larger steps cannot pass the guard, so no eval was needed.
