@@ -1392,6 +1392,13 @@ Predictions before runs, corrections kept. Every claim needs a number.
 - **Conclusion:** eps 0 stays.
 - **Evidence:** `runs/guardcons_eps00005_1401_1491_stdout.txt`, `runs/persistent_goals_memory_eps00005_1491.txt`, `runs/eva_eps00005_1491_20_o*.txt`, `runs/eva_eps00005_1491_c4_20_o*.txt`, `runs/guardcons_eps0001_1401_1491_stdout.txt`, `runs/persistent_goals_memory_eps0001_1491.txt`, `runs/eva_eps0001_1491_20_o*.txt`, `runs/eva_eps0001_1491_c4_20_o*.txt`.
 
+### Trace scale fine sweep under tau600 — NOT ADOPTED
+- **Inference `.9`:** 20 offsets B **.827** vs .831, top1 **.738** vs .734, top3 .964 vs .962, C3 **.343** vs .338, ret_old3 1.276 vs 1.280; C4-20 C4 .293 flat. Mixed, B loss.
+- **Inference `1.1`:** 20 offsets B **.833** vs .831, top1 **.730** vs .734, top3 .959 vs .962; C4-20 C4 **.287** vs .293. Rejected.
+- **Training from `1401`, +90:** `.9` accepted **1/90**, endpoint B **.824**, C4 **.291**; `1.1` accepted **0/90** exact.
+- **Conclusion:** trace scale 1.0 stays.
+- **Evidence:** `runs/eva_trace09_inert_20_o*.txt`, `runs/eva_trace09_inert_c4_20_o*.txt`, `runs/eva_trace11_inert_20_o*.txt`, `runs/eva_trace11_inert_c4_20_o*.txt`, `runs/guard_trace09_1401_1491_stdout.txt`, `runs/guard_trace11_1401_1491_stdout.txt`, `runs/persistent_goals_memory_trace09_1491.txt`, `runs/eva_trace09_1491_20_o*.txt`, `runs/eva_trace09_1491_c4_20_o*.txt`.
+
 ### Cons-rate sweep under guard: `NEXUS_CONS_ALPHA` (NOT ADOPTED)
 - **Motivation:** with genome, visits and fallback frozen, only `cons` learns. The strict guard accepts very few updates at `1401`; a larger or smaller cons step could change the accepted set without relaxing the guard.
 - **`alpha=.04` (from 1401, eps 0, +90):** **0/90 accepted**. Learned state is exactly preserved (only `runs`/`agg`/`hist`/`ghist` differ); larger steps cannot pass the guard, so no eval was needed.
