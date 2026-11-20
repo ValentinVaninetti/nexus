@@ -1306,6 +1306,11 @@ Predictions before runs, corrections kept. Every claim needs a number.
 - **Conclusion:** reopening either component during training is worse on B/C3/C4; visits is especially permissive but still loses B/top1. **Rejected**; genome and visits stay frozen in the guarded profile.
 - **Evidence:** `runs/guard_genomeguard_1221_1311_stdout.txt`, `runs/persistent_goals_memory_genomeguard_1221_1311.txt`, `runs/guard_genomeguard_1311_1401_stdout.txt`, `runs/persistent_goals_memory_genomeguard_1401.txt`, `runs/eva_genomeguard_1401_20_o*.txt`, `runs/eva_genomeguard_1401_c4_o*.txt`, `runs/guard_visitsguard_1221_1311_stdout.txt`, `runs/persistent_goals_memory_visitsguard_1221_1311.txt`, `runs/guard_visitsguard_1311_1401_stdout.txt`, `runs/persistent_goals_memory_visitsguard_1401.txt`, `runs/eva_visitsguard_1401_20_o*.txt`, `runs/eva_visitsguard_1401_c4_o*.txt`.
 
+### Guard epsilon fine sweep: `.001` (INERT)
+- **From `1401`, +90, eps `.001`:** **0/90 accepted**, 90/90 rejected; learned state exactly preserved. No evaluation was needed.
+- **Conclusion:** the useful tolerance is between 0 (0/90) and `.002` (7/90, mixed/worse). `.001` adds no updates; default eps 0 stays.
+- **Evidence:** `runs/guardcons_1401_to_1491_eps1_stdout.txt`, `runs/persistent_goals_memory_guardcons_1491_eps1.txt`, `runs/guardcons_eps1_identity.txt`.
+
 ### Cons-rate sweep under guard: `NEXUS_CONS_ALPHA` (NOT ADOPTED)
 - **Motivation:** with genome, visits and fallback frozen, only `cons` learns. The strict guard accepts very few updates at `1401`; a larger or smaller cons step could change the accepted set without relaxing the guard.
 - **`alpha=.04` (from 1401, eps 0, +90):** **0/90 accepted**. Learned state is exactly preserved (only `runs`/`agg`/`hist`/`ghist` differ); larger steps cannot pass the guard, so no eval was needed.
