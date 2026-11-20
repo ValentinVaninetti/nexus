@@ -1399,6 +1399,12 @@ Predictions before runs, corrections kept. Every claim needs a number.
 - **Conclusion:** trace scale 1.0 stays.
 - **Evidence:** `runs/eva_trace09_inert_20_o*.txt`, `runs/eva_trace09_inert_c4_20_o*.txt`, `runs/eva_trace11_inert_20_o*.txt`, `runs/eva_trace11_inert_c4_20_o*.txt`, `runs/guard_trace09_1401_1491_stdout.txt`, `runs/guard_trace11_1401_1491_stdout.txt`, `runs/persistent_goals_memory_trace09_1491.txt`, `runs/eva_trace09_1491_20_o*.txt`, `runs/eva_trace09_1491_c4_20_o*.txt`.
 
+### Guard bank size under tau600 — NOT ADOPTED
+- **`8` worlds from `1401`, +90:** **1/90 accepted**. 20 offsets B **.824** vs .831, top1 .733 vs .734, C3 .339 vs .338; C4-20 B .824, C4 **.291** vs .293. Evaluation identical with/without `NEXUS_GUARD_WORLDS=8`.
+- **`16` worlds from `1401`, +90:** **2/90 accepted**. 20 offsets B **.826** vs .831, top1 **.735** vs .734, C3 .337 vs .338; C4-20 B .826, C4 **.290** vs .293. Evaluation identical with/without `NEXUS_GUARD_WORLDS=16`.
+- **Conclusion:** 12 worlds stays; eval harness ignores bank size.
+- **Evidence:** `runs/guardcons_gw8_1401_1491_stdout.txt`, `runs/persistent_goals_memory_gw8_1491.txt`, `runs/eva_gw8_default_1491_20_o*.txt`, `runs/eva_gw8_default_1491_c4_20_o*.txt`, `runs/eva_gw8_env_1491_20_o*.txt`, `runs/eva_gw8_env_1491_c4_20_o*.txt`, `runs/guardcons_gw16_1401_1491_stdout.txt`, `runs/persistent_goals_memory_gw16_1491.txt`, `runs/eva_gw16_default_1491_20_o*.txt`, `runs/eva_gw16_default_1491_c4_20_o*.txt`, `runs/eva_gw16_env_1491_20_o*.txt`, `runs/eva_gw16_env_1491_c4_20_o*.txt`.
+
 ### Cons-rate sweep under guard: `NEXUS_CONS_ALPHA` (NOT ADOPTED)
 - **Motivation:** with genome, visits and fallback frozen, only `cons` learns. The strict guard accepts very few updates at `1401`; a larger or smaller cons step could change the accepted set without relaxing the guard.
 - **`alpha=.04` (from 1401, eps 0, +90):** **0/90 accepted**. Learned state is exactly preserved (only `runs`/`agg`/`hist`/`ghist` differ); larger steps cannot pass the guard, so no eval was needed.
