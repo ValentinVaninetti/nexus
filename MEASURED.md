@@ -1340,6 +1340,13 @@ Predictions before runs, corrections kept. Every claim needs a number.
 - **Conclusion:** **`NEXUS_OBS_TAU=600` ADOPTED** in frozen/guarded profiles (`canonical` keeps 120); default memory remains `guardcons_1401`. Default harness output regenerated and matches explicit tau600 on all 20 offsets after the memory-path line.
 - **Evidence:** `runs/guardcons_obs360_1401_1491_stdout.txt`, `runs/persistent_goals_memory_obs360_1491.txt`, `runs/eva_obs360_1491_20_o*.txt`, `runs/eva_obs360_1491_c4_o*.txt`, `runs/guardcons_obs600_1401_1491_stdout.txt`, `runs/persistent_goals_memory_obs600_1491.txt`, `runs/eva_obs600_1491_20_o*.txt`, `runs/eva_obs600_1491_c4_o*.txt`, `runs/eva_obs600_1401_20_o*.txt`, `runs/eva_obs600_1491_defaulttau480_20_o*.txt`, `runs/eva_obs600_1401_ext16_*.txt`, `runs/eva_obs600_1401_c4_20_o*.txt`.
 
+### Observation weight under `tau=600` — NOT ADOPTED
+- **W40 on unchanged `1401`:** 20 offsets B **.826** vs W50 .831, top1 .728 vs .734, top3 .956 vs .962, C3 .336 vs .338; C4-3 B .837/top1 .713/C3 .330/C4 .283 vs .840/.727/.337/.287. Rejected.
+- **W60 on unchanged `1401`:** 20 offsets B **.828** vs .831, top1 .734 flat, top3 .963 vs .962, C3 .335 vs .338; C4-20 B **.828** vs .831, C3 .335 vs .338, C4 **.289** vs .293. Rejected.
+- **Conclusion:** W50 keeps the best B/top1/C3/C4 balance with tau600. **Rejected**; no training replay was warranted.
+- **Harness note:** `runs/eva_metrics.txt` was regenerated from a clean default invocation after this sweep; the previously committed copy carried a stale absolute-path/offset artifact from an explicit-tau600 check.
+- **Evidence:** `runs/eva_w40_tau600_1401_20_o*.txt`, `runs/eva_w40_tau600_1401_c4_o*.txt`, `runs/eva_w60_tau600_1401_20_o*.txt`, `runs/eva_w60_tau600_1401_c4_o*.txt`, `runs/eva_w60_tau600_1401_c4_20_o*.txt`.
+
 ### Cons-rate sweep under guard: `NEXUS_CONS_ALPHA` (NOT ADOPTED)
 - **Motivation:** with genome, visits and fallback frozen, only `cons` learns. The strict guard accepts very few updates at `1401`; a larger or smaller cons step could change the accepted set without relaxing the guard.
 - **`alpha=.04` (from 1401, eps 0, +90):** **0/90 accepted**. Learned state is exactly preserved (only `runs`/`agg`/`hist`/`ghist` differ); larger steps cannot pass the guard, so no eval was needed.
