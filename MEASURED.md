@@ -1323,6 +1323,12 @@ Predictions before runs, corrections kept. Every claim needs a number.
 - **Conclusion:** rotating bank buys small B/C3/C4 gains but a reproducible top1/top3 loss on the canonical 20-offset suites. **Rejected**; fixed 12 worlds at `910001` stays, knob remains opt-in/off.
 - **Evidence:** `runs/guard_rotate_default_stdout.txt`, `runs/guard_rotate_default_identity.txt`, `runs/guard_rotate_1401_1491_stdout.txt`, `runs/persistent_goals_memory_rotate_1491.txt`, `runs/eva_rotate_1491_20_o*.txt`, `runs/eva_rotate_1491_c4_o*.txt`, `runs/guard_rotatelineage_1221_1311_stdout.txt`, `runs/persistent_goals_memory_rotatelineage_1221_1311.txt`, `runs/guard_rotatelineage_1311_1401_stdout.txt`, `runs/persistent_goals_memory_rotatelineage_1401.txt`, `runs/eva_rotatelineage_1401_20_o*.txt`, `runs/eva_rotatelineage_1401_c4_o*.txt`, `runs/eva_rotatelineage_1401_ext_*.txt`, `runs/eva_guardcons_1401_ext16_*.txt`, `runs/eva_rotatelineage_1401_c4_20_o*.txt`, `runs/eva_guardcons_1401_c4_20_o*.txt`, `runs/guard_hybrid_1311_1401_stdout.txt`, `runs/persistent_goals_memory_hybrid_1401.txt`, `runs/eva_hybrid_1401_20_o*.txt`.
 
+### Prediction scale under the guard — NOT ADOPTED
+- **`NEXUS_PRED_SCALE=16` from `1401`, +90:** **3/90 accepted**, state changed. Evaluated at scale 16: 20 offsets B **.803** vs .827, top1 .723 vs .728, C3 .341 vs .337; C4 B .817 vs .837, C4 .280 vs .287.
+- **`NEXUS_PRED_SCALE=14` from `1401`, +90:** **2/90 accepted**, state changed. Evaluated at scale 14: 20 offsets B **.819** vs .827, top1 .728 flat, C3 .338 vs .337; C4 B .833 vs .837, C3 .337 vs .340.
+- **Conclusion:** both higher and lower prediction weight lose B without a compensating top1/C3/C4 gain. **Rejected**; default scale 15 stays.
+- **Evidence:** `runs/guardcons_pred16_1401_1491_stdout.txt`, `runs/persistent_goals_memory_pred16_1491.txt`, `runs/eva_pred16_1491_20_o*.txt`, `runs/eva_pred16_1491_c4_o*.txt`, `runs/guardcons_pred14_1401_1491_stdout.txt`, `runs/persistent_goals_memory_pred14_1491.txt`, `runs/eva_pred14_1491_20_o*.txt`, `runs/eva_pred14_1491_c4_o*.txt`.
+
 ### Cons-rate sweep under guard: `NEXUS_CONS_ALPHA` (NOT ADOPTED)
 - **Motivation:** with genome, visits and fallback frozen, only `cons` learns. The strict guard accepts very few updates at `1401`; a larger or smaller cons step could change the accepted set without relaxing the guard.
 - **`alpha=.04` (from 1401, eps 0, +90):** **0/90 accepted**. Learned state is exactly preserved (only `runs`/`agg`/`hist`/`ghist` differ); larger steps cannot pass the guard, so no eval was needed.
