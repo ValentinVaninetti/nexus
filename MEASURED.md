@@ -1347,6 +1347,13 @@ Predictions before runs, corrections kept. Every claim needs a number.
 - **Harness note:** `runs/eva_metrics.txt` was regenerated from a clean default invocation after this sweep; the previously committed copy carried a stale absolute-path/offset artifact from an explicit-tau600 check.
 - **Evidence:** `runs/eva_w40_tau600_1401_20_o*.txt`, `runs/eva_w40_tau600_1401_c4_o*.txt`, `runs/eva_w60_tau600_1401_20_o*.txt`, `runs/eva_w60_tau600_1401_c4_o*.txt`, `runs/eva_w60_tau600_1401_c4_20_o*.txt`.
 
+### Partial fallback learning under the guard — NOT ADOPTED
+- **`NEXUS_FREEZE_FALLBACK=0`, `NEXUS_FB_RATE=.25` from `1401`, +90:** **2/90 accepted**, state changed.
+- 20 offsets: B **.825** vs .831, top1 **.731** vs .734, C3 **.265** vs .338, ret_old3 1.143 vs 1.280.
+- C4: B .840 flat, top1 **.723** vs .727, C3 **.260** vs .337, C4 **.220** vs .287.
+- **Conclusion:** even 25% fallback learning destroys the OOD margin; full freeze stays. No higher rate tested after this result.
+- **Evidence:** `runs/guardcons_fbrate25_1401_1491_stdout.txt`, `runs/persistent_goals_memory_fbrate25_1491.txt`, `runs/eva_fbrate25_1491_20_o*.txt`, `runs/eva_fbrate25_1491_c4_o*.txt`.
+
 ### Cons-rate sweep under guard: `NEXUS_CONS_ALPHA` (NOT ADOPTED)
 - **Motivation:** with genome, visits and fallback frozen, only `cons` learns. The strict guard accepts very few updates at `1401`; a larger or smaller cons step could change the accepted set without relaxing the guard.
 - **`alpha=.04` (from 1401, eps 0, +90):** **0/90 accepted**. Learned state is exactly preserved (only `runs`/`agg`/`hist`/`ghist` differ); larger steps cannot pass the guard, so no eval was needed.
