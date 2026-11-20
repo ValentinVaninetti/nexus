@@ -1361,6 +1361,12 @@ Predictions before runs, corrections kept. Every claim needs a number.
 - `runs/eva_metrics.txt` unchanged after the verification sweep.
 - **Evidence:** `runs/eva_default_tau600_ext16_*.txt`, `runs/eva_default_tau600_c4_20_o*.txt`, `runs/guard_default_tau600_1401_1491_stdout.txt`, `runs/persistent_goals_memory_default_tau600_1491.txt`.
 
+### Query cadence under `tau=600` — NOT ADOPTED
+- **q3 on unchanged `1401`:** 20 offsets B **.802** vs q4 .831, top1 **.748** vs .734, top3 .958 vs .962, C3 .340 vs .338; C4-20 B .802, top1 .748, C4 .287 vs q4 .831/.734/.293. Top1 gain does not offset the large B loss.
+- **q5 on unchanged `1401`:** 20 offsets B .827 vs .831, top1 **.671** vs .734, top3 .950 vs .962, C3 **.301** vs .338; C4-20 C4 **.254** vs .293. Rejected.
+- **Conclusion:** q4 remains the guarded/tuned default; no training replay was warranted.
+- **Evidence:** `runs/eva_q3_tau600_1401_20_o*.txt`, `runs/eva_q3_tau600_1401_c4_20_o*.txt`, `runs/eva_q5_tau600_1401_20_o*.txt`, `runs/eva_q5_tau600_1401_c4_20_o*.txt`.
+
 ### Cons-rate sweep under guard: `NEXUS_CONS_ALPHA` (NOT ADOPTED)
 - **Motivation:** with genome, visits and fallback frozen, only `cons` learns. The strict guard accepts very few updates at `1401`; a larger or smaller cons step could change the accepted set without relaxing the guard.
 - **`alpha=.04` (from 1401, eps 0, +90):** **0/90 accepted**. Learned state is exactly preserved (only `runs`/`agg`/`hist`/`ghist` differ); larger steps cannot pass the guard, so no eval was needed.
