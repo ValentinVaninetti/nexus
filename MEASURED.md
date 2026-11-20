@@ -1374,6 +1374,12 @@ Predictions before runs, corrections kept. Every claim needs a number.
 - **Conclusion:** prediction and curriculum stay enabled.
 - **Evidence:** `runs/eva_nopredict_inert_20_o*.txt`, `runs/eva_nopredict_inert_c4_20_o*.txt`, `runs/eva_nocurriculum_inert_20_o*.txt`, `runs/eva_nocurriculum_inert_c4_20_o*.txt`, `runs/guard_nopredict_1401_1491_stdout.txt`, `runs/persistent_goals_memory_nopredict_1491.txt`, `runs/eva_nopredict_1491_20_o*.txt`, `runs/eva_nopredict_1491_c4_20_o*.txt`, `runs/guard_nocurriculum_1401_1491_stdout.txt`, `runs/persistent_goals_memory_nocurriculum_1491.txt`, `runs/eva_nocurriculum_1491_20_o*.txt`, `runs/eva_nocurriculum_1491_c4_20_o*.txt`.
 
+### E2 ablation under tau600 — NOT ADOPTED
+- **Inference-only `NEXUS_E2=0`:** 20 offsets B .831/top1 **.735**/C3 .338 vs default .831/.734/.338; C4-20 B .831/top1 .735/C4 **.290** vs .831/.734/.293. Essentially redundant at W50, with a small C4 dip.
+- **Training with `NEXUS_E2=0`:** **2/90 accepted**, state changed. Endpoint under default E2: B **.824** vs .831, top1 .732 vs .734, C3 .336 vs .338, C4 **.289** vs .293. Endpoint under E2-off: B **.825**, top1 .731, C3 .334, C4 .289.
+- **Conclusion:** E2 stays enabled; no default change.
+- **Evidence:** `runs/eva_e2off_inert_20_o*.txt`, `runs/eva_e2off_inert_c4_20_o*.txt`, `runs/guard_e2off_1401_1491_stdout.txt`, `runs/persistent_goals_memory_e2off_1491.txt`, `runs/eva_e2off_1491_e2on_20_o*.txt`, `runs/eva_e2off_1491_e2on_c4_20_o*.txt`, `runs/eva_e2off_1491_e2off_20_o*.txt`, `runs/eva_e2off_1491_e2off_c4_20_o*.txt`.
+
 ### Cons-rate sweep under guard: `NEXUS_CONS_ALPHA` (NOT ADOPTED)
 - **Motivation:** with genome, visits and fallback frozen, only `cons` learns. The strict guard accepts very few updates at `1401`; a larger or smaller cons step could change the accepted set without relaxing the guard.
 - **`alpha=.04` (from 1401, eps 0, +90):** **0/90 accepted**. Learned state is exactly preserved (only `runs`/`agg`/`hist`/`ghist` differ); larger steps cannot pass the guard, so no eval was needed.
