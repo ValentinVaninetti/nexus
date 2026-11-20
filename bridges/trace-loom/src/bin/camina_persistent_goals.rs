@@ -121,7 +121,7 @@ impl Config {
                 .max(1),
             obs_w: env_f64("NEXUS_OBS_W").unwrap_or(50.0),
             obs_tau: env_f64("NEXUS_OBS_TAU")
-                .unwrap_or(if frozen { 480.0 } else { 120.0 })
+                .unwrap_or(if frozen { 600.0 } else { 120.0 })
                 .clamp(1.0, 10000.0),
             probe_w: env_f64("NEXUS_PROBE_W").unwrap_or(0.01),
             trace_scale: env_f64("NEXUS_TRACE_SCALE").unwrap_or(1.0).clamp(0.0, 2.0),

@@ -48,7 +48,7 @@ impl Config {
             steps: env_usize("NEXUS_EVAL_STEPS", 900).clamp(300, 20000),
             query_every: env_usize("NEXUS_QUERY_EVERY", if frozen { 4 } else { 5 }).max(1),
             obs_w: env_f64("NEXUS_OBS_W", 50.0),
-            obs_tau: env_f64("NEXUS_OBS_TAU", if frozen { 480.0 } else { 120.0 })
+            obs_tau: env_f64("NEXUS_OBS_TAU", if frozen { 600.0 } else { 120.0 })
                 .clamp(1.0, 10000.0),
             probe_w: env_f64("NEXUS_PROBE_W", 0.01),
             trace_scale: env_f64("NEXUS_TRACE_SCALE", 1.0).clamp(0.0, 2.0),

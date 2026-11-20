@@ -1329,6 +1329,17 @@ Predictions before runs, corrections kept. Every claim needs a number.
 - **Conclusion:** both higher and lower prediction weight lose B without a compensating top1/C3/C4 gain. **Rejected**; default scale 15 stays.
 - **Evidence:** `runs/guardcons_pred16_1401_1491_stdout.txt`, `runs/persistent_goals_memory_pred16_1491.txt`, `runs/eva_pred16_1491_20_o*.txt`, `runs/eva_pred16_1491_c4_o*.txt`, `runs/guardcons_pred14_1401_1491_stdout.txt`, `runs/persistent_goals_memory_pred14_1491.txt`, `runs/eva_pred14_1491_20_o*.txt`, `runs/eva_pred14_1491_c4_o*.txt`.
 
+### Observation decay retune under the guard — ADOPTED (`tau=600`)
+- **Motivation:** `480` was adopted before the guarded profile; retest decay under the guard from `1401`.
+- **`tau=360`:** **1/90 accepted**; evaluated at 360, 20 offsets B .827/top1 **.722**/top3 .956/C3 .337 vs .827/.728/.961/.337; C4 top1 .707 vs .713. Rejected.
+- **`tau=600` training:** **2/90 accepted**, but the retrained memory evaluated under 600 was slightly worse than unchanged `guardcons_1401` under 600 (B .826 vs .831). Memory stays unchanged.
+- **Inference-only on unchanged `guardcons_1401` with `tau=600`:**
+  - 20 offsets: B **.831** vs .827, top1 **.734** vs .728, top3 **.962** vs .961, C3 **.338** vs .337, ret_old3 1.280 vs 1.275.
+  - Extended 16-case: B **.849** vs .846, top1 **.731** vs .721, top3 **.959** vs .958, C3 **.315** vs .313, ret_old3 1.246 vs 1.244.
+  - C4-20: B **.831** vs .827, top1 **.734** vs .728, top3 **.962** vs .961, C3 **.338** vs .337, C4 **.293** vs .290, ret_old3 1.280 vs 1.275.
+- **Conclusion:** **`NEXUS_OBS_TAU=600` ADOPTED** in frozen/guarded profiles (`canonical` keeps 120); default memory remains `guardcons_1401`. Default harness output regenerated and matches explicit tau600 on all 20 offsets after the memory-path line.
+- **Evidence:** `runs/guardcons_obs360_1401_1491_stdout.txt`, `runs/persistent_goals_memory_obs360_1491.txt`, `runs/eva_obs360_1491_20_o*.txt`, `runs/eva_obs360_1491_c4_o*.txt`, `runs/guardcons_obs600_1401_1491_stdout.txt`, `runs/persistent_goals_memory_obs600_1491.txt`, `runs/eva_obs600_1491_20_o*.txt`, `runs/eva_obs600_1491_c4_o*.txt`, `runs/eva_obs600_1401_20_o*.txt`, `runs/eva_obs600_1491_defaulttau480_20_o*.txt`, `runs/eva_obs600_1401_ext16_*.txt`, `runs/eva_obs600_1401_c4_20_o*.txt`.
+
 ### Cons-rate sweep under guard: `NEXUS_CONS_ALPHA` (NOT ADOPTED)
 - **Motivation:** with genome, visits and fallback frozen, only `cons` learns. The strict guard accepts very few updates at `1401`; a larger or smaller cons step could change the accepted set without relaxing the guard.
 - **`alpha=.04` (from 1401, eps 0, +90):** **0/90 accepted**. Learned state is exactly preserved (only `runs`/`agg`/`hist`/`ghist` differ); larger steps cannot pass the guard, so no eval was needed.
