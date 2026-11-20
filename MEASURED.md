@@ -1354,6 +1354,13 @@ Predictions before runs, corrections kept. Every claim needs a number.
 - **Conclusion:** even 25% fallback learning destroys the OOD margin; full freeze stays. No higher rate tested after this result.
 - **Evidence:** `runs/guardcons_fbrate25_1401_1491_stdout.txt`, `runs/persistent_goals_memory_fbrate25_1491.txt`, `runs/eva_fbrate25_1491_20_o*.txt`, `runs/eva_fbrate25_1491_c4_o*.txt`.
 
+### Final default verification (`tau=600`, no env overrides)
+- Extended 16-case: B **.849**, top1 **.731**, top3 .959, C3 .315, ret_old3 1.246. Exact match to explicit tau600 after the memory-path line.
+- C4-20: B **.831**, top1 **.734**, top3 .962, C3 .338, C4 **.293**, ret_old3 1.280. Exact match to explicit tau600 after the memory-path line.
+- `+90` from `1401` under pure defaults: **2/90 accepted**, 88/90 rejected. The retrained endpoint is not adopted because it evaluated slightly worse than unchanged `1401` under tau600.
+- `runs/eva_metrics.txt` unchanged after the verification sweep.
+- **Evidence:** `runs/eva_default_tau600_ext16_*.txt`, `runs/eva_default_tau600_c4_20_o*.txt`, `runs/guard_default_tau600_1401_1491_stdout.txt`, `runs/persistent_goals_memory_default_tau600_1491.txt`.
+
 ### Cons-rate sweep under guard: `NEXUS_CONS_ALPHA` (NOT ADOPTED)
 - **Motivation:** with genome, visits and fallback frozen, only `cons` learns. The strict guard accepts very few updates at `1401`; a larger or smaller cons step could change the accepted set without relaxing the guard.
 - **`alpha=.04` (from 1401, eps 0, +90):** **0/90 accepted**. Learned state is exactly preserved (only `runs`/`agg`/`hist`/`ghist` differ); larger steps cannot pass the guard, so no eval was needed.
