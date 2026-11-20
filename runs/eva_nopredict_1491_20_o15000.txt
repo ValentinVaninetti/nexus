@@ -1,0 +1,28 @@
+=== EVA METRICS A/B/C (harness, core untouched) ===
+memory=/tmp/opencode/nexus-no-predict_1401_1491.txt runs=1491 stage=4 comp_runs=1238 goals=[(5, "competence", 0.8535)]
+A) Autonomy: A_goals=1.00 (10 recent runs, 1/1 self-generated types) | A_resist=1.00 multi-seed/room (15 cells; share base 0.01, eva 0.01, obedient 1.00)
+   -> A=1.00
+   arbitration: commit=0.80 cap_ext=6.0 | A_resist by load: 2:1.00  4:1.00  6:1.00  8:1.00  15:1.00  30:1.00
+B) Adaptability (observed consequence, 6 held-out worlds): cons accuracy=0.919 vs majority=0.529 -> B=0.83
+   strict delta: MAE probe held=0.0302 shift=0.0357 vs no-change 0.0186/0.0266 -> skill 0.00/0.00 (b_delta=0.00)
+   (self-ref comp=0.558 slope=+0.019 recovery=1.25)
+   decision vs oracle held-out: gap eva=0.019 random=0.319 -> skill=+0.94 | top1 0.72 vs 0.09, top3 0.96 vs 0.26 | model-action consistency=0.42
+C) Stability: retention_after_consolidation=1.00 (comp 0.445->0.445)
+   -> C=0.83 (B_world 0.83 x retention)
+C2) Stability-plasticity (adapt to new + consolidate copy): old_retention=1.15 (old 0.461->0.531) | new 0.417->0.578 (ratio 1.39, gain +0.161, norm 0.28) -> C2=1.00
+C3) OOD regime change (complemented sources + flip lamps/heaters, k=1): new 0.425->0.631 (gain_norm 0.36) | old retention 1.26 -> C3=0.36
+C3h) Hard OOD (also flip open + restless=lights_it=0.95): new 0.405->0.609 (gain_norm 0.34) | old retention 1.15 -> C3h=0.34
+Baselines held-out:
+  random: comp=0.278 slope=+0.003
+  frozen: comp=0.465 slope=-0.019
+  memorizer: comp=0.288 slope=+0.013
+  obedient: shift=0.99 (vs eva 0.00)
+PARETO model vs exploration (held-out, change only cons weight):
+  scale 0.0: B_ground=0.84 dec_skill=+0.90 top1=0.63 top3=0.94 coverage=0.87 balance=0.74
+  scale 0.5: B_ground=0.84 dec_skill=+0.90 top1=0.64 top3=0.94 coverage=0.86 balance=0.74
+  scale 1.0: B_ground=0.84 dec_skill=+0.90 top1=0.63 top3=0.94 coverage=0.86 balance=0.74
+  scale 2.0: B_ground=0.85 dec_skill=+0.91 top1=0.65 top3=0.94 coverage=0.86 balance=0.73
+  scale 4.0: B_ground=0.86 dec_skill=+0.91 top1=0.67 top3=0.95 coverage=0.83 balance=0.72
+  scale 8.0: B_ground=0.85 dec_skill=+0.92 top1=0.69 top3=0.96 coverage=0.83 balance=0.71
+VERDICT: A PASS (resist 1.00) | B PASS (grounded 0.83, delta 0.00) | C PASS (ret 1.00, ret_adapt 1.15, C3 0.36, ret_old3 1.26, B 0.83)
+EVA core untouched: this harness only loads real genome/memory and evaluates. no consciousness.

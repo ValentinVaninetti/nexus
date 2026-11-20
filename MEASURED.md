@@ -1367,6 +1367,13 @@ Predictions before runs, corrections kept. Every claim needs a number.
 - **Conclusion:** q4 remains the guarded/tuned default; no training replay was warranted.
 - **Evidence:** `runs/eva_q3_tau600_1401_20_o*.txt`, `runs/eva_q3_tau600_1401_c4_20_o*.txt`, `runs/eva_q5_tau600_1401_20_o*.txt`, `runs/eva_q5_tau600_1401_c4_20_o*.txt`.
 
+### Prediction/curriculum ablations — NOT ADOPTED
+- **Inference-only:** `NEXUS_NO_PREDICT=1` and `NEXUS_NO_CURRICULUM=1` produced 20-offset and C4-20 metrics identical to default after the memory-path line.
+- **`NEXUS_NO_PREDICT=1` training:** **90/90 accepted**; the guard stopped filtering entirely. Endpoint 20 offsets B .831/top1 .734/C3 .337 vs .831/.734/.338; C4-20 B .831/top1 .734/C3 .337/C4 .294 vs .831/.734/.338/.293. Metrics are nearly flat but the guard mechanism is invalidated. Rejected.
+- **`NEXUS_NO_CURRICULUM=1` training:** **5/90 accepted**. Endpoint 20 offsets B **.832**/top1 **.737**/top3 **.959**/C3 .338 vs .831/.734/.962/.338; C4-20 B .832/top1 .737/top3 .959/C4 .292 vs .831/.734/.962/.293. Mixed. Rejected.
+- **Conclusion:** prediction and curriculum stay enabled.
+- **Evidence:** `runs/eva_nopredict_inert_20_o*.txt`, `runs/eva_nopredict_inert_c4_20_o*.txt`, `runs/eva_nocurriculum_inert_20_o*.txt`, `runs/eva_nocurriculum_inert_c4_20_o*.txt`, `runs/guard_nopredict_1401_1491_stdout.txt`, `runs/persistent_goals_memory_nopredict_1491.txt`, `runs/eva_nopredict_1491_20_o*.txt`, `runs/eva_nopredict_1491_c4_20_o*.txt`, `runs/guard_nocurriculum_1401_1491_stdout.txt`, `runs/persistent_goals_memory_nocurriculum_1491.txt`, `runs/eva_nocurriculum_1491_20_o*.txt`, `runs/eva_nocurriculum_1491_c4_20_o*.txt`.
+
 ### Cons-rate sweep under guard: `NEXUS_CONS_ALPHA` (NOT ADOPTED)
 - **Motivation:** with genome, visits and fallback frozen, only `cons` learns. The strict guard accepts very few updates at `1401`; a larger or smaller cons step could change the accepted set without relaxing the guard.
 - **`alpha=.04` (from 1401, eps 0, +90):** **0/90 accepted**. Learned state is exactly preserved (only `runs`/`agg`/`hist`/`ghist` differ); larger steps cannot pass the guard, so no eval was needed.
