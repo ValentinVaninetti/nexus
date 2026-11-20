@@ -1386,6 +1386,12 @@ Predictions before runs, corrections kept. Every claim needs a number.
 - **Conclusion:** `NEXUS_CONS_ALPHA=.02` stays.
 - **Evidence:** `runs/guardcons_cons0015_1401_1491_stdout.txt`, `runs/persistent_goals_memory_cons0015_1491.txt`, `runs/eva_cons0015_1491_20_o*.txt`, `runs/eva_cons0015_1491_c4_20_o*.txt`, `runs/guardcons_cons0025_1401_1491_stdout.txt`, `runs/persistent_goals_memory_cons0025_1491.txt`, `runs/eva_cons0025_1491_20_o*.txt`, `runs/eva_cons0025_1491_c4_20_o*.txt`.
 
+### Guard tolerance fine sweep under tau600 — NOT ADOPTED
+- **`.0005` from `1401`, +90:** **2/90 accepted**. 20 offsets B **.825** vs .831, top1 .733 vs .734, C3 .336 vs .338; C4-20 B .825, C4 .290 vs .293. Rejected.
+- **`.001` from `1401`, +90:** **5/90 accepted** (it was 0/90 under tau480). 20 offsets B **.836** vs .831, top1 **.728** vs .734, top3 .960 vs .962, C3 .337 vs .338; C4-20 B .836, top1 .728, C4 **.287** vs .293. B gain does not offset decision/C4 loss.
+- **Conclusion:** eps 0 stays.
+- **Evidence:** `runs/guardcons_eps00005_1401_1491_stdout.txt`, `runs/persistent_goals_memory_eps00005_1491.txt`, `runs/eva_eps00005_1491_20_o*.txt`, `runs/eva_eps00005_1491_c4_20_o*.txt`, `runs/guardcons_eps0001_1401_1491_stdout.txt`, `runs/persistent_goals_memory_eps0001_1491.txt`, `runs/eva_eps0001_1491_20_o*.txt`, `runs/eva_eps0001_1491_c4_20_o*.txt`.
+
 ### Cons-rate sweep under guard: `NEXUS_CONS_ALPHA` (NOT ADOPTED)
 - **Motivation:** with genome, visits and fallback frozen, only `cons` learns. The strict guard accepts very few updates at `1401`; a larger or smaller cons step could change the accepted set without relaxing the guard.
 - **`alpha=.04` (from 1401, eps 0, +90):** **0/90 accepted**. Learned state is exactly preserved (only `runs`/`agg`/`hist`/`ghist` differ); larger steps cannot pass the guard, so no eval was needed.
