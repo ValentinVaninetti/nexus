@@ -1295,6 +1295,17 @@ Predictions before runs, corrections kept. Every claim needs a number.
 - **Conclusion:** allowing `fallback` under the guard collapses retention/C3 and produces a C failure; no replay from `1221` is warranted. **Rejected**; `NEXUS_FREEZE_FALLBACK` stays on in the guarded profile.
 - **Evidence:** `runs/guardcons_1401_to_1491_fblearn_stdout.txt`, `runs/persistent_goals_memory_guardcons_1491_fblearn.txt`, `runs/eva_guardcons_1491_fblearn_20_o*.txt`, `runs/eva_guardcons_1491_fblearn_c4_o*.txt`.
 
+### Component plasticity during the initial guarded lineage — NOT ADOPTED
+- **Motivation:** visits-only and genome-only were inert/harmful at `1401`; the guarded `1221` lineage has more accepted updates, so each frozen component was reopened across the full two-phase replay.
+- **Genome-only (`NEXUS_FREEZE_GENOME=0`):** phase 1 accepted **15/90**, phase 2 **0/90**.
+  - 20 offsets: B **.815** vs .827, top1 .728 vs .728, top3 .964 vs .961, C3 **.317** vs .337, ret_old3 1.227 vs 1.275.
+  - C4: B **.827** vs .837, top1 .713 vs .713, C3 **.307** vs .340, C4 **.250** vs .287.
+- **Visits-only (`NEXUS_FREEZE_VISITS=0`):** phase 1 accepted **64/90**, phase 2 **4/90**.
+  - 20 offsets: B **.819** vs .827, top1 **.726** vs .728, top3 .960 vs .961, C3 **.334** vs .337, ret_old3 1.280 vs 1.275.
+  - C4: B **.843** vs .837, top1 **.710** vs .713, C3 **.330** vs .340, C4 **.280** vs .287.
+- **Conclusion:** reopening either component during training is worse on B/C3/C4; visits is especially permissive but still loses B/top1. **Rejected**; genome and visits stay frozen in the guarded profile.
+- **Evidence:** `runs/guard_genomeguard_1221_1311_stdout.txt`, `runs/persistent_goals_memory_genomeguard_1221_1311.txt`, `runs/guard_genomeguard_1311_1401_stdout.txt`, `runs/persistent_goals_memory_genomeguard_1401.txt`, `runs/eva_genomeguard_1401_20_o*.txt`, `runs/eva_genomeguard_1401_c4_o*.txt`, `runs/guard_visitsguard_1221_1311_stdout.txt`, `runs/persistent_goals_memory_visitsguard_1221_1311.txt`, `runs/guard_visitsguard_1311_1401_stdout.txt`, `runs/persistent_goals_memory_visitsguard_1401.txt`, `runs/eva_visitsguard_1401_20_o*.txt`, `runs/eva_visitsguard_1401_c4_o*.txt`.
+
 ### Cons-rate sweep under guard: `NEXUS_CONS_ALPHA` (NOT ADOPTED)
 - **Motivation:** with genome, visits and fallback frozen, only `cons` learns. The strict guard accepts very few updates at `1401`; a larger or smaller cons step could change the accepted set without relaxing the guard.
 - **`alpha=.04` (from 1401, eps 0, +90):** **0/90 accepted**. Learned state is exactly preserved (only `runs`/`agg`/`hist`/`ghist` differ); larger steps cannot pass the guard, so no eval was needed.

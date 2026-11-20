@@ -1,0 +1,459 @@
+=== PERSISTENT GOALS (nexus): memory always + self-revised goals + predict-to-act + curriculum/consolidation ===
+session_start runs_before=1221 resumed=true stage=4 predict_to_act=true curriculum=true crystal_pool=112 mem=/tmp/opencode/visitsguard_1221_1311.txt
+run 1221 goal=competence(0.85) prog=0.472 stage=4 fit=79.3 rooms=12 top=20% action=0.238 cons=0.931 surprise=0.762 div=191.9 visits_total=[75143, 169111, 163958, 52167, 38307, 161103, 63395, 40249, 83054, 28973, 13848, 153454, 57038]
+  GUARD reject old=0.4837 new=0.4809 eps=0.005
+run 1222 goal=competence(0.85) prog=0.485 stage=4 fit=82.0 rooms=12 top=26% action=0.334 cons=0.937 surprise=0.666 div=168.1 visits_total=[75084, 169100, 163966, 52186, 38335, 161223, 63339, 40223, 83056, 28982, 13848, 153392, 57066]
+  GUARD accept old=0.4837 new=0.4830
+run 1223 goal=competence(0.85) prog=0.474 stage=4 fit=75.1 rooms=12 top=17% action=0.212 cons=0.904 surprise=0.788 div=194.2 visits_total=[75173, 169249, 164109, 52216, 38344, 161310, 63423, 40225, 83187, 28985, 13848, 153527, 57104]
+  GUARD accept old=0.4830 new=0.4831
+ACTIVE GOAL 5 competence target=0.85 progress=0.474
+GOALS history: 5:competence(0.85)
+METRICS coverage=1.00 balance=1.00 competence=0.47 surprise=0.722 stage=4 best_comp=0.803 comp_runs=1098 pre=0.425 late=0.510 shift=false
+LONGTERM(n=1209) action=0.379 cons=0.840 surprise=0.621 mem_bytes=18406
+GUARD updates accepted=2 rejected=1
+MEMORY persisted: runs=1224 file=/tmp/opencode/visitsguard_1221_1311.txt predict_to_act=true curriculum=true
+NOTE: persistence and memory always (genome, self-model, consequences, visits, goals, aggregates, history) + self-revised goals + self-model guides action + difficulty curriculum + consolidation/compaction. nexus glue, loom/trace untouched. no consciousness.
+=== PERSISTENT GOALS (nexus): memory always + self-revised goals + predict-to-act + curriculum/consolidation ===
+session_start runs_before=1224 resumed=true stage=4 predict_to_act=true curriculum=true crystal_pool=112 mem=/tmp/opencode/visitsguard_1221_1311.txt
+run 1224 goal=competence(0.85) prog=0.460 stage=4 fit=81.5 rooms=11 top=22% action=0.287 cons=0.890 surprise=0.713 div=170.9 visits_total=[75291, 169362, 164311, 52216, 38369, 161477, 63424, 40231, 83235, 29011, 13848, 153701, 57124]
+  GUARD accept old=0.4861 new=0.4863
+run 1225 goal=competence(0.85) prog=0.449 stage=4 fit=75.2 rooms=13 top=22% action=0.176 cons=0.918 surprise=0.824 div=202.5 visits_total=[75353, 169509, 164513, 52233, 38371, 161536, 63459, 40253, 83428, 29038, 13850, 153774, 57183]
+  GUARD reject old=0.4863 new=0.4775 eps=0.005
+run 1226 goal=competence(0.85) prog=0.430 stage=4 fit=72.2 rooms=13 top=21% action=0.112 cons=0.910 surprise=0.888 div=207.2 visits_total=[75313, 169548, 164434, 52245, 38400, 161540, 63509, 40296, 83292, 29012, 13872, 153789, 57250]
+  GUARD accept old=0.4863 new=0.4855
+ACTIVE GOAL 5 competence target=0.85 progress=0.430
+GOALS history: 5:competence(0.85)
+METRICS coverage=1.00 balance=1.00 competence=0.43 surprise=0.776 stage=4 best_comp=0.803 comp_runs=1100 pre=0.358 late=0.350 shift=false
+LONGTERM(n=1212) action=0.379 cons=0.841 surprise=0.621 mem_bytes=18544
+GUARD updates accepted=2 rejected=1
+MEMORY persisted: runs=1227 file=/tmp/opencode/visitsguard_1221_1311.txt predict_to_act=true curriculum=true
+NOTE: persistence and memory always (genome, self-model, consequences, visits, goals, aggregates, history) + self-revised goals + self-model guides action + difficulty curriculum + consolidation/compaction. nexus glue, loom/trace untouched. no consciousness.
+=== PERSISTENT GOALS (nexus): memory always + self-revised goals + predict-to-act + curriculum/consolidation ===
+session_start runs_before=1227 resumed=true stage=4 predict_to_act=true curriculum=true crystal_pool=112 mem=/tmp/opencode/visitsguard_1221_1311.txt
+run 1227 goal=competence(0.85) prog=0.397 stage=4 fit=71.7 rooms=13 top=20% action=0.101 cons=0.917 surprise=0.899 div=211.7 visits_total=[75328, 169728, 164572, 52279, 38425, 161596, 63591, 40371, 83342, 29016, 13885, 153876, 57391]
+  GUARD accept old=0.4855 new=0.4824
+run 1228 goal=competence(0.85) prog=0.389 stage=4 fit=73.5 rooms=13 top=19% action=0.170 cons=0.874 surprise=0.830 div=202.0 visits_total=[75425, 169895, 164601, 52315, 38443, 161743, 63766, 40409, 83356, 29017, 13888, 153981, 57461]
+  GUARD reject old=0.4824 new=0.4777 eps=0.005
+run 1229 goal=competence(0.85) prog=0.379 stage=4 fit=74.1 rooms=12 top=28% action=0.199 cons=0.936 surprise=0.801 div=150.4 visits_total=[75429, 169880, 164823, 52314, 38427, 161740, 63647, 40380, 83350, 29016, 13886, 153928, 57480]
+  GUARD accept old=0.4824 new=0.4806
+  CONSOLIDATE(bytes 18682 -> 18222, nonzero 1846 -> 1846)
+ACTIVE GOAL 5 competence target=0.85 progress=0.379
+GOALS history: 5:competence(0.85)
+METRICS coverage=1.00 balance=1.00 competence=0.38 surprise=0.848 stage=4 best_comp=0.803 comp_runs=1102 pre=0.401 late=0.431 shift=false
+LONGTERM(n=1215) action=0.378 cons=0.841 surprise=0.622 mem_bytes=18222
+GUARD updates accepted=2 rejected=1
+MEMORY persisted: runs=1230 file=/tmp/opencode/visitsguard_1221_1311.txt predict_to_act=true curriculum=true
+NOTE: persistence and memory always (genome, self-model, consequences, visits, goals, aggregates, history) + self-revised goals + self-model guides action + difficulty curriculum + consolidation/compaction. nexus glue, loom/trace untouched. no consciousness.
+=== PERSISTENT GOALS (nexus): memory always + self-revised goals + predict-to-act + curriculum/consolidation ===
+session_start runs_before=1230 resumed=true stage=4 predict_to_act=true curriculum=true crystal_pool=112 mem=/tmp/opencode/visitsguard_1221_1311.txt
+run 1230 goal=competence(0.85) prog=0.397 stage=4 fit=78.3 rooms=12 top=26% action=0.298 cons=0.921 surprise=0.702 div=155.5 visits_total=[75511, 170018, 165022, 52324, 38429, 161971, 63670, 40381, 83417, 29017, 13886, 154013, 57541]
+  GUARD accept old=0.4807 new=0.4847
+run 1231 goal=competence(0.85) prog=0.416 stage=4 fit=74.6 rooms=12 top=21% action=0.253 cons=0.897 surprise=0.747 div=185.0 visits_total=[75666, 170138, 165124, 52360, 38432, 162138, 63687, 40383, 83460, 29018, 13886, 154205, 57603]
+  GUARD accept old=0.4847 new=0.4846
+run 1232 goal=competence(0.85) prog=0.445 stage=4 fit=79.4 rooms=13 top=26% action=0.310 cons=0.914 surprise=0.690 div=167.7 visits_total=[75707, 170298, 165361, 52384, 38433, 162321, 63733, 40422, 83495, 29025, 13894, 154307, 57620]
+  GUARD reject old=0.4846 new=0.4796 eps=0.005
+ACTIVE GOAL 5 competence target=0.85 progress=0.445
+GOALS history: 5:competence(0.85)
+METRICS coverage=1.00 balance=1.00 competence=0.44 surprise=0.754 stage=4 best_comp=0.803 comp_runs=1104 pre=0.377 late=0.628 shift=false
+LONGTERM(n=1218) action=0.378 cons=0.841 surprise=0.622 mem_bytes=18360
+GUARD updates accepted=2 rejected=1
+MEMORY persisted: runs=1233 file=/tmp/opencode/visitsguard_1221_1311.txt predict_to_act=true curriculum=true
+NOTE: persistence and memory always (genome, self-model, consequences, visits, goals, aggregates, history) + self-revised goals + self-model guides action + difficulty curriculum + consolidation/compaction. nexus glue, loom/trace untouched. no consciousness.
+=== PERSISTENT GOALS (nexus): memory always + self-revised goals + predict-to-act + curriculum/consolidation ===
+session_start runs_before=1233 resumed=true stage=4 predict_to_act=true curriculum=true crystal_pool=112 mem=/tmp/opencode/visitsguard_1221_1311.txt
+run 1233 goal=competence(0.85) prog=0.469 stage=4 fit=81.7 rooms=13 top=26% action=0.320 cons=0.930 surprise=0.680 div=170.1 visits_total=[75710, 170298, 165358, 52398, 38442, 162317, 63707, 40419, 83500, 29022, 13889, 154293, 57647]
+  GUARD accept old=0.4838 new=0.4832
+run 1234 goal=competence(0.85) prog=0.467 stage=4 fit=73.9 rooms=11 top=20% action=0.201 cons=0.893 surprise=0.799 div=176.5 visits_total=[75799, 170448, 165467, 52422, 38444, 162453, 63723, 40447, 83664, 29025, 13889, 154472, 57647]
+  GUARD accept old=0.4832 new=0.4828
+run 1235 goal=competence(0.85) prog=0.452 stage=4 fit=75.6 rooms=12 top=20% action=0.196 cons=0.913 surprise=0.804 div=198.9 visits_total=[75855, 170631, 165534, 52447, 38459, 162610, 63822, 40471, 83785, 29038, 13889, 154577, 57682]
+  GUARD accept old=0.4828 new=0.4844
+ACTIVE GOAL 5 competence target=0.85 progress=0.452
+GOALS history: 5:competence(0.85)
+METRICS coverage=1.00 balance=1.00 competence=0.45 surprise=0.744 stage=4 best_comp=0.803 comp_runs=1107 pre=0.376 late=0.465 shift=false
+LONGTERM(n=1221) action=0.378 cons=0.841 surprise=0.622 mem_bytes=18498
+GUARD updates accepted=3 rejected=0
+MEMORY persisted: runs=1236 file=/tmp/opencode/visitsguard_1221_1311.txt predict_to_act=true curriculum=true
+NOTE: persistence and memory always (genome, self-model, consequences, visits, goals, aggregates, history) + self-revised goals + self-model guides action + difficulty curriculum + consolidation/compaction. nexus glue, loom/trace untouched. no consciousness.
+=== PERSISTENT GOALS (nexus): memory always + self-revised goals + predict-to-act + curriculum/consolidation ===
+session_start runs_before=1236 resumed=true stage=4 predict_to_act=true curriculum=true crystal_pool=112 mem=/tmp/opencode/visitsguard_1221_1311.txt
+run 1236 goal=competence(0.85) prog=0.447 stage=4 fit=76.5 rooms=12 top=22% action=0.216 cons=0.892 surprise=0.784 div=184.9 visits_total=[75925, 170750, 165692, 52478, 38468, 162698, 63884, 40472, 83979, 29047, 13889, 154728, 57690]
+  GUARD reject old=0.4840 new=0.4802 eps=0.005
+run 1237 goal=competence(0.85) prog=0.426 stage=4 fit=74.1 rooms=12 top=19% action=0.163 cons=0.914 surprise=0.837 div=194.2 visits_total=[75994, 170800, 165580, 52484, 38477, 162699, 63949, 40531, 83838, 29041, 13889, 154685, 57733]
+  GUARD accept old=0.4840 new=0.4833
+run 1238 goal=competence(0.85) prog=0.405 stage=4 fit=77.3 rooms=13 top=18% action=0.189 cons=0.881 surprise=0.811 div=209.3 visits_total=[76114, 170953, 165634, 52551, 38479, 162806, 64009, 40595, 83875, 29048, 13890, 154848, 57798]
+  GUARD reject old=0.4833 new=0.4781 eps=0.005
+ACTIVE GOAL 5 competence target=0.85 progress=0.405
+GOALS history: 5:competence(0.85)
+METRICS coverage=1.00 balance=1.00 competence=0.40 surprise=0.807 stage=4 best_comp=0.803 comp_runs=1108 pre=0.380 late=0.369 shift=false
+LONGTERM(n=1224) action=0.377 cons=0.841 surprise=0.623 mem_bytes=18636
+GUARD updates accepted=1 rejected=2
+MEMORY persisted: runs=1239 file=/tmp/opencode/visitsguard_1221_1311.txt predict_to_act=true curriculum=true
+NOTE: persistence and memory always (genome, self-model, consequences, visits, goals, aggregates, history) + self-revised goals + self-model guides action + difficulty curriculum + consolidation/compaction. nexus glue, loom/trace untouched. no consciousness.
+=== PERSISTENT GOALS (nexus): memory always + self-revised goals + predict-to-act + curriculum/consolidation ===
+session_start runs_before=1239 resumed=true stage=4 predict_to_act=true curriculum=true crystal_pool=112 mem=/tmp/opencode/visitsguard_1221_1311.txt
+run 1239 goal=competence(0.85) prog=0.403 stage=4 fit=76.8 rooms=13 top=24% action=0.208 cons=0.848 surprise=0.792 div=187.8 visits_total=[76117, 170964, 165627, 52538, 38478, 162808, 63999, 40547, 83874, 29051, 13890, 154903, 57804]
+  GUARD reject old=0.4832 new=0.4835 eps=0.005
+  CONSOLIDATE(bytes 18682 -> 18222, nonzero 1846 -> 1846)
+run 1240 goal=competence(0.85) prog=0.405 stage=4 fit=74.6 rooms=13 top=20% action=0.203 cons=0.937 surprise=0.797 div=199.7 visits_total=[76162, 170949, 165758, 52498, 38484, 162873, 64006, 40555, 83847, 29047, 13890, 154765, 57766]
+  GUARD accept old=0.4832 new=0.4857
+run 1241 goal=competence(0.85) prog=0.396 stage=4 fit=71.2 rooms=13 top=21% action=0.149 cons=0.893 surprise=0.851 div=203.3 visits_total=[76214, 171116, 165819, 52523, 38505, 163045, 64055, 40625, 83862, 29050, 13892, 154958, 57836]
+  GUARD accept old=0.4857 new=0.4864
+ACTIVE GOAL 5 competence target=0.85 progress=0.396
+GOALS history: 5:competence(0.85)
+METRICS coverage=1.00 balance=1.00 competence=0.40 surprise=0.818 stage=4 best_comp=0.803 comp_runs=1110 pre=0.312 late=0.359 shift=false
+LONGTERM(n=1227) action=0.377 cons=0.841 surprise=0.623 mem_bytes=18314
+GUARD updates accepted=2 rejected=1
+MEMORY persisted: runs=1242 file=/tmp/opencode/visitsguard_1221_1311.txt predict_to_act=true curriculum=true
+NOTE: persistence and memory always (genome, self-model, consequences, visits, goals, aggregates, history) + self-revised goals + self-model guides action + difficulty curriculum + consolidation/compaction. nexus glue, loom/trace untouched. no consciousness.
+=== PERSISTENT GOALS (nexus): memory always + self-revised goals + predict-to-act + curriculum/consolidation ===
+session_start runs_before=1242 resumed=true stage=4 predict_to_act=true curriculum=true crystal_pool=112 mem=/tmp/opencode/visitsguard_1221_1311.txt
+run 1242 goal=competence(0.85) prog=0.394 stage=4 fit=73.3 rooms=13 top=18% action=0.156 cons=0.890 surprise=0.844 div=201.6 visits_total=[76265, 171280, 165975, 52533, 38564, 163065, 64127, 40632, 84017, 29089, 13893, 155119, 57841]
+  GUARD reject old=0.4862 new=0.4845 eps=0.005
+run 1243 goal=competence(0.85) prog=0.403 stage=4 fit=79.5 rooms=12 top=20% action=0.244 cons=0.903 surprise=0.756 div=195.4 visits_total=[76280, 171283, 165979, 52533, 38540, 163228, 64096, 40664, 83862, 29070, 13893, 155049, 57923]
+  GUARD accept old=0.4862 new=0.4835
+run 1244 goal=competence(0.85) prog=0.406 stage=4 fit=76.6 rooms=12 top=24% action=0.189 cons=0.948 surprise=0.811 div=178.4 visits_total=[76371, 171435, 166059, 52567, 38546, 163444, 64198, 40671, 83943, 29071, 13893, 155108, 57994]
+  GUARD accept old=0.4835 new=0.4831
+ACTIVE GOAL 5 competence target=0.85 progress=0.406
+GOALS history: 5:competence(0.85)
+METRICS coverage=1.00 balance=1.00 competence=0.41 surprise=0.812 stage=4 best_comp=0.803 comp_runs=1112 pre=0.456 late=0.448 shift=false
+LONGTERM(n=1230) action=0.376 cons=0.841 surprise=0.624 mem_bytes=18452
+GUARD updates accepted=2 rejected=1
+MEMORY persisted: runs=1245 file=/tmp/opencode/visitsguard_1221_1311.txt predict_to_act=true curriculum=true
+NOTE: persistence and memory always (genome, self-model, consequences, visits, goals, aggregates, history) + self-revised goals + self-model guides action + difficulty curriculum + consolidation/compaction. nexus glue, loom/trace untouched. no consciousness.
+=== PERSISTENT GOALS (nexus): memory always + self-revised goals + predict-to-act + curriculum/consolidation ===
+session_start runs_before=1245 resumed=true stage=4 predict_to_act=true curriculum=true crystal_pool=112 mem=/tmp/opencode/visitsguard_1221_1311.txt
+run 1245 goal=competence(0.85) prog=0.411 stage=4 fit=78.9 rooms=12 top=25% action=0.236 cons=0.949 surprise=0.764 div=165.8 visits_total=[76461, 171584, 166152, 52573, 38548, 163673, 64264, 40675, 84048, 29073, 13893, 155166, 58090]
+  GUARD reject old=0.4833 new=0.4791 eps=0.005
+run 1246 goal=competence(0.85) prog=0.436 stage=4 fit=82.3 rooms=12 top=22% action=0.308 cons=0.931 surprise=0.692 div=192.4 visits_total=[76411, 171588, 166253, 52595, 38547, 163626, 64249, 40692, 84018, 29072, 13893, 155193, 58063]
+  GUARD accept old=0.4833 new=0.4844
+run 1247 goal=competence(0.85) prog=0.437 stage=4 fit=72.2 rooms=12 top=17% action=0.160 cons=0.903 surprise=0.840 div=195.9 visits_total=[76533, 171740, 166403, 52605, 38548, 163640, 64346, 40734, 84109, 29073, 13893, 155283, 58193]
+  GUARD accept old=0.4844 new=0.4859
+ACTIVE GOAL 5 competence target=0.85 progress=0.437
+GOALS history: 5:competence(0.85)
+METRICS coverage=1.00 balance=1.00 competence=0.44 surprise=0.773 stage=4 best_comp=0.803 comp_runs=1114 pre=0.363 late=0.383 shift=false
+LONGTERM(n=1233) action=0.376 cons=0.842 surprise=0.624 mem_bytes=18590
+GUARD updates accepted=2 rejected=1
+MEMORY persisted: runs=1248 file=/tmp/opencode/visitsguard_1221_1311.txt predict_to_act=true curriculum=true
+NOTE: persistence and memory always (genome, self-model, consequences, visits, goals, aggregates, history) + self-revised goals + self-model guides action + difficulty curriculum + consolidation/compaction. nexus glue, loom/trace untouched. no consciousness.
+=== PERSISTENT GOALS (nexus): memory always + self-revised goals + predict-to-act + curriculum/consolidation ===
+session_start runs_before=1248 resumed=true stage=4 predict_to_act=true curriculum=true crystal_pool=112 mem=/tmp/opencode/visitsguard_1221_1311.txt
+run 1248 goal=competence(0.85) prog=0.449 stage=4 fit=81.0 rooms=11 top=31% action=0.320 cons=0.928 surprise=0.680 div=113.7 visits_total=[76594, 171867, 166680, 52605, 38564, 163808, 64360, 40756, 84168, 29079, 13893, 155383, 58243]
+  GUARD reject old=0.4857 new=0.4836 eps=0.005
+run 1249 goal=competence(0.85) prog=0.440 stage=4 fit=70.6 rooms=11 top=36% action=0.131 cons=0.931 surprise=0.869 div=78.8 visits_total=[76590, 171872, 166446, 52641, 38548, 163961, 64351, 40747, 84165, 29074, 13893, 155376, 58336]
+  GUARD reject old=0.4857 new=0.4823 eps=0.005
+  CONSOLIDATE(bytes 18682 -> 18222, nonzero 1846 -> 1846)
+run 1250 goal=competence(0.85) prog=0.440 stage=4 fit=77.7 rooms=12 top=22% action=0.251 cons=0.916 surprise=0.749 div=185.8 visits_total=[76557, 171893, 166600, 52611, 38558, 163804, 64449, 40738, 84183, 29074, 13893, 155423, 58217]
+  GUARD accept old=0.4857 new=0.4849
+ACTIVE GOAL 5 competence target=0.85 progress=0.440
+GOALS history: 5:competence(0.85)
+METRICS coverage=1.00 balance=0.60 competence=0.44 surprise=0.766 stage=4 best_comp=0.803 comp_runs=1115 pre=0.416 late=0.384 shift=false
+LONGTERM(n=1236) action=0.376 cons=0.842 surprise=0.624 mem_bytes=18268
+GUARD updates accepted=1 rejected=2
+MEMORY persisted: runs=1251 file=/tmp/opencode/visitsguard_1221_1311.txt predict_to_act=true curriculum=true
+NOTE: persistence and memory always (genome, self-model, consequences, visits, goals, aggregates, history) + self-revised goals + self-model guides action + difficulty curriculum + consolidation/compaction. nexus glue, loom/trace untouched. no consciousness.
+=== PERSISTENT GOALS (nexus): memory always + self-revised goals + predict-to-act + curriculum/consolidation ===
+session_start runs_before=1251 resumed=true stage=4 predict_to_act=true curriculum=true crystal_pool=112 mem=/tmp/opencode/visitsguard_1221_1311.txt
+run 1251 goal=competence(0.85) prog=0.432 stage=4 fit=79.6 rooms=12 top=21% action=0.254 cons=0.919 surprise=0.746 div=186.7 visits_total=[76588, 172042, 166790, 52613, 38562, 163962, 64532, 40744, 84273, 29076, 13893, 155579, 58246]
+  GUARD accept old=0.4841 new=0.4849
+run 1252 goal=competence(0.85) prog=0.435 stage=4 fit=73.7 rooms=12 top=18% action=0.172 cons=0.928 surprise=0.828 div=195.1 visits_total=[76643, 172201, 166923, 52630, 38576, 164080, 64675, 40751, 84332, 29081, 13893, 155666, 58349]
+  GUARD accept old=0.4849 new=0.4831
+run 1253 goal=competence(0.85) prog=0.445 stage=4 fit=83.7 rooms=12 top=24% action=0.386 cons=0.932 surprise=0.614 div=165.2 visits_total=[76647, 172356, 167135, 52642, 38593, 164300, 64702, 40790, 84374, 29082, 13893, 155819, 58367]
+  GUARD accept old=0.4831 new=0.4901
+ACTIVE GOAL 5 competence target=0.85 progress=0.445
+GOALS history: 5:competence(0.85)
+METRICS coverage=1.00 balance=0.80 competence=0.44 surprise=0.761 stage=4 best_comp=0.803 comp_runs=1118 pre=0.509 late=0.652 shift=false
+LONGTERM(n=1239) action=0.375 cons=0.842 surprise=0.625 mem_bytes=18406
+GUARD updates accepted=3 rejected=0
+MEMORY persisted: runs=1254 file=/tmp/opencode/visitsguard_1221_1311.txt predict_to_act=true curriculum=true
+NOTE: persistence and memory always (genome, self-model, consequences, visits, goals, aggregates, history) + self-revised goals + self-model guides action + difficulty curriculum + consolidation/compaction. nexus glue, loom/trace untouched. no consciousness.
+=== PERSISTENT GOALS (nexus): memory always + self-revised goals + predict-to-act + curriculum/consolidation ===
+session_start runs_before=1254 resumed=true stage=4 predict_to_act=true curriculum=true crystal_pool=112 mem=/tmp/opencode/visitsguard_1221_1311.txt
+run 1254 goal=competence(0.85) prog=0.450 stage=4 fit=72.2 rooms=12 top=22% action=0.166 cons=0.937 surprise=0.834 div=198.5 visits_total=[76754, 172512, 167335, 52666, 38621, 164333, 64744, 40867, 84456, 29095, 13893, 155907, 58417]
+  GUARD reject old=0.4897 new=0.4861 eps=0.005
+run 1255 goal=competence(0.85) prog=0.454 stage=4 fit=77.6 rooms=12 top=20% action=0.274 cons=0.932 surprise=0.726 div=187.2 visits_total=[76712, 172506, 167311, 52653, 38601, 164478, 64746, 40792, 84525, 29082, 13894, 155917, 58383]
+  GUARD accept old=0.4897 new=0.4942
+run 1256 goal=competence(0.85) prog=0.443 stage=4 fit=73.6 rooms=12 top=22% action=0.186 cons=0.893 surprise=0.814 div=193.4 visits_total=[76735, 172701, 167327, 52661, 38629, 164599, 64873, 40853, 84644, 29083, 13894, 156082, 58419]
+  GUARD accept old=0.4942 new=0.4931
+ACTIVE GOAL 5 competence target=0.85 progress=0.443
+GOALS history: 5:competence(0.85)
+METRICS coverage=1.00 balance=1.00 competence=0.44 surprise=0.763 stage=4 best_comp=0.803 comp_runs=1120 pre=0.385 late=0.395 shift=false
+LONGTERM(n=1242) action=0.375 cons=0.842 surprise=0.625 mem_bytes=18544
+GUARD updates accepted=2 rejected=1
+MEMORY persisted: runs=1257 file=/tmp/opencode/visitsguard_1221_1311.txt predict_to_act=true curriculum=true
+NOTE: persistence and memory always (genome, self-model, consequences, visits, goals, aggregates, history) + self-revised goals + self-model guides action + difficulty curriculum + consolidation/compaction. nexus glue, loom/trace untouched. no consciousness.
+=== PERSISTENT GOALS (nexus): memory always + self-revised goals + predict-to-act + curriculum/consolidation ===
+session_start runs_before=1257 resumed=true stage=4 predict_to_act=true curriculum=true crystal_pool=112 mem=/tmp/opencode/visitsguard_1221_1311.txt
+run 1257 goal=competence(0.85) prog=0.448 stage=4 fit=80.3 rooms=12 top=21% action=0.216 cons=0.907 surprise=0.784 div=187.2 visits_total=[76762, 172889, 167344, 52662, 38676, 164713, 64972, 40879, 84793, 29083, 13895, 156265, 58467]
+  GUARD accept old=0.4942 new=0.4923
+run 1258 goal=competence(0.85) prog=0.419 stage=4 fit=77.3 rooms=12 top=19% action=0.184 cons=0.928 surprise=0.816 div=193.4 visits_total=[76851, 173052, 167438, 52687, 38677, 164848, 65053, 40900, 84964, 29084, 13895, 156337, 58514]
+  GUARD accept old=0.4923 new=0.4911
+run 1259 goal=competence(0.85) prog=0.433 stage=4 fit=81.1 rooms=12 top=25% action=0.266 cons=0.929 surprise=0.734 div=168.1 visits_total=[76857, 173166, 167609, 52721, 38700, 165074, 65115, 40967, 85018, 29094, 13895, 156468, 58516]
+  GUARD accept old=0.4911 new=0.4927
+  CONSOLIDATE(bytes 18682 -> 18222, nonzero 1846 -> 1846)
+ACTIVE GOAL 5 competence target=0.85 progress=0.433
+GOALS history: 5:competence(0.85)
+METRICS coverage=1.00 balance=1.00 competence=0.43 surprise=0.775 stage=4 best_comp=0.803 comp_runs=1123 pre=0.678 late=0.469 shift=false
+LONGTERM(n=1245) action=0.374 cons=0.842 surprise=0.626 mem_bytes=18222
+GUARD updates accepted=3 rejected=0
+MEMORY persisted: runs=1260 file=/tmp/opencode/visitsguard_1221_1311.txt predict_to_act=true curriculum=true
+NOTE: persistence and memory always (genome, self-model, consequences, visits, goals, aggregates, history) + self-revised goals + self-model guides action + difficulty curriculum + consolidation/compaction. nexus glue, loom/trace untouched. no consciousness.
+=== PERSISTENT GOALS (nexus): memory always + self-revised goals + predict-to-act + curriculum/consolidation ===
+session_start runs_before=1260 resumed=true stage=4 predict_to_act=true curriculum=true crystal_pool=112 mem=/tmp/opencode/visitsguard_1221_1311.txt
+run 1260 goal=competence(0.85) prog=0.452 stage=4 fit=88.9 rooms=12 top=25% action=0.413 cons=0.918 surprise=0.587 div=153.6 visits_total=[76869, 173260, 167775, 52722, 38711, 165301, 65119, 40982, 85175, 29096, 13895, 156640, 58555]
+  GUARD accept old=0.4939 new=0.4919
+run 1261 goal=competence(0.85) prog=0.449 stage=4 fit=75.4 rooms=13 top=20% action=0.147 cons=0.936 surprise=0.853 div=203.0 visits_total=[76935, 173444, 167866, 52823, 38718, 165303, 65272, 41018, 85260, 29109, 13898, 156777, 58577]
+  GUARD accept old=0.4919 new=0.4897
+run 1262 goal=competence(0.85) prog=0.449 stage=4 fit=74.2 rooms=13 top=20% action=0.208 cons=0.929 surprise=0.792 div=206.1 visits_total=[77002, 173588, 168045, 52854, 38719, 165435, 65353, 41042, 85338, 29110, 13899, 156857, 58658]
+  GUARD accept old=0.4897 new=0.4897
+ACTIVE GOAL 5 competence target=0.85 progress=0.449
+GOALS history: 5:competence(0.85)
+METRICS coverage=1.00 balance=1.00 competence=0.45 surprise=0.756 stage=4 best_comp=0.803 comp_runs=1126 pre=0.372 late=0.568 shift=false
+LONGTERM(n=1248) action=0.374 cons=0.843 surprise=0.626 mem_bytes=18360
+GUARD updates accepted=3 rejected=0
+MEMORY persisted: runs=1263 file=/tmp/opencode/visitsguard_1221_1311.txt predict_to_act=true curriculum=true
+NOTE: persistence and memory always (genome, self-model, consequences, visits, goals, aggregates, history) + self-revised goals + self-model guides action + difficulty curriculum + consolidation/compaction. nexus glue, loom/trace untouched. no consciousness.
+=== PERSISTENT GOALS (nexus): memory always + self-revised goals + predict-to-act + curriculum/consolidation ===
+session_start runs_before=1263 resumed=true stage=4 predict_to_act=true curriculum=true crystal_pool=112 mem=/tmp/opencode/visitsguard_1221_1311.txt
+run 1263 goal=competence(0.85) prog=0.454 stage=4 fit=76.3 rooms=12 top=21% action=0.207 cons=0.957 surprise=0.793 div=190.9 visits_total=[77062, 173736, 168234, 52888, 38731, 165575, 65388, 41050, 85426, 29111, 13899, 156936, 58764]
+  GUARD accept old=0.4886 new=0.4892
+run 1264 goal=competence(0.85) prog=0.444 stage=4 fit=75.2 rooms=12 top=22% action=0.198 cons=0.926 surprise=0.802 div=191.7 visits_total=[77155, 173902, 168399, 52910, 38732, 165771, 65484, 41071, 85502, 29117, 13899, 156982, 58776]
+  GUARD accept old=0.4892 new=0.4858
+run 1265 goal=competence(0.85) prog=0.435 stage=4 fit=83.4 rooms=13 top=26% action=0.352 cons=0.906 surprise=0.648 div=171.1 visits_total=[77208, 174050, 168633, 52948, 38733, 165991, 65506, 41076, 85522, 29122, 13900, 157069, 58842]
+  GUARD accept old=0.4858 new=0.4889
+ACTIVE GOAL 5 competence target=0.85 progress=0.435
+GOALS history: 5:competence(0.85)
+METRICS coverage=1.00 balance=1.00 competence=0.43 surprise=0.778 stage=4 best_comp=0.803 comp_runs=1129 pre=0.451 late=0.543 shift=false
+LONGTERM(n=1251) action=0.374 cons=0.843 surprise=0.626 mem_bytes=18498
+GUARD updates accepted=3 rejected=0
+MEMORY persisted: runs=1266 file=/tmp/opencode/visitsguard_1221_1311.txt predict_to_act=true curriculum=true
+NOTE: persistence and memory always (genome, self-model, consequences, visits, goals, aggregates, history) + self-revised goals + self-model guides action + difficulty curriculum + consolidation/compaction. nexus glue, loom/trace untouched. no consciousness.
+=== PERSISTENT GOALS (nexus): memory always + self-revised goals + predict-to-act + curriculum/consolidation ===
+session_start runs_before=1266 resumed=true stage=4 predict_to_act=true curriculum=true crystal_pool=112 mem=/tmp/opencode/visitsguard_1221_1311.txt
+run 1266 goal=competence(0.85) prog=0.426 stage=4 fit=70.5 rooms=13 top=21% action=0.122 cons=0.856 surprise=0.878 div=205.3 visits_total=[77291, 174235, 168780, 52967, 38780, 166049, 65571, 41112, 85646, 29151, 13901, 157171, 58846]
+  GUARD accept old=0.4889 new=0.4889
+run 1267 goal=competence(0.85) prog=0.430 stage=4 fit=76.8 rooms=12 top=22% action=0.241 cons=0.914 surprise=0.759 div=188.9 visits_total=[77349, 174392, 168977, 52986, 38789, 166161, 65632, 41122, 85793, 29153, 13901, 157275, 58870]
+  GUARD accept old=0.4889 new=0.4913
+run 1268 goal=competence(0.85) prog=0.439 stage=4 fit=78.1 rooms=12 top=21% action=0.289 cons=0.916 surprise=0.711 div=192.0 visits_total=[77418, 174531, 169142, 52988, 38803, 166347, 65639, 41185, 85870, 29157, 13901, 157374, 58945]
+  GUARD accept old=0.4913 new=0.4946
+ACTIVE GOAL 5 competence target=0.85 progress=0.439
+GOALS history: 5:competence(0.85)
+METRICS coverage=1.00 balance=1.00 competence=0.44 surprise=0.760 stage=4 best_comp=0.803 comp_runs=1132 pre=0.488 late=0.525 shift=false
+LONGTERM(n=1254) action=0.374 cons=0.843 surprise=0.626 mem_bytes=18636
+GUARD updates accepted=3 rejected=0
+MEMORY persisted: runs=1269 file=/tmp/opencode/visitsguard_1221_1311.txt predict_to_act=true curriculum=true
+NOTE: persistence and memory always (genome, self-model, consequences, visits, goals, aggregates, history) + self-revised goals + self-model guides action + difficulty curriculum + consolidation/compaction. nexus glue, loom/trace untouched. no consciousness.
+=== PERSISTENT GOALS (nexus): memory always + self-revised goals + predict-to-act + curriculum/consolidation ===
+session_start runs_before=1269 resumed=true stage=4 predict_to_act=true curriculum=true crystal_pool=112 mem=/tmp/opencode/visitsguard_1221_1311.txt
+run 1269 goal=competence(0.85) prog=0.452 stage=4 fit=80.6 rooms=13 top=20% action=0.283 cons=0.939 surprise=0.717 div=204.9 visits_total=[77488, 174666, 169307, 52990, 38819, 166530, 65647, 41254, 85950, 29161, 13902, 157475, 59011]
+  GUARD accept old=0.4944 new=0.4919
+  CONSOLIDATE(bytes 18682 -> 18222, nonzero 1846 -> 1846)
+run 1270 goal=competence(0.85) prog=0.438 stage=4 fit=79.6 rooms=12 top=18% action=0.241 cons=0.928 surprise=0.759 div=196.6 visits_total=[77587, 174815, 169469, 53002, 38850, 166687, 65674, 41265, 86038, 29162, 13902, 157569, 59080]
+  GUARD accept old=0.4920 new=0.4911
+run 1271 goal=competence(0.85) prog=0.448 stage=4 fit=75.7 rooms=13 top=19% action=0.203 cons=0.828 surprise=0.797 div=212.3 visits_total=[77665, 174988, 169492, 53063, 38851, 166811, 65753, 41329, 86127, 29171, 13903, 157720, 59127]
+  GUARD accept old=0.4911 new=0.4900
+ACTIVE GOAL 5 competence target=0.85 progress=0.448
+GOALS history: 5:competence(0.85)
+METRICS coverage=1.00 balance=1.00 competence=0.45 surprise=0.748 stage=4 best_comp=0.803 comp_runs=1135 pre=0.371 late=0.399 shift=false
+LONGTERM(n=1257) action=0.373 cons=0.843 surprise=0.627 mem_bytes=18314
+GUARD updates accepted=3 rejected=0
+MEMORY persisted: runs=1272 file=/tmp/opencode/visitsguard_1221_1311.txt predict_to_act=true curriculum=true
+NOTE: persistence and memory always (genome, self-model, consequences, visits, goals, aggregates, history) + self-revised goals + self-model guides action + difficulty curriculum + consolidation/compaction. nexus glue, loom/trace untouched. no consciousness.
+=== PERSISTENT GOALS (nexus): memory always + self-revised goals + predict-to-act + curriculum/consolidation ===
+session_start runs_before=1272 resumed=true stage=4 predict_to_act=true curriculum=true crystal_pool=112 mem=/tmp/opencode/visitsguard_1221_1311.txt
+run 1272 goal=competence(0.85) prog=0.437 stage=4 fit=75.4 rooms=13 top=17% action=0.178 cons=0.890 surprise=0.822 div=205.2 visits_total=[77792, 175135, 169637, 53070, 38864, 166944, 65777, 41346, 86281, 29172, 13904, 157805, 59173]
+  GUARD accept old=0.4895 new=0.4867
+run 1273 goal=competence(0.85) prog=0.421 stage=4 fit=74.0 rooms=12 top=20% action=0.182 cons=0.900 surprise=0.818 div=199.4 visits_total=[77823, 175319, 169751, 53083, 38883, 167038, 65822, 41368, 86456, 29213, 13904, 157903, 59237]
+  GUARD accept old=0.4867 new=0.4853
+run 1274 goal=competence(0.85) prog=0.414 stage=4 fit=73.0 rooms=13 top=21% action=0.251 cons=0.888 surprise=0.749 div=202.1 visits_total=[77935, 175461, 169881, 53110, 38889, 167124, 65913, 41394, 86495, 29215, 13905, 158095, 59283]
+  GUARD accept old=0.4853 new=0.4880
+ACTIVE GOAL 5 competence target=0.85 progress=0.414
+GOALS history: 5:competence(0.85)
+METRICS coverage=1.00 balance=1.00 competence=0.41 surprise=0.789 stage=4 best_comp=0.803 comp_runs=1138 pre=0.432 late=0.508 shift=false
+LONGTERM(n=1260) action=0.373 cons=0.843 surprise=0.627 mem_bytes=18452
+GUARD updates accepted=3 rejected=0
+MEMORY persisted: runs=1275 file=/tmp/opencode/visitsguard_1221_1311.txt predict_to_act=true curriculum=true
+NOTE: persistence and memory always (genome, self-model, consequences, visits, goals, aggregates, history) + self-revised goals + self-model guides action + difficulty curriculum + consolidation/compaction. nexus glue, loom/trace untouched. no consciousness.
+=== PERSISTENT GOALS (nexus): memory always + self-revised goals + predict-to-act + curriculum/consolidation ===
+session_start runs_before=1275 resumed=true stage=4 predict_to_act=true curriculum=true crystal_pool=112 mem=/tmp/opencode/visitsguard_1221_1311.txt
+run 1275 goal=competence(0.85) prog=0.413 stage=4 fit=82.1 rooms=13 top=21% action=0.238 cons=0.927 surprise=0.762 div=198.7 visits_total=[78031, 175603, 170021, 53111, 38897, 167202, 66007, 41432, 86540, 29220, 13906, 158280, 59350]
+  GUARD accept old=0.4910 new=0.4886
+run 1276 goal=competence(0.85) prog=0.428 stage=4 fit=75.3 rooms=11 top=27% action=0.261 cons=0.933 surprise=0.739 div=140.7 visits_total=[78066, 175773, 170174, 53122, 38900, 167447, 66064, 41467, 86609, 29220, 13906, 158351, 59401]
+  GUARD reject old=0.4886 new=0.4849 eps=0.005
+run 1277 goal=competence(0.85) prog=0.431 stage=4 fit=73.4 rooms=13 top=20% action=0.206 cons=0.878 surprise=0.794 div=211.6 visits_total=[78111, 175781, 170140, 53122, 38899, 167272, 66064, 41492, 86620, 29227, 13909, 158422, 59441]
+  GUARD reject old=0.4886 new=0.4842 eps=0.005
+ACTIVE GOAL 5 competence target=0.85 progress=0.431
+GOALS history: 5:competence(0.85)
+METRICS coverage=1.00 balance=1.00 competence=0.43 surprise=0.772 stage=4 best_comp=0.803 comp_runs=1139 pre=0.462 late=0.411 shift=false
+LONGTERM(n=1263) action=0.372 cons=0.843 surprise=0.628 mem_bytes=18590
+GUARD updates accepted=1 rejected=2
+MEMORY persisted: runs=1278 file=/tmp/opencode/visitsguard_1221_1311.txt predict_to_act=true curriculum=true
+NOTE: persistence and memory always (genome, self-model, consequences, visits, goals, aggregates, history) + self-revised goals + self-model guides action + difficulty curriculum + consolidation/compaction. nexus glue, loom/trace untouched. no consciousness.
+=== PERSISTENT GOALS (nexus): memory always + self-revised goals + predict-to-act + curriculum/consolidation ===
+session_start runs_before=1278 resumed=true stage=4 predict_to_act=true curriculum=true crystal_pool=112 mem=/tmp/opencode/visitsguard_1221_1311.txt
+run 1278 goal=competence(0.85) prog=0.467 stage=4 fit=85.8 rooms=13 top=29% action=0.432 cons=0.916 surprise=0.568 div=146.5 visits_total=[78038, 175713, 170251, 53116, 38906, 167465, 66023, 41446, 86627, 29244, 13921, 158386, 59364]
+  GUARD reject old=0.4886 new=0.4821 eps=0.005
+run 1279 goal=competence(0.85) prog=0.465 stage=4 fit=78.0 rooms=12 top=24% action=0.213 cons=0.944 surprise=0.787 div=171.4 visits_total=[78058, 175734, 170121, 53125, 38899, 167422, 66139, 41438, 86677, 29221, 13906, 158352, 59408]
+  GUARD accept old=0.4886 new=0.4894
+  CONSOLIDATE(bytes 18682 -> 18222, nonzero 1846 -> 1846)
+run 1280 goal=competence(0.85) prog=0.445 stage=4 fit=72.0 rooms=12 top=16% action=0.121 cons=0.873 surprise=0.879 div=200.6 visits_total=[78187, 175877, 170219, 53141, 38900, 167538, 66219, 41461, 86781, 29226, 13906, 158451, 59494]
+  GUARD accept old=0.4894 new=0.4889
+ACTIVE GOAL 5 competence target=0.85 progress=0.445
+GOALS history: 5:competence(0.85)
+METRICS coverage=1.00 balance=0.80 competence=0.45 surprise=0.753 stage=4 best_comp=0.803 comp_runs=1141 pre=0.328 late=0.365 shift=false
+LONGTERM(n=1266) action=0.372 cons=0.844 surprise=0.628 mem_bytes=18268
+GUARD updates accepted=2 rejected=1
+MEMORY persisted: runs=1281 file=/tmp/opencode/visitsguard_1221_1311.txt predict_to_act=true curriculum=true
+NOTE: persistence and memory always (genome, self-model, consequences, visits, goals, aggregates, history) + self-revised goals + self-model guides action + difficulty curriculum + consolidation/compaction. nexus glue, loom/trace untouched. no consciousness.
+=== PERSISTENT GOALS (nexus): memory always + self-revised goals + predict-to-act + curriculum/consolidation ===
+session_start runs_before=1281 resumed=true stage=4 predict_to_act=true curriculum=true crystal_pool=112 mem=/tmp/opencode/visitsguard_1221_1311.txt
+run 1281 goal=competence(0.85) prog=0.422 stage=4 fit=70.1 rooms=12 top=17% action=0.112 cons=0.894 surprise=0.888 div=193.3 visits_total=[78341, 176010, 170280, 53149, 38902, 167653, 66288, 41468, 86912, 29228, 13906, 158567, 59596]
+  GUARD accept old=0.4889 new=0.4903
+run 1282 goal=competence(0.85) prog=0.426 stage=4 fit=75.2 rooms=13 top=24% action=0.220 cons=0.913 surprise=0.780 div=191.0 visits_total=[78415, 176149, 170400, 53162, 38915, 167868, 66345, 41490, 86952, 29237, 13946, 158643, 59678]
+  GUARD accept old=0.4903 new=0.4902
+run 1283 goal=competence(0.85) prog=0.396 stage=4 fit=75.6 rooms=13 top=15% action=0.218 cons=0.919 surprise=0.782 div=204.7 visits_total=[78463, 176287, 170526, 53191, 38921, 167962, 66451, 41556, 87043, 29238, 13947, 158721, 59794]
+  GUARD reject old=0.4902 new=0.4799 eps=0.005
+ACTIVE GOAL 5 competence target=0.85 progress=0.396
+GOALS history: 5:competence(0.85)
+METRICS coverage=1.00 balance=1.00 competence=0.40 surprise=0.823 stage=4 best_comp=0.803 comp_runs=1143 pre=0.592 late=0.366 shift=false
+LONGTERM(n=1269) action=0.372 cons=0.844 surprise=0.628 mem_bytes=18406
+GUARD updates accepted=2 rejected=1
+MEMORY persisted: runs=1284 file=/tmp/opencode/visitsguard_1221_1311.txt predict_to_act=true curriculum=true
+NOTE: persistence and memory always (genome, self-model, consequences, visits, goals, aggregates, history) + self-revised goals + self-model guides action + difficulty curriculum + consolidation/compaction. nexus glue, loom/trace untouched. no consciousness.
+=== PERSISTENT GOALS (nexus): memory always + self-revised goals + predict-to-act + curriculum/consolidation ===
+session_start runs_before=1284 resumed=true stage=4 predict_to_act=true curriculum=true crystal_pool=112 mem=/tmp/opencode/visitsguard_1221_1311.txt
+run 1284 goal=competence(0.85) prog=0.410 stage=4 fit=79.2 rooms=12 top=31% action=0.320 cons=0.913 surprise=0.680 div=128.8 visits_total=[78462, 176306, 170533, 53172, 38921, 168149, 66381, 41540, 87034, 29244, 13946, 158722, 59690]
+  GUARD accept old=0.4900 new=0.4899
+run 1285 goal=competence(0.85) prog=0.433 stage=4 fit=80.5 rooms=13 top=20% action=0.264 cons=0.928 surprise=0.736 div=205.4 visits_total=[78514, 176490, 170655, 53177, 38966, 168302, 66426, 41598, 87072, 29247, 13948, 158835, 59770]
+  GUARD accept old=0.4899 new=0.4887
+run 1286 goal=competence(0.85) prog=0.449 stage=4 fit=76.6 rooms=13 top=29% action=0.213 cons=0.920 surprise=0.787 div=151.6 visits_total=[78552, 176648, 170723, 53189, 38977, 168563, 66471, 41671, 87185, 29249, 13949, 158944, 59779]
+  GUARD accept old=0.4887 new=0.4911
+ACTIVE GOAL 5 competence target=0.85 progress=0.449
+GOALS history: 5:competence(0.85)
+METRICS coverage=1.00 balance=0.60 competence=0.45 surprise=0.753 stage=4 best_comp=0.803 comp_runs=1146 pre=0.408 late=0.466 shift=false
+LONGTERM(n=1272) action=0.372 cons=0.844 surprise=0.628 mem_bytes=18544
+GUARD updates accepted=3 rejected=0
+MEMORY persisted: runs=1287 file=/tmp/opencode/visitsguard_1221_1311.txt predict_to_act=true curriculum=true
+NOTE: persistence and memory always (genome, self-model, consequences, visits, goals, aggregates, history) + self-revised goals + self-model guides action + difficulty curriculum + consolidation/compaction. nexus glue, loom/trace untouched. no consciousness.
+=== PERSISTENT GOALS (nexus): memory always + self-revised goals + predict-to-act + curriculum/consolidation ===
+session_start runs_before=1287 resumed=true stage=4 predict_to_act=true curriculum=true crystal_pool=112 mem=/tmp/opencode/visitsguard_1221_1311.txt
+run 1287 goal=competence(0.85) prog=0.442 stage=4 fit=71.6 rooms=11 top=28% action=0.171 cons=0.920 surprise=0.829 div=140.1 visits_total=[78618, 176812, 170787, 53193, 38997, 168813, 66510, 41747, 87255, 29249, 13949, 159070, 59800]
+  GUARD accept old=0.4907 new=0.4989
+run 1288 goal=competence(0.85) prog=0.432 stage=4 fit=72.8 rooms=13 top=16% action=0.157 cons=0.897 surprise=0.843 div=211.3 visits_total=[78739, 176954, 170918, 53217, 39046, 168926, 66531, 41822, 87363, 29261, 13950, 159148, 59825]
+  GUARD accept old=0.4989 new=0.4965
+run 1289 goal=competence(0.85) prog=0.409 stage=4 fit=71.9 rooms=12 top=20% action=0.149 cons=0.923 surprise=0.851 div=197.1 visits_total=[78818, 177120, 171017, 53230, 39062, 169032, 66560, 41837, 87460, 29269, 13950, 159241, 60004]
+  GUARD accept old=0.4965 new=0.4970
+  CONSOLIDATE(bytes 18682 -> 18222, nonzero 1846 -> 1846)
+ACTIVE GOAL 5 competence target=0.85 progress=0.409
+GOALS history: 5:competence(0.85)
+METRICS coverage=1.00 balance=0.80 competence=0.41 surprise=0.809 stage=4 best_comp=0.803 comp_runs=1149 pre=0.349 late=0.412 shift=false
+LONGTERM(n=1275) action=0.371 cons=0.844 surprise=0.629 mem_bytes=18222
+GUARD updates accepted=3 rejected=0
+MEMORY persisted: runs=1290 file=/tmp/opencode/visitsguard_1221_1311.txt predict_to_act=true curriculum=true
+NOTE: persistence and memory always (genome, self-model, consequences, visits, goals, aggregates, history) + self-revised goals + self-model guides action + difficulty curriculum + consolidation/compaction. nexus glue, loom/trace untouched. no consciousness.
+=== PERSISTENT GOALS (nexus): memory always + self-revised goals + predict-to-act + curriculum/consolidation ===
+session_start runs_before=1290 resumed=true stage=4 predict_to_act=true curriculum=true crystal_pool=112 mem=/tmp/opencode/visitsguard_1221_1311.txt
+run 1290 goal=competence(0.85) prog=0.406 stage=4 fit=74.7 rooms=12 top=33% action=0.238 cons=0.940 surprise=0.762 div=105.7 visits_total=[78845, 177243, 171072, 53231, 39063, 169328, 66652, 41842, 87652, 29281, 13950, 159331, 60010]
+  GUARD accept old=0.4958 new=0.4968
+run 1291 goal=competence(0.85) prog=0.411 stage=4 fit=80.0 rooms=12 top=21% action=0.237 cons=0.943 surprise=0.763 div=194.7 visits_total=[78921, 177371, 171253, 53243, 39068, 169520, 66705, 41877, 87780, 29284, 13950, 159383, 60045]
+  GUARD accept old=0.4968 new=0.4939
+run 1292 goal=competence(0.85) prog=0.404 stage=4 fit=80.3 rooms=12 top=23% action=0.153 cons=0.848 surprise=0.847 div=183.7 visits_total=[78947, 177577, 171273, 53311, 39071, 169650, 66756, 41965, 87924, 29286, 13950, 159496, 60094]
+  GUARD reject old=0.4939 new=0.4871 eps=0.005
+ACTIVE GOAL 5 competence target=0.85 progress=0.404
+GOALS history: 5:competence(0.85)
+METRICS coverage=1.00 balance=0.80 competence=0.40 surprise=0.813 stage=4 best_comp=0.803 comp_runs=1151 pre=0.279 late=0.509 shift=false
+LONGTERM(n=1278) action=0.371 cons=0.844 surprise=0.629 mem_bytes=18360
+GUARD updates accepted=2 rejected=1
+MEMORY persisted: runs=1293 file=/tmp/opencode/visitsguard_1221_1311.txt predict_to_act=true curriculum=true
+NOTE: persistence and memory always (genome, self-model, consequences, visits, goals, aggregates, history) + self-revised goals + self-model guides action + difficulty curriculum + consolidation/compaction. nexus glue, loom/trace untouched. no consciousness.
+=== PERSISTENT GOALS (nexus): memory always + self-revised goals + predict-to-act + curriculum/consolidation ===
+session_start runs_before=1293 resumed=true stage=4 predict_to_act=true curriculum=true crystal_pool=112 mem=/tmp/opencode/visitsguard_1221_1311.txt
+run 1293 goal=competence(0.85) prog=0.401 stage=4 fit=78.0 rooms=12 top=22% action=0.153 cons=0.857 surprise=0.847 div=192.4 visits_total=[78957, 177570, 171273, 53304, 39076, 169648, 66759, 41966, 87926, 29286, 13950, 159497, 60088]
+  GUARD reject old=0.4932 new=0.4868 eps=0.005
+run 1294 goal=competence(0.85) prog=0.404 stage=4 fit=72.2 rooms=12 top=23% action=0.171 cons=0.922 surprise=0.829 div=181.3 visits_total=[78929, 177511, 171423, 53274, 39093, 169725, 66736, 41929, 87933, 29284, 13951, 159465, 60047]
+  GUARD accept old=0.4932 new=0.4916
+run 1295 goal=competence(0.85) prog=0.410 stage=4 fit=79.9 rooms=12 top=22% action=0.304 cons=0.890 surprise=0.696 div=188.9 visits_total=[79052, 177655, 171622, 53287, 39105, 169905, 66743, 41947, 87963, 29285, 13951, 159586, 60099]
+  GUARD accept old=0.4916 new=0.4982
+ACTIVE GOAL 5 competence target=0.85 progress=0.410
+GOALS history: 5:competence(0.85)
+METRICS coverage=1.00 balance=1.00 competence=0.41 surprise=0.796 stage=4 best_comp=0.803 comp_runs=1153 pre=0.357 late=0.583 shift=false
+LONGTERM(n=1281) action=0.370 cons=0.844 surprise=0.630 mem_bytes=18498
+GUARD updates accepted=2 rejected=1
+MEMORY persisted: runs=1296 file=/tmp/opencode/visitsguard_1221_1311.txt predict_to_act=true curriculum=true
+NOTE: persistence and memory always (genome, self-model, consequences, visits, goals, aggregates, history) + self-revised goals + self-model guides action + difficulty curriculum + consolidation/compaction. nexus glue, loom/trace untouched. no consciousness.
+=== PERSISTENT GOALS (nexus): memory always + self-revised goals + predict-to-act + curriculum/consolidation ===
+session_start runs_before=1296 resumed=true stage=4 predict_to_act=true curriculum=true crystal_pool=112 mem=/tmp/opencode/visitsguard_1221_1311.txt
+run 1296 goal=competence(0.85) prog=0.398 stage=4 fit=74.4 rooms=13 top=17% action=0.152 cons=0.936 surprise=0.848 div=206.2 visits_total=[79202, 177810, 171708, 53340, 39131, 170041, 66775, 41985, 88039, 29305, 13953, 159693, 60118]
+  GUARD reject old=0.4978 new=0.4955 eps=0.005
+run 1297 goal=competence(0.85) prog=0.419 stage=4 fit=77.9 rooms=13 top=26% action=0.251 cons=0.963 surprise=0.749 div=181.5 visits_total=[79122, 177798, 171773, 53313, 39114, 170135, 66789, 41992, 88029, 29299, 13964, 159653, 60119]
+  GUARD reject old=0.4978 new=0.4941 eps=0.005
+run 1298 goal=competence(0.85) prog=0.432 stage=4 fit=78.2 rooms=9 top=18% action=0.226 cons=0.913 surprise=0.774 div=151.9 visits_total=[79127, 177807, 171768, 53287, 39105, 170065, 66862, 41962, 88047, 29285, 13951, 159689, 60145]
+  GUARD reject old=0.4978 new=0.4921 eps=0.005
+ACTIVE GOAL 5 competence target=0.85 progress=0.432
+GOALS history: 5:competence(0.85)
+METRICS coverage=1.00 balance=1.00 competence=0.43 surprise=0.779 stage=4 best_comp=0.803 comp_runs=1153 pre=0.500 late=0.547 shift=false
+LONGTERM(n=1284) action=0.370 cons=0.845 surprise=0.630 mem_bytes=18635
+GUARD updates accepted=0 rejected=3
+MEMORY persisted: runs=1299 file=/tmp/opencode/visitsguard_1221_1311.txt predict_to_act=true curriculum=true
+NOTE: persistence and memory always (genome, self-model, consequences, visits, goals, aggregates, history) + self-revised goals + self-model guides action + difficulty curriculum + consolidation/compaction. nexus glue, loom/trace untouched. no consciousness.
+=== PERSISTENT GOALS (nexus): memory always + self-revised goals + predict-to-act + curriculum/consolidation ===
+session_start runs_before=1299 resumed=true stage=4 predict_to_act=true curriculum=true crystal_pool=112 mem=/tmp/opencode/visitsguard_1221_1311.txt
+run 1299 goal=competence(0.85) prog=0.437 stage=4 fit=75.7 rooms=12 top=17% action=0.207 cons=0.913 surprise=0.793 div=192.8 visits_total=[79171, 177790, 171762, 53292, 39110, 170056, 66831, 41961, 88057, 29286, 13951, 159692, 60141]
+  GUARD accept old=0.4978 new=0.4969
+  CONSOLIDATE(bytes 18681 -> 18221, nonzero 1846 -> 1846)
+run 1300 goal=competence(0.85) prog=0.423 stage=4 fit=74.9 rooms=13 top=18% action=0.204 cons=0.897 surprise=0.796 div=201.1 visits_total=[79180, 177927, 171922, 53402, 39121, 170200, 66851, 42003, 88134, 29313, 13952, 159852, 60143]
+  GUARD accept old=0.4970 new=0.4973
+run 1301 goal=competence(0.85) prog=0.429 stage=4 fit=76.7 rooms=12 top=17% action=0.207 cons=0.916 surprise=0.793 div=198.4 visits_total=[79277, 178064, 172017, 53415, 39131, 170352, 66924, 42059, 88229, 29315, 13952, 159913, 60252]
+  GUARD accept old=0.4973 new=0.5005
+ACTIVE GOAL 5 competence target=0.85 progress=0.429
+GOALS history: 5:competence(0.85)
+METRICS coverage=1.00 balance=1.00 competence=0.43 surprise=0.781 stage=4 best_comp=0.803 comp_runs=1156 pre=0.354 late=0.617 shift=false
+LONGTERM(n=1287) action=0.369 cons=0.845 surprise=0.631 mem_bytes=18313
+GUARD updates accepted=3 rejected=0
+MEMORY persisted: runs=1302 file=/tmp/opencode/visitsguard_1221_1311.txt predict_to_act=true curriculum=true
+NOTE: persistence and memory always (genome, self-model, consequences, visits, goals, aggregates, history) + self-revised goals + self-model guides action + difficulty curriculum + consolidation/compaction. nexus glue, loom/trace untouched. no consciousness.
+=== PERSISTENT GOALS (nexus): memory always + self-revised goals + predict-to-act + curriculum/consolidation ===
+session_start runs_before=1302 resumed=true stage=4 predict_to_act=true curriculum=true crystal_pool=112 mem=/tmp/opencode/visitsguard_1221_1311.txt
+run 1302 goal=competence(0.85) prog=0.422 stage=4 fit=73.3 rooms=12 top=32% action=0.213 cons=0.937 surprise=0.787 div=113.5 visits_total=[79285, 178233, 172084, 53441, 39131, 170644, 66977, 42070, 88269, 29360, 13955, 160051, 60300]
+  GUARD accept old=0.5007 new=0.4989
+run 1303 goal=competence(0.85) prog=0.413 stage=4 fit=74.1 rooms=12 top=18% action=0.160 cons=0.901 surprise=0.840 div=194.2 visits_total=[79375, 178385, 172131, 53462, 39141, 170805, 67100, 42105, 88379, 29363, 13955, 160170, 60329]
+  GUARD reject old=0.4989 new=0.4969 eps=0.005
+run 1304 goal=competence(0.85) prog=0.400 stage=4 fit=72.1 rooms=11 top=28% action=0.117 cons=0.921 surprise=0.883 div=135.9 visits_total=[79376, 178380, 172098, 53452, 39139, 170893, 66985, 42071, 88374, 29360, 13955, 160234, 60383]
+  GUARD accept old=0.4989 new=0.4993
+ACTIVE GOAL 5 competence target=0.85 progress=0.400
+GOALS history: 5:competence(0.85)
+METRICS coverage=1.00 balance=0.80 competence=0.40 surprise=0.820 stage=4 best_comp=0.803 comp_runs=1158 pre=0.332 late=0.341 shift=false
+LONGTERM(n=1290) action=0.369 cons=0.845 surprise=0.631 mem_bytes=18451
+GUARD updates accepted=2 rejected=1
+MEMORY persisted: runs=1305 file=/tmp/opencode/visitsguard_1221_1311.txt predict_to_act=true curriculum=true
+NOTE: persistence and memory always (genome, self-model, consequences, visits, goals, aggregates, history) + self-revised goals + self-model guides action + difficulty curriculum + consolidation/compaction. nexus glue, loom/trace untouched. no consciousness.
+=== PERSISTENT GOALS (nexus): memory always + self-revised goals + predict-to-act + curriculum/consolidation ===
+session_start runs_before=1305 resumed=true stage=4 predict_to_act=true curriculum=true crystal_pool=112 mem=/tmp/opencode/visitsguard_1221_1311.txt
+run 1305 goal=competence(0.85) prog=0.389 stage=4 fit=75.7 rooms=12 top=29% action=0.110 cons=0.931 surprise=0.890 div=144.4 visits_total=[79465, 178525, 172127, 53469, 39148, 171152, 66998, 42078, 88466, 29362, 13955, 160396, 60459]
+  GUARD reject old=0.4993 new=0.4958 eps=0.005
+run 1306 goal=competence(0.85) prog=0.389 stage=4 fit=76.6 rooms=13 top=20% action=0.219 cons=0.878 surprise=0.781 div=204.1 visits_total=[79442, 178562, 172240, 53480, 39146, 171051, 67015, 42115, 88509, 29368, 13956, 160326, 60390]
+  GUARD reject old=0.4993 new=0.4891 eps=0.005
+run 1307 goal=competence(0.85) prog=0.383 stage=4 fit=74.0 rooms=12 top=25% action=0.187 cons=0.911 surprise=0.813 div=178.5 visits_total=[79503, 178502, 172119, 53490, 39141, 171115, 67024, 42095, 88515, 29369, 13955, 160305, 60467]
+  GUARD reject old=0.4993 new=0.4937 eps=0.005
+ACTIVE GOAL 5 competence target=0.85 progress=0.383
+GOALS history: 5:competence(0.85)
+METRICS coverage=1.00 balance=0.80 competence=0.38 surprise=0.842 stage=4 best_comp=0.803 comp_runs=1158 pre=0.407 late=0.359 shift=false
+LONGTERM(n=1293) action=0.369 cons=0.845 surprise=0.631 mem_bytes=18589
+GUARD updates accepted=0 rejected=3
+MEMORY persisted: runs=1308 file=/tmp/opencode/visitsguard_1221_1311.txt predict_to_act=true curriculum=true
+NOTE: persistence and memory always (genome, self-model, consequences, visits, goals, aggregates, history) + self-revised goals + self-model guides action + difficulty curriculum + consolidation/compaction. nexus glue, loom/trace untouched. no consciousness.
+=== PERSISTENT GOALS (nexus): memory always + self-revised goals + predict-to-act + curriculum/consolidation ===
+session_start runs_before=1308 resumed=true stage=4 predict_to_act=true curriculum=true crystal_pool=112 mem=/tmp/opencode/visitsguard_1221_1311.txt
+run 1308 goal=competence(0.85) prog=0.383 stage=4 fit=76.6 rooms=13 top=20% action=0.150 cons=0.920 surprise=0.850 div=201.5 visits_total=[79420, 178563, 172249, 53526, 39153, 171007, 67048, 42079, 88478, 29362, 13959, 160312, 60444]
+  GUARD accept old=0.4993 new=0.4984
+run 1309 goal=competence(0.85) prog=0.382 stage=4 fit=75.8 rooms=13 top=21% action=0.112 cons=0.914 surprise=0.888 div=212.9 visits_total=[79497, 178673, 172348, 53553, 39174, 171052, 67234, 42099, 88539, 29366, 13967, 160456, 60542]
+  GUARD accept old=0.4984 new=0.4949
+  CONSOLIDATE(bytes 18681 -> 18222, nonzero 1846 -> 1846)
+run 1310 goal=competence(0.85) prog=0.384 stage=4 fit=71.9 rooms=12 top=23% action=0.141 cons=0.894 surprise=0.859 div=175.3 visits_total=[79606, 178835, 172512, 53575, 39180, 171262, 67254, 42149, 88597, 29367, 13969, 160552, 60542]
+  GUARD reject old=0.4943 new=0.4923 eps=0.005
+ACTIVE GOAL 5 competence target=0.85 progress=0.384
+GOALS history: 5:competence(0.85)
+METRICS coverage=1.00 balance=1.00 competence=0.38 surprise=0.838 stage=4 best_comp=0.803 comp_runs=1160 pre=0.319 late=0.507 shift=false
+LONGTERM(n=1296) action=0.368 cons=0.845 surprise=0.632 mem_bytes=18268
+GUARD updates accepted=2 rejected=1
+MEMORY persisted: runs=1311 file=/tmp/opencode/visitsguard_1221_1311.txt predict_to_act=true curriculum=true
+NOTE: persistence and memory always (genome, self-model, consequences, visits, goals, aggregates, history) + self-revised goals + self-model guides action + difficulty curriculum + consolidation/compaction. nexus glue, loom/trace untouched. no consciousness.
