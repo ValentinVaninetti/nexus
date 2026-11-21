@@ -19,7 +19,7 @@ documented; every measurement records the memory file/state used.
 
 ## Dependency pins
 - `loom`: `a76b87a61d0147cf0599aed2e10eb914fcb619d4` (`~/lab/loom`)
-- `trace`: `742596a0e2977386212aea75a011414e47c2f310` (`~/lab/trace`, private `ValentinVaninetti/traza`)
+- `trace`: `ada27ef48f174c167e1f5cc0b2e49ba3c36d7c30` (`~/lab/trace`, private `ValentinVaninetti/traza`)
 
 ## Agents with persistent memory
 - `camina_persistent_agent` — memory ALWAYS + long-term goal (coverage/competence). Memory: `../../runs/persistent_memory.txt`.
