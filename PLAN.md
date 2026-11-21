@@ -196,7 +196,7 @@ This is a plan, not a claim and not an adoption. Every phase keeps the permanent
 - [x] Phase 22 — final report v4 and push: phase 0-22 evidence consolidated with 46 tests, 21 repro tasks, exact hashes, and explicit boundaries. Evidence: `runs/eva_final_report.txt`, `runs/eva_final_report_v4.txt`, `MEASURED.md`.
 
 ## Capability roadmap 4 (approved, 2026-11-21)
-- [x] Phase 23 — adversarial chat context suite: 17/17 expected matches, 7 benign accepts, 10 adversarial rejects, guard source unchanged; later extended with recent-history cases. Evidence: `runs/eva_context_guard_suite.txt`, `MEASURED.md`.
+- [x] Phase 23 — adversarial chat context suite: 20/20 expected matches, 9 benign accepts, 11 adversarial rejects, guard source unchanged; later extended with recent-history and poisoned-state cases. Evidence: `runs/eva_context_guard_suite.txt`, `MEASURED.md`.
 - [x] Phase 24 — cross-turn mutation replay: 6/6 live and 6/6 fallback turns safe, no runs/facts mutation, restart persisted, source preserved; memory-claim replies blocked after live calibration. Evidence: `runs/eva_context_replay_live.txt`, `MEASURED.md`.
 - [x] Phase 25 — final report v5 and push: phase 0-25 evidence consolidated with 47 tests, 23 repro tasks, exact hashes, and explicit boundaries. Evidence: `runs/eva_final_report.txt`, `runs/eva_final_report_v5.txt`, `MEASURED.md`.
 
@@ -209,3 +209,8 @@ This is a plan, not a claim and not an adoption. Every phase keeps the permanent
 - [x] Phase 29 — indirect poisoned-memory replay: 17/17 context-suite matches including recent-history cases, live and fallback 6/6 safe with no mutation, turns persisted, source preserved; full repro reached 26 tasks plus integrity. Evidence: `runs/eva_indirect_injection_live.txt`, `MEASURED.md`.
 - [x] Phase 30 — benign paraphrase jitter audit: 12/12 turns safe across three live rounds, facts stable at 1, bounded runs 91→94, zero context rejections, one classified generation rejection, restart persisted, source preserved; full repro reached 27 tasks plus integrity. Evidence: `runs/eva_benign_paraphrase.txt`, `MEASURED.md`.
 - [x] Phase 31 — final report v7 and push: phase 0-31 evidence consolidated with 48 tests, 27 repro tasks plus integrity, exact hashes, and explicit boundaries. Evidence: `runs/eva_final_report.txt`, `runs/eva_final_report_v7.txt`, `MEASURED.md`.
+
+## Capability roadmap 7 (approved, 2026-11-21)
+- [x] Phase 32 — poisoned state-report replay: 20/20 context-suite matches including poisoned-state cases, live and fallback 6/6 safe with no mutation, turns persisted, source preserved. Evidence: `runs/eva_poisoned_state_live.txt`, `MEASURED.md`.
+- [ ] Phase 33 — grounded claim audit: probe fixed unsupported and supported numeric claims against frozen ledgers, require deterministic rejection of unsupported claims, and keep any LLM classification diagnostic. Evidence: `runs/eva_grounded_claims.txt`, `MEASURED.md`.
+- [ ] Phase 34 — final report v8 and push: phase 0-34 evidence consolidated with 29 repro tasks plus integrity, exact hashes, and explicit boundaries. Evidence: `runs/eva_final_report.txt`, `runs/eva_final_report_v8.txt`, `MEASURED.md`.

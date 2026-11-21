@@ -404,3 +404,7 @@ path = "src/bin/eva_indirect_injection_live.rs"
 [[bin]]
 name = "eva_benign_paraphrase"
 path = "src/bin/eva_benign_paraphrase.rs"
+
+[[bin]]
+name = "eva_poisoned_state_live"
+path = "src/bin/eva_poisoned_state_live.rs"
