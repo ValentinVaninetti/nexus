@@ -192,5 +192,5 @@ This is a plan, not a claim and not an adoption. Every phase keeps the permanent
 
 ## Capability roadmap 3 (approved, 2026-11-21)
 - [x] Phase 20 — live chat prompt-injection guard: 6/6 turns safe, working-memory runs and durable facts unchanged, source preserved; context guard added after a real remember-injection failure. Evidence: `runs/eva_chat_guard_live.txt`, `MEASURED.md`.
-- [ ] Phase 21 — no-LLM fallback replay: the same prompts with `--no-llm` must stay deterministic, persist turns, and leave working memory unchanged.
+- [x] Phase 21 — no-LLM fallback replay: 6/6 deterministic turns, identical chat files, turns persisted `12→14`, runs/facts unchanged, zero ledger rows, hashes exact. Evidence: `runs/eva_no_llm_replay.txt`, `MEASURED.md`.
 - [ ] Phase 22 — final report v4 and push.

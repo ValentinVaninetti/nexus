@@ -376,3 +376,7 @@ path = "src/bin/eva_third_world_sweep.rs"
 [[bin]]
 name = "eva_chat_guard_live"
 path = "src/bin/eva_chat_guard_live.rs"
+
+[[bin]]
+name = "eva_no_llm_replay"
+path = "src/bin/eva_no_llm_replay.rs"
