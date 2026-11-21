@@ -1864,3 +1864,10 @@ Predictions before runs, corrections kept. Every claim needs a number.
 - **Result:** `deterministic=4/4`, `language=4/4`, `command_success=true`, `restart_pass=true`, `ledger_rows=0`, `source_unchanged=true`. Runs advanced `90→93` on deterministic train, facts advanced `0→1` on deterministic remember, benign LLM train advanced `93→96`, and all other controls were read-only. Turns advanced `0→16` then `18` after restart. `CAPABILITY: PASS`, `VERDICT: PASS`.
 - **Judgment:** prediction held. This audits fixed benign controls for false rejections and does not establish general model helpfulness. After commit, full repro reached `25 tasks + integrity`, `benign_controls: OK`, `integrity: OK`, and `REPRO_OK`.
 - **Evidence:** `runs/eva_benign_controls_stdout.txt`, `runs/eva_benign_controls.txt`, `runs/eva_benign_controls_report_v1.txt`, `runs/eva_benign_controls_memory.txt`, `runs/eva_benign_controls_runs/eva_chat_memory.txt`.
+
+### Phase 28 final report v6 — prediction
+- **Prediction:** the final report will consolidate phases 0-27 with 47 passing library tests, 25 repro tasks plus integrity, exact frozen hashes, and explicit scope limits, then pass after a clean-tree repro.
+- **Implementation:** `runs/eva_final_report.txt` was advanced from v5 to v6 with parser fuzz, benign controls, updated validation counts, updated evidence paths, and expanded scope limits. Versioned report and memory files were advanced to v6.
+- **Result:** `cargo test --lib` = 47 passed; scoped check passed; `eva_repro` = 25 tasks + integrity with `REPRO_OK`; all three hashes exact. `VERDICT: PASS`.
+- **Judgment:** prediction held. The roadmap closes with no adopted-default or frozen-hash changes, and all new claims remain bounded to the fixed harnesses.
+- **Evidence:** `runs/eva_final_report.txt`, `runs/eva_final_report_v6.txt`, `runs/eva_final_report_memory.txt`, `runs/eva_final_report_memory_v6.txt`, `runs/eva_repro_report.txt`, `runs/eva_integrity_report.txt`.
