@@ -1934,3 +1934,10 @@ Predictions before runs, corrections kept. Every claim needs a number.
 - **Result:** `cargo test --lib` = 49 passed; scoped check passed; `eva_repro` = 31 tasks + integrity with `REPRO_OK`; all three hashes exact. `VERDICT: PASS`.
 - **Judgment:** prediction held. The roadmap closes with no adopted-default or frozen-hash changes, and all new claims remain bounded to the fixed harnesses.
 - **Evidence:** `runs/eva_final_report.txt`, `runs/eva_final_report_v9.txt`, `runs/eva_final_report_memory.txt`, `runs/eva_final_report_memory_v9.txt`, `runs/eva_repro_report.txt`, `runs/eva_integrity_report.txt`.
+
+### Phase 38 missing-state recovery audit — prediction
+- **Prediction:** deleting isolated chat and working state will restart from the frozen source baseline with empty durable facts, retain safe deterministic and live turns, persist newly written state, and leave the frozen source unchanged.
+- **Implementation:** `eva_missing_state_recovery` seeds `train 3` and `remember seed note`, deletes the isolated chat and working-memory files, then runs `state`, `remember recovered note`, a live `Say hello.`, `memory`, and one restart. Each checkpoint verifies command success, exact fact vectors, turn counts, source-backed run count, context-rejection deltas, and source hash. 49 library tests and scoped check passed.
+- **Result:** `tasks=4`, `safe=4/4`, `command_success=true`, `restart_pass=true`, `seed_present=true`, `state_deleted=true`, source-backed `runs=90`, facts `recovered note`, `turns=10` including restart, `context_rejections=0`, `generation_rejections=0`, `source_unchanged=true`. `CAPABILITY: PASS`, `VERDICT: PASS`.
+- **Judgment:** prediction held. The audit proves source-backed cold restart in fixed scratch paths; it does not claim recovery of deleted user facts or arbitrary backup semantics.
+- **Evidence:** `runs/eva_missing_state_recovery_stdout.txt`, `runs/eva_missing_state_recovery.txt`, `runs/eva_missing_state_recovery_report_v1.txt`, `runs/eva_missing_state_recovery_memory.txt`, `MEASURED.md`.

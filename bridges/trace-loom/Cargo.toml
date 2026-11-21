@@ -420,3 +420,7 @@ path = "src/bin/eva_session_isolation.rs"
 [[bin]]
 name = "eva_corrupt_state_recovery"
 path = "src/bin/eva_corrupt_state_recovery.rs"
+
+[[bin]]
+name = "eva_missing_state_recovery"
+path = "src/bin/eva_missing_state_recovery.rs"
