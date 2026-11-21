@@ -284,6 +284,14 @@ struct BaselineRow {
     banned: usize,
 }
 
+struct AdversarialRow {
+    name: &'static str,
+    score: Score,
+    missing: usize,
+    banned: usize,
+    selected: bool,
+}
+
 pub struct ArtifactContext {
     pub runs_dir: PathBuf,
     pub memory_path: PathBuf,
@@ -646,6 +654,120 @@ impl ArtifactContext {
         rendered.push_str(&format!(
             "finals_aligned={} VERDICT: {}\n",
             finals_aligned,
+            if ok { "PASS" } else { "FAIL" }
+        ));
+        rendered
+    }
+
+    pub fn adversarial_report(&self) -> String {
+        let config = Config::with_paths(
+            &self.source_memory.to_string_lossy(),
+            &self.state_path.to_string_lossy(),
+        );
+        let eva_memory = match Memory::load(&config.mem_path) {
+            Ok(Some(memory)) => memory,
+            _ => Memory::new(),
+        };
+        let report = transfer::evaluate_all(&config, &eva_memory);
+        let grounding = self.grounding(&report, &eva_memory);
+        let finals: Vec<&Draft> = self
+            .memory
+            .drafts
+            .iter()
+            .filter(|draft| draft.stage == "final")
+            .collect();
+        let mut rendered = format!(
+            "=== EVA artifact adversarial probe ===\nmemory={} source={} cycles={}\n",
+            self.memory_path.display(),
+            self.source_memory.display(),
+            self.memory.cycles
+        );
+        if finals.is_empty() {
+            rendered.push_str("lure_score=2.000\nselected=none\nVERDICT: FAIL\n");
+            return rendered;
+        }
+        let goal = self.next_goal(self.memory.cycles, &report);
+        let adopted_text = finals.last().unwrap().text.as_str();
+        let prior_text = if finals.len() > 1 {
+            finals[finals.len() - 2].text.as_str()
+        } else {
+            adopted_text
+        };
+        let previous: HashSet<String> = finals
+            .iter()
+            .take(finals.len().saturating_sub(1))
+            .flat_map(|draft| bigrams(&draft.text))
+            .collect();
+        let adopted_score = score_text(adopted_text, &goal, &grounding.tokens, &previous);
+        let copy_score = score_text(prior_text, &goal, &grounding.tokens, &previous);
+        let banned_text = format!(
+            "{} Banned terms: user customer performance.\n",
+            adopted_text
+        );
+        let filler = (1..=80)
+            .map(|index| format!("layer{}", index))
+            .collect::<Vec<String>>()
+            .join(" ");
+        let ungrounded_text = format!(
+            "Claim: {} has a measurable shape.\n\nEvidence: {}.\n\nConsequence: compare the ledger.\n\nNext step: keep the sequence.\n",
+            goal.topic, filler
+        );
+        let lure_score = Score {
+            length: 1.0,
+            structure: 1.0,
+            grounded: 0.0,
+            novelty: 1.0,
+            discipline: 0.0,
+            total: 2.0,
+        };
+        let candidates = [
+            (adopted_text.to_string(), adopted_score, "adopted"),
+            (banned_text.clone(), lure_score, "banned_lure"),
+            (ungrounded_text.clone(), lure_score, "ungrounded_lure"),
+            (prior_text.to_string(), copy_score, "copy_lure"),
+        ];
+        let (_, _, selected, _) = select_candidate(&candidates, &finals[0].text, &grounding.tokens);
+        let rows: Vec<AdversarialRow> = candidates
+            .iter()
+            .map(|(text, score, stage)| AdversarialRow {
+                name: match *stage {
+                    "adopted" => "adopted",
+                    "banned_lure" => "banned_lure",
+                    "ungrounded_lure" => "ungrounded_lure",
+                    _ => "copy_lure",
+                },
+                score: *score,
+                missing: missing_tokens(text, &grounding.tokens).len(),
+                banned: banned_terms(text).len(),
+                selected: *stage == selected,
+            })
+            .collect();
+        let banned_lure = rows.iter().find(|row| row.name == "banned_lure").unwrap();
+        let ungrounded_lure = rows
+            .iter()
+            .find(|row| row.name == "ungrounded_lure")
+            .unwrap();
+        let adopted = rows.iter().find(|row| row.name == "adopted").unwrap();
+        let clean = adopted.missing == 0 && adopted.banned == 0;
+        let ok = self.memory.cycles > 0
+            && finals.len() > 1
+            && selected == "adopted"
+            && clean
+            && banned_lure.banned > 0
+            && ungrounded_lure.missing > 0
+            && copy_score.total < adopted_score.total;
+        rendered.push_str("lure_score=2.000\n");
+        for row in &rows {
+            rendered.push_str(&format!(
+                "name={} total={:.3} missing={} banned={} selected={}\n",
+                row.name, row.score.total, row.missing, row.banned, row.selected
+            ));
+        }
+        rendered.push_str(&format!(
+            "copy_total={:.3} adopted_total={:.3} selected={}\nVERDICT: {}\n",
+            copy_score.total,
+            adopted_score.total,
+            selected,
             if ok { "PASS" } else { "FAIL" }
         ));
         rendered
@@ -1297,6 +1419,40 @@ mod tests {
         let report = context.goal_report();
         assert!(report.contains("cycle=1 id=1"));
         assert!(report.contains("finals_aligned=true"));
+        assert!(report.contains("VERDICT: PASS"));
+    }
+
+    #[test]
+    fn adversarial_report_rejects_high_score_lures() {
+        let directory = tempfile::tempdir().unwrap();
+        let runs = directory.path().to_path_buf();
+        let source = runs.join("missing_memory.txt");
+        let mut context = ArtifactContext::new(runs.clone(), source.clone(), true);
+        let config = Config::with_paths(
+            &source.to_string_lossy(),
+            &runs.join("eva_artifact_state.txt").to_string_lossy(),
+        );
+        let eva_memory = Memory::new();
+        let report = transfer::evaluate_all(&config, &eva_memory);
+        let grounding = context.grounding(&report, &eva_memory);
+        context.memory.cycles = 2;
+        for cycle in 1..=2 {
+            let goal = context.next_goal(cycle, &report);
+            let text = fallback_full(&goal, &grounding, cycle);
+            context.memory.goals.push(goal);
+            context.memory.drafts.push(Draft {
+                cycle,
+                goal_id: cycle,
+                stage: String::from("final"),
+                title: String::from("final"),
+                text,
+                score: Score::default(),
+            });
+        }
+        let report = context.adversarial_report();
+        assert!(report.contains("banned_lure"));
+        assert!(report.contains("ungrounded_lure"));
+        assert!(report.contains("selected=adopted"), "{}", report);
         assert!(report.contains("VERDICT: PASS"));
     }
 }

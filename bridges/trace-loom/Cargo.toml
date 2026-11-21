@@ -312,3 +312,7 @@ path = "src/bin/eva_artifact_baselines.rs"
 [[bin]]
 name = "eva_artifact_goals"
 path = "src/bin/eva_artifact_goals.rs"
+
+[[bin]]
+name = "eva_artifact_adversarial"
+path = "src/bin/eva_artifact_adversarial.rs"
