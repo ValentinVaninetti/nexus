@@ -1667,3 +1667,9 @@ Predictions before runs, corrections kept. Every claim needs a number.
 - **Result:** rerun printed `INTEGRITY_OK`: 36 library tests OK, scoped check OK, all three hashes exact, all three repos clean/private/upstream-matched, and all five artifact audits PASS.
 - **Judgment:** Phase 0 and Phase 1 are closed. The integrity gate gives one command for the current freeze point; the evidence map converts the accumulated measurements into supported, bounded, rejected, and unknown claims without overclaiming.
 - **Evidence:** `runs/eva_integrity_stdout.txt`, `runs/eva_integrity_report.txt`, `runs/eva_integrity_report_v2.txt`, `runs/eva_integrity_memory.txt`, `PLAN.md` under `Large roadmap`, this section, and the earlier measurement paths cited in the evidence map.
+
+### Reproducibility runner — prediction
+- **Prediction:** a single `eva_repro` command should regenerate the five frozen artifact audit reports, verify each `VERDICT: PASS`, then run `eva_integrity` and report `REPRO_OK` on a clean, pushed tree. An uncommitted-tree run should fail only at `repo_nexus: clean=false`, proving the runner does not bypass the freeze gate.
+- **Implementation:** `eva_repro` runs `eva_artifact_baselines`, `eva_artifact_goals`, and `eva_artifact_adversarial` on `runs/eva_length_runs7`; goals and adversarial audits on `runs/eva_chat_cross_runs2`; writes per-task stdout to `runs/eva_repro_*.txt`; then runs `eva_integrity` and writes `eva_repro_report.txt`, `eva_repro_report_v{n}.txt`, and `eva_repro_memory.txt`. 36 library tests and scoped `cargo check` passed.
+- **Pre-commit result:** all five regenerated audits passed, while `integrity` failed solely because the implementing files were still uncommitted (`repo_nexus: clean=false`). This was expected from the prediction and no gate was bypassed.
+- **Status:** clean-tree rerun required after committing and pushing this phase.

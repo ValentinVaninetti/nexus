@@ -175,6 +175,8 @@ fn main() {
         "--bin",
         "eva_integrity",
         "--bin",
+        "eva_repro",
+        "--bin",
         "eva_chat",
         "--bin",
         "eva_artifact_adversarial",
