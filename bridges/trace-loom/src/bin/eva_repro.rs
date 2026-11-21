@@ -41,6 +41,7 @@ const TASKS: &[(&str, &str, &str)] = &[
     ("third_world", "eva_third_world", "."),
     ("repeated_ood", "eva_repeated_ood", "."),
     ("language_reliability", "eva_language_reliability", "."),
+    ("proposal_guard", "eva_proposal_guard", "."),
 ];
 
 const ARG_TASKS: &[(&str, &str, &[&str])] = &[

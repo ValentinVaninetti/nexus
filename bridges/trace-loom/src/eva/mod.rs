@@ -6,6 +6,7 @@ pub mod llm;
 pub mod memory;
 pub mod model;
 pub mod ood;
+pub mod proposals;
 pub mod second_world;
 pub mod third_world;
 pub mod tools;

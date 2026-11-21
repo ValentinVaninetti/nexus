@@ -356,3 +356,7 @@ path = "src/bin/eva_language_reliability.rs"
 [[bin]]
 name = "eva_third_world_train"
 path = "src/bin/eva_third_world_train.rs"
+
+[[bin]]
+name = "eva_proposal_guard"
+path = "src/bin/eva_proposal_guard.rs"
