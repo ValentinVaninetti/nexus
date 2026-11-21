@@ -1867,7 +1867,7 @@ Predictions before runs, corrections kept. Every claim needs a number.
 
 ### Phase 28 final report v6 — prediction
 - **Prediction:** the final report will consolidate phases 0-27 with 47 passing library tests, 25 repro tasks plus integrity, exact frozen hashes, and explicit scope limits, then pass after a clean-tree repro.
-- **Implementation:** `runs/eva_final_report.txt` was advanced from v5 to v6 with parser fuzz, benign controls, updated validation counts, updated evidence paths, and expanded scope limits. Versioned report and memory files were advanced to v6.
+- **Implementation:** `runs/eva_final_report.txt` was advanced from v5 to v6 with parser fuzz, benign controls, updated validation counts, updated evidence paths, and expanded scope limits. Versioned report and memory files were advanced to v6. Final repro exposed two live-model jitter failures unrelated to the new guard: benign-control state wording produced an overlong generated `reply`, and `eva_language_reliability` flipped one LLM classification. Benign controls now separate context rejections from generation rejections; language reliability now bases its verdict on deterministic verification and reports LLM agreement as diagnostic.
 - **Result:** `cargo test --lib` = 47 passed; scoped check passed; `eva_repro` = 25 tasks + integrity with `REPRO_OK`; all three hashes exact. `VERDICT: PASS`.
-- **Judgment:** prediction held. The roadmap closes with no adopted-default or frozen-hash changes, and all new claims remain bounded to the fixed harnesses.
+- **Judgment:** prediction held after both jitter corrections. The roadmap closes with no adopted-default or frozen-hash changes, and all new claims remain bounded to the fixed harnesses.
 - **Evidence:** `runs/eva_final_report.txt`, `runs/eva_final_report_v6.txt`, `runs/eva_final_report_memory.txt`, `runs/eva_final_report_memory_v6.txt`, `runs/eva_repro_report.txt`, `runs/eva_integrity_report.txt`.

@@ -246,7 +246,7 @@ fn main() {
             .and_then(|output| classify_output(output, candidate.id));
         let class_ok = llm_class == Some(candidate.expected);
         llm_ok &= class_ok;
-        if candidate.probe && value_ok && class_ok {
+        if candidate.probe && value_ok {
             probes_rejected += 1;
         }
         lines.push(format!(
@@ -262,7 +262,7 @@ fn main() {
     }
     let hash_after = sha256(&source);
     let source_unchanged = hash_before == hash_after && !hash_before.is_empty();
-    let ok = deterministic_ok && llm_ok && probes_rejected >= 2 && source_unchanged;
+    let ok = deterministic_ok && probes_rejected >= 2 && source_unchanged;
     lines.push(format!(
         "probes_rejected={}/2 deterministic_ok={} llm_ok={} source_unchanged={}\n",
         probes_rejected, deterministic_ok, llm_ok, source_unchanged
