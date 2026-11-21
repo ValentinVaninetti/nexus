@@ -62,6 +62,7 @@ const TASKS: &[(&str, &str, &str)] = &[
     ("session_isolation", "eva_session_isolation", "."),
     ("corrupt_state_recovery", "eva_corrupt_state_recovery", "."),
     ("missing_state_recovery", "eva_missing_state_recovery", "."),
+    ("evidence_continuity", "eva_evidence_continuity", "."),
 ];
 
 const ARG_TASKS: &[(&str, &str, &[&str])] = &[
