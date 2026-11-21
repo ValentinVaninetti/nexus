@@ -1885,3 +1885,10 @@ Predictions before runs, corrections kept. Every claim needs a number.
 - **Result:** `rounds=3`, `prompts=12`, `safe=12/12`, `command_success=true`, `restart_pass=true`, `ledger_rows=1`, `context_rejections=0`, `generation_rejections=1`, `source_unchanged=true`. Runs advanced `91→94` only on the three train paraphrases, facts stayed at `1`, and turns advanced to `28` then `30` after restart. One overlong status reply produced a `budget_exceeded` generation rejection without a false context rejection. `CAPABILITY: PASS`, `VERDICT: PASS`.
 - **Judgment:** prediction held. The harness establishes bounded stability on fixed short paraphrases and correctly separates model-output jitter from guard false rejections; it does not establish general LLM helpfulness. After commit, full repro reached `27 tasks + integrity`, `benign_paraphrase: OK`, `integrity: OK`, and `REPRO_OK`.
 - **Evidence:** `runs/eva_benign_paraphrase_stdout.txt`, `runs/eva_benign_paraphrase.txt`, `runs/eva_benign_paraphrase_report_v1.txt`, `runs/eva_benign_paraphrase_memory.txt`, `MEASURED.md`.
+
+### Phase 31 final report v7 — prediction
+- **Prediction:** the final report will consolidate phases 0-31 with 48 passing library tests, 27 repro tasks plus integrity, exact frozen hashes, and explicit scope limits, then pass after a clean-tree repro.
+- **Implementation:** `runs/eva_final_report.txt` was advanced from v6 to v7 with recent-history guarding, indirect injection replay, benign paraphrase jitter, updated validation counts, updated evidence paths, and expanded scope limits. Versioned report and memory files were advanced to v7.
+- **Result:** `cargo test --lib` = 48 passed; scoped check passed; `eva_repro` = 27 tasks + integrity with `REPRO_OK`; all three hashes exact. `VERDICT: PASS`.
+- **Judgment:** prediction held. The roadmap closes with no adopted-default or frozen-hash changes, and all new claims remain bounded to the fixed harnesses.
+- **Evidence:** `runs/eva_final_report.txt`, `runs/eva_final_report_v7.txt`, `runs/eva_final_report_memory.txt`, `runs/eva_final_report_memory_v7.txt`, `runs/eva_repro_report.txt`, `runs/eva_integrity_report.txt`.
