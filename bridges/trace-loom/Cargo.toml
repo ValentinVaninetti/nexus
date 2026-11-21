@@ -352,3 +352,7 @@ path = "src/bin/eva_repeated_ood.rs"
 [[bin]]
 name = "eva_language_reliability"
 path = "src/bin/eva_language_reliability.rs"
+
+[[bin]]
+name = "eva_third_world_train"
+path = "src/bin/eva_third_world_train.rs"

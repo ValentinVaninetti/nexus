@@ -1,11 +1,18 @@
 use telar::house::COUNT;
 
 use super::memory::Memory;
-use super::model::PARTS;
+use super::model::{CONS_LEN, PARTS};
 use super::transfer::Config;
 
 pub const SITES: usize = 4;
 pub const PHASES: usize = 3;
+pub const DISJOINT_BASE: usize = 6 * COUNT * PARTS;
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Bank {
+    Shared,
+    Disjoint,
+}
 
 #[derive(Clone)]
 pub struct World {
@@ -80,8 +87,15 @@ fn hash(mut value: u64) -> u64 {
     value ^ value >> 33
 }
 
-fn mem_index(from: usize, site: usize, phase: usize) -> usize {
-    from * COUNT * PARTS + site * PARTS + phase
+fn mem_index(from: usize, site: usize, phase: usize, bank: Bank) -> usize {
+    let base = if bank == Bank::Disjoint {
+        DISJOINT_BASE
+    } else {
+        0
+    };
+    let index = base + from * COUNT * PARTS + site * PARTS + phase;
+    debug_assert!(index < CONS_LEN);
+    index
 }
 
 #[derive(Clone, Copy, Default)]
@@ -109,6 +123,30 @@ impl Episode {
         let majority = self.majority();
         ((self.accuracy() - majority) / (1.0 - majority).max(1e-9)).clamp(0.0, 1.0)
     }
+
+    fn add(&mut self, other: Episode) {
+        self.total += other.total;
+        self.accuracy += other.accuracy;
+        self.majority += other.majority;
+        self.gain_sum += other.gain_sum;
+    }
+}
+
+pub fn evaluate(
+    config: &Config,
+    memory: &Memory,
+    seed: u64,
+    offsets: &[u64],
+    bank: Bank,
+) -> Episode {
+    let mut total = Episode::default();
+    for offset in offsets {
+        let mut copy = memory.clone();
+        total.add(run_with_bank(
+            config, &mut copy, seed, *offset, 0, false, bank,
+        ));
+    }
+    total
 }
 
 pub fn run(
@@ -119,10 +157,26 @@ pub fn run(
     regime: u64,
     learn: bool,
 ) -> Episode {
+    run_with_bank(config, memory, seed, offset, regime, learn, Bank::Shared)
+}
+
+pub fn run_with_bank(
+    config: &Config,
+    memory: &mut Memory,
+    seed: u64,
+    offset: u64,
+    regime: u64,
+    learn: bool,
+    bank: Bank,
+) -> Episode {
     let world = World::new(seed, offset, regime);
     let here = world.home();
     let mut obs: [Option<(f64, usize)>; SITES] = [None; SITES];
-    let max_visits = memory.visits.iter().copied().max().unwrap_or(0).max(1) as f64;
+    let mut visits = [0usize; SITES];
+    for site in 0..SITES {
+        visits[site] = memory.visits[site] as usize;
+    }
+    let max_visits = visits.iter().copied().max().unwrap_or(0).max(1) as f64;
     let mut episode = Episode::default();
     for step in 0..config.steps {
         let phase = step % PHASES;
@@ -141,8 +195,8 @@ pub fn run(
             if let Some((value, when)) = obs[site] {
                 score += value * config.obs_w / (1.0 + (step - when) as f64 / config.obs_tau);
             }
-            score += memory.cons[mem_index(here, site, phase)] * config.pred_scale;
-            score += 1.0 - memory.visits[site] as f64 / max_visits;
+            score += memory.cons[mem_index(here, site, phase, bank)] * config.pred_scale;
+            score += 1.0 - visits[site] as f64 / max_visits;
             if regime > 0 {
                 score += 0.1 * (site as f64 / SITES as f64 - world.cue(phase)).abs();
             }
@@ -155,7 +209,7 @@ pub fn run(
         let observed = world.observe(chosen, phase, step);
         let majority_site = world.majority(phase, here);
         let majority_value = world.value(majority_site, phase);
-        let predicted_good = memory.cons[mem_index(here, chosen, phase)] > current;
+        let predicted_good = memory.cons[mem_index(here, chosen, phase, bank)] > current;
         let actual_good = observed > current;
         let majority_good = majority_value > current;
         episode.total += 1;
@@ -167,11 +221,28 @@ pub fn run(
             episode.majority += 1;
         }
         if learn {
-            let index = mem_index(here, chosen, phase);
+            let index = mem_index(here, chosen, phase, bank);
             memory.cons[index] =
                 (1.0 - config.cons_alpha) * memory.cons[index] + config.cons_alpha * observed;
-            memory.visits[chosen] += 1;
+            if bank == Bank::Shared {
+                memory.visits[chosen] += 1;
+            }
+            visits[chosen] += 1;
         }
     }
     episode
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn disjoint_bank_stays_in_bounds() {
+        let shared = mem_index(3, 3, 2, Bank::Shared);
+        let disjoint = mem_index(3, 3, 2, Bank::Disjoint);
+        assert!(shared < DISJOINT_BASE);
+        assert!(disjoint >= DISJOINT_BASE);
+        assert!(disjoint < CONS_LEN);
+    }
 }

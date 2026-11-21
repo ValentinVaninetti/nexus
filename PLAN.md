@@ -178,7 +178,7 @@ This is a plan, not a claim and not an adoption. Every phase keeps the permanent
 
 ## New capability roadmap (approved, 2026-11-21)
 - [x] Phase 10 — close stale evidence map: promote universal transfer to `BOUNDED` and long-horizon artifacts to `SUPPORTED`. Evidence: `MEASURED.md`.
-- [ ] Phase 11 — third-world transfer mastery: guarded working-copy training, B gain, controls, second-world retention, repeated OOD.
+- [x] Phase 11 — third-world transfer mastery probe: guarded shared/disjoint working-copy training; capability stayed `BOUNDARY` despite held-offset gains, with second-world retention, controls, and repeated OOD preserved. Evidence: `runs/eva_third_world_train_{shared,disjoint}.txt`, `MEASURED.md`.
 - [ ] Phase 12 — guarded tool proposals: strict JSON parser, allowlist, budgets, rejection ledger, conservative parse-failure replies.
 - [ ] Phase 13 — adversarial proposal harness: injection, duplicate keys, multi-call, unsafe args, remembered-fact attacks.
 - [ ] Phase 14 — integration: combine trained working memory with chat/artifact lives and require A/B/C parity.

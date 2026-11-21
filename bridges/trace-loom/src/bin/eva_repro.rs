@@ -43,6 +43,19 @@ const TASKS: &[(&str, &str, &str)] = &[
     ("language_reliability", "eva_language_reliability", "."),
 ];
 
+const ARG_TASKS: &[(&str, &str, &[&str])] = &[
+    (
+        "third_world_train_shared",
+        "eva_third_world_train",
+        &["--bank", "shared"],
+    ),
+    (
+        "third_world_train_disjoint",
+        "eva_third_world_train",
+        &["--bank", "disjoint"],
+    ),
+];
+
 fn find_runs(explicit: Option<PathBuf>) -> PathBuf {
     if let Some(path) = explicit {
         return path;
@@ -144,6 +157,30 @@ fn main() {
         let source_dir = runs.join(source);
         let source_arg = source_dir.to_string_lossy().to_string();
         let args = ["run", "--quiet", "--bin", bin, "--", "--runs", &source_arg];
+        let (status_ok, text) = command_output(&args, &bridge);
+        let output_path = runs.join(format!("eva_repro_{}.txt", label));
+        fs::write(&output_path, format!("{}\n", text)).ok();
+        let verdict_ok = text.contains("VERDICT: PASS");
+        ok &= record(
+            &mut lines,
+            label,
+            status_ok && verdict_ok,
+            &format!(
+                "bin={} source={} status={} verdict={} output={}",
+                bin,
+                source_dir.display(),
+                status_ok,
+                verdict_ok,
+                output_path.display()
+            ),
+        );
+    }
+
+    for (label, bin, extra) in ARG_TASKS {
+        let source_dir = runs.join(".");
+        let source_arg = source_dir.to_string_lossy().to_string();
+        let mut args = vec!["run", "--quiet", "--bin", bin, "--", "--runs", &source_arg];
+        args.extend_from_slice(extra);
         let (status_ok, text) = command_output(&args, &bridge);
         let output_path = runs.join(format!("eva_repro_{}.txt", label));
         fs::write(&output_path, format!("{}\n", text)).ok();
