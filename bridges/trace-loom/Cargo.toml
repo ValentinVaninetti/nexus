@@ -332,3 +332,7 @@ path = "src/bin/eva_artifact_long.rs"
 [[bin]]
 name = "eva_artifact_voice"
 path = "src/bin/eva_artifact_voice.rs"
+
+[[bin]]
+name = "eva_cross_life"
+path = "src/bin/eva_cross_life.rs"
