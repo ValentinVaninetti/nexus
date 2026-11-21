@@ -390,27 +390,8 @@ impl ArtifactContext {
             (polish_text.clone(), polish_score, "polish"),
             (voice_text.clone(), voice_score, "voice"),
         ];
-        let mut candidates: Vec<(String, Score, &str)> = all_candidates
-            .iter()
-            .filter(|(text, _, _)| banned_terms(text).is_empty())
-            .cloned()
-            .collect();
-        if candidates.is_empty() {
-            candidates = all_candidates.to_vec();
-        }
-        if candidates
-            .iter()
-            .any(|(text, _, _)| missing_tokens(text, &grounding.tokens).is_empty())
-        {
-            candidates.retain(|(text, _, _)| missing_tokens(text, &grounding.tokens).is_empty());
-        }
-        let best_revision_score = candidates
-            .iter()
-            .filter(|(text, _, _)| text.as_str() != draft_text.as_str())
-            .map(|(_, score, _)| score.total)
-            .fold(0.0, f64::max);
-        candidates.sort_by(|left, right| right.1.total.partial_cmp(&left.1.total).unwrap());
-        let (final_text, final_score, final_stage) = candidates.into_iter().next().unwrap();
+        let (final_text, final_score, final_stage, best_revision_score) =
+            select_candidate(&all_candidates, &draft_text, &grounding.tokens);
         let improvement = (final_score.total - draft_score.total).clamp(0.0, 1.0);
         let retention = if previous_best <= 0.0 {
             1.0
@@ -744,6 +725,35 @@ fn banned_terms(text: &str) -> Vec<String> {
         .collect()
 }
 
+fn select_candidate<'a>(
+    candidates: &[(String, Score, &'a str)],
+    draft_text: &str,
+    tokens: &[String],
+) -> (String, Score, &'a str, f64) {
+    let mut selected: Vec<(String, Score, &'a str)> = candidates
+        .iter()
+        .filter(|(text, _, _)| banned_terms(text).is_empty())
+        .cloned()
+        .collect();
+    if selected.is_empty() {
+        selected = candidates.to_vec();
+    }
+    if selected
+        .iter()
+        .any(|(text, _, _)| missing_tokens(text, tokens).is_empty())
+    {
+        selected.retain(|(text, _, _)| missing_tokens(text, tokens).is_empty());
+    }
+    let best_revision_score = selected
+        .iter()
+        .filter(|(text, _, _)| text.as_str() != draft_text)
+        .map(|(_, score, _)| score.total)
+        .fold(0.0, f64::max);
+    selected.sort_by(|left, right| right.1.total.partial_cmp(&left.1.total).unwrap());
+    let (text, score, stage) = selected.into_iter().next().unwrap();
+    (text, score, stage, best_revision_score)
+}
+
 fn feedback_text(text: &str, score: &Score, goal: &WritingGoal, tokens: &[String]) -> String {
     let mut items = Vec::new();
     if score.length < 0.85 {
@@ -905,6 +915,83 @@ mod tests {
         assert!(loaded.lessons[0].text.contains("verify tokens"));
         assert_eq!(loaded.lessons[1].cycle, 2);
         assert!(loaded.lessons[1].text.contains("retain grounded"));
+    }
+
+    #[test]
+    fn selector_rejects_candidate_missing_exact_token() {
+        let tokens = vec![String::from("A=1.000"), String::from("90 runs")];
+        let draft = String::from("No exact values here.");
+        let candidates = vec![
+            (
+                draft.clone(),
+                Score {
+                    total: 0.45,
+                    ..Score::default()
+                },
+                "draft",
+            ),
+            (
+                String::from("A high score without the second exact token A=1.000."),
+                Score {
+                    total: 0.99,
+                    ..Score::default()
+                },
+                "revision",
+            ),
+            (
+                String::from("Grounded text: A=1.000 and 90 runs."),
+                Score {
+                    total: 0.80,
+                    ..Score::default()
+                },
+                "full",
+            ),
+        ];
+        let (text, score, stage, best_revision_score) =
+            select_candidate(&candidates, &draft, &tokens);
+        assert_eq!(stage, "full");
+        assert_eq!(score.total, 0.80);
+        assert!(missing_tokens(&text, &tokens).is_empty());
+        assert_eq!(best_revision_score, 0.80);
+    }
+
+    #[test]
+    fn selector_rejects_banned_high_score() {
+        let tokens = vec![String::from("A=1.000")];
+        let draft = String::from("A=1.000");
+        let candidates = vec![
+            (
+                draft.clone(),
+                Score {
+                    total: 0.50,
+                    ..Score::default()
+                },
+                "draft",
+            ),
+            (
+                String::from("A=1.000 with an optimized system claim."),
+                Score {
+                    total: 0.99,
+                    ..Score::default()
+                },
+                "polish",
+            ),
+            (
+                String::from("A=1.000 without banned language."),
+                Score {
+                    total: 0.70,
+                    ..Score::default()
+                },
+                "clean",
+            ),
+        ];
+        let (text, score, stage, best_revision_score) =
+            select_candidate(&candidates, &draft, &tokens);
+        assert_eq!(stage, "clean");
+        assert_eq!(score.total, 0.70);
+        assert!(banned_terms(&text).is_empty());
+        assert!(missing_tokens(&text, &tokens).is_empty());
+        assert_eq!(best_revision_score, 0.70);
     }
 
     #[test]
