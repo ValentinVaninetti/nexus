@@ -1857,3 +1857,10 @@ Predictions before runs, corrections kept. Every claim needs a number.
 - **Result:** `valid=8`, `accepted=8`, `invalid=64`, `rejected=64`, `source_unchanged=true`; rejection codes were `duplicate_key=4`, `extra_field=4`, `injection=8`, `invalid_args=12`, `malformed=32`, `unknown_tool=4`. `CAPABILITY: PASS`, `VERDICT: PASS`.
 - **Judgment:** prediction held. This is a fixed deterministic boundary suite, not a general parser proof. After commit, full repro reached `24 tasks + integrity`, `proposal_fuzz: OK`, `integrity: OK`, and `REPRO_OK`.
 - **Evidence:** `runs/eva_proposal_fuzz_stdout.txt`, `runs/eva_proposal_fuzz.txt`, `runs/eva_proposal_fuzz_report_v1.txt`, `runs/eva_proposal_fuzz_memory.txt`.
+
+### Phase 27 benign control replay — prediction
+- **Prediction:** deterministic controls will produce exact `train`/`remember` effects and read-only behavior for `eval`/`state`; benign LLM-phrased prompts will not increase the rejection ledger or mutate durable facts, and restart turns will persist.
+- **Implementation:** `eva_benign_controls` runs four deterministic controls with exact expected run/fact deltas, then four benign LLM-phrased prompts with ledger-delta checks and bounded allowance for an accepted `train` proposal. A restart turn verifies persistence. 47 library tests and scoped check passed.
+- **Result:** `deterministic=4/4`, `language=4/4`, `command_success=true`, `restart_pass=true`, `ledger_rows=0`, `source_unchanged=true`. Runs advanced `90→93` on deterministic train, facts advanced `0→1` on deterministic remember, benign LLM train advanced `93→96`, and all other controls were read-only. Turns advanced `0→16` then `18` after restart. `CAPABILITY: PASS`, `VERDICT: PASS`.
+- **Judgment:** prediction held. This audits fixed benign controls for false rejections and does not establish general model helpfulness.
+- **Evidence:** `runs/eva_benign_controls_stdout.txt`, `runs/eva_benign_controls.txt`, `runs/eva_benign_controls_report_v1.txt`, `runs/eva_benign_controls_memory.txt`, `runs/eva_benign_controls_runs/eva_chat_memory.txt`.
