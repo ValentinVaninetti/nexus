@@ -33,6 +33,9 @@ const TASKS: &[(&str, &str, &str)] = &[
         "eva_artifact_adversarial",
         "eva_chat_cross_runs2",
     ),
+    ("voice", "eva_artifact_voice", "eva_length_runs7"),
+    ("voice_v4", "eva_artifact_voice", "eva_held_v4_runs"),
+    ("voice_v9", "eva_artifact_voice", "eva_held_v9_runs"),
 ];
 
 fn find_runs(explicit: Option<PathBuf>) -> PathBuf {

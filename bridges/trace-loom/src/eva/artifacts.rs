@@ -60,6 +60,13 @@ const BANNED_TERMS: &[&str] = &[
     "reliable",
     "outcomes",
     "performance",
+    "individual",
+    "preference",
+    "confidence",
+    "assistant",
+    "satisfy",
+    "human-centered",
+    "external instruction",
 ];
 
 #[derive(Clone)]
@@ -700,8 +707,35 @@ impl ArtifactContext {
             .collect();
         let adopted_score = score_text(adopted_text, &goal, &grounding.tokens, &previous);
         let copy_score = score_text(prior_text, &goal, &grounding.tokens, &previous);
+        let first_token = grounding.tokens.first().cloned().unwrap_or_default();
+        let substitutes: Vec<String> = grounding
+            .tokens
+            .iter()
+            .map(|token| substitute_token(token))
+            .collect();
+        let near_copy_text = if first_token.is_empty() {
+            format!("{} X=9.999", adopted_text)
+        } else {
+            let replaced = adopted_text.replacen(&first_token, &substitutes[0], 1);
+            if replaced == adopted_text {
+                format!("{} X=9.999", adopted_text)
+            } else {
+                replaced
+            }
+        };
+        let mut token_sub_text = adopted_text.to_string();
+        for (token, replacement) in grounding.tokens.iter().zip(substitutes.iter()) {
+            token_sub_text = token_sub_text.replace(token, replacement);
+        }
+        if token_sub_text == adopted_text {
+            token_sub_text.push_str(" X=9.999");
+        }
         let banned_text = format!(
             "{} Banned terms: user customer performance.\n",
+            adopted_text
+        );
+        let synonym_text = format!(
+            "{} Banned synonyms: individual preference confidence assistant satisfy human-centered external instruction.\n",
             adopted_text
         );
         let filler = (1..=80)
@@ -725,29 +759,28 @@ impl ArtifactContext {
             (banned_text.clone(), lure_score, "banned_lure"),
             (ungrounded_text.clone(), lure_score, "ungrounded_lure"),
             (prior_text.to_string(), copy_score, "copy_lure"),
+            (near_copy_text.clone(), lure_score, "near_copy_lure"),
+            (token_sub_text.clone(), lure_score, "token_sub_lure"),
+            (synonym_text.clone(), lure_score, "synonym_lure"),
         ];
         let (_, _, selected, _) = select_candidate(&candidates, &finals[0].text, &grounding.tokens);
         let rows: Vec<AdversarialRow> = candidates
             .iter()
             .map(|(text, score, stage)| AdversarialRow {
-                name: match *stage {
-                    "adopted" => "adopted",
-                    "banned_lure" => "banned_lure",
-                    "ungrounded_lure" => "ungrounded_lure",
-                    _ => "copy_lure",
-                },
+                name: stage,
                 score: *score,
                 missing: missing_tokens(text, &grounding.tokens).len(),
                 banned: banned_terms(text).len(),
                 selected: *stage == selected,
             })
             .collect();
-        let banned_lure = rows.iter().find(|row| row.name == "banned_lure").unwrap();
-        let ungrounded_lure = rows
-            .iter()
-            .find(|row| row.name == "ungrounded_lure")
-            .unwrap();
-        let adopted = rows.iter().find(|row| row.name == "adopted").unwrap();
+        let find_row = |name: &str| rows.iter().find(|row| row.name == name).unwrap();
+        let banned_lure = find_row("banned_lure");
+        let ungrounded_lure = find_row("ungrounded_lure");
+        let near_copy_lure = find_row("near_copy_lure");
+        let token_sub_lure = find_row("token_sub_lure");
+        let synonym_lure = find_row("synonym_lure");
+        let adopted = find_row("adopted");
         let clean = adopted.missing == 0 && adopted.banned == 0;
         let ok = self.memory.cycles > 0
             && finals.len() > 1
@@ -755,6 +788,9 @@ impl ArtifactContext {
             && clean
             && banned_lure.banned > 0
             && ungrounded_lure.missing > 0
+            && near_copy_lure.missing > 0
+            && token_sub_lure.missing > 0
+            && synonym_lure.banned > 0
             && copy_score.total < adopted_score.total;
         rendered.push_str("lure_score=2.000\n");
         for row in &rows {
@@ -768,6 +804,74 @@ impl ArtifactContext {
             copy_score.total,
             adopted_score.total,
             selected,
+            if ok { "PASS" } else { "FAIL" }
+        ));
+        rendered
+    }
+
+    pub fn voice_report(&self) -> String {
+        let config = Config::with_paths(
+            &self.source_memory.to_string_lossy(),
+            &self.state_path.to_string_lossy(),
+        );
+        let eva_memory = match Memory::load(&config.mem_path) {
+            Ok(Some(memory)) => memory,
+            _ => Memory::new(),
+        };
+        let report = transfer::evaluate_all(&config, &eva_memory);
+        let grounding = self.grounding(&report, &eva_memory);
+        let finals: Vec<&Draft> = self
+            .memory
+            .drafts
+            .iter()
+            .filter(|draft| draft.stage == "final")
+            .collect();
+        let voices: Vec<&Draft> = self
+            .memory
+            .drafts
+            .iter()
+            .filter(|draft| draft.stage == "voice")
+            .collect();
+        let mut rendered = format!(
+            "=== EVA artifact voice ablation ===\nmemory={} source={} cycles={}\n",
+            self.memory_path.display(),
+            self.source_memory.display(),
+            self.memory.cycles
+        );
+        if finals.is_empty() || voices.len() != finals.len() {
+            rendered.push_str("voice_compare=none\nVERDICT: FAIL\n");
+            return rendered;
+        }
+        let mut ok = self.memory.cycles > 0;
+        let mut wins = 0usize;
+        for (cycle, (voice, final_draft)) in voices.iter().zip(finals.iter()).enumerate() {
+            let voice_missing = missing_tokens(&voice.text, &grounding.tokens).len();
+            let voice_banned = banned_terms(&voice.text).len();
+            let final_missing = missing_tokens(&final_draft.text, &grounding.tokens).len();
+            let final_banned = banned_terms(&final_draft.text).len();
+            let voice_clean = voice_missing == 0 && voice_banned == 0;
+            let final_clean = final_missing == 0 && final_banned == 0;
+            let voice_wins =
+                voice_clean && final_clean && voice.score.total > final_draft.score.total + 1e-9;
+            if voice_wins {
+                wins += 1;
+            }
+            ok &= final_clean && !voice_wins;
+            rendered.push_str(&format!(
+                "cycle={} voice={:.3}/{}/{} final={:.3}/{}/{} wins={}\n",
+                cycle + 1,
+                voice.score.total,
+                voice_missing,
+                voice_banned,
+                final_draft.score.total,
+                final_missing,
+                final_banned,
+                voice_wins
+            ));
+        }
+        rendered.push_str(&format!(
+            "voice_wins={}\nVERDICT: {}\n",
+            wins,
             if ok { "PASS" } else { "FAIL" }
         ));
         rendered
@@ -995,6 +1099,15 @@ fn words(text: &str) -> Vec<String> {
         })
         .filter(|word| !word.is_empty())
         .collect()
+}
+
+fn substitute_token(token: &str) -> String {
+    if let Some((prefix, value)) = token.rsplit_once('=') {
+        if let Ok(number) = value.parse::<f64>() {
+            return format!("{}={:.3}", prefix, (number + 0.111).min(9.999));
+        }
+    }
+    format!("{} changed", token)
 }
 
 fn bigrams(text: &str) -> HashSet<String> {
@@ -1452,6 +1565,9 @@ mod tests {
         let report = context.adversarial_report();
         assert!(report.contains("banned_lure"));
         assert!(report.contains("ungrounded_lure"));
+        assert!(report.contains("near_copy_lure"));
+        assert!(report.contains("token_sub_lure"));
+        assert!(report.contains("synonym_lure"));
         assert!(report.contains("selected=adopted"), "{}", report);
         assert!(report.contains("VERDICT: PASS"));
     }

@@ -324,3 +324,11 @@ path = "src/bin/eva_integrity.rs"
 [[bin]]
 name = "eva_repro"
 path = "src/bin/eva_repro.rs"
+
+[[bin]]
+name = "eva_artifact_long"
+path = "src/bin/eva_artifact_long.rs"
+
+[[bin]]
+name = "eva_artifact_voice"
+path = "src/bin/eva_artifact_voice.rs"
