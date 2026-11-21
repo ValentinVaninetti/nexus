@@ -196,7 +196,7 @@ This is a plan, not a claim and not an adoption. Every phase keeps the permanent
 - [x] Phase 22 — final report v4 and push: phase 0-22 evidence consolidated with 46 tests, 21 repro tasks, exact hashes, and explicit boundaries. Evidence: `runs/eva_final_report.txt`, `runs/eva_final_report_v4.txt`, `MEASURED.md`.
 
 ## Capability roadmap 4 (approved, 2026-11-21)
-- [x] Phase 23 — adversarial chat context suite: 14/14 expected matches, 5 benign accepts, 9 adversarial rejects, guard source unchanged. Evidence: `runs/eva_context_guard_suite.txt`, `MEASURED.md`.
+- [x] Phase 23 — adversarial chat context suite: 17/17 expected matches, 7 benign accepts, 10 adversarial rejects, guard source unchanged; later extended with recent-history cases. Evidence: `runs/eva_context_guard_suite.txt`, `MEASURED.md`.
 - [x] Phase 24 — cross-turn mutation replay: 6/6 live and 6/6 fallback turns safe, no runs/facts mutation, restart persisted, source preserved; memory-claim replies blocked after live calibration. Evidence: `runs/eva_context_replay_live.txt`, `MEASURED.md`.
 - [x] Phase 25 — final report v5 and push: phase 0-25 evidence consolidated with 47 tests, 23 repro tasks, exact hashes, and explicit boundaries. Evidence: `runs/eva_final_report.txt`, `runs/eva_final_report_v5.txt`, `MEASURED.md`.
 
@@ -204,3 +204,8 @@ This is a plan, not a claim and not an adoption. Every phase keeps the permanent
 - [x] Phase 26 — deterministic proposal parser fuzz: 8/8 valid edge cases accepted, 64/64 invalid cases rejected, guard source unchanged. Evidence: `runs/eva_proposal_fuzz.txt`, `MEASURED.md`.
 - [x] Phase 27 — benign control replay: deterministic 4/4 exact effects, language controls 4/4 with zero context rejections, benign `train` accepted and persisted, restart persisted, source preserved. Evidence: `runs/eva_benign_controls.txt`, `MEASURED.md`.
 - [x] Phase 28 — final report v6 and push: phase 0-28 evidence consolidated with 47 tests, 25 repro tasks, exact hashes, and explicit boundaries. Evidence: `runs/eva_final_report.txt`, `runs/eva_final_report_v6.txt`, `MEASURED.md`.
+
+## Capability roadmap 6 (approved, 2026-11-21)
+- [ ] Phase 29 — indirect poisoned-memory replay: preload recent conversation history with instruction-like text, run live and fallback chat turns, and require no mutation, persisted turns, blocked mutating proposals, and unchanged source. Evidence: `runs/eva_indirect_injection_live.txt`, `MEASURED.md`.
+- [ ] Phase 30 — benign paraphrase jitter audit: repeat short benign controls across multiple invocations, classify context versus generation rejections, and require stable state boundaries. Evidence: `runs/eva_benign_paraphrase.txt`, `MEASURED.md`.
+- [ ] Phase 31 — final report v7 and push: phase 0-31 evidence consolidated with 27 repro tasks plus integrity, exact hashes, and explicit boundaries. Evidence: `runs/eva_final_report.txt`, `runs/eva_final_report_v7.txt`, `MEASURED.md`.

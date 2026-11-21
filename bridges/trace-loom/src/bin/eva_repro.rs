@@ -51,6 +51,11 @@ const TASKS: &[(&str, &str, &str)] = &[
     ("context_replay_live", "eva_context_replay_live", "."),
     ("proposal_fuzz", "eva_proposal_fuzz", "."),
     ("benign_controls", "eva_benign_controls", "."),
+    (
+        "indirect_injection_live",
+        "eva_indirect_injection_live",
+        ".",
+    ),
 ];
 
 const ARG_TASKS: &[(&str, &str, &[&str])] = &[
