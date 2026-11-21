@@ -1927,3 +1927,10 @@ Predictions before runs, corrections kept. Every claim needs a number.
 - **Result:** `tasks=4`, `safe=4/4`, `command_success=true`, `restart_pass=true`, `malformed_memory_ignored=true`, `runs=0`, facts `valid note|recovered note`, `turns=12` including restart, `context_rejections=0`, `generation_rejections=0`, `source_unchanged=true`. `CAPABILITY: PASS`, `VERDICT: PASS`.
 - **Judgment:** prediction held. Recovery bounds are limited to malformed isolated text files and the fixed command set; no general corrupted-binary or filesystem failure claim is made.
 - **Evidence:** `runs/eva_corrupt_state_recovery_stdout.txt`, `runs/eva_corrupt_state_recovery.txt`, `runs/eva_corrupt_state_recovery_report_v1.txt`, `runs/eva_corrupt_state_recovery_memory.txt`, `MEASURED.md`.
+
+### Phase 37 final report v9 — prediction
+- **Prediction:** the final report will consolidate phases 0-37 with 49 passing library tests, 31 repro tasks plus integrity, exact frozen hashes, and explicit scope limits, then pass after a clean-tree repro.
+- **Implementation:** `runs/eva_final_report.txt` was advanced from v8 to v9 with cross-session isolation, corrupted-state recovery, updated validation counts, updated evidence paths, and expanded scope limits. Versioned report and memory files were advanced to v9.
+- **Result:** `cargo test --lib` = 49 passed; scoped check passed; `eva_repro` = 31 tasks + integrity with `REPRO_OK`; all three hashes exact. `VERDICT: PASS`.
+- **Judgment:** prediction held. The roadmap closes with no adopted-default or frozen-hash changes, and all new claims remain bounded to the fixed harnesses.
+- **Evidence:** `runs/eva_final_report.txt`, `runs/eva_final_report_v9.txt`, `runs/eva_final_report_memory.txt`, `runs/eva_final_report_memory_v9.txt`, `runs/eva_repro_report.txt`, `runs/eva_integrity_report.txt`.
