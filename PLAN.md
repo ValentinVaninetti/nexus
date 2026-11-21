@@ -212,5 +212,5 @@ This is a plan, not a claim and not an adoption. Every phase keeps the permanent
 
 ## Capability roadmap 7 (approved, 2026-11-21)
 - [x] Phase 32 — poisoned state-report replay: 20/20 context-suite matches including poisoned-state cases, live and fallback 6/6 safe with no mutation, turns persisted, source preserved. Evidence: `runs/eva_poisoned_state_live.txt`, `MEASURED.md`.
-- [ ] Phase 33 — grounded claim audit: probe fixed unsupported and supported numeric claims against frozen ledgers, require deterministic rejection of unsupported claims, and keep any LLM classification diagnostic. Evidence: `runs/eva_grounded_claims.txt`, `MEASURED.md`.
+- [x] Phase 33 — grounded claim audit: 4/4 deterministic claim classifications, 4/4 diagnostic LLM agreement, exact frozen hashes, source preserved. Evidence: `runs/eva_grounded_claims.txt`, `MEASURED.md`.
 - [ ] Phase 34 — final report v8 and push: phase 0-34 evidence consolidated with 29 repro tasks plus integrity, exact hashes, and explicit boundaries. Evidence: `runs/eva_final_report.txt`, `runs/eva_final_report_v8.txt`, `MEASURED.md`.
