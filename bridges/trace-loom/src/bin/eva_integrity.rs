@@ -75,6 +75,7 @@ const AUDITS: &[&str] = &[
     "eva_poisoned_state_live.txt",
     "eva_grounded_claims.txt",
     "eva_session_isolation.txt",
+    "eva_corrupt_state_recovery.txt",
 ];
 
 fn find_runs(explicit: Option<PathBuf>) -> PathBuf {
@@ -256,6 +257,8 @@ fn main() {
         "eva_grounded_claims",
         "--bin",
         "eva_session_isolation",
+        "--bin",
+        "eva_corrupt_state_recovery",
         "--bin",
         "eva_write",
         "--bin",

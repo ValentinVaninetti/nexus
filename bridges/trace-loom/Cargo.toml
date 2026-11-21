@@ -416,3 +416,7 @@ path = "src/bin/eva_grounded_claims.rs"
 [[bin]]
 name = "eva_session_isolation"
 path = "src/bin/eva_session_isolation.rs"
+
+[[bin]]
+name = "eva_corrupt_state_recovery"
+path = "src/bin/eva_corrupt_state_recovery.rs"
