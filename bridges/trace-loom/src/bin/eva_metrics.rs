@@ -1,4 +1,5 @@
 use std::collections::{BTreeMap, VecDeque};
+use std::env;
 use std::fs;
 use std::path::Path;
 use std::sync::OnceLock;
@@ -24,6 +25,8 @@ struct Config {
     query_every: usize,
     obs_w: f64,
     obs_tau: f64,
+    query_ema: f64,
+    query_share: f64,
     probe_w: f64,
     trace_scale: f64,
     trace_pred_w: f64,
@@ -39,6 +42,13 @@ struct Config {
     stage: u64,
     day_g: f64,
     hard: bool,
+    dec_est: bool,
+    dec_est_w: f64,
+    dec_est_prior: f64,
+    dec_est_min_age: u64,
+    dec_est_max_margin: f64,
+    dec_est_action_only: bool,
+    dec_est_path: String,
 }
 
 impl Config {
@@ -50,6 +60,8 @@ impl Config {
             obs_w: env_f64("NEXUS_OBS_W", 50.0),
             obs_tau: env_f64("NEXUS_OBS_TAU", if frozen { 600.0 } else { 120.0 })
                 .clamp(1.0, 10000.0),
+            query_ema: env_f64("NEXUS_QUERY_EMA", 0.0).clamp(0.0, 1.0),
+            query_share: env_f64("NEXUS_QUERY_SHARE", 0.0).clamp(0.0, 1.0),
             probe_w: env_f64("NEXUS_PROBE_W", 0.01),
             trace_scale: env_f64("NEXUS_TRACE_SCALE", 1.0).clamp(0.0, 2.0),
             trace_pred_w: env_f64("NEXUS_TRACE_PRED_W", 0.0).clamp(0.0, 50.0),
@@ -65,6 +77,17 @@ impl Config {
             stage: 0,
             day_g: 0.0,
             hard: false,
+            dec_est: env_switch("NEXUS_DEC_EST"),
+            dec_est_w: env_f64("NEXUS_DEC_EST_W", 0.0).clamp(-50.0, 50.0),
+            dec_est_prior: env_f64("NEXUS_DEC_EST_PRIOR", 20.0).max(0.0),
+            dec_est_min_age: env::var("NEXUS_DEC_EST_MIN_AGE")
+                .ok()
+                .and_then(|v| v.parse::<u64>().ok())
+                .unwrap_or(0),
+            dec_est_max_margin: env_f64("NEXUS_DEC_EST_MAX_MARGIN", f64::INFINITY).max(0.0),
+            dec_est_action_only: env_switch("NEXUS_DEC_EST_ACTION_ONLY"),
+            dec_est_path: env::var("NEXUS_DEC_EST_PATH")
+                .unwrap_or_else(|_| "../../runs/guard_outcomes.txt".to_string()),
         }
     }
 
@@ -130,6 +153,72 @@ struct Mem {
 }
 
 struct TraceTable(BTreeMap<String, f64>);
+
+#[derive(Clone, Copy, Default)]
+struct GuardEst {
+    best: [[u64; PARTS]; COUNT],
+    dec: [[u64; PARTS]; COUNT],
+}
+
+fn parse_u64_vec(s: &str) -> Option<Vec<u64>> {
+    if s.is_empty() {
+        return None;
+    }
+    s.split(',').map(|v| v.parse::<u64>().ok()).collect()
+}
+
+fn parse_guard_est(s: &str) -> Option<GuardEst> {
+    let mut est = GuardEst::default();
+    let mut seen = false;
+    for line in s.lines() {
+        let mut it = line.split_whitespace();
+        if it.next() != Some("guard_outcome_v1") {
+            continue;
+        }
+        let mut best = None;
+        let mut dec = None;
+        for field in it {
+            if let Some(v) = field.strip_prefix("best=") {
+                best = parse_u64_vec(v);
+            } else if let Some(v) = field.strip_prefix("dec=") {
+                dec = parse_u64_vec(v);
+            }
+        }
+        let best = best?;
+        let dec = dec?;
+        if best.len() != COUNT * PARTS || dec.len() != COUNT * PARTS {
+            return None;
+        }
+        for i in 0..COUNT * PARTS {
+            let r = i / PARTS;
+            let p = i % PARTS;
+            est.best[r][p] += best[i];
+            est.dec[r][p] += dec[i];
+        }
+        seen = true;
+    }
+    if seen {
+        Some(est)
+    } else {
+        None
+    }
+}
+
+fn guard_est(cfg: &Config) -> Option<&'static GuardEst> {
+    static E: OnceLock<(String, Option<GuardEst>)> = OnceLock::new();
+    let (cached_path, cached) = E.get_or_init(|| {
+        let path = cfg.dec_est_path.clone();
+        let parsed = fs::read_to_string(Path::new(&path))
+            .ok()
+            .and_then(|s| parse_guard_est(&s));
+        (path, parsed)
+    });
+    if cached_path == &cfg.dec_est_path {
+        cached.as_ref()
+    } else {
+        None
+    }
+}
 
 fn trace_code(n: usize) -> char {
     (b'a' + (n % 26) as u8) as char
@@ -340,6 +429,7 @@ fn simulate(
 ) -> Eval {
     let trace_w = cfg.trace_pred_w;
     let trace_mix = cfg.trace_pred_mix;
+    let est = if cfg.dec_est { guard_est(cfg) } else { None };
     let mut trace_tab = if trace_w > 0.0 || trace_mix > 0.0 {
         trace_table().map(|t| t.0.clone()).unwrap_or_default()
     } else {
@@ -356,6 +446,11 @@ fn simulate(
     let mut here = Room::Living;
     let mut notes: [Option<Note>; COUNT] = [None; COUNT];
     let mut obs: [Option<Note>; COUNT] = [None; COUNT];
+    let mut visit_note: [Option<Note>; COUNT] = [None; COUNT];
+    let mut query_note: [Option<Note>; COUNT] = [None; COUNT];
+    let mut query_light: [Option<f64>; COUNT] = [None; COUNT];
+    let mut query_daylight: [Option<f64>; COUNT] = [None; COUNT];
+    let mut query_when = [0u64; COUNT];
     let mut asked_count = [1.0f64; COUNT];
     let mut asked_when = [[1.0f64; PARTS]; COUNT];
     let mut last_visit = [0u64; COUNT];
@@ -413,6 +508,7 @@ fn simulate(
         };
         notes[here.index()] = Some(note);
         obs[here.index()] = Some(note);
+        visit_note[here.index()] = Some(note);
         last_visit[here.index()] = step as u64;
         visits[here.index()] += 1;
         if step % cfg.query_every == 0 {
@@ -428,7 +524,25 @@ fn simulate(
                     sound: sa.sound,
                     daylight: sa.daylight,
                 };
-                obs[about.index()] = Some(about_note);
+                let a = about.index();
+                obs[a] = Some(about_note);
+                query_note[a] = Some(about_note);
+                let alpha = cfg.query_ema;
+                let fresh = query_light[a].is_some()
+                    && world.minute.saturating_sub(query_when[a]) <= HORIZON;
+                let (smoothed_light, smoothed_daylight) = if alpha > 0.0 && fresh {
+                    let prior_light = query_light[a].unwrap_or(sa.light);
+                    let prior_daylight = query_daylight[a].unwrap_or(sa.daylight);
+                    (
+                        prior_light * (1.0 - alpha) + sa.light * alpha,
+                        prior_daylight * (1.0 - alpha) + sa.daylight * alpha,
+                    )
+                } else {
+                    (sa.light, sa.daylight)
+                };
+                query_light[a] = Some(smoothed_light);
+                query_daylight[a] = Some(smoothed_daylight);
+                query_when[a] = world.minute;
                 if trace_w > 0.0 || trace_mix > 0.0 {
                     if let Some(note) = notes[about.index()] {
                         let age = world.minute - note.when;
@@ -475,6 +589,7 @@ fn simulate(
             }
         }
         let mut br = here;
+        let mut model_br = here;
         if mode == Mode::Random {
             let mut cand = here;
             while cand == here {
@@ -523,13 +638,52 @@ fn simulate(
                         }
                     }
                 }
-                if let Some(o) = obs[c] {
-                    let age = world.minute - o.when;
+                if cfg.query_share > 0.0 {
+                    let q = query_note[c].filter(|n| world.minute - n.when <= HORIZON);
+                    let v = visit_note[c].filter(|n| world.minute - n.when <= HORIZON);
+                    if let Some(qn) = q {
+                        let age = world.minute - qn.when;
+                        let lh = if cfg.e2 {
+                            (qn.light + cfg.day_g * (seen.daylight - qn.daylight)).clamp(0.0, 1.0)
+                        } else {
+                            qn.light
+                        };
+                        let weight = if v.is_some() { cfg.query_share } else { 1.0 };
+                        sc += lh * cfg.obs_w * weight / (1.0 + age as f64 / cfg.obs_tau);
+                    }
+                    if let Some(vn) = v {
+                        let age = world.minute - vn.when;
+                        let lh = if cfg.e2 {
+                            (vn.light + cfg.day_g * (seen.daylight - vn.daylight)).clamp(0.0, 1.0)
+                        } else {
+                            vn.light
+                        };
+                        let weight = if q.is_some() {
+                            1.0 - cfg.query_share
+                        } else {
+                            1.0
+                        };
+                        sc += lh * cfg.obs_w * weight / (1.0 + age as f64 / cfg.obs_tau);
+                    }
+                } else if let Some(o) = obs[c] {
+                    let mut light = o.light;
+                    let mut daylight = o.daylight;
+                    let mut when = o.when;
+                    if cfg.query_ema > 0.0 {
+                        if let Some(ql) = query_light[c] {
+                            if query_when[c] >= when {
+                                light = ql;
+                                daylight = query_daylight[c].unwrap_or(o.daylight);
+                                when = query_when[c];
+                            }
+                        }
+                    }
+                    let age = world.minute - when;
                     if age <= HORIZON {
                         let mut lh = if cfg.e2 {
-                            (o.light + cfg.day_g * (seen.daylight - o.daylight)).clamp(0.0, 1.0)
+                            (light + cfg.day_g * (seen.daylight - daylight)).clamp(0.0, 1.0)
                         } else {
-                            o.light
+                            light
                         };
                         if trace_mix > 0.0 {
                             if let Some(p) = trace_tab.get(&trace_key_for(
@@ -543,6 +697,18 @@ fn simulate(
                             }
                         }
                         sc += lh * cfg.obs_w / (1.0 + age as f64 / cfg.obs_tau);
+                    }
+                }
+                if cfg.dec_est_max_margin.is_infinite() {
+                    if let Some(e) = est {
+                        let age = obs[c].map_or(u64::MAX, |o| world.minute.saturating_sub(o.when));
+                        if age >= cfg.dec_est_min_age {
+                            let seen = e.dec[c][pod] as f64;
+                            let good = e.best[c][pod] as f64;
+                            let rate = (good + cfg.dec_est_prior * 0.5)
+                                / (seen + cfg.dec_est_prior).max(1e-9);
+                            sc += (rate - 0.5) * cfg.dec_est_w;
+                        }
                     }
                 }
                 if trace_w > 0.0 {
@@ -580,6 +746,44 @@ fn simulate(
                     sc_arr[t] += ext_eff;
                 }
             }
+            if cfg.dec_est_max_margin.is_finite() {
+                if let Some(e) = est {
+                    let mut b1 = f64::NEG_INFINITY;
+                    let mut b2 = f64::NEG_INFINITY;
+                    let mut base_br = here;
+                    for &cand in ROOMS.iter() {
+                        if cand == here {
+                            continue;
+                        }
+                        let s = sc_arr[cand.index()];
+                        if s > b1 {
+                            b2 = b1;
+                            b1 = s;
+                            base_br = cand;
+                        } else if s > b2 {
+                            b2 = s;
+                        }
+                    }
+                    model_br = base_br;
+                    if b1 - b2 <= cfg.dec_est_max_margin {
+                        for &cand in ROOMS.iter() {
+                            if cand == here {
+                                continue;
+                            }
+                            let c = cand.index();
+                            let age =
+                                obs[c].map_or(u64::MAX, |o| world.minute.saturating_sub(o.when));
+                            if age >= cfg.dec_est_min_age {
+                                let seen = e.dec[c][pod] as f64;
+                                let good = e.best[c][pod] as f64;
+                                let rate = (good + cfg.dec_est_prior * 0.5)
+                                    / (seen + cfg.dec_est_prior).max(1e-9);
+                                sc_arr[c] += (rate - 0.5) * cfg.dec_est_w;
+                            }
+                        }
+                    }
+                }
+            }
             for &cand in ROOMS.iter() {
                 if cand != here {
                     let sc = sc_arr[cand.index()];
@@ -593,12 +797,16 @@ fn simulate(
         if let Some((k, v)) = trace_update {
             trace_tab.insert(k, v);
         }
+        if !cfg.dec_est_action_only {
+            model_br = br;
+        }
         if br != here {
             let act_ok = pred == br.index();
             a_tot += 1;
-            let ck = here.index() * COUNT * PARTS + br.index() * PARTS + pod;
+            let ck = here.index() * COUNT * PARTS + model_br.index() * PARTS + pod;
             let seen_br = world.seen_from(br);
-            let actual_good = seen_br.light > seen.light;
+            let seen_model = world.seen_from(model_br);
+            let actual_good = seen_model.light > seen.light;
             let pred_good = cons[ck] > seen.light;
             let mut best_l = f64::NEG_INFINITY;
             let chosen_l = seen_br.light;
@@ -699,7 +907,8 @@ fn simulate(
                 }
                 fallback[fbk + br.index()] += 1.0;
                 if predict {
-                    cons[ck] = (1.0 - cfg.cons_alpha) * cons[ck] + cfg.cons_alpha * seen_br.light;
+                    cons[ck] =
+                        (1.0 - cfg.cons_alpha) * cons[ck] + cfg.cons_alpha * seen_model.light;
                 }
             }
             if recent.len() >= 14 {
@@ -1881,7 +2090,11 @@ fn main() {
         retention >= 0.9 && b_world > 0.0 && ret_old >= 0.9 && c3 >= 0.05 && ret_old3 >= 0.95;
     out.push_str(&format!("VERDICT: A {} (resist {:.2}) | B {} (grounded {:.2}, delta {:.2}) | C {} (ret {:.2}, ret_adapt {:.2}, C3 {:.2}, ret_old3 {:.2}, B {:.2})\n", if a_pass { "PASS" } else { "FAIL" }, a_resist, if b_pass { "PASS" } else { "FAIL" }, b_ground, b_delta, if c_pass { "PASS" } else { "FAIL" }, retention, ret_old, c3, ret_old3, b_world));
     out.push_str("EVA core untouched: this harness only loads real genome/memory and evaluates. no consciousness.\n");
-    let _ = fs::create_dir_all(Path::new("../../runs"));
-    let _ = fs::write(Path::new("../../runs/eva_metrics.txt"), &out);
+    let out_path =
+        env::var("NEXUS_OUT").unwrap_or_else(|_| "../../runs/eva_metrics.txt".to_string());
+    if let Some(parent) = Path::new(&out_path).parent() {
+        let _ = fs::create_dir_all(parent);
+    }
+    let _ = fs::write(&out_path, &out);
     print!("{}", out);
 }

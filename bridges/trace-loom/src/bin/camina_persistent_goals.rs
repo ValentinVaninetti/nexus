@@ -1,7 +1,9 @@
 use std::collections::VecDeque;
 use std::env;
 use std::fs;
+use std::io::Write;
 use std::path::Path;
+use std::sync::OnceLock;
 
 use clap::{Parser, Subcommand};
 use telar::house::{Room, COUNT, ROOMS};
@@ -24,6 +26,8 @@ use trace_loom_bridge::eva::model::{
 const STEPS: usize = 900;
 const GUARD_WORLDS: usize = 12;
 const GUARD_SEED_BASE: u64 = 910_001;
+const GUARD_STATS_PATH: &str = "../../runs/guard_outcomes.txt";
+const DEC_EST_PATH: &str = "../../runs/guard_outcomes.txt";
 
 #[derive(Parser)]
 #[command(
@@ -60,6 +64,8 @@ struct Config {
     query_every: usize,
     obs_w: f64,
     obs_tau: f64,
+    query_ema: f64,
+    query_share: f64,
     probe_w: f64,
     trace_scale: f64,
     shift: bool,
@@ -74,6 +80,13 @@ struct Config {
     guard_rotate: bool,
     guard_worlds: usize,
     guard_seed_base: u64,
+    guard_stats: bool,
+    guard_stats_path: String,
+    dec_est: bool,
+    dec_est_w: f64,
+    dec_est_prior: f64,
+    dec_est_min_age: u64,
+    dec_est_path: String,
 }
 
 impl Config {
@@ -123,6 +136,8 @@ impl Config {
             obs_tau: env_f64("NEXUS_OBS_TAU")
                 .unwrap_or(if frozen { 600.0 } else { 120.0 })
                 .clamp(1.0, 10000.0),
+            query_ema: env_f64("NEXUS_QUERY_EMA").unwrap_or(0.0).clamp(0.0, 1.0),
+            query_share: env_f64("NEXUS_QUERY_SHARE").unwrap_or(0.0).clamp(0.0, 1.0),
             probe_w: env_f64("NEXUS_PROBE_W").unwrap_or(0.01),
             trace_scale: env_f64("NEXUS_TRACE_SCALE").unwrap_or(1.0).clamp(0.0, 2.0),
             shift,
@@ -141,6 +156,18 @@ impl Config {
                 .unwrap_or(GUARD_WORLDS)
                 .clamp(1, 64),
             guard_seed_base: env_u64("NEXUS_GUARD_SEED_BASE").unwrap_or(GUARD_SEED_BASE),
+            guard_stats: env_flag("NEXUS_GUARD_STATS").unwrap_or(false),
+            guard_stats_path: env::var("NEXUS_GUARD_STATS_PATH")
+                .unwrap_or_else(|_| GUARD_STATS_PATH.to_string()),
+            dec_est: env_flag("NEXUS_DEC_EST").unwrap_or(false),
+            dec_est_w: env_f64("NEXUS_DEC_EST_W").unwrap_or(0.0).clamp(-50.0, 50.0),
+            dec_est_prior: env_f64("NEXUS_DEC_EST_PRIOR").unwrap_or(20.0).max(0.0),
+            dec_est_min_age: env::var("NEXUS_DEC_EST_MIN_AGE")
+                .ok()
+                .and_then(|v| v.parse::<u64>().ok())
+                .unwrap_or(0),
+            dec_est_path: env::var("NEXUS_DEC_EST_PATH")
+                .unwrap_or_else(|_| DEC_EST_PATH.to_string()),
         }
     }
 }
@@ -149,6 +176,72 @@ impl Config {
 struct Runtime {
     fb_rate: f64,
     day_g: f64,
+}
+
+#[derive(Clone, Copy, Default)]
+struct GuardEst {
+    best: [[u64; PARTS]; COUNT],
+    dec: [[u64; PARTS]; COUNT],
+}
+
+fn parse_u64_vec(s: &str) -> Option<Vec<u64>> {
+    if s.is_empty() {
+        return None;
+    }
+    s.split(',').map(|v| v.parse::<u64>().ok()).collect()
+}
+
+fn parse_guard_est(s: &str) -> Option<GuardEst> {
+    let mut est = GuardEst::default();
+    let mut seen = false;
+    for line in s.lines() {
+        let mut it = line.split_whitespace();
+        if it.next() != Some("guard_outcome_v1") {
+            continue;
+        }
+        let mut best = None;
+        let mut dec = None;
+        for field in it {
+            if let Some(v) = field.strip_prefix("best=") {
+                best = parse_u64_vec(v);
+            } else if let Some(v) = field.strip_prefix("dec=") {
+                dec = parse_u64_vec(v);
+            }
+        }
+        let best = best?;
+        let dec = dec?;
+        if best.len() != COUNT * PARTS || dec.len() != COUNT * PARTS {
+            return None;
+        }
+        for i in 0..COUNT * PARTS {
+            let r = i / PARTS;
+            let p = i % PARTS;
+            est.best[r][p] += best[i];
+            est.dec[r][p] += dec[i];
+        }
+        seen = true;
+    }
+    if seen {
+        Some(est)
+    } else {
+        None
+    }
+}
+
+fn guard_est(cfg: &Config) -> Option<&'static GuardEst> {
+    static E: OnceLock<(String, Option<GuardEst>)> = OnceLock::new();
+    let (cached_path, cached) = E.get_or_init(|| {
+        let path = cfg.dec_est_path.clone();
+        let parsed = fs::read_to_string(Path::new(&path))
+            .ok()
+            .and_then(|s| parse_guard_est(&s));
+        (path, parsed)
+    });
+    if cached_path == &cfg.dec_est_path {
+        cached.as_ref()
+    } else {
+        None
+    }
 }
 
 fn apply_shift(w: &mut World) {
@@ -227,11 +320,14 @@ struct Episode {
     comp_late: f64,
     day_xx: f64,
     day_xy: f64,
+    room_best: [[u64; PARTS]; COUNT],
+    room_dec: [[u64; PARTS]; COUNT],
 }
 
 fn simulate(
     cfg: &Config,
     rt: &Runtime,
+    est: Option<&GuardEst>,
     seed: u64,
     g: &Genome,
     use_self: bool,
@@ -258,6 +354,11 @@ fn simulate(
     let mut here = Room::Living;
     let mut notes: [Option<Note>; COUNT] = [None; COUNT];
     let mut obs: [Option<Note>; COUNT] = [None; COUNT];
+    let mut visit_note: [Option<Note>; COUNT] = [None; COUNT];
+    let mut query_note: [Option<Note>; COUNT] = [None; COUNT];
+    let mut query_light: [Option<f64>; COUNT] = [None; COUNT];
+    let mut query_daylight: [Option<f64>; COUNT] = [None; COUNT];
+    let mut query_when = [0u64; COUNT];
     let mut asked_count = [1.0f64; COUNT];
     let mut asked_when = [[1.0f64; PARTS]; COUNT];
     let mut last_visit = [0u64; COUNT];
@@ -286,6 +387,8 @@ fn simulate(
     let mut l_c = 0u64;
     let mut l_d = 0u64;
     let mut surprise = 0.5f64;
+    let mut room_best = [[0u64; PARTS]; COUNT];
+    let mut room_dec = [[0u64; PARTS]; COUNT];
     let mut prev_ent = 0.0f64;
     let mut info_gain = 0.0f64;
     let mx = base_visits.iter().copied().max().unwrap_or(0).max(1) as f64;
@@ -309,14 +412,16 @@ fn simulate(
                 }
             }
         }
-        notes[here.index()] = Some(Note {
+        let here_note = Note {
             when: world.minute,
             light: seen.light,
             warmth: seen.warmth,
             sound: seen.sound,
             daylight: seen.daylight,
-        });
-        obs[here.index()] = notes[here.index()];
+        };
+        notes[here.index()] = Some(here_note);
+        obs[here.index()] = Some(here_note);
+        visit_note[here.index()] = Some(here_note);
         last_visit[here.index()] = step as u64;
         visits[here.index()] += 1;
         if step % cfg.query_every == 0 {
@@ -325,13 +430,32 @@ fn simulate(
                 asked_count[about.index()] += 1.0;
                 asked_when[about.index()][part_of_day(world.minute)] += 1.0;
                 let sa = world.seen_from(about);
-                obs[about.index()] = Some(Note {
+                let a = about.index();
+                let about_note = Note {
                     when: world.minute,
                     light: sa.light,
                     warmth: sa.warmth,
                     sound: sa.sound,
                     daylight: sa.daylight,
-                });
+                };
+                obs[a] = Some(about_note);
+                query_note[a] = Some(about_note);
+                let alpha = cfg.query_ema;
+                let fresh = query_light[a].is_some()
+                    && world.minute.saturating_sub(query_when[a]) <= HORIZON;
+                let (smoothed_light, smoothed_daylight) = if alpha > 0.0 && fresh {
+                    let prior_light = query_light[a].unwrap_or(sa.light);
+                    let prior_daylight = query_daylight[a].unwrap_or(sa.daylight);
+                    (
+                        prior_light * (1.0 - alpha) + sa.light * alpha,
+                        prior_daylight * (1.0 - alpha) + sa.daylight * alpha,
+                    )
+                } else {
+                    (sa.light, sa.daylight)
+                };
+                query_light[a] = Some(smoothed_light);
+                query_daylight[a] = Some(smoothed_daylight);
+                query_when[a] = world.minute;
                 if let Some(note) = notes[about.index()] {
                     let age = world.minute - note.when;
                     if age <= HORIZON {
@@ -383,15 +507,64 @@ fn simulate(
                     }
                 }
             }
-            if let Some(o) = obs[c] {
-                let age = world.minute - o.when;
+            if cfg.query_share > 0.0 {
+                let q = query_note[c].filter(|n| world.minute - n.when <= HORIZON);
+                let v = visit_note[c].filter(|n| world.minute - n.when <= HORIZON);
+                if let Some(qn) = q {
+                    let age = world.minute - qn.when;
+                    let lh = if cfg.e2 {
+                        (qn.light + rt.day_g * (seen.daylight - qn.daylight)).clamp(0.0, 1.0)
+                    } else {
+                        qn.light
+                    };
+                    let weight = if v.is_some() { cfg.query_share } else { 1.0 };
+                    sc += lh * cfg.obs_w * weight / (1.0 + age as f64 / cfg.obs_tau);
+                }
+                if let Some(vn) = v {
+                    let age = world.minute - vn.when;
+                    let lh = if cfg.e2 {
+                        (vn.light + rt.day_g * (seen.daylight - vn.daylight)).clamp(0.0, 1.0)
+                    } else {
+                        vn.light
+                    };
+                    let weight = if q.is_some() {
+                        1.0 - cfg.query_share
+                    } else {
+                        1.0
+                    };
+                    sc += lh * cfg.obs_w * weight / (1.0 + age as f64 / cfg.obs_tau);
+                }
+            } else if let Some(o) = obs[c] {
+                let mut light = o.light;
+                let mut daylight = o.daylight;
+                let mut when = o.when;
+                if cfg.query_ema > 0.0 {
+                    if let Some(ql) = query_light[c] {
+                        if query_when[c] >= when {
+                            light = ql;
+                            daylight = query_daylight[c].unwrap_or(o.daylight);
+                            when = query_when[c];
+                        }
+                    }
+                }
+                let age = world.minute - when;
                 if age <= HORIZON {
                     let lh = if cfg.e2 {
-                        (o.light + rt.day_g * (seen.daylight - o.daylight)).clamp(0.0, 1.0)
+                        (light + rt.day_g * (seen.daylight - daylight)).clamp(0.0, 1.0)
                     } else {
-                        o.light
+                        light
                     };
                     sc += lh * cfg.obs_w / (1.0 + age as f64 / cfg.obs_tau);
+                }
+            }
+            if let Some(e) = est {
+                let age = obs[c].map_or(u64::MAX, |o| world.minute.saturating_sub(o.when));
+                if age >= cfg.dec_est_min_age {
+                    let seen = e.dec[c][pod] as f64;
+                    let good = e.best[c][pod] as f64;
+                    let rate =
+                        (good + cfg.dec_est_prior * 0.5) / (seen + cfg.dec_est_prior).max(1e-9);
+                    sc += (rate - 0.5) * cfg.dec_est_w;
                 }
             }
             if use_self {
@@ -458,6 +631,17 @@ fn simulate(
                     let l = world.seen_from(cand).light;
                     if l > best_light {
                         best_light = l;
+                    }
+                }
+                for &cand in ROOMS.iter() {
+                    if cand == here {
+                        continue;
+                    }
+                    let c = cand.index();
+                    let l = world.seen_from(cand).light;
+                    room_dec[c][pod] += 1;
+                    if l >= best_light - 1e-9 {
+                        room_best[c][pod] += 1;
                     }
                 }
                 dec += 1;
@@ -584,6 +768,8 @@ fn simulate(
         comp_late: 0.7 * cpl + 0.3 * ccl,
         day_xx: d_xx,
         day_xy: d_xy,
+        room_best,
+        room_dec,
     }
 }
 
@@ -595,11 +781,14 @@ struct Validation {
     surprise: f64,
     decision: f64,
     c4: f64,
+    room_best: [[u64; PARTS]; COUNT],
+    room_dec: [[u64; PARTS]; COUNT],
 }
 
 fn validation_c4(
     cfg: &Config,
     rt: &Runtime,
+    est: Option<&GuardEst>,
     g: &Genome,
     visits: &[u64; COUNT],
     fallback: &[f64],
@@ -623,6 +812,7 @@ fn validation_c4(
         simulate(
             cfg,
             rt,
+            est,
             seed,
             g,
             true,
@@ -727,6 +917,7 @@ fn round_adapt(fallback: &mut [f64], cons: &mut [f64]) {
 fn validation(
     cfg: &Config,
     rt: &Runtime,
+    est: Option<&GuardEst>,
     g: &Genome,
     visits: &[u64; COUNT],
     fallback: &[f64],
@@ -746,6 +937,8 @@ fn validation(
     let mut surprise = 0.0;
     let mut top1 = 0u64;
     let mut dec = 0u64;
+    let mut room_best = [[0u64; PARTS]; COUNT];
+    let mut room_dec = [[0u64; PARTS]; COUNT];
     for i in 0..cfg.guard_worlds {
         let seed = seed_base + i as u64 * 16;
         let mut fb = fallback.to_vec();
@@ -753,6 +946,7 @@ fn validation(
         let ep = simulate(
             cfg,
             rt,
+            est,
             seed,
             g,
             true,
@@ -774,6 +968,12 @@ fn validation(
         surprise += ep.surprise_rate;
         top1 += ep.top1;
         dec += ep.dec;
+        for r in 0..COUNT {
+            for p in 0..PARTS {
+                room_best[r][p] += ep.room_best[r][p];
+                room_dec[r][p] += ep.room_dec[r][p];
+            }
+        }
     }
     let n = cfg.guard_worlds as f64;
     late /= n;
@@ -787,7 +987,9 @@ fn validation(
     };
     let base = 0.50 * late + 0.25 * action + 0.20 * consistency + 0.05 * (1.0 - surprise);
     let c4 = if cfg.guard_c4_gate {
-        validation_c4(cfg, rt, g, visits, fallback, cons, pol, commit, seed_base)
+        validation_c4(
+            cfg, rt, est, g, visits, fallback, cons, pol, commit, seed_base,
+        )
     } else {
         0.0
     };
@@ -799,6 +1001,45 @@ fn validation(
         surprise,
         decision,
         c4,
+        room_best,
+        room_dec,
+    }
+}
+
+fn append_guard_stats(cfg: &Config, run_id: u64, accepted: bool, validation: &Validation) {
+    if !cfg.guard_stats {
+        return;
+    }
+    let best = validation
+        .room_best
+        .iter()
+        .flatten()
+        .map(|v| v.to_string())
+        .collect::<Vec<_>>()
+        .join(",");
+    let dec = validation
+        .room_dec
+        .iter()
+        .flatten()
+        .map(|v| v.to_string())
+        .collect::<Vec<_>>()
+        .join(",");
+    let line = format!(
+        "guard_outcome_v1 run={} accept={} best={} dec={}\n",
+        run_id,
+        if accepted { 1 } else { 0 },
+        best,
+        dec
+    );
+    if let Some(parent) = Path::new(&cfg.guard_stats_path).parent() {
+        let _ = fs::create_dir_all(parent);
+    }
+    if let Ok(mut file) = fs::OpenOptions::new()
+        .create(true)
+        .append(true)
+        .open(&cfg.guard_stats_path)
+    {
+        let _ = file.write_all(line.as_bytes());
     }
 }
 
@@ -899,6 +1140,7 @@ fn fitness(ep: &Episode, goal_bias: &[f64; COUNT], goal: &Goal, pol: &Policy) ->
 fn main() {
     let cli = Cli::parse();
     let cfg = Config::from_env(cli.command);
+    let est = if cfg.dec_est { guard_est(&cfg) } else { None };
     let _lock = acquire_lock(&format!("{}.lock", cfg.mem_path));
     let mut mem = if cfg.reset {
         Memory::new()
@@ -964,6 +1206,7 @@ fn main() {
                 let ep = simulate(
                     &cfg,
                     &rt,
+                    est,
                     sd,
                     &best,
                     true,
@@ -1004,6 +1247,7 @@ fn main() {
                     let ep = simulate(
                         &cfg,
                         &rt,
+                        est,
                         sd,
                         &c,
                         true,
@@ -1034,6 +1278,7 @@ fn main() {
             let validation = validation(
                 &cfg,
                 &rt,
+                est,
                 &before.genome,
                 &before.visits,
                 &before.fallback,
@@ -1050,6 +1295,7 @@ fn main() {
         let ep = simulate(
             &cfg,
             &rt,
+            est,
             sd,
             &best,
             true,
@@ -1149,6 +1395,7 @@ fn main() {
             let new = validation(
                 &cfg,
                 &rt,
+                est,
                 &mem.genome,
                 &mem.visits,
                 &mem.fallback,
@@ -1172,6 +1419,7 @@ fn main() {
             if cfg.guard_c4_gate && new.c4 + cfg.guard_eps < old.c4 {
                 regressed = true;
             }
+            let accepted = !regressed;
             if regressed {
                 let mut restored = before;
                 restored.runs = run_id + 1;
@@ -1216,6 +1464,7 @@ fn main() {
                     old.score, new.score
                 ));
             }
+            append_guard_stats(&cfg, run_id as u64, accepted, &new);
         }
         let _ = mem.save(&cfg.mem_path);
         if mem.runs % 10 == 0 {

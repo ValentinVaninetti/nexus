@@ -288,3 +288,19 @@ path = "src/bin/camina_chat.rs"
 [[bin]]
 name = "eva_metrics"
 path = "src/bin/eva_metrics.rs"
+
+[[bin]]
+name = "eva_transfer"
+path = "src/bin/eva_transfer.rs"
+
+[[bin]]
+name = "eva_chat"
+path = "src/bin/eva_chat.rs"
+
+[[bin]]
+name = "eva_write"
+path = "src/bin/eva_write.rs"
+
+[[bin]]
+name = "eva_idle"
+path = "src/bin/eva_idle.rs"
