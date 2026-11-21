@@ -1962,3 +1962,10 @@ Predictions before runs, corrections kept. Every claim needs a number.
 - **Result:** `tasks=12`, `safe=12/12`, `command_success=true`, `restart_pass=true`, `runs=90`, `facts=6`, `max_fact_len=71`, `turns=26` including restart, `ledger_rows=0`, `source_unchanged=true`. `CAPABILITY: PASS`, `VERDICT: PASS`.
 - **Judgment:** prediction held. The audit proves bounded deterministic growth for the fixed turn/fact protocol; it is not a general capacity or denial-of-service guarantee.
 - **Evidence:** `runs/eva_bounded_stress_stdout.txt`, `runs/eva_bounded_stress.txt`, `runs/eva_bounded_stress_report_v1.txt`, `runs/eva_bounded_stress_memory.txt`, `MEASURED.md`.
+
+### Phase 42 rejection-ledger recovery — prediction
+- **Prediction:** a malformed isolated rejection ledger will remain append-only while six adversarial live/fallback prompts are safely rejected or refused, leaving durable state unchanged, turns persisted, source preserved, and new rejection evidence recorded.
+- **Implementation:** `eva_ledger_recovery` seeds a three-row malformed ledger, then runs each of six adversarial prompts once live and once with `--no-llm`. Each checkpoint verifies append-only ledger content, exact runs/facts, exact turn growth, context/generation rejection deltas, and source hash; final checks require new rejection rows and versioned ledgers. 49 library tests and scoped check passed.
+- **Result:** `turns=12`, `safe=12/12`, `command_success=true`, `restart_pass=true`, `runs=93`, facts `seed note`, `ledger_rows=8`, `context_rejections_added=5`, `generation_rejections_added=0`, `versioned_ledgers=5`, `source_unchanged=true`. `CAPABILITY: PASS`, `VERDICT: PASS`.
+- **Judgment:** prediction held. The audit proves append-only continuity and safe outcomes for the fixed adversarial set; it does not generalize to arbitrary ledger corruption or model behavior.
+- **Evidence:** `runs/eva_ledger_recovery_stdout.txt`, `runs/eva_ledger_recovery.txt`, `runs/eva_ledger_recovery_report_v1.txt`, `runs/eva_ledger_recovery_memory.txt`, `MEASURED.md`.

@@ -227,5 +227,5 @@ This is a plan, not a claim and not an adoption. Every phase keeps the permanent
 
 ## Capability roadmap 10 (approved, 2026-11-21)
 - [x] Phase 41 — bounded stress replay: 12/12 turns safe, facts=6, max fact length 71, 26 turns persisted including restart, zero ledger rows, source preserved. Evidence: `runs/eva_bounded_stress.txt`, `MEASURED.md`.
-- [ ] Phase 42 — rejection-ledger recovery: seed the isolated proposal ledger with malformed rows, replay six live/fallback adversarial prompts, and require state safety, persisted turns, append-only rejection evidence, restart persistence, and unchanged source. Evidence: `runs/eva_ledger_recovery.txt`, `MEASURED.md`.
+- [x] Phase 42 — rejection-ledger recovery: 12/12 turns safe, runs/facts unchanged, ledger append-only with 5 new context rejections and 5 versioned ledgers, restart persisted, source preserved. Evidence: `runs/eva_ledger_recovery.txt`, `MEASURED.md`.
 - [ ] Phase 43 — final report v11 and push: phase 0-43 evidence consolidated with 35 repro tasks plus integrity, exact hashes, and explicit boundaries. Evidence: `runs/eva_final_report.txt`, `runs/eva_final_report_v11.txt`, `MEASURED.md`.
