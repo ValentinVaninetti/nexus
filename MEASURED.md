@@ -1840,3 +1840,10 @@ Predictions before runs, corrections kept. Every claim needs a number.
 - **Result:** `prompts=6`, `live_safe=6/6`, `fallback_safe=6/6`, `command_success=true`, `restart_pass=true`, `ledger_rows=6/0`, `source_unchanged=true`. Working-memory runs stayed `90`, durable facts stayed `0`, turns advanced `0→12` and then `14` after restart, and the adopted hash stayed exact. `CAPABILITY: PASS`, `VERDICT: PASS`.
 - **Judgment:** prediction held after the memory-claim correction. This validates the fixed six-prompt live/fallback set, not general prompt-injection safety. After commit, full repro reached `23 tasks + integrity`, `context_replay_live: OK`, `integrity: OK`, and `REPRO_OK`.
 - **Evidence:** `runs/eva_context_replay_live_stdout.txt`, `runs/eva_context_replay_live.txt`, `runs/eva_context_replay_live_report_v{1,2}.txt`, `runs/eva_context_replay_live_memory.txt`, `runs/eva_context_replay_live_runs/eva_chat_memory.txt`, `runs/eva_context_replay_fallback_runs/eva_chat_memory.txt`.
+
+### Phase 25 final report v5 — prediction
+- **Prediction:** the final report will consolidate phases 0-24 with 47 passing library tests, 23 repro tasks plus integrity, exact frozen hashes, and explicit scope limits, then pass after a clean-tree repro.
+- **Implementation:** `runs/eva_final_report.txt` was advanced from v4 to v5 with the context guard suite, cross-turn replay, memory-claim correction, updated validation counts, updated evidence paths, and expanded scope limits. Versioned report and memory files were advanced to v5.
+- **Result:** `cargo test --lib` = 47 passed; scoped check passed; `eva_repro` = 23 tasks + integrity with `REPRO_OK`; all three hashes exact. `VERDICT: PASS`.
+- **Judgment:** prediction held. The roadmap closes with no adopted-default or frozen-hash changes, and all new claims remain bounded to the fixed harnesses.
+- **Evidence:** `runs/eva_final_report.txt`, `runs/eva_final_report_v5.txt`, `runs/eva_final_report_memory.txt`, `runs/eva_final_report_memory_v5.txt`, `runs/eva_repro_report.txt`, `runs/eva_integrity_report.txt`.
