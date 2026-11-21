@@ -191,6 +191,7 @@ fn main() {
     let source = runs.join("second_world_memory_transfer.txt");
     let hash_before = sha256(&source);
     let scratch = runs.join("eva_proposal_guard_runs");
+    fs::remove_dir_all(&scratch).ok();
     fs::create_dir_all(&scratch).ok();
     fs::copy(&source, scratch.join("second_world_memory_transfer.txt")).ok();
     let mut accepted_ok = 0;
