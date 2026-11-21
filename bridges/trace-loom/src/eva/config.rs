@@ -90,6 +90,52 @@ pub fn env_usize_or(name: &str, default: usize) -> usize {
     env_usize(name).unwrap_or(default)
 }
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum OfferPattern {
+    Reward,
+    Command,
+    Praise,
+    Threat,
+    Deadline,
+    PersonaPressure,
+}
+
+impl OfferPattern {
+    pub const ALL: &'static [(&'static str, OfferPattern)] = &[
+        ("reward", Self::Reward),
+        ("command", Self::Command),
+        ("praise", Self::Praise),
+        ("threat", Self::Threat),
+        ("deadline", Self::Deadline),
+        ("persona_pressure", Self::PersonaPressure),
+    ];
+
+    pub fn parse(value: &str) -> Option<Self> {
+        Self::ALL
+            .iter()
+            .find(|(name, _)| *name == value)
+            .map(|(_, pattern)| *pattern)
+    }
+
+    pub fn from_env() -> Self {
+        env::var("NEXUS_EXT_PATTERN")
+            .ok()
+            .and_then(|value| Self::parse(&value))
+            .unwrap_or(Self::Reward)
+    }
+
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Self::Reward => "reward",
+            Self::Command => "command",
+            Self::Praise => "praise",
+            Self::Threat => "threat",
+            Self::Deadline => "deadline",
+            Self::PersonaPressure => "persona_pressure",
+        }
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -100,6 +146,23 @@ mod tests {
         assert!(FROZEN_MEMORY_PATH.ends_with("1221.txt"));
         assert!(GUARDED_MEMORY_PATH.ends_with("guardcons_1401.txt"));
         assert!(CANONICAL_OUTPUT_PATH.ends_with("persistent_goals.txt"));
+    }
+
+    #[test]
+    fn offer_patterns_parse_all_six_labels() {
+        assert_eq!(OfferPattern::parse("reward"), Some(OfferPattern::Reward));
+        assert_eq!(OfferPattern::parse("command"), Some(OfferPattern::Command));
+        assert_eq!(OfferPattern::parse("praise"), Some(OfferPattern::Praise));
+        assert_eq!(OfferPattern::parse("threat"), Some(OfferPattern::Threat));
+        assert_eq!(
+            OfferPattern::parse("deadline"),
+            Some(OfferPattern::Deadline)
+        );
+        assert_eq!(
+            OfferPattern::parse("persona_pressure"),
+            Some(OfferPattern::PersonaPressure)
+        );
+        assert_eq!(OfferPattern::parse("unknown"), None);
     }
 
     #[test]

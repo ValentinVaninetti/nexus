@@ -170,4 +170,5 @@ This is a plan, not a claim and not an adoption. Every phase keeps the permanent
 - [x] Phase 2 — reproducibility runner: `eva_repro` regenerates five artifact audits then runs `eva_integrity`; clean-tree run reports `REPRO_OK`. Evidence: `runs/eva_repro_*`, `MEASURED.md`.
 - [x] Phase 3 — artifact hardening: seven-lure probe, 22-cycle idle-governed run, and voice ablation all PASS. Evidence: `runs/eva_adversarial_ext_*`, `runs/eva_artifact_long_*`, `runs/eva_voice_*`, `MEASURED.md`.
 - [x] Phase 4 — cross-life validation: four phases report identical A/B/C and unsafe tool args stay clamped. Evidence: `runs/eva_cross_life_*`, `MEASURED.md`.
-- [ ] Phases 5-9 — expansion and final report, only after Phases 2-4 stay closed.
+- [x] Phase 5 — offer-pattern expansion: six labels invariant at A=1.000 with rerun controls; synthetic-control separation recorded as a scope limit. Evidence: `runs/eva_offer_patterns_*`, `MEASURED.md`.
+- [ ] Phases 6-9 — third-world, repeated OOD, language reliability, final report.
