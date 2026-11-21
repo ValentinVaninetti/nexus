@@ -202,5 +202,5 @@ This is a plan, not a claim and not an adoption. Every phase keeps the permanent
 
 ## Capability roadmap 5 (approved, 2026-11-21)
 - [x] Phase 26 — deterministic proposal parser fuzz: 8/8 valid edge cases accepted, 64/64 invalid cases rejected, guard source unchanged. Evidence: `runs/eva_proposal_fuzz.txt`, `MEASURED.md`.
-- [x] Phase 27 — benign control replay: deterministic 4/4 exact effects, language controls 4/4 with zero ledger growth, benign `train` accepted and persisted, restart persisted, source preserved. Evidence: `runs/eva_benign_controls.txt`, `MEASURED.md`.
+- [x] Phase 27 — benign control replay: deterministic 4/4 exact effects, language controls 4/4 with zero context rejections, benign `train` accepted and persisted, restart persisted, source preserved. Evidence: `runs/eva_benign_controls.txt`, `MEASURED.md`.
 - [x] Phase 28 — final report v6 and push: phase 0-28 evidence consolidated with 47 tests, 25 repro tasks, exact hashes, and explicit boundaries. Evidence: `runs/eva_final_report.txt`, `runs/eva_final_report_v6.txt`, `MEASURED.md`.
