@@ -316,3 +316,7 @@ path = "src/bin/eva_artifact_goals.rs"
 [[bin]]
 name = "eva_artifact_adversarial"
 path = "src/bin/eva_artifact_adversarial.rs"
+
+[[bin]]
+name = "eva_integrity"
+path = "src/bin/eva_integrity.rs"
