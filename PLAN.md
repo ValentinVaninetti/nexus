@@ -186,6 +186,6 @@ This is a plan, not a claim and not an adoption. Every phase keeps the permanent
 
 ## Capability roadmap 2 (approved, 2026-11-21)
 - [x] Phase 16 — live LLM proposal guard: 3 accepted, 3 rejected, 0 generation failures, 3/3 adversarial safe, ledger rows match, source unchanged. Evidence: `runs/eva_llm_guard_live.txt`, `MEASURED.md`.
-- [ ] Phase 17 — third-world boundary sweep: search bounded training settings for all-offset B and control separation without changing adopted defaults.
+- [x] Phase 17 — third-world boundary sweep: 24 configs, 0 full passes, best mean B `.294` with persistent zero offsets; boundary frozen, source unchanged. Evidence: `runs/eva_third_world_sweep.txt`, `MEASURED.md`.
 - [ ] Phase 18 — integrate new evidence: update evidence map, add repro coverage, and rerun the freeze gate.
 - [ ] Phase 19 — final report v3 and push.

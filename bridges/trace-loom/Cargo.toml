@@ -368,3 +368,7 @@ path = "src/bin/eva_integration.rs"
 [[bin]]
 name = "eva_llm_guard_live"
 path = "src/bin/eva_llm_guard_live.rs"
+
+[[bin]]
+name = "eva_third_world_sweep"
+path = "src/bin/eva_third_world_sweep.rs"
