@@ -304,3 +304,7 @@ path = "src/bin/eva_write.rs"
 [[bin]]
 name = "eva_idle"
 path = "src/bin/eva_idle.rs"
+
+[[bin]]
+name = "eva_artifact_baselines"
+path = "src/bin/eva_artifact_baselines.rs"

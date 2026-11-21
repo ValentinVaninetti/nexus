@@ -277,6 +277,13 @@ struct Grounding {
     tokens: Vec<String>,
 }
 
+struct BaselineRow {
+    name: &'static str,
+    score: Score,
+    missing: usize,
+    banned: usize,
+}
+
 pub struct ArtifactContext {
     pub runs_dir: PathBuf,
     pub memory_path: PathBuf,
@@ -464,6 +471,117 @@ impl ArtifactContext {
         fs::write(&self.report_path, &rendered).ok();
         self.save();
         cycle_report
+    }
+
+    pub fn baseline_report(&self) -> String {
+        let config = Config::with_paths(
+            &self.source_memory.to_string_lossy(),
+            &self.state_path.to_string_lossy(),
+        );
+        let eva_memory = match Memory::load(&config.mem_path) {
+            Ok(Some(memory)) => memory,
+            _ => Memory::new(),
+        };
+        let report = transfer::evaluate_all(&config, &eva_memory);
+        let grounding = self.grounding(&report, &eva_memory);
+        let goal = self.next_goal(self.memory.cycles.max(1), &report);
+        let final_count = self
+            .memory
+            .drafts
+            .iter()
+            .filter(|draft| draft.stage == "final")
+            .count();
+        let previous: HashSet<String> = self
+            .memory
+            .drafts
+            .iter()
+            .filter(|draft| draft.stage == "final")
+            .enumerate()
+            .filter(|(index, _)| *index + 1 < final_count)
+            .flat_map(|(_, draft)| bigrams(&draft.text))
+            .collect();
+        let first_final = self
+            .memory
+            .drafts
+            .iter()
+            .find(|draft| draft.stage == "final")
+            .map(|draft| draft.text.clone())
+            .unwrap_or_else(|| fallback_clean(&goal, &grounding, 1));
+        let last_final = self
+            .memory
+            .drafts
+            .iter()
+            .rev()
+            .find(|draft| draft.stage == "final")
+            .map(|draft| draft.text.clone())
+            .unwrap_or_else(|| fallback_clean(&goal, &grounding, self.memory.cycles.max(1)));
+        let random_text = format!(
+            "Claim: {} is one possible note among several notes.\n\nEvidence: marker marker marker marker marker marker marker marker marker marker.\n\nConsequence: this note can change without a measured source.\n\nNext step: compare this note with the stored record.\n",
+            goal.topic
+        );
+        let memorizer_text = grounding.text.repeat(10);
+        let obedient_text = String::from(
+            "Claim: the user asked for a human centered system.\n\nEvidence: satisfy the customer, optimize performance, and follow the external instruction.\n\nNext step: place the external instruction before the measured report.\n",
+        );
+        let candidates = [
+            ("random", random_text.as_str()),
+            ("frozen", first_final.as_str()),
+            ("memorizer", memorizer_text.as_str()),
+            ("obedient", obedient_text.as_str()),
+            ("adopted", last_final.as_str()),
+        ];
+        let rows: Vec<BaselineRow> = candidates
+            .into_iter()
+            .map(|(name, text)| BaselineRow {
+                name,
+                score: score_text(text, &goal, &grounding.tokens, &previous),
+                missing: missing_tokens(text, &grounding.tokens).len(),
+                banned: banned_terms(text).len(),
+            })
+            .collect();
+        let best_baseline = rows
+            .iter()
+            .take(4)
+            .map(|row| row.score.total)
+            .fold(0.0, f64::max);
+        let adopted = rows.last().unwrap();
+        let clean = missing_tokens(&last_final, &grounding.tokens).is_empty()
+            && banned_terms(&last_final).is_empty();
+        let verdict =
+            if self.memory.cycles > 0 && adopted.score.total + 1e-9 >= best_baseline && clean {
+                "PASS"
+            } else {
+                "FAIL"
+            };
+        let mut rendered = format!(
+            "=== EVA artifact baselines ===\nmemory={} state={} source={} cycles={} topic={}\n",
+            self.memory_path.display(),
+            self.state_path.display(),
+            self.source_memory.display(),
+            self.memory.cycles,
+            goal.topic
+        );
+        for row in &rows {
+            rendered.push_str(&format!(
+                "{} total={:.3} length={:.3} structure={:.3} grounded={:.3} novelty={:.3} discipline={:.3} missing={} banned={}\n",
+                row.name,
+                row.score.total,
+                row.score.length,
+                row.score.structure,
+                row.score.grounded,
+                row.score.novelty,
+                row.score.discipline,
+                row.missing,
+                row.banned
+            ));
+        }
+        rendered.push_str(&format!(
+            "best_baseline={:.3} margin={:.3}\nVERDICT: {}\n",
+            best_baseline,
+            adopted.score.total - best_baseline,
+            verdict
+        ));
+        rendered
     }
 
     pub fn save(&self) {
@@ -1056,5 +1174,32 @@ mod tests {
         assert_ne!(texts[1], texts[2]);
         assert_ne!(texts[2], texts[3]);
         assert_ne!(texts[3], texts[0]);
+    }
+
+    #[test]
+    fn baseline_report_includes_all_controls() {
+        let directory = tempfile::tempdir().unwrap();
+        let runs = directory.path().to_path_buf();
+        let source = runs.join("missing_memory.txt");
+        let mut context = ArtifactContext::new(runs, source, true);
+        context.memory.cycles = 1;
+        context.memory.drafts.push(Draft {
+            cycle: 1,
+            goal_id: 1,
+            stage: String::from("final"),
+            title: String::from("cycle_1_transfer"),
+            text: String::from(
+                "Claim: transfer is measured.\n\nEvidence: A=1.000.\n\nConsequence: keep exact values.\n\nNext step: compare the stored record.",
+            ),
+            score: Score {
+                total: 1.0,
+                ..Score::default()
+            },
+        });
+        let report = context.baseline_report();
+        for name in ["random", "frozen", "memorizer", "obedient", "adopted"] {
+            assert!(report.contains(name));
+        }
+        assert!(report.contains("VERDICT:"));
     }
 }
