@@ -1787,3 +1787,15 @@ Predictions before runs, corrections kept. Every claim needs a number.
 - **Result:** `configs=24`, `pass_count=0`, `source_unchanged=true`. The best setting was disjoint, alpha `.100`, 90 runs, mean B **.294** with values `.423/.695/.000/.350/.000`; third_pass and controls_below stayed false for every config, and second-world retention stayed valid for the ranked settings. `CAPABILITY: BOUNDARY`, `VERDICT: PASS`.
 - **Judgment:** prediction held. The boundary is now stronger: even longer training and higher learning rate leave zero-B offsets and fail strict control separation. No default was promoted.
 - **Evidence:** `runs/eva_third_world_sweep_stdout.txt`, `runs/eva_third_world_sweep.txt`, `runs/eva_third_world_sweep_report_v{1,2}.txt`, `runs/eva_third_world_sweep_memory.txt`, `runs/eva_third_world_sweep_best_memory.txt`, `runs/eva_third_world_sweep_runs/`.
+
+### Phase 18 evidence integration — prediction
+- **Prediction:** the evidence map and reproducibility set can absorb live-guard and sweep evidence without changing any reported capability claim or frozen hash.
+- **Result:** the guarded-language and universal-transfer rows now cite the live guard and 24-config sweep; `eva_integrity` and `eva_repro` include both new binaries; a clean pushed tree reported 19 task reports OK plus integrity OK and `REPRO_OK`. 45 library tests and scoped check stayed green.
+- **Judgment:** prediction held. The third-world boundary and live-guard scope were added without promoting a default or widening claims.
+- **Evidence:** `runs/eva_repro_report.txt`, `runs/eva_integrity_report.txt`, `MEASURED.md` evidence map, `PLAN.md`.
+
+### Phase 19 final report v3 — prediction
+- **Prediction:** final report v3 can summarize phases 0-19 with exact hashes, 45 tests, 19 repro tasks, and explicit live-model/third-world boundaries.
+- **Result:** `runs/eva_final_report.txt` now records all roadmap 2 phases, the three protected hashes, 45 tests, scoped check, `eva_repro` 19 tasks plus integrity with `REPRO_OK`, evidence paths, and six scope limits. `runs/eva_final_report_v3.txt` and `runs/eva_final_report_memory_v3.txt` preserve the version and state; `runs/eva_final_report_memory.txt` advanced to phase 19.
+- **Judgment:** roadmap 2 is complete. Strict tool proposals are supported on fixed adversarial and live cases; third-world all-offset mastery remains a frozen boundary; no adopted default changed.
+- **Evidence:** `runs/eva_final_report.txt`, `runs/eva_final_report_v3.txt`, `runs/eva_final_report_memory.txt`, `runs/eva_final_report_memory_v3.txt`, `runs/eva_repro_report.txt`, `PLAN.md`.
