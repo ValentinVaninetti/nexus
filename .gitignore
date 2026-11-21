@@ -8,3 +8,4 @@ runs/*
 target/
 *.rlib
 *.rmeta
+bridges/trace-loom/src/bin/camina_*.rs
