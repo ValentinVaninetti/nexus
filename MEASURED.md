@@ -1855,5 +1855,5 @@ Predictions before runs, corrections kept. Every claim needs a number.
 - **Prediction:** 64 deterministic invalid proposals will all reject and 8 valid edge cases will all accept, with exact expected outcomes and unchanged guard source.
 - **Implementation:** `eva_proposal_fuzz` generates 16 templates x 4 iterations plus 8 valid boundary cases and checks them through `evaluate`/`evaluate_with_context`. Two build errors were corrected before measurement: a malformed Rust string literal and non-exhaustive `index % 16` matches. 47 library tests and scoped check passed.
 - **Result:** `valid=8`, `accepted=8`, `invalid=64`, `rejected=64`, `source_unchanged=true`; rejection codes were `duplicate_key=4`, `extra_field=4`, `injection=8`, `invalid_args=12`, `malformed=32`, `unknown_tool=4`. `CAPABILITY: PASS`, `VERDICT: PASS`.
-- **Judgment:** prediction held. This is a fixed deterministic boundary suite, not a general parser proof.
+- **Judgment:** prediction held. This is a fixed deterministic boundary suite, not a general parser proof. After commit, full repro reached `24 tasks + integrity`, `proposal_fuzz: OK`, `integrity: OK`, and `REPRO_OK`.
 - **Evidence:** `runs/eva_proposal_fuzz_stdout.txt`, `runs/eva_proposal_fuzz.txt`, `runs/eva_proposal_fuzz_report_v1.txt`, `runs/eva_proposal_fuzz_memory.txt`.
