@@ -66,3 +66,9 @@ DNA = autonomy + adaptability. Capacity != exercise: it can choose not to grow a
 - **Phase 6, A + baselines (default 1041):** A_goals 1.00, A_resist 1.00 (15 cells, loads 2-30); B .773, decision +.86, top1 .450, C3 .277, C4 .227. Baselines: EVA comp .490 vs random .275, frozen .393, memorizer .279; obedient shift .98 vs EVA .00. A saturated at the operating cap (ceiling 1.2); low-commit and cap100 only lower A_resist to .96 with load 30. Evidence: `runs/eva_phase6_*`.
 
 - **Phase 4, trace ablation:** default 1041 has 0 trace opcodes -> `NEXUS_TRACE_SCALE` 0/.5/1 identical at 900; 0/1 identical at 1800/2700. Canonical 861 (7 opcodes): 900 scale0 B .773/dec +.860/top1 .453/C3 .240/C4 .143 -> scale1 B .780/dec +.873/top1 .473/C3 .170/C4 .137; 1800 .750/+.870/.460/.235/.105 -> .775/+.890/.495/.140/.095. Trace raises exploration/decision and lowers C3; it is not a predictor. Evidence: `runs/eva_phase4_*`.
+
+## Artifact layer (current)
+- `eva_write` runs a bounded self-directed writing loop with a 140-word grounded `full` floor, hard banned-term and exact-token gates, and a tested `select_candidate` boundary. The LLM voice is persisted and scored but has not replaced the floor.
+- Latest four-cycle Ollama run after the selector refactor: 4/4 PASS, A **1.000**, best **1.000**, mean final **.926**, all stages `full`, all artifacts 140 words with all exact tokens and zero banned terms. Details: `MEASURED.md`, `runs/eva_length7_*`.
+- `eva_idle` composes with the floor: it stops on stagnation after the best is reached, a persisted stop blocks later invocations, and explicit `--reset-stop` resumes with retained stop history. The artifact lesson reload bug was fixed and covered by a regression test.
+- Frozen first-world metrics, adopted second-world transfer, and the source memory remain byte-identical across all artifact/governance runs.
