@@ -37,10 +37,10 @@ const HASHES: &[(&str, &str, &str)] = &[
     ),
 ];
 
-const REPOS: &[(&str, &str)] = &[
-    ("nexus", "/home/valentin/lab/nexus"),
-    ("loom", "/home/valentin/lab/loom"),
-    ("trace", "/home/valentin/lab/trace"),
+const REPOS: &[(&str, &str, &str)] = &[
+    ("nexus", "/home/valentin/lab/nexus", "nexus"),
+    ("loom", "/home/valentin/lab/loom", "loom"),
+    ("trace", "/home/valentin/lab/trace", "traza"),
 ];
 
 const AUDITS: &[&str] = &[
@@ -217,7 +217,7 @@ fn main() {
         );
     }
 
-    for (name, root) in REPOS {
+    for (name, root, gh_name) in REPOS {
         let path = PathBuf::from(root);
         let head = command_output("git", &["-C", root, "rev-parse", "HEAD"], None);
         let upstream = command_output("git", &["-C", root, "rev-parse", "@{u}"], None);
@@ -227,7 +227,7 @@ fn main() {
             &[
                 "repo",
                 "view",
-                &format!("ValentinVaninetti/{}", name),
+                &format!("ValentinVaninetti/{}", gh_name),
                 "--json",
                 "isPrivate",
                 "--jq",
