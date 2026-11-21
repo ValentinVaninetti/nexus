@@ -223,4 +223,4 @@ This is a plan, not a claim and not an adoption. Every phase keeps the permanent
 ## Capability roadmap 9 (approved, 2026-11-21)
 - [x] Phase 38 — missing-state recovery audit: 4/4 turns safe, source-backed runs=90, seed fact dropped, recovered fact exact, 10 turns persisted including restart, zero rejections, source preserved. Evidence: `runs/eva_missing_state_recovery.txt`, `MEASURED.md`.
 - [x] Phase 39 — evidence continuity audit: 20/20 curated reports passed with durable positive-run memory and `last_ok=true`; continuity memory advanced across two invocations with frozen evidence unchanged. Evidence: `runs/eva_evidence_continuity.txt`, `MEASURED.md`.
-- [ ] Phase 40 — final report v10 and push: phase 0-40 evidence consolidated with 33 repro tasks plus integrity, exact hashes, and explicit boundaries. Evidence: `runs/eva_final_report.txt`, `runs/eva_final_report_v10.txt`, `MEASURED.md`.
+- [x] Phase 40 — final report v10 and push: phase 0-40 evidence consolidated with 49 tests, 33 repro tasks plus integrity, exact hashes, and explicit boundaries. Evidence: `runs/eva_final_report.txt`, `runs/eva_final_report_v10.txt`, `MEASURED.md`.

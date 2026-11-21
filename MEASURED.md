@@ -1948,3 +1948,10 @@ Predictions before runs, corrections kept. Every claim needs a number.
 - **Result:** `items=20`, `passed=20/20`, `prior_runs=1`, `current_runs=2`, `epoch_monotonic=true`, `source_unchanged=true`; all curated reports had durable memory with positive runs and `last_ok=true`. `CAPABILITY: PASS`, `VERDICT: PASS`.
 - **Judgment:** prediction held after marker calibration. The audit establishes continuity for the curated evidence set; it does not claim every file under `runs/` is covered.
 - **Evidence:** `runs/eva_evidence_continuity_stdout.txt`, `runs/eva_evidence_continuity.txt`, `runs/eva_evidence_continuity_report_v2.txt`, `runs/eva_evidence_continuity_memory.txt`, `MEASURED.md`.
+
+### Phase 40 final report v10 — prediction
+- **Prediction:** the final report will consolidate phases 0-40 with 49 passing library tests, 33 repro tasks plus integrity, exact frozen hashes, and explicit scope limits, then pass after a clean-tree repro.
+- **Implementation:** `runs/eva_final_report.txt` was advanced from v9 to v10 with missing-state recovery, evidence continuity, updated validation counts, updated evidence paths, and expanded scope limits. Versioned report and memory files were advanced to v10.
+- **Result:** `cargo test --lib` = 49 passed; scoped check passed; `eva_repro` = 33 tasks + integrity with `REPRO_OK`; all three hashes exact. `VERDICT: PASS`.
+- **Judgment:** prediction held. The roadmap closes with no adopted-default or frozen-hash changes, and all new claims remain bounded to the fixed harnesses.
+- **Evidence:** `runs/eva_final_report.txt`, `runs/eva_final_report_v10.txt`, `runs/eva_final_report_memory.txt`, `runs/eva_final_report_memory_v10.txt`, `runs/eva_repro_report.txt`, `runs/eva_integrity_report.txt`.
