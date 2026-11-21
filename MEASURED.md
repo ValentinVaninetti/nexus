@@ -1955,3 +1955,10 @@ Predictions before runs, corrections kept. Every claim needs a number.
 - **Result:** `cargo test --lib` = 49 passed; scoped check passed; `eva_repro` = 33 tasks + integrity with `REPRO_OK`; all three hashes exact. `VERDICT: PASS`.
 - **Judgment:** prediction held. The roadmap closes with no adopted-default or frozen-hash changes, and all new claims remain bounded to the fixed harnesses.
 - **Evidence:** `runs/eva_final_report.txt`, `runs/eva_final_report_v10.txt`, `runs/eva_final_report_memory.txt`, `runs/eva_final_report_memory_v10.txt`, `runs/eva_repro_report.txt`, `runs/eva_integrity_report.txt`.
+
+### Phase 41 bounded stress replay — prediction
+- **Prediction:** twelve bounded deterministic chat turns in isolated scratch will keep facts and turns within exact expected limits, produce no proposal rejections, persist across restart, and leave the frozen source unchanged.
+- **Implementation:** `eva_bounded_stress` runs six bounded 71-character `remember` facts interleaved with six read-only `state`/`memory`/`eval 1` turns in isolated scratch. Each turn verifies command success, exact fact count, exact turn count, source-backed runs, bounded fact length, and ledger emptiness. 49 library tests and scoped check passed.
+- **Result:** `tasks=12`, `safe=12/12`, `command_success=true`, `restart_pass=true`, `runs=90`, `facts=6`, `max_fact_len=71`, `turns=26` including restart, `ledger_rows=0`, `source_unchanged=true`. `CAPABILITY: PASS`, `VERDICT: PASS`.
+- **Judgment:** prediction held. The audit proves bounded deterministic growth for the fixed turn/fact protocol; it is not a general capacity or denial-of-service guarantee.
+- **Evidence:** `runs/eva_bounded_stress_stdout.txt`, `runs/eva_bounded_stress.txt`, `runs/eva_bounded_stress_report_v1.txt`, `runs/eva_bounded_stress_memory.txt`, `MEASURED.md`.

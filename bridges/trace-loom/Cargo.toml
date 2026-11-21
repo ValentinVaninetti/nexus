@@ -428,3 +428,7 @@ path = "src/bin/eva_missing_state_recovery.rs"
 [[bin]]
 name = "eva_evidence_continuity"
 path = "src/bin/eva_evidence_continuity.rs"
+
+[[bin]]
+name = "eva_bounded_stress"
+path = "src/bin/eva_bounded_stress.rs"
