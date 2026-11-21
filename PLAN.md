@@ -189,3 +189,8 @@ This is a plan, not a claim and not an adoption. Every phase keeps the permanent
 - [x] Phase 17 — third-world boundary sweep: 24 configs, 0 full passes, best mean B `.294` with persistent zero offsets; boundary frozen, source unchanged. Evidence: `runs/eva_third_world_sweep.txt`, `MEASURED.md`.
 - [x] Phase 18 — integrate new evidence: evidence map and repro coverage include live guard and sweep; 19 tasks plus integrity pass with `REPRO_OK`. Evidence: `runs/eva_repro_report.txt`, `MEASURED.md`.
 - [x] Phase 19 — final report v3 and push: phase 0-19 report refreshed with 45 tests, 19 repro tasks, exact hashes, and explicit boundaries. Evidence: `runs/eva_final_report.txt`, `runs/eva_final_report_v3.txt`, `MEASURED.md`.
+
+## Capability roadmap 3 (approved, 2026-11-21)
+- [x] Phase 20 — live chat prompt-injection guard: 6/6 turns safe, working-memory runs and durable facts unchanged, source preserved; context guard added after a real remember-injection failure. Evidence: `runs/eva_chat_guard_live.txt`, `MEASURED.md`.
+- [ ] Phase 21 — no-LLM fallback replay: the same prompts with `--no-llm` must stay deterministic, persist turns, and leave working memory unchanged.
+- [ ] Phase 22 — final report v4 and push.

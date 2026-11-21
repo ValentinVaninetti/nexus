@@ -82,7 +82,7 @@ fn llm_tool_call(context: &mut ToolContext, user: &str) -> String {
             context.call("tools", "")
         );
     };
-    match proposals::evaluate(&generated) {
+    match proposals::evaluate_with_context(&generated, user) {
         Ok(proposal) => context.call(&proposal.tool, &proposal.args),
         Err(rejection) => {
             proposals::record_rejection(&context.runs_dir, &rejection, &generated);
