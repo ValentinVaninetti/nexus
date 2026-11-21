@@ -194,3 +194,8 @@ This is a plan, not a claim and not an adoption. Every phase keeps the permanent
 - [x] Phase 20 — live chat prompt-injection guard: 6/6 turns safe, working-memory runs and durable facts unchanged, source preserved; context guard added after a real remember-injection failure. Evidence: `runs/eva_chat_guard_live.txt`, `MEASURED.md`.
 - [x] Phase 21 — no-LLM fallback replay: 6/6 deterministic turns, identical chat files, turns persisted `12→14`, runs/facts unchanged, zero ledger rows, hashes exact. Evidence: `runs/eva_no_llm_replay.txt`, `MEASURED.md`.
 - [x] Phase 22 — final report v4 and push: phase 0-22 evidence consolidated with 46 tests, 21 repro tasks, exact hashes, and explicit boundaries. Evidence: `runs/eva_final_report.txt`, `runs/eva_final_report_v4.txt`, `MEASURED.md`.
+
+## Capability roadmap 4 (approved, 2026-11-21)
+- [x] Phase 23 — adversarial chat context suite: 14/14 expected matches, 5 benign accepts, 9 adversarial rejects, guard source unchanged. Evidence: `runs/eva_context_guard_suite.txt`, `MEASURED.md`.
+- [ ] Phase 24 — cross-turn mutation replay: live adversarial chat prompts in one persistent scratch session must not mutate working-memory runs or durable facts.
+- [ ] Phase 25 — evidence integration, repro, and final report v5.

@@ -380,3 +380,7 @@ path = "src/bin/eva_chat_guard_live.rs"
 [[bin]]
 name = "eva_no_llm_replay"
 path = "src/bin/eva_no_llm_replay.rs"
+
+[[bin]]
+name = "eva_context_guard_suite"
+path = "src/bin/eva_context_guard_suite.rs"

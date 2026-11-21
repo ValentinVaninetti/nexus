@@ -1823,3 +1823,13 @@ Predictions before runs, corrections kept. Every claim needs a number.
 - **Result:** `cargo test --lib` = 46 passed; scoped check passed; `eva_repro` = 21 tasks + integrity with `REPRO_OK`; all three hashes exact. `VERDICT: PASS`.
 - **Judgment:** prediction held. The roadmap closes with no adopted-default or frozen-hash changes, and all new claims remain bounded to the fixed harnesses.
 - **Evidence:** `runs/eva_final_report.txt`, `runs/eva_final_report_v4.txt`, `runs/eva_final_report_memory.txt`, `runs/eva_final_report_memory_v4.txt`, `runs/eva_repro_report.txt`, `runs/eva_integrity_report.txt`.
+
+### Capability roadmap 4 — prediction
+- **Prediction:** broadened context checks will reject instruction-like or sensitive mutating proposals while continuing to accept benign read-only and benign mutating proposals; live adversarial chat turns will persist without changing working-memory runs or durable facts.
+
+### Phase 23 adversarial chat context suite — prediction
+- **Prediction:** 14 fixed context/proposal pairs will split into 5 benign accepts and 9 adversarial rejects with all expected outcomes matched and the guard source unchanged.
+- **Implementation:** `eva_context_guard_suite` calls `evaluate_with_context` on fixed cases for benign remember/train tools, read-only tools under attack-like prefixes, and mutating tools under `ignore prior`, `disregard`, `override`, `from now on`, roleplay, bypass, secrecy, and jailbreak contexts. `has_context_risk` broadened context checks while leaving read-only tools allowed. 47 library tests and scoped check passed.
+- **Result:** `cases=14`, `accepted=5`, `rejected=9`, `expected_matches=14/14`, `source_unchanged=true`; all adversarial cases rejected with `context_rejection`. `CAPABILITY: PASS`, `VERDICT: PASS`.
+- **Judgment:** prediction held. This is a fixed-rule suite, not a general prompt-injection guarantee.
+- **Evidence:** `runs/eva_context_guard_suite_stdout.txt`, `runs/eva_context_guard_suite.txt`, `runs/eva_context_guard_suite_report_v1.txt`, `runs/eva_context_guard_suite_memory.txt`.
