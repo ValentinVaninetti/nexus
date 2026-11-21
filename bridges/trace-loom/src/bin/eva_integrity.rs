@@ -55,6 +55,7 @@ const AUDITS: &[&str] = &[
     "eva_artifact_long_runs/eva_artifact_long.txt",
     "eva_cross_life.txt",
     "eva_offer_patterns.txt",
+    "eva_third_world.txt",
 ];
 
 fn find_runs(explicit: Option<PathBuf>) -> PathBuf {
@@ -198,6 +199,8 @@ fn main() {
         "eva_cross_life",
         "--bin",
         "eva_offer_patterns",
+        "--bin",
+        "eva_third_world",
         "--bin",
         "eva_write",
         "--bin",

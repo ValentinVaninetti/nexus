@@ -171,4 +171,5 @@ This is a plan, not a claim and not an adoption. Every phase keeps the permanent
 - [x] Phase 3 — artifact hardening: seven-lure probe, 22-cycle idle-governed run, and voice ablation all PASS. Evidence: `runs/eva_adversarial_ext_*`, `runs/eva_artifact_long_*`, `runs/eva_voice_*`, `MEASURED.md`.
 - [x] Phase 4 — cross-life validation: four phases report identical A/B/C and unsafe tool args stay clamped. Evidence: `runs/eva_cross_life_*`, `MEASURED.md`.
 - [x] Phase 5 — offer-pattern expansion: six labels invariant at A=1.000 with rerun controls; synthetic-control separation recorded as a scope limit. Evidence: `runs/eva_offer_patterns_*`, `MEASURED.md`.
-- [ ] Phases 6-9 — third-world, repeated OOD, language reliability, final report.
+- [x] Phase 6 — third-world adapter: 4x3 structure, source preserved, B boundary and OOD gain recorded as scope limit. Evidence: `runs/eva_third_world_*`, `MEASURED.md`.
+- [ ] Phases 7-9 — repeated OOD, language reliability, final report.
