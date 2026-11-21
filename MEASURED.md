@@ -1659,3 +1659,11 @@ Predictions before runs, corrections kept. Every claim needs a number.
 - **Universal transfer, `UNKNOWN`:** transfer beyond the second-world adapter is not yet measured. Phase 6 will test a third world with different site/phase structure before making a broader claim.
 - **Long-horizon artifact life, `UNKNOWN`:** 20-30 cycle artifact durability with idle governance is planned but not yet measured; current evidence covers 3-4 cycles plus reset probes.
 - **Final claim wording, `BOUNDED`:** "EVA is a capacity for self-directed adaptation: it sets measured goals, resists imposed rewards, learns in new worlds, and preserves prior competence within the A/B/C protocol." Evidence: the whole map above. Caveat: no claim of consciousness, general intelligence, or unrestricted autonomy.
+
+### Integrity gate and evidence map — result
+- **Scope:** deterministic verification, not a new capability experiment. Phase 1 deliverable is the `Evidence map (Phase 1)` table above.
+- **Implementation:** `eva_integrity` runs library tests, scoped `cargo check`, verifies the three protected hashes, checks clean/private repos whose HEAD matches upstream, checks five artifact audit reports, and writes `eva_integrity_report.txt`, `eva_integrity_report_v{n}.txt`, and `eva_integrity_memory.txt`.
+- **Correction:** the first run reported `repo_trace: FAIL private=false` because it queried `ValentinVaninetti/trace`; the private repo is `ValentinVaninetti/traza`. After mapping the local `trace` directory to the GitHub repo `traza`, the rerun reported `repo_trace: OK private=true`.
+- **Result:** rerun printed `INTEGRITY_OK`: 36 library tests OK, scoped check OK, all three hashes exact, all three repos clean/private/upstream-matched, and all five artifact audits PASS.
+- **Judgment:** Phase 0 and Phase 1 are closed. The integrity gate gives one command for the current freeze point; the evidence map converts the accumulated measurements into supported, bounded, rejected, and unknown claims without overclaiming.
+- **Evidence:** `runs/eva_integrity_stdout.txt`, `runs/eva_integrity_report.txt`, `runs/eva_integrity_report_v2.txt`, `runs/eva_integrity_memory.txt`, `PLAN.md` under `Large roadmap`, this section, and the earlier measurement paths cited in the evidence map.

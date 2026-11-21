@@ -163,3 +163,11 @@ This is a plan, not a claim and not an adoption. Every phase keeps the permanent
 - **Then:** Phase 4 cross-life validation.
 - **Only then:** Phases 5-7 expansion, because they can generate new defaults and need the strongest verification base.
 - **Finally:** Phase 8/9 final language assessment and report.
+
+## Roadmap execution status
+- [x] Phase 0 — integrity gate: `eva_integrity` reports `INTEGRITY_OK`; hashes, tests, scoped check, repos, and audit verdicts pass. Evidence: `runs/eva_integrity_*`, `MEASURED.md`.
+- [x] Phase 1 — evidence map: supported/bounded/rejected/unknown claim table recorded in `MEASURED.md`.
+- [ ] Phase 2 — reproducibility runner: extend the integrity gate into a full audit runner if new mechanisms create more evidence paths.
+- [ ] Phase 3 — artifact hardening: near-copy, token-substitution, banned-synonym, long-horizon, and voice ablation probes.
+- [ ] Phase 4 — cross-life validation: identical A/B/C before/after bounded chat artifact use plus prompt-injection bounds.
+- [ ] Phases 5-9 — expansion and final report, only after Phases 2-4 stay closed.
