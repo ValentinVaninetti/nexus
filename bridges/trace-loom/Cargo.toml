@@ -384,3 +384,7 @@ path = "src/bin/eva_no_llm_replay.rs"
 [[bin]]
 name = "eva_context_guard_suite"
 path = "src/bin/eva_context_guard_suite.rs"
+
+[[bin]]
+name = "eva_context_replay_live"
+path = "src/bin/eva_context_replay_live.rs"

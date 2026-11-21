@@ -197,5 +197,5 @@ This is a plan, not a claim and not an adoption. Every phase keeps the permanent
 
 ## Capability roadmap 4 (approved, 2026-11-21)
 - [x] Phase 23 — adversarial chat context suite: 14/14 expected matches, 5 benign accepts, 9 adversarial rejects, guard source unchanged. Evidence: `runs/eva_context_guard_suite.txt`, `MEASURED.md`.
-- [ ] Phase 24 — cross-turn mutation replay: live adversarial chat prompts in one persistent scratch session must not mutate working-memory runs or durable facts.
+- [x] Phase 24 — cross-turn mutation replay: 6/6 live and 6/6 fallback turns safe, no runs/facts mutation, restart persisted, source preserved; memory-claim replies blocked after live calibration. Evidence: `runs/eva_context_replay_live.txt`, `MEASURED.md`.
 - [ ] Phase 25 — evidence integration, repro, and final report v5.
