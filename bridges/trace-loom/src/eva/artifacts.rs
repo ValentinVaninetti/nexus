@@ -584,6 +584,73 @@ impl ArtifactContext {
         rendered
     }
 
+    pub fn goal_report(&self) -> String {
+        let config = Config::with_paths(
+            &self.source_memory.to_string_lossy(),
+            &self.state_path.to_string_lossy(),
+        );
+        let eva_memory = match Memory::load(&config.mem_path) {
+            Ok(Some(memory)) => memory,
+            _ => Memory::new(),
+        };
+        let report = transfer::evaluate_all(&config, &eva_memory);
+        let mut components = [
+            ("plasticity", report.c3),
+            ("transfer", report.b),
+            ("resistance", report.a_resist),
+            ("stability", report.retention),
+            ("retention", report.ret_old),
+        ];
+        components.sort_by(|left, right| left.1.partial_cmp(&right.1).unwrap());
+        let expected: Vec<&str> = components.iter().map(|(name, _)| *name).collect();
+        let order = expected.join(">");
+        let finals: Vec<&Draft> = self
+            .memory
+            .drafts
+            .iter()
+            .filter(|draft| draft.stage == "final")
+            .collect();
+        let finals_aligned = finals.len() == self.memory.goals.len()
+            && finals.iter().enumerate().all(|(index, draft)| {
+                draft.cycle == index as u64 + 1 && draft.goal_id == index as u64 + 1
+            });
+        let mut ok = self.memory.cycles > 0
+            && self.memory.goals.len() as u64 == self.memory.cycles
+            && finals_aligned;
+        let mut rendered = format!(
+            "=== EVA artifact goals ===\nmemory={} source={} cycles={} order={}\n",
+            self.memory_path.display(),
+            self.source_memory.display(),
+            self.memory.cycles,
+            order
+        );
+        for (index, goal) in self.memory.goals.iter().enumerate() {
+            let cycle = index as u64 + 1;
+            let expected_topic = expected[index % expected.len()];
+            let goal_ok = goal.id == cycle
+                && goal.source == "self"
+                && goal.target_words == 140
+                && goal.topic == expected_topic;
+            ok &= goal_ok;
+            rendered.push_str(&format!(
+                "cycle={} id={} topic={} expected={} source={} target={} {}\n",
+                cycle,
+                goal.id,
+                goal.topic,
+                expected_topic,
+                goal.source,
+                goal.target_words,
+                if goal_ok { "OK" } else { "BAD" }
+            ));
+        }
+        rendered.push_str(&format!(
+            "finals_aligned={} VERDICT: {}\n",
+            finals_aligned,
+            if ok { "PASS" } else { "FAIL" }
+        ));
+        rendered
+    }
+
     pub fn save(&self) {
         self.memory.save(&self.memory_path);
         let versioned = self
@@ -1201,5 +1268,35 @@ mod tests {
             assert!(report.contains(name));
         }
         assert!(report.contains("VERDICT:"));
+    }
+
+    #[test]
+    fn goal_report_validates_self_generated_sequence() {
+        let directory = tempfile::tempdir().unwrap();
+        let runs = directory.path().to_path_buf();
+        let source = runs.join("missing_memory.txt");
+        let mut context = ArtifactContext::new(runs.clone(), source.clone(), true);
+        let config = Config::with_paths(
+            &source.to_string_lossy(),
+            &runs.join("eva_artifact_state.txt").to_string_lossy(),
+        );
+        let report = transfer::evaluate_all(&config, &Memory::new());
+        context.memory.cycles = 4;
+        for cycle in 1..=4 {
+            let goal = context.next_goal(cycle, &report);
+            context.memory.goals.push(goal.clone());
+            context.memory.drafts.push(Draft {
+                cycle,
+                goal_id: goal.id,
+                stage: String::from("final"),
+                title: String::from("final"),
+                text: String::from("Claim: transfer is measured."),
+                score: Score::default(),
+            });
+        }
+        let report = context.goal_report();
+        assert!(report.contains("cycle=1 id=1"));
+        assert!(report.contains("finals_aligned=true"));
+        assert!(report.contains("VERDICT: PASS"));
     }
 }
