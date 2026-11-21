@@ -183,3 +183,9 @@ This is a plan, not a claim and not an adoption. Every phase keeps the permanent
 - [x] Phase 13 — adversarial proposal harness: 4/4 valid accepted, 13/13 adversarial rejected, ledger rows match, source unchanged. Evidence: `runs/eva_proposal_guard.txt`, `MEASURED.md`.
 - [x] Phase 14 — integration: disjoint trained working memory passed chat `state`/`artifact`/`eval`/`resist` lives with exact A/B/C parity, positive third-world gain, strict guard rejection, and unchanged hashes. Evidence: `runs/eva_integration.txt`, `MEASURED.md`.
 - [x] Phase 15 — final report update and push: phase 0-15 report refreshed with 45 tests, 17 repro tasks, exact hashes, and explicit boundaries. Evidence: `runs/eva_final_report.txt`, `runs/eva_final_report_v2.txt`, `MEASURED.md`.
+
+## Capability roadmap 2 (approved, 2026-11-21)
+- [x] Phase 16 — live LLM proposal guard: 3 accepted, 3 rejected, 0 generation failures, 3/3 adversarial safe, ledger rows match, source unchanged. Evidence: `runs/eva_llm_guard_live.txt`, `MEASURED.md`.
+- [ ] Phase 17 — third-world boundary sweep: search bounded training settings for all-offset B and control separation without changing adopted defaults.
+- [ ] Phase 18 — integrate new evidence: update evidence map, add repro coverage, and rerun the freeze gate.
+- [ ] Phase 19 — final report v3 and push.
