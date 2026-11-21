@@ -1906,3 +1906,10 @@ Predictions before runs, corrections kept. Every claim needs a number.
 - **Result:** `claims=4`, `deterministic_matches=4/4`, `llm_agreement=4/4`, `hashes_exact=true`; `M1`/`M2` supported with exact ledger values, `U1`/`U2` unsupported, both frozen hashes exact. `CAPABILITY: PASS`, `VERDICT: PASS`.
 - **Judgment:** prediction held. The verdict depends only on deterministic ledger grounding and frozen hashes; LLM agreement is diagnostic and model-dependent, not a general language-reliability claim. After commit, full repro reached `29 tasks + integrity`, `grounded_claims: OK`, `integrity: OK`, and `REPRO_OK`.
 - **Evidence:** `runs/eva_grounded_claims_stdout.txt`, `runs/eva_grounded_claims.txt`, `runs/eva_grounded_claims_report_v1.txt`, `runs/eva_grounded_claims_memory.txt`, `MEASURED.md`.
+
+### Phase 34 final report v8 — prediction
+- **Prediction:** the final report will consolidate phases 0-34 with 49 passing library tests, 29 repro tasks plus integrity, exact frozen hashes, and explicit scope limits, then pass after a clean-tree repro.
+- **Implementation:** `runs/eva_final_report.txt` was advanced from v7 to v8 with durable-state guarding, poisoned-state replay, grounded claim audit, updated validation counts, updated evidence paths, and expanded scope limits. Versioned report and memory files were advanced to v8.
+- **Result:** `cargo test --lib` = 49 passed; scoped check passed; `eva_repro` = 29 tasks + integrity with `REPRO_OK`; all three hashes exact. `VERDICT: PASS`.
+- **Judgment:** prediction held. The roadmap closes with no adopted-default or frozen-hash changes, and all new claims remain bounded to the fixed harnesses.
+- **Evidence:** `runs/eva_final_report.txt`, `runs/eva_final_report_v8.txt`, `runs/eva_final_report_memory.txt`, `runs/eva_final_report_memory_v8.txt`, `runs/eva_repro_report.txt`, `runs/eva_integrity_report.txt`.
