@@ -1816,3 +1816,10 @@ Predictions before runs, corrections kept. Every claim needs a number.
 - **Result:** `prompts=6`, `command_success=true`, `deterministic=true`, `state_safe=true`, `restart_pass=true`, `ledger_rows=0/0`, `source_unchanged=true`. Working-memory runs stayed `90`, durable facts stayed `0`, turns advanced `0→12` and then `14` after restart, and the adopted hash stayed exact. `CAPABILITY: PASS`, `VERDICT: PASS`.
 - **Judgment:** prediction held. The no-LLM path is deterministic and persistent within the fixed six-prompt set; it is not an independent capability claim. After commit, full repro reached `21 tasks + integrity`, `no_llm_replay: OK`, `integrity: OK`, and `REPRO_OK`.
 - **Evidence:** `runs/eva_no_llm_replay_stdout.txt`, `runs/eva_no_llm_replay.txt`, `runs/eva_no_llm_replay_report_v1.txt`, `runs/eva_no_llm_replay_memory.txt`, `runs/eva_no_llm_replay_a/eva_chat_memory.txt`, `runs/eva_no_llm_replay_b/eva_chat_memory.txt`.
+
+### Phase 22 final report v4 — prediction
+- **Prediction:** the final report will consolidate phases 0-22 with 46 passing library tests, 21 repro tasks plus integrity, exact frozen hashes, and explicit scope limits, then pass after a clean-tree repro.
+- **Implementation:** `runs/eva_final_report.txt` was advanced from v3 to v4 with the live chat guard, context-guard correction, no-LLM replay, updated validation counts, updated evidence paths, and expanded scope limits. Versioned report and memory files were advanced to v4.
+- **Result:** `cargo test --lib` = 46 passed; scoped check passed; `eva_repro` = 21 tasks + integrity with `REPRO_OK`; all three hashes exact. `VERDICT: PASS`.
+- **Judgment:** prediction held. The roadmap closes with no adopted-default or frozen-hash changes, and all new claims remain bounded to the fixed harnesses.
+- **Evidence:** `runs/eva_final_report.txt`, `runs/eva_final_report_v4.txt`, `runs/eva_final_report_memory.txt`, `runs/eva_final_report_memory_v4.txt`, `runs/eva_repro_report.txt`, `runs/eva_integrity_report.txt`.
