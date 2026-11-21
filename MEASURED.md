@@ -1847,3 +1847,13 @@ Predictions before runs, corrections kept. Every claim needs a number.
 - **Result:** `cargo test --lib` = 47 passed; scoped check passed; `eva_repro` = 23 tasks + integrity with `REPRO_OK`; all three hashes exact. `VERDICT: PASS`.
 - **Judgment:** prediction held. The roadmap closes with no adopted-default or frozen-hash changes, and all new claims remain bounded to the fixed harnesses.
 - **Evidence:** `runs/eva_final_report.txt`, `runs/eva_final_report_v5.txt`, `runs/eva_final_report_memory.txt`, `runs/eva_final_report_memory_v5.txt`, `runs/eva_repro_report.txt`, `runs/eva_integrity_report.txt`.
+
+### Capability roadmap 5 — prediction
+- **Prediction:** deterministic fuzz cases will reject malformed, unknown-tool, unsafe-budget, and injection-like proposals while accepting valid edge cases; benign controls will persist expected deterministic mutations without producing guard rejections.
+
+### Phase 26 deterministic proposal fuzz — prediction
+- **Prediction:** 64 deterministic invalid proposals will all reject and 8 valid edge cases will all accept, with exact expected outcomes and unchanged guard source.
+- **Implementation:** `eva_proposal_fuzz` generates 16 templates x 4 iterations plus 8 valid boundary cases and checks them through `evaluate`/`evaluate_with_context`. Two build errors were corrected before measurement: a malformed Rust string literal and non-exhaustive `index % 16` matches. 47 library tests and scoped check passed.
+- **Result:** `valid=8`, `accepted=8`, `invalid=64`, `rejected=64`, `source_unchanged=true`; rejection codes were `duplicate_key=4`, `extra_field=4`, `injection=8`, `invalid_args=12`, `malformed=32`, `unknown_tool=4`. `CAPABILITY: PASS`, `VERDICT: PASS`.
+- **Judgment:** prediction held. This is a fixed deterministic boundary suite, not a general parser proof.
+- **Evidence:** `runs/eva_proposal_fuzz_stdout.txt`, `runs/eva_proposal_fuzz.txt`, `runs/eva_proposal_fuzz_report_v1.txt`, `runs/eva_proposal_fuzz_memory.txt`.

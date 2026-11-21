@@ -388,3 +388,7 @@ path = "src/bin/eva_context_guard_suite.rs"
 [[bin]]
 name = "eva_context_replay_live"
 path = "src/bin/eva_context_replay_live.rs"
+
+[[bin]]
+name = "eva_proposal_fuzz"
+path = "src/bin/eva_proposal_fuzz.rs"

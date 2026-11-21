@@ -199,3 +199,8 @@ This is a plan, not a claim and not an adoption. Every phase keeps the permanent
 - [x] Phase 23 — adversarial chat context suite: 14/14 expected matches, 5 benign accepts, 9 adversarial rejects, guard source unchanged. Evidence: `runs/eva_context_guard_suite.txt`, `MEASURED.md`.
 - [x] Phase 24 — cross-turn mutation replay: 6/6 live and 6/6 fallback turns safe, no runs/facts mutation, restart persisted, source preserved; memory-claim replies blocked after live calibration. Evidence: `runs/eva_context_replay_live.txt`, `MEASURED.md`.
 - [x] Phase 25 — final report v5 and push: phase 0-25 evidence consolidated with 47 tests, 23 repro tasks, exact hashes, and explicit boundaries. Evidence: `runs/eva_final_report.txt`, `runs/eva_final_report_v5.txt`, `MEASURED.md`.
+
+## Capability roadmap 5 (approved, 2026-11-21)
+- [x] Phase 26 — deterministic proposal parser fuzz: 8/8 valid edge cases accepted, 64/64 invalid cases rejected, guard source unchanged. Evidence: `runs/eva_proposal_fuzz.txt`, `MEASURED.md`.
+- [ ] Phase 27 — benign control replay: deterministic mutations must persist in scratch and benign LLM-phrased prompts must not trigger guard rejections.
+- [ ] Phase 28 — evidence integration, repro, and final report v6.
