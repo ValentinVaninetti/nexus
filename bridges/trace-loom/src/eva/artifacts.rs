@@ -393,6 +393,12 @@ impl ArtifactContext {
         if candidates.is_empty() {
             candidates = all_candidates.to_vec();
         }
+        if candidates
+            .iter()
+            .any(|(text, _, _)| missing_tokens(text, &grounding.tokens).is_empty())
+        {
+            candidates.retain(|(text, _, _)| missing_tokens(text, &grounding.tokens).is_empty());
+        }
         let best_revision_score = candidates
             .iter()
             .filter(|(text, _, _)| text.as_str() != draft_text.as_str())
@@ -594,17 +600,18 @@ fn fallback_full(goal: &WritingGoal, grounding: &Grounding, cycle: u64) -> Strin
             goal.topic
         ),
     ];
+    let cycle_tag = format!("cycle-{}", cycle);
     let evidence_lines = [
-        format!("Evidence: {}. Each token is copied from the working memory report, and no outside example is added.", grounding.text),
-        format!("Evidence: {}. The values are copied from the current report, and no extra example is introduced.", grounding.text),
-        format!("Evidence: {}. These tokens come from working memory, so the claim stays within the measured basis.", grounding.text),
-        format!("Evidence: {}. The report supplies every value, and the prose adds no separate illustration.", grounding.text),
+        format!("Evidence: {}. Each token is copied from the working memory report for {}, and no outside example is added.", grounding.text, cycle_tag),
+        format!("Evidence: {}. The values are copied from the current report for {}, and no extra example is introduced.", grounding.text, cycle_tag),
+        format!("Evidence: {}. These tokens come from working memory for {}, so the claim stays within the measured basis.", grounding.text, cycle_tag),
+        format!("Evidence: {}. The report supplies every value for {}, and the prose adds no separate illustration.", grounding.text, cycle_tag),
     ];
     let consequences = [
-        "Consequence: therefore the retained score marks which candidate kept every exact token.",
-        "Consequence: therefore a candidate that loses a token cannot replace the earlier artifact.",
-        "Consequence: therefore the written claim remains bounded by the values in the report.",
-        "Consequence: therefore each stored version can be checked against the same measured basis.",
+        format!("Consequence: therefore the retained score marks which candidate kept every exact token in {}.", cycle_tag),
+        format!("Consequence: therefore a candidate that loses a token cannot replace the earlier artifact in {}.", cycle_tag),
+        format!("Consequence: therefore the written claim remains bounded by the values in the report for {}.", cycle_tag),
+        format!("Consequence: therefore each stored version can be checked against the same measured basis in {}.", cycle_tag),
     ];
     let next_steps = [
         format!("Next step: for cycle {}, compare the draft, revision, clean, full, polish, and voice records, then keep the highest measured score.", cycle),
@@ -616,31 +623,43 @@ fn fallback_full(goal: &WritingGoal, grounding: &Grounding, cycle: u64) -> Strin
         "{}\n\n{}\n\n{}\n\n{}",
         claims[variant], evidence_lines[variant], consequences[variant], next_steps[variant]
     );
-    let fillers = [
-        "The claim stays tied to the stored report.",
-        "Each measured token remains visible in the artifact.",
-        "The earlier version stays when a rewrite removes evidence.",
-        "A retained score records the comparison without added interpretation.",
-        "The next cycle can read this record and proceed from it.",
-        "Exact values keep the written claim close to the evidence.",
-        "The candidate list remains bounded and easy to inspect.",
-        "Short sentences keep the proof tied to the present cycle.",
-        "A changed token is treated as a loss, not as a new claim.",
-        "The stored version is the reference for the following step.",
-        "This paragraph adds no topic beyond the measured basis.",
-        "The topic rotates from the same report, not from preference.",
-        "Versioned memory keeps the selected score beside its source.",
-        "A grounded phrase is kept only when the token survives.",
-        "The record stays plain and limited to the given values.",
-        "The score changes only through the stated comparison rule.",
+    let subjects = [
+        "The claim",
+        "Each token",
+        "The evidence",
+        "The retained score",
+        "The report line",
+        "Each exact value",
+        "The written basis",
+        "The stored record",
     ];
-    let mut index = (cycle as usize) % fillers.len();
+    let predicates = [
+        "stays tied to the report",
+        "remains visible in the prose",
+        "keeps its measured source",
+        "cannot move beyond the report",
+        "remains bound to the state",
+        "is kept with its earlier version",
+        "stays inside the same evidence",
+        "remains open to inspection",
+    ];
+    let fillers: Vec<String> = (0..64)
+        .map(|i| {
+            format!(
+                "{} {} in {}.",
+                subjects[i % subjects.len()],
+                predicates[(i / subjects.len()) % predicates.len()],
+                cycle_tag
+            )
+        })
+        .collect();
+    let mut index = (cycle as usize * 17) % fillers.len();
     while words(&text).len() < goal.target_words {
-        let filler = fillers[index % fillers.len()];
+        let filler = &fillers[index % fillers.len()];
         if words(&text).len() + words(filler).len() <= goal.target_words {
             text.push(' ');
             text.push_str(filler);
-            index += 1;
+            index = (index + 11) % fillers.len();
         } else {
             break;
         }
