@@ -118,6 +118,19 @@ impl ArtifactMemory {
                 memory.last_report = report.replace("\\n", "\n");
                 continue;
             }
+            if let Some(lesson) = line.strip_prefix("lesson ") {
+                let mut parts = lesson.splitn(2, ' ');
+                if let (Some(cycle), Some(text)) = (
+                    parts.next().and_then(|value| value.parse().ok()),
+                    parts.next(),
+                ) {
+                    memory.lessons.push(Lesson {
+                        cycle,
+                        text: text.replace("\\n", "\n"),
+                    });
+                }
+                continue;
+            }
             let fields: Vec<&str> = line.splitn(7, ' ').collect();
             match fields.first().copied() {
                 Some("cycle") => {
@@ -163,14 +176,6 @@ impl ArtifactMemory {
                                 discipline: total,
                                 total,
                             },
-                        });
-                    }
-                }
-                Some("lesson") if fields.len() == 3 => {
-                    if let Some(cycle) = fields[1].parse().ok() {
-                        memory.lessons.push(Lesson {
-                            cycle,
-                            text: fields[2].replace("\\n", "\n"),
                         });
                     }
                 }
@@ -880,6 +885,14 @@ mod tests {
                 ..Score::default()
             },
         });
+        memory.lessons.push(Lesson {
+            cycle: 1,
+            text: String::from("Claim: include a claim. Next step: verify tokens."),
+        });
+        memory.lessons.push(Lesson {
+            cycle: 2,
+            text: String::from("Evidence: keep exact tokens. Consequence: retain grounded."),
+        });
         memory.save(&path);
         let loaded = ArtifactMemory::load(&path);
         assert_eq!(loaded.cycles, 2);
@@ -887,6 +900,11 @@ mod tests {
         assert_eq!(loaded.goals.len(), 1);
         assert_eq!(loaded.drafts.len(), 1);
         assert!(loaded.drafts[0].text.contains("Evidence"));
+        assert_eq!(loaded.lessons.len(), 2);
+        assert_eq!(loaded.lessons[0].cycle, 1);
+        assert!(loaded.lessons[0].text.contains("verify tokens"));
+        assert_eq!(loaded.lessons[1].cycle, 2);
+        assert!(loaded.lessons[1].text.contains("retain grounded"));
     }
 
     #[test]
