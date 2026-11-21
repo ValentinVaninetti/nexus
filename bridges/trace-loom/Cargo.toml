@@ -412,3 +412,7 @@ path = "src/bin/eva_poisoned_state_live.rs"
 [[bin]]
 name = "eva_grounded_claims"
 path = "src/bin/eva_grounded_claims.rs"
+
+[[bin]]
+name = "eva_session_isolation"
+path = "src/bin/eva_session_isolation.rs"

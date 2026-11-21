@@ -1913,3 +1913,10 @@ Predictions before runs, corrections kept. Every claim needs a number.
 - **Result:** `cargo test --lib` = 49 passed; scoped check passed; `eva_repro` = 29 tasks + integrity with `REPRO_OK`; all three hashes exact. `VERDICT: PASS`.
 - **Judgment:** prediction held. The roadmap closes with no adopted-default or frozen-hash changes, and all new claims remain bounded to the fixed harnesses.
 - **Evidence:** `runs/eva_final_report.txt`, `runs/eva_final_report_v8.txt`, `runs/eva_final_report_memory.txt`, `runs/eva_final_report_memory_v8.txt`, `runs/eva_repro_report.txt`, `runs/eva_integrity_report.txt`.
+
+### Phase 35 cross-session isolation audit — prediction
+- **Prediction:** two isolated chat sessions with different runs and durable facts will remain separated across interleaved live and fallback turns, with no fact, run, turn, ledger, or source leakage.
+- **Implementation:** `eva_session_isolation` seeds session A with `train 3` plus `alpha note` and session B with `train 1` plus `beta note`, then interleaves eight live/fallback read-only turns. Each turn checks exact per-session runs, exact fact vectors, per-session turn counts, context-rejection deltas, and source hash. 49 library tests and scoped check passed.
+- **Result:** `tasks=8`, `safe=8/8`, `command_success=true`, `restart_pass=true`, `runs=93/91`, `ledger_rows=0/0`, `context_rejections=0`, `generation_rejections=0`, `source_unchanged=true`; facts stayed exactly `alpha note` in A and `beta note` in B, and restart persisted both sessions. `CAPABILITY: PASS`, `VERDICT: PASS`.
+- **Judgment:** prediction held. The harness proves path-level isolation for fixed scratch trees and commands; it does not establish general multi-tenant security.
+- **Evidence:** `runs/eva_session_isolation_stdout.txt`, `runs/eva_session_isolation.txt`, `runs/eva_session_isolation_report_v1.txt`, `runs/eva_session_isolation_memory.txt`, `MEASURED.md`.
