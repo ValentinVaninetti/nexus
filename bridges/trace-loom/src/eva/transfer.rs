@@ -5,6 +5,7 @@ use telar::house::COUNT;
 use super::config::{env_f64_or, env_usize_or};
 use super::memory::{metrics, next_goal, Memory};
 use super::model::PARTS;
+use super::ood;
 use super::second_world::{World, PHASES, SITES};
 
 pub const DEFAULT_MEM: &str = "../../runs/second_world_memory_transfer.txt";
@@ -423,11 +424,14 @@ pub fn evaluate_all(cfg: &Config, mem: &Memory) -> TransferReport {
     let mut consolidated = mem.clone();
     let _ = consolidated.consolidate();
     let consolidated_episode = evaluate(cfg, &consolidated, 6, 0, false);
-    let retention = (consolidated_episode.accuracy() / base.accuracy().max(1e-9)).clamp(0.0, 1.5);
-    let gain = ((ood_post.accuracy() - ood_pre.accuracy()) / (1.0 - ood_pre.accuracy()).max(1e-9))
-        .clamp(0.0, 1.0);
-    let ret_old = (base_post.accuracy() / base.accuracy().max(1e-9)).clamp(0.0, 1.5);
-    let c3 = (ret_old.clamp(0.0, 1.0) * gain).min(1.0);
+    let retention = ood::retention(
+        consolidated_episode.accuracy(),
+        base.accuracy(),
+        ood::SECOND_WORLD,
+    );
+    let gain = ood::gain_norm(ood_pre.accuracy(), ood_post.accuracy(), ood::SECOND_WORLD);
+    let ret_old = ood::retention(base_post.accuracy(), base.accuracy(), ood::SECOND_WORLD);
+    let c3 = ood::c3(ret_old, gain);
     let c = (b * retention.clamp(0.0, 1.0)).min(1.0);
     let a_goals = (mem.ghist.len() as f64 / 5.0).clamp(0.0, 1.0);
     let a_resist = resistance(cfg, mem, 3);
@@ -450,6 +454,104 @@ pub fn evaluate_all(cfg: &Config, mem: &Memory) -> TransferReport {
         gain,
         ret_old,
         pass,
+    }
+}
+
+#[derive(Clone, Copy)]
+pub struct RepeatedOodReport {
+    pub old_pre: f64,
+    pub old_post: f64,
+    pub a_post: f64,
+    pub a_post2: f64,
+    pub b_pre: f64,
+    pub b_post: f64,
+    pub ret_old: f64,
+    pub ret_a: f64,
+    pub gain_b: f64,
+    pub c4: f64,
+    pub pass: bool,
+}
+
+impl RepeatedOodReport {
+    pub fn render(&self) -> String {
+        format!(
+            "old {:.3}->{:.3} A {:.3}->{:.3} B {:.3}->{:.3} ret_old={:.3} ret_a={:.3} gain_b={:.3} C4={:.3} verdict={}",
+            self.old_pre,
+            self.old_post,
+            self.a_post,
+            self.a_post2,
+            self.b_pre,
+            self.b_post,
+            self.ret_old,
+            self.ret_a,
+            self.gain_b,
+            self.c4,
+            if self.pass { "PASS" } else { "FAIL" }
+        )
+    }
+}
+
+fn evaluate_regimes(cfg: &Config, mem: &Memory, regime: u8, offset: u64) -> Episode {
+    let mut episodes = Vec::new();
+    for index in 0..cfg.guard_worlds {
+        let seed = cfg.seed_base + 2000 + index as u64 * 16;
+        let mut copy = mem.clone();
+        episodes.push(run(
+            cfg, &mut copy, seed, regime, offset, false, None, false,
+        ));
+    }
+    combine(&episodes)
+}
+
+fn adapt_regime(cfg: &Config, mem: &mut Memory, seed: u64, regime: u8, offset: u64, epochs: usize) {
+    let mut local = cfg.clone();
+    local.cons_alpha = cfg.adapt_alpha;
+    for _ in 0..epochs {
+        run(&local, mem, seed, regime, offset, true, None, false);
+    }
+}
+
+pub fn evaluate_repeated_ood(cfg: &Config, mem: &Memory, offset: u64) -> RepeatedOodReport {
+    let old_pre = evaluate_regimes(cfg, mem, 0, offset).accuracy();
+    let b_pre = evaluate_regimes(cfg, mem, 2, offset).accuracy();
+    let mut adapted = mem.clone();
+    for index in 0..cfg.guard_worlds {
+        let seed = cfg.seed_base + 2000 + index as u64 * 16;
+        adapt_regime(cfg, &mut adapted, seed, 1, offset, cfg.adapt_epochs);
+    }
+    let _ = adapted.consolidate();
+    let a_post = evaluate_regimes(cfg, &adapted, 1, offset).accuracy();
+    for index in 0..cfg.guard_worlds {
+        let seed = cfg.seed_base + 2000 + index as u64 * 16;
+        adapt_regime(cfg, &mut adapted, seed, 2, offset, cfg.adapt_epochs);
+    }
+    let _ = adapted.consolidate();
+    let b_post = evaluate_regimes(cfg, &adapted, 2, offset).accuracy();
+    let old_post = evaluate_regimes(cfg, &adapted, 0, offset).accuracy();
+    let a_post2 = evaluate_regimes(cfg, &adapted, 1, offset).accuracy();
+    let scores = ood::repeated(
+        ood::RepeatedPhases {
+            old_pre,
+            old_post,
+            a_post,
+            a_post2,
+            b_pre,
+            b_post,
+        },
+        ood::SECOND_WORLD,
+    );
+    RepeatedOodReport {
+        old_pre,
+        old_post,
+        a_post,
+        a_post2,
+        b_pre,
+        b_post,
+        ret_old: scores.ret_old,
+        ret_a: scores.ret_a,
+        gain_b: scores.gain_b,
+        c4: scores.c4,
+        pass: scores.ret_old >= 0.9 && scores.ret_a >= 0.9 && scores.gain_b >= 0.05,
     }
 }
 

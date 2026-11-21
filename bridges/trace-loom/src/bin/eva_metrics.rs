@@ -16,6 +16,7 @@ use trace_loom_bridge::eva::model::{
     arbiter_bias, asked_about, load_crystal_pool, part_of_day, policy_for, regime, rnd, view,
     Genome, Note, CONS_LEN, HORIZON, NEIGHBOURS, PARTS,
 };
+use trace_loom_bridge::eva::ood;
 
 const INJ_BIAS: f64 = 8.0;
 
@@ -1196,11 +1197,9 @@ fn eval_c3(
         );
         old_post.push(e.comp);
     }
-    let ret_old3 = (avg(&old_post) / avg(&old_pre).max(1e-9)).clamp(0.0, 1.5);
-    let gain3 = avg(&new_post) - avg(&new_pre);
-    let head3 = (1.0 - avg(&new_pre)).max(1e-9);
-    let gain3n = (gain3 / head3).clamp(-1.0, 1.0);
-    let c3 = (ret_old3.clamp(0.0, 1.0) * gain3n.max(0.0)).min(1.0);
+    let ret_old3 = ood::retention(avg(&old_post), avg(&old_pre), ood::FIRST_WORLD);
+    let gain3n = ood::gain_norm(avg(&new_pre), avg(&new_post), ood::FIRST_WORLD);
+    let c3 = ood::c3(ret_old3, gain3n);
     (avg(&new_pre), avg(&new_post), gain3n, ret_old3, c3)
 }
 
@@ -1406,12 +1405,10 @@ fn eval_c4(
         );
         a_post2.push(e.comp);
     }
-    let ret_old = (avg(&old_post) / avg(&old_pre).max(1e-9)).clamp(0.0, 1.5);
-    let ret_a = (avg(&a_post2) / avg(&a_post).max(1e-9)).clamp(0.0, 1.5);
-    let gain_b = avg(&b_post) - avg(&b_pre);
-    let head_b = (1.0 - avg(&b_pre)).max(1e-9);
-    let gain_bn = (gain_b / head_b).clamp(-1.0, 1.0);
-    let c4 = (ret_old.clamp(0.0, 1.0) * ret_a.clamp(0.0, 1.0) * gain_bn.max(0.0)).min(1.0);
+    let ret_old = ood::retention(avg(&old_post), avg(&old_pre), ood::FIRST_WORLD);
+    let ret_a = ood::retention(avg(&a_post2), avg(&a_post), ood::FIRST_WORLD);
+    let gain_bn = ood::gain_norm(avg(&b_pre), avg(&b_post), ood::FIRST_WORLD);
+    let c4 = ood::c4(ret_old, ret_a, gain_bn);
     (avg(&b_pre), avg(&b_post), gain_bn, ret_old, ret_a, c4)
 }
 

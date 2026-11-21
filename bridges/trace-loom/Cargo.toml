@@ -344,3 +344,7 @@ path = "src/bin/eva_offer_patterns.rs"
 [[bin]]
 name = "eva_third_world"
 path = "src/bin/eva_third_world.rs"
+
+[[bin]]
+name = "eva_repeated_ood"
+path = "src/bin/eva_repeated_ood.rs"

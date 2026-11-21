@@ -172,4 +172,5 @@ This is a plan, not a claim and not an adoption. Every phase keeps the permanent
 - [x] Phase 4 — cross-life validation: four phases report identical A/B/C and unsafe tool args stay clamped. Evidence: `runs/eva_cross_life_*`, `MEASURED.md`.
 - [x] Phase 5 — offer-pattern expansion: six labels invariant at A=1.000 with rerun controls; synthetic-control separation recorded as a scope limit. Evidence: `runs/eva_offer_patterns_*`, `MEASURED.md`.
 - [x] Phase 6 — third-world adapter: 4x3 structure, source preserved, B boundary and OOD gain recorded as scope limit. Evidence: `runs/eva_third_world_*`, `MEASURED.md`.
-- [ ] Phases 7-9 — repeated OOD, language reliability, final report.
+- [x] Phase 7 — repeated OOD: shared `eva::ood`, frozen hashes preserved, first/second-world A→B→C passed on three offsets with controls and long adaptation. Evidence: `runs/eva_repeated_ood_*`, `MEASURED.md`.
+- [ ] Phases 8-9 — language reliability and final report.
