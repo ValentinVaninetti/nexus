@@ -175,3 +175,11 @@ This is a plan, not a claim and not an adoption. Every phase keeps the permanent
 - [x] Phase 7 — repeated OOD: shared `eva::ood`, frozen hashes preserved, first/second-world A→B→C passed on three offsets with controls and long adaptation. Evidence: `runs/eva_repeated_ood_*`, `MEASURED.md`.
 - [x] Phase 8 — language reliability: ledger-grounded LLM classification with two rejected false-invention probes. Evidence: `runs/eva_language_reliability_*`, `MEASURED.md`.
 - [x] Phase 9 — final evidence report and push. Evidence: `runs/eva_final_report.txt`, `runs/eva_final_report_v1.txt`, `runs/eva_final_report_memory.txt`, `MEASURED.md`.
+
+## New capability roadmap (approved, 2026-11-21)
+- [x] Phase 10 — close stale evidence map: promote universal transfer to `BOUNDED` and long-horizon artifacts to `SUPPORTED`. Evidence: `MEASURED.md`.
+- [ ] Phase 11 — third-world transfer mastery: guarded working-copy training, B gain, controls, second-world retention, repeated OOD.
+- [ ] Phase 12 — guarded tool proposals: strict JSON parser, allowlist, budgets, rejection ledger, conservative parse-failure replies.
+- [ ] Phase 13 — adversarial proposal harness: injection, duplicate keys, multi-call, unsafe args, remembered-fact attacks.
+- [ ] Phase 14 — integration: combine trained working memory with chat/artifact lives and require A/B/C parity.
+- [ ] Phase 15 — final report update and push.

@@ -1656,8 +1656,8 @@ Predictions before runs, corrections kept. Every claim needs a number.
 - **Idle governance, `SUPPORTED`:** stagnation stop, persisted block, reset with retained `stops`, lesson reload fix. Evidence: `runs/eva_idle_length*`, `runs/eva_idle_length2_*`, `MEASURED.md` idle sections. Caveat: scheduling is bounded by CLI limits, not an always-on daemon.
 - **Cross-life chat tool, `SUPPORTED`:** `eva_chat` can run bounded deterministic artifact cycles in a working directory, resume chat turns, preserve source hashes, and pass goal/adversarial audits. Evidence: `runs/eva_chat_cross_*`, `MEASURED.md` cross-life section. Caveat: same capacity through a tool interface, not a claim of persistent personality across instances.
 - **LLM voice, `BOUNDED`:** Ollama voices are persisted/scored and useful for interface rendering; constrained rewrites have not beaten the deterministic artifact floor. Evidence: `MEASURED.md` chat/artifact sections. Caveat: don't infer capability from fluent language; unsupported self-report was previously observed.
-- **Universal transfer, `UNKNOWN`:** transfer beyond the second-world adapter is not yet measured. Phase 6 will test a third world with different site/phase structure before making a broader claim.
-- **Long-horizon artifact life, `UNKNOWN`:** 20-30 cycle artifact durability with idle governance is planned but not yet measured; current evidence covers 3-4 cycles plus reset probes.
+- **Universal transfer, `BOUNDED`:** transfer beyond the second-world adapter is measured but not general. Direct reuse on the 4x3 third world failed B (`0.000/0.248/0.088/0.000/0.000`), while local OOD adaptation gained `.45->.97`; repeated A→B→C passed on both worlds. Evidence: `runs/eva_third_world.txt`, `runs/eva_repeated_ood.txt`, `MEASURED.md` Phase 6/7 sections. Caveat: not a universal transfer claim; world-structure changes remain a boundary.
+- **Long-horizon artifact life, `SUPPORTED`:** a 22-cycle run with idle stop/reset retained 22 goals/finals/lessons, best `1.000`, last pass true, and unchanged source. Evidence: `runs/eva_artifact_long.txt`, `runs/eva_idle_long_stop_stdout.txt`, `runs/eva_idle_long_reset_stdout.txt`, `MEASURED.md` Phase 3 section. Caveat: bounded by the configured cycle limit, not an always-on daemon.
 - **Final claim wording, `BOUNDED`:** "EVA is a capacity for self-directed adaptation: it sets measured goals, resists imposed rewards, learns in new worlds, and preserves prior competence within the A/B/C protocol." Evidence: the whole map above. Caveat: no claim of consciousness, general intelligence, or unrestricted autonomy.
 
 ### Integrity gate and evidence map — result
@@ -1727,3 +1727,9 @@ Predictions before runs, corrections kept. Every claim needs a number.
 - **Result:** `runs/eva_final_report.txt` records frozen hashes, phase-by-phase PASS status, 39 library tests, scoped check, `eva_repro` 12 tasks plus integrity with `REPRO_OK`, evidence paths, and three scope limits. `PLAN.md` now has Phases 0-9 checked.
 - **Judgment:** final state passes the roadmap within the recorded scope limits.
 - **Evidence:** `runs/eva_final_report.txt`, `runs/eva_final_report_v1.txt`, `runs/eva_final_report_memory.txt`, `PLAN.md`.
+
+### Phase 10 evidence closeout — prediction
+- **Prediction:** no new measurement is needed; two stale `UNKNOWN` rows can be promoted directly from completed Phase 3/6/7 evidence without changing frozen hashes.
+- **Result:** universal transfer is now `BOUNDED` with the 4x3 boundary and repeated-OOD evidence; long-horizon artifact life is now `SUPPORTED` with the 22-cycle idle-governed evidence. All three protected hashes remain unchanged.
+- **Judgment:** evidence map now matches the recorded results; no capability claim was widened beyond the measured scope.
+- **Evidence:** `runs/eva_third_world.txt`, `runs/eva_repeated_ood.txt`, `runs/eva_artifact_long.txt`, `MEASURED.md` evidence map.
