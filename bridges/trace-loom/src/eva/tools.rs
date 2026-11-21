@@ -1,6 +1,7 @@
 use std::fs;
 use std::path::{Path, PathBuf};
 
+use super::artifacts::{ArtifactContext, ARTIFACT_MEMORY_FILE};
 use super::memory::{acquire_lock, Memory};
 use super::second_world::SITES;
 use super::transfer::{self, Config};
@@ -136,7 +137,7 @@ impl ToolContext {
     pub fn call(&mut self, tool: &str, args: &str) -> String {
         match tool {
             "help" | "tools" => String::from(
-                "Tools: state, goal, train [runs], eval [offset], resist, consolidate, remember [fact], forget [query], memory, history, reply [text].",
+                "Tools: state, goal, train [runs], eval [offset], resist, consolidate, artifact [cycles], remember [fact], forget [query], memory, history, reply [text].",
             ),
             "state" => {
                 let memory = self.load_memory();
@@ -241,6 +242,34 @@ impl ToolContext {
                     after,
                     before_nonzero,
                     after_nonzero
+                )
+            }
+            "artifact" => {
+                let cycles = parse_number_arg(args, 1).clamp(1, 3);
+                let source = self.runs_dir.join(SOURCE_MEMORY_FILE);
+                let mut context = ArtifactContext::new(self.runs_dir.clone(), source, true);
+                let mut results = Vec::new();
+                for _ in 0..cycles {
+                    let report = context.cycle();
+                    results.push(format!(
+                        "cycle {} A={:.3} B={:.3} C={:.3} final={:.3} stage={} {}",
+                        report.cycle,
+                        report.a,
+                        report.b,
+                        report.c,
+                        report.final_score,
+                        report.stage,
+                        if report.pass { "PASS" } else { "FAIL" }
+                    ));
+                }
+                format!(
+                    "Ran {} bounded artifact cycle(s) in {}. Total cycles {}, best {:.3}.\n{}\nArtifact memory: {}.",
+                    cycles,
+                    self.runs_dir.display(),
+                    context.memory.cycles,
+                    context.memory.best_score,
+                    results.join("\n"),
+                    self.runs_dir.join(ARTIFACT_MEMORY_FILE).display()
                 )
             }
             "remember" => {
@@ -449,5 +478,20 @@ mod tests {
             .contains("Stored"));
         assert!(context.call("memory", "").contains("adaptation"));
         assert!(context.call("state", "").contains("Working memory"));
+    }
+
+    #[test]
+    fn artifact_tool_runs_bounded_cycles() {
+        let directory = tempfile::tempdir().unwrap();
+        let runs = directory.path().join("runs");
+        fs::create_dir_all(&runs).unwrap();
+        Memory::new()
+            .save(&runs.join(SOURCE_MEMORY_FILE).to_string_lossy())
+            .unwrap();
+        let mut context = ToolContext::new(runs.clone());
+        let reply = context.call("artifact", "1");
+        assert!(reply.contains("Ran 1 bounded artifact cycle"));
+        assert!(runs.join(ARTIFACT_MEMORY_FILE).exists());
+        assert!(runs.join("eva_artifact_cycle_1.txt").exists());
     }
 }

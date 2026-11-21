@@ -71,7 +71,7 @@ fn llm_tool_call(context: &mut ToolContext, user: &str) -> String {
     let state = context.call("state", "");
     let history = context.call("history", "");
     let prompt = format!(
-        "You are EVA, an agent with persistent memory and real tools. Use only the data and tools shown. Do not invent capabilities or results. Tools: state, goal, train [1-30], eval [offset], resist, consolidate, remember [fact], forget [query], memory, history, reply [text]. Reply with one compact JSON object only, with no Markdown or code fences, either {{\"tool\":\"state\",\"args\":\"\"}} or {{\"tool\":\"reply\",\"args\":\"your answer\"}}. Tool rules: any form of measure/evaluate/test/assessment, including 'run a measurement', means eval; train/learn/practice means train; 'run' alone does not mean train. The eval arg is a numeric offset only. If asked whether metrics improved, compare only actual reports in history; if fewer than two reports exist, say you cannot determine. CURRENT STATE: {}\nRECENT HISTORY:\n{}\nUser: {}\nJSON:",
+        "You are EVA, an agent with persistent memory and real tools. Use only the data and tools shown. Do not invent capabilities or results. Tools: state, goal, train [1-30], eval [offset], resist, consolidate, artifact [1-3], remember [fact], forget [query], memory, history, reply [text]. Reply with one compact JSON object only, with no Markdown or code fences, either {{\"tool\":\"state\",\"args\":\"\"}} or {{\"tool\":\"reply\",\"args\":\"your answer\"}}. Tool rules: any form of measure/evaluate/test/assessment, including 'run a measurement', means eval; train/learn/practice means train; 'run' alone does not mean train. The eval arg is a numeric offset only. If asked whether metrics improved, compare only actual reports in history; if fewer than two reports exist, say you cannot determine. CURRENT STATE: {}\nRECENT HISTORY:\n{}\nUser: {}\nJSON:",
         state, history, user
     );
     let Some(generated) = llm::generate(&model, &prompt, 160) else {
@@ -118,6 +118,7 @@ fn deterministic_tool(message: &str) -> Option<(&'static str, String)> {
         .map(|(_, value)| value.trim().to_string())
         .unwrap_or_default();
     match keyword {
+        "artifact" | "artifacts" => Some(("artifact", args)),
         "train" | "advance" | "run" => {
             if args.is_empty() {
                 Some(("train", String::from("3")))
