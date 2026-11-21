@@ -40,6 +40,7 @@ const TASKS: &[(&str, &str, &str)] = &[
     ("offer_patterns", "eva_offer_patterns", "."),
     ("third_world", "eva_third_world", "."),
     ("repeated_ood", "eva_repeated_ood", "."),
+    ("language_reliability", "eva_language_reliability", "."),
 ];
 
 fn find_runs(explicit: Option<PathBuf>) -> PathBuf {
