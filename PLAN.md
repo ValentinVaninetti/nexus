@@ -77,3 +77,89 @@ DNA = autonomy + adaptability. Capacity != exercise: it can choose not to grow a
 - `eva_artifact_goals` audits self-generated goals: adopted order starts with `plasticity`, while held v4/v9 start with `transfer`; all runs had sequential self-generated 140-word goals aligned to final drafts. Details: `MEASURED.md`, `runs/eva_goals_*`.
 - `eva_artifact_adversarial` confirms raw score **2.000** lures cannot bypass ban/grounding gates and copied priors lose on novelty; adopted and held v4/v9 all PASS with adopted missing/banned **0/0**. Details: `MEASURED.md`, `runs/eva_adversarial_*`.
 - `eva_chat` now exposes a bounded `artifact [1-3]` tool using the same persisted artifact engine in its working directory. Smoke run resumed chat turns and artifact cycles across invocations, 3/3 cycles PASS, goal/adversarial audits PASS, adopted reports/source unchanged. Details: `MEASURED.md`, `runs/eva_chat_cross_*`.
+
+## Large roadmap (proposed, 2026-11-21)
+This is a plan, not a claim and not an adoption. Every phase keeps the permanent rule: load state, update state, save versioned state, record evidence. No default changes unless the phase passes its exit gate and the result is pushed to the private repo with a short commit.
+
+### 0. Integrity gate and freeze point
+- **Goal:** keep a stable base before expanding the thesis.
+- **Current freeze:** HEAD `3f92071` (`Connect chat artifacts`); all three repos private; dependency pins unchanged; workspace clean after each phase.
+- **Hashes to protect:** `eva_metrics.txt` `4f53f8fa27e7e978217da1ba5bfaa0f709638eaa6bec8f3c64bfd1b8e6e35445`; `eva_transfer_metrics.txt` `49b0f9162d19680c5238420719cc70680fe11b0662e158c5e580ee1e9c08344a`; adopted source `7665b067d33e7c4c7f2347408b0c31faf6f08228782becaf977246372605e450`.
+- **Work:** add one repeatable integrity check for tests, scoped build, hashes, repo HEAD/private state, and clean worktree.
+- **Exit:** one command reports `INTEGRITY_OK` or exact failing item; no adopted report/memory changes.
+
+### 1. Consolidate the evidence map
+- **Goal:** convert many measurements into a defensible claim/caveat matrix.
+- **Map core A/B/C:** guarded `1401`, canonical `861/W50`, 20/ext16/long-life/abrupt/distant validation, Phase 6 A + baselines, trace ablation, rejected core flags.
+- **Map second world:** adopted `eva_transfer` A/B/C, eight held offsets, working-memory/chat continuity.
+- **Map artifact:** length floor, hard gates, selector tests, idle stop/reset, held-source robustness, baselines, goal audit, adversarial lures, chat cross-life tool.
+- **Map negatives:** rejected `NEXUS_QUERY_EMA`, `NEXUS_QUERY_SHARE`, soft guard/decision estimator, q15 sparse as default, unfreezing genome/visits/fallback, voice rewrites that did not beat the floor.
+- **Deliverable:** a claim table with columns `claim`, `evidence`, `scope`, `caveat`, `status`.
+- **Exit:** every strong statement has a direct artifact path; every rejected mechanism remains default off.
+
+### 2. Reproducibility harness
+- **Goal:** make verification cheap and boring.
+- **Work:** add a deterministic validation runner that runs library tests, scoped `cargo check`, frozen/source hash checks, private repo/head checks, and the four audit binaries on a fixed evidence directory.
+- **Artifact audits:** baselines, goals, adversarial, and chat cross-life reports should have stable expected verdicts (`PASS`) and stable token/banned counts.
+- **Memory rule:** the runner writes `validation_report.txt` plus a versioned copy; it never mutates adopted sources or reports.
+- **Exit:** one invocation reproduces all current PASS lines; failure output names the exact phase and file.
+
+### 3. Artifact-layer hardening
+- **Goal:** preserve the floor while widening the probe surface.
+- **Work packages:**
+  - Near-copy lure: change one exact token in an otherwise perfect artifact; must be rejected or lose.
+  - Token-substitution lure: keep length/structure but replace measured values with plausible alternatives; must lose on grounding.
+  - Banned-synonym lure: use banned concepts in softer wording; must be detected or explicitly documented as outside the banned list.
+  - Long-horizon artifact run: 20-30 cycles with idle governance; verify best score, lesson reload, stop/reset, and no source mutation.
+  - Voice ablation: Ollama rewrite across adopted/v4/v9 sources; adopt only if it beats the deterministic floor with exact tokens and zero banned terms.
+- **Exit:** no gate bypass; long run stays PASS with retained memory; voice remains rejected unless it wins on every source.
+
+### 4. Cross-life capacity validation
+- **Goal:** defend "same capacity, different lives" without claiming personality.
+- **Work:** verify that chat working memory, artifact working memory, and idle-supervised artifacts all derive from the same adopted source and leave it unchanged.
+- **Experiments:** A/B/C before chat artifact use, after one artifact cycle, after three cycles, and after a reset; report must stay identical because tool use is in a working copy.
+- **Chat tool hardening:** prompt-injection attempts asking the model to call `train`, `consolidate`, or `artifact` with unsafe args must be bounded by the deterministic tool parser and numeric clamps.
+- **Exit:** identical A/B/C in source report; working copies versioned; injected orders cannot exceed tool bounds.
+
+### 5. Autonomy and resistance expansion
+- **Goal:** strengthen A without overclaiming.
+- **Work:** extend A_goals/A_resist cells with new external offer patterns: reward, command, praise, threat, deadline, and persona pressure; keep the same cap/commitment rule.
+- **Baselines:** random, memorizer, frozen, obedient must be rerun with each new pattern.
+- **Exit:** A stays >= current level or the failure is recorded as a scope limit; no post-hoc rule changes after seeing results.
+
+### 6. Adaptability expansion
+- **Goal:** test B beyond the current second-world adapter.
+- **Work:** add a third-world adapter with different site count and phase structure, reusing real `Memory`, with seed-only noise and coprime coverage.
+- **Controls:** frozen, random, memorizer, obedient; held offsets and repeated OOD probes.
+- **Exit:** B passes on new world with controls below; if it fails, report as boundary, not a new mechanism.
+
+### 7. Stability and consolidation expansion
+- **Goal:** test C where forgetting is most likely.
+- **Work:** repeated OOD chains A→B→C, longer consolidation gaps, and interleaved artifact/chat use between adaptation phases.
+- **Exit:** retention and gain thresholds hold on the chain or the exact failure mode is recorded.
+
+### 8. Language and voice reliability
+- **Goal:** separate interface from capacity.
+- **Work:** evaluate natural-language self-report against tool-level state; classify claims as `measured`, `tool-derived`, or `unsupported invention`.
+- **LLM tool calls:** keep strict JSON parsing and deterministic fallback; add adversarial natural-language prompts that request impossible capabilities.
+- **Exit:** unsupported invention rate is measured; no language-only capability claim is made without tool evidence.
+
+### 9. Documentation and final report
+- **Goal:** produce a final, honest project report.
+- **Deliverable:** a single answer to the north-star question: what exactly is EVA, what is measured, what is rejected, and what remains unknown.
+- **Structure:** thesis, metrics, adopted mechanisms, rejected mechanisms, artifact evidence, cross-life evidence, baselines, limits, reproduction commands.
+- **Exit:** every bullet in the final report links to `MEASURED.md` evidence and a hash or file path.
+
+### 10. Decision gates and stop rules
+- **Adopt a new mechanism only if:** it beats current default on 20 offsets and ext16, preserves C/retention, survives held sources, keeps all gates, and does not mutate frozen reports.
+- **Keep as diagnostic only if:** it wins one narrow slice or requires a new flag with mixed results.
+- **Reject and document if:** it breaks a frozen hash, relies on a banned term or unsupported claim, fails a control, or needs post-hoc exemptions.
+- **Stop rule:** if two independent phases fail the same boundary, freeze that boundary and document it instead of sweeping further.
+
+### 11. Execution order
+- **Next:** Phase 0 integrity gate and Phase 1 evidence map, committed together as a documentation/tooling step.
+- **Then:** Phase 2 reproducibility runner.
+- **Then:** Phase 3 artifact hardening and voice ablation.
+- **Then:** Phase 4 cross-life validation.
+- **Only then:** Phases 5-7 expansion, because they can generate new defaults and need the strongest verification base.
+- **Finally:** Phase 8/9 final language assessment and report.
