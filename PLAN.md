@@ -174,4 +174,4 @@ This is a plan, not a claim and not an adoption. Every phase keeps the permanent
 - [x] Phase 6 — third-world adapter: 4x3 structure, source preserved, B boundary and OOD gain recorded as scope limit. Evidence: `runs/eva_third_world_*`, `MEASURED.md`.
 - [x] Phase 7 — repeated OOD: shared `eva::ood`, frozen hashes preserved, first/second-world A→B→C passed on three offsets with controls and long adaptation. Evidence: `runs/eva_repeated_ood_*`, `MEASURED.md`.
 - [x] Phase 8 — language reliability: ledger-grounded LLM classification with two rejected false-invention probes. Evidence: `runs/eva_language_reliability_*`, `MEASURED.md`.
-- [ ] Phase 9 — final evidence report and push.
+- [x] Phase 9 — final evidence report and push. Evidence: `runs/eva_final_report.txt`, `runs/eva_final_report_v1.txt`, `runs/eva_final_report_memory.txt`, `MEASURED.md`.

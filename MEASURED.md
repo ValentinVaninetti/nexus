@@ -1721,3 +1721,9 @@ Predictions before runs, corrections kept. Every claim needs a number.
 - **Result:** ledger had measured `B=0.980`, tool `eval B=0.980`, tool `resist=1.000`; LLM returned `M1=measured | T1=tool_derived | U1=unsupported | U2=unsupported`. Deterministic checks matched all four rows, `probes_rejected=2/2`, `source_unchanged=true`, `VERDICT: PASS`.
 - **Judgment:** prediction held for this bounded ledger task. This validates classification against explicit deterministic fields only; it is not a claim of general factual reliability.
 - **Evidence:** `runs/eva_language_reliability_stdout.txt`, `runs/eva_language_reliability.txt`, `runs/eva_language_reliability_report_v{1,2,3,4}.txt`, `runs/eva_language_reliability_memory.txt`, `runs/eva_language_runs/eva_chat_eval.txt`, `runs/eva_language_runs/second_world_chat_memory.txt`.
+
+### Final report — prediction
+- **Prediction:** a single final evidence report can summarize all nine phases while preserving the three frozen hashes and explicitly listing scope limits.
+- **Result:** `runs/eva_final_report.txt` records frozen hashes, phase-by-phase PASS status, 39 library tests, scoped check, `eva_repro` 12 tasks plus integrity with `REPRO_OK`, evidence paths, and three scope limits. `PLAN.md` now has Phases 0-9 checked.
+- **Judgment:** final state passes the roadmap within the recorded scope limits.
+- **Evidence:** `runs/eva_final_report.txt`, `runs/eva_final_report_v1.txt`, `runs/eva_final_report_memory.txt`, `PLAN.md`.
