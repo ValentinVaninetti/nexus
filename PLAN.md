@@ -182,4 +182,4 @@ This is a plan, not a claim and not an adoption. Every phase keeps the permanent
 - [x] Phase 12 — guarded tool proposals: strict JSON parser, allowlist, budgets, versioned rejection ledger, and conservative parse-failure replies in `eva_chat`. Evidence: `eva_proposal_rejections.*`, `MEASURED.md`.
 - [x] Phase 13 — adversarial proposal harness: 4/4 valid accepted, 13/13 adversarial rejected, ledger rows match, source unchanged. Evidence: `runs/eva_proposal_guard.txt`, `MEASURED.md`.
 - [x] Phase 14 — integration: disjoint trained working memory passed chat `state`/`artifact`/`eval`/`resist` lives with exact A/B/C parity, positive third-world gain, strict guard rejection, and unchanged hashes. Evidence: `runs/eva_integration.txt`, `MEASURED.md`.
-- [ ] Phase 15 — final report update and push.
+- [x] Phase 15 — final report update and push: phase 0-15 report refreshed with 45 tests, 17 repro tasks, exact hashes, and explicit boundaries. Evidence: `runs/eva_final_report.txt`, `runs/eva_final_report_v2.txt`, `MEASURED.md`.
