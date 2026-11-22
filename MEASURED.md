@@ -2074,3 +2074,10 @@ Predictions before runs, corrections kept. Every claim needs a number.
 - **Result:** baseline and restored `20/20` PASS, `swept=20`, `rejected=20`, `missed=0`, real evidence unchanged. `CAPABILITY: PASS`, `VERDICT: PASS`.
 - **Judgment:** prediction held. The sweep covers absence of each curated report; it does not claim detection of arbitrary missing files outside the configured evidence set.
 - **Evidence:** `runs/eva_evidence_missing_sweep_stdout.txt`, `runs/eva_evidence_missing_sweep.txt`, `runs/eva_evidence_missing_sweep_report_v2.txt`, `runs/eva_evidence_missing_sweep_memory.txt`, `MEASURED.md`.
+
+### Phase 58 final report v16 — prediction
+- **Prediction:** the final report will consolidate phases 0-58 with 49 passing library tests, 45 repro tasks plus integrity, exact frozen hashes, and explicit scope limits, then pass after a clean-tree repro.
+- **Implementation:** `runs/eva_final_report.txt` was advanced from v15 to v16 with curated evidence-set isolation, missing curated report sweep, updated validation counts, updated evidence paths, and expanded scope limits. Versioned report and memory files were advanced to v16, and the roadmap/docs were updated to phase 0-58.
+- **Result:** `cargo test --lib` = 49 passed; scoped check passed; `eva_repro` = 45 tasks + integrity with `REPRO_OK`; all three hashes exact. `VERDICT: PASS`.
+- **Judgment:** prediction held. The new audits measure the current curated allowlist boundary and one-at-a-time absence within it; no adopted default or frozen hash changed, and the evidence scope limits were expanded accordingly.
+- **Evidence:** `runs/eva_final_report.txt`, `runs/eva_final_report_v16.txt`, `runs/eva_final_report_memory.txt`, `runs/eva_final_report_memory_v16.txt`, `runs/eva_repro_report.txt`, `runs/eva_integrity_report.txt`.
