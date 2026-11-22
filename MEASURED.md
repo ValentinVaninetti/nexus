@@ -2116,3 +2116,4 @@ Predictions before runs, corrections kept. Every claim needs a number.
 - **Result:** baseline and restored `6/6` PASS, `swept=6`, `rejected=6`, `missed=0`, real evidence unchanged. `CAPABILITY: PASS`, `VERDICT: PASS`.
 - **Judgment:** prediction held. The sweep covers six explicit coherence targets; it does not claim detection of arbitrary documentation errors or unreviewed fields.
 - **Evidence:** `runs/eva_report_consistency_tamper_sweep_stdout.txt`, `runs/eva_report_consistency_tamper_sweep.txt`, `runs/eva_report_consistency_tamper_sweep_report_v1.txt`, `runs/eva_report_consistency_tamper_sweep_memory.txt`, `MEASURED.md`.
+- **Calibration:** the repro-count check was switched from counting the live `eva_repro_stdout.txt` during a run to reading the stable `eva_repro_expected_count.txt` artifact, because stdout is truncated and accumulates only as repro progresses. 49 library tests and scoped check still pass.

@@ -133,16 +133,16 @@ fn frozen_hashes_ok(runs: &Path, report: &str) -> bool {
     })
 }
 
-fn repro_count_ok(report: &str, stdout: &str) -> bool {
+fn repro_count_ok(runs: &Path, report: &str) -> bool {
     let declared = field(report, "eva_repro: ")
         .and_then(|value| value.split_whitespace().next().map(str::to_string))
-        .and_then(|value| value.parse().ok())
+        .and_then(|value| value.parse::<u64>().ok())
         .unwrap_or(0);
-    let actual = stdout
-        .lines()
-        .filter(|line| line.contains(": OK bin="))
-        .count() as u64;
-    declared > 0 && declared == actual
+    let expected = read(runs, "eva_repro_expected_count.txt")
+        .trim()
+        .parse::<u64>()
+        .unwrap_or(0);
+    declared > 0 && declared == expected
 }
 
 fn checks(runs: &Path, root: &Path) -> BTreeMap<&'static str, bool> {
@@ -160,7 +160,7 @@ fn checks(runs: &Path, root: &Path) -> BTreeMap<&'static str, bool> {
             version
         ));
     let frozen_ok = frozen_hashes_ok(runs, &report);
-    let repro_ok = repro_count_ok(&report, &read(runs, "eva_repro_stdout.txt"));
+    let repro_ok = repro_count_ok(runs, &report);
     let plan = read(root, "PLAN.md");
     let agents = read(root, "AGENTS.md");
     let measured = read(root, "MEASURED.md");

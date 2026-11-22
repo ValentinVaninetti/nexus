@@ -298,6 +298,7 @@ fn main() {
         "eva_final_report.txt",
         "eva_final_report_memory.txt",
         "eva_repro_stdout.txt",
+        "eva_repro_expected_count.txt",
         "eva_integrity_report.txt",
         SOURCE,
     ] {
@@ -318,6 +319,7 @@ fn main() {
         "eva_final_report.txt",
         "eva_final_report_memory.txt",
         "eva_repro_stdout.txt",
+        "eva_repro_expected_count.txt",
         "eva_integrity_report.txt",
         SOURCE,
     ] {
