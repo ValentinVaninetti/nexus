@@ -2004,3 +2004,10 @@ Predictions before runs, corrections kept. Every claim needs a number.
 - **Result:** baseline source/audit `Some(true)`, source tamper detected, source restored, audit tamper detected, audit restored, real source and audit hashes unchanged. `CAPABILITY: PASS`, `VERDICT: PASS`.
 - **Judgment:** prediction held after calibration. The audit proves negative-control detection for the two selected evidence classes; it does not claim detection of arbitrary tampering.
 - **Evidence:** `runs/eva_freeze_tamper_stdout.txt`, `runs/eva_freeze_tamper.txt`, `runs/eva_freeze_tamper_report_v2.txt`, `runs/eva_freeze_tamper_memory.txt`, `MEASURED.md`.
+
+### Phase 48 evidence tamper detection — prediction
+- **Prediction:** evidence continuity will accept an untouched scratch evidence copy, reject a curated report carrying a FAIL verdict, and accept the restored copy while real evidence stays unchanged.
+- **Implementation:** `eva_evidence_tamper` copies evidence into scratch, runs `eva_evidence_continuity` on baseline/tampered/restored states, and parses exact verdict and passed-count fields. Calibration corrected the passed-count parser to read `passed=n/m`, selected a curated report (`eva_grounded_claims.txt`), and derived the scratch path from the real report filename. 49 library tests and scoped check passed.
+- **Result:** baseline `passed=20/20` with PASS, tampered `passed=19/20` with FAIL, restored PASS, and real evidence hash unchanged. `CAPABILITY: PASS`, `VERDICT: PASS`.
+- **Judgment:** prediction held after calibration. The audit proves negative-control detection for one curated report; it does not claim detection of arbitrary evidence tampering.
+- **Evidence:** `runs/eva_evidence_tamper_stdout.txt`, `runs/eva_evidence_tamper.txt`, `runs/eva_evidence_tamper_report_v5.txt`, `runs/eva_evidence_tamper_memory.txt`, `MEASURED.md`.
