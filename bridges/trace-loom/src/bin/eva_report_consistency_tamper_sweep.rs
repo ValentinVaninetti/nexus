@@ -231,7 +231,7 @@ fn mutate_target(scratch: &Path, version: u64, phase: u64, target: &str) -> bool
             mutated != original && fs::write(&path, &mutated).is_ok()
         }
         "verdict" => {
-            let path = scratch.join("eva_repro_stdout.txt");
+            let path = scratch.join("eva_repro_report.txt");
             let original = read(&path);
             let mutated = original.replace("REPRO_OK", "REPRO_FAIL");
             mutated != original && fs::write(&path, &mutated).is_ok()
@@ -266,8 +266,8 @@ fn restore_target(scratch: &Path, root: &Path, version: u64, target: &str) {
         }
         "verdict" => {
             fs::copy(
-                root.join("runs/eva_repro_stdout.txt"),
-                scratch.join("eva_repro_stdout.txt"),
+                root.join("runs/eva_repro_report.txt"),
+                scratch.join("eva_repro_report.txt"),
             )
             .ok();
         }
@@ -297,7 +297,7 @@ fn main() {
     for name in [
         "eva_final_report.txt",
         "eva_final_report_memory.txt",
-        "eva_repro_stdout.txt",
+        "eva_repro_report.txt",
         "eva_repro_expected_count.txt",
         "eva_integrity_report.txt",
         SOURCE,
@@ -318,7 +318,7 @@ fn main() {
     for name in [
         "eva_final_report.txt",
         "eva_final_report_memory.txt",
-        "eva_repro_stdout.txt",
+        "eva_repro_report.txt",
         "eva_repro_expected_count.txt",
         "eva_integrity_report.txt",
         SOURCE,

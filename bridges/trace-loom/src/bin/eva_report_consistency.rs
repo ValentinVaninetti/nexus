@@ -176,10 +176,10 @@ fn checks(runs: &Path, root: &Path) -> BTreeMap<&'static str, bool> {
         && !version_hash.is_empty()
         && canonical_hash == version_hash;
     let integrity = read(runs, "eva_integrity_report.txt");
-    let stdout = read(runs, "eva_repro_stdout.txt");
+    let repro_report = read(runs, "eva_repro_report.txt");
     let verdict_ok = report.contains("VERDICT: PASS")
-        && stdout.contains("REPRO_OK")
-        && !stdout.contains("REPRO_FAIL")
+        && repro_report.contains("REPRO_OK")
+        && !repro_report.contains("REPRO_FAIL")
         && integrity.contains("INTEGRITY_OK");
     let mut result = BTreeMap::new();
     result.insert("version", version_ok);
