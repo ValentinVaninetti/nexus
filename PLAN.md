@@ -233,4 +233,4 @@ This is a plan, not a claim and not an adoption. Every phase keeps the permanent
 ## Capability roadmap 11 (approved, 2026-11-21)
 - [x] Phase 44 — idle supervisor lifecycle audit: stagnation stop persisted, blocked rerun stayed at one cycle, reset resumed to two cycles with historical stop retained, source preserved. Evidence: `runs/eva_idle_lifecycle.txt`, `MEASURED.md`.
 - [x] Phase 45 — idle activity gate audit: fresh stamp produced zero cycles and two skips, aged stamp triggered one cycle with persisted counts, source preserved. Evidence: `runs/eva_idle_gate.txt`, `MEASURED.md`.
-- [ ] Phase 46 — final report v12 and push: phase 0-46 evidence consolidated with 37 repro tasks plus integrity, exact hashes, and explicit boundaries. Evidence: `runs/eva_final_report.txt`, `runs/eva_final_report_v12.txt`, `MEASURED.md`.
+- [x] Phase 46 — final report v12 and push: phase 0-46 evidence consolidated with 49 tests, 37 repro tasks plus integrity, exact hashes, and explicit boundaries. Evidence: `runs/eva_final_report.txt`, `runs/eva_final_report_v12.txt`, `MEASURED.md`.

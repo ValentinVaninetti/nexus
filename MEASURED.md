@@ -1990,3 +1990,10 @@ Predictions before runs, corrections kept. Every claim needs a number.
 - **Result:** fresh stage produced `cycles=0`, `skips=2`, `stopped=false`; aged stage reached `cycles=1`, `triggers=1`, `skips=2`, `stopped=false`; `source_unchanged=true`. `CAPABILITY: PASS`, `VERDICT: PASS`.
 - **Judgment:** prediction held. The audit covers the fixed stamp-gate protocol; it does not claim correctness under concurrent writers or clock manipulation.
 - **Evidence:** `runs/eva_idle_gate_stdout.txt`, `runs/eva_idle_gate.txt`, `runs/eva_idle_gate_report_v1.txt`, `runs/eva_idle_gate_memory.txt`, `MEASURED.md`.
+
+### Phase 46 final report v12 — prediction
+- **Prediction:** the final report will consolidate phases 0-46 with 49 passing library tests, 37 repro tasks plus integrity, exact frozen hashes, and explicit scope limits, then pass after a clean-tree repro.
+- **Implementation:** `runs/eva_final_report.txt` was advanced from v11 to v12 with idle supervisor lifecycle, idle activity gate, updated validation counts, updated evidence paths, and expanded scope limits. Versioned report and memory files were advanced to v12.
+- **Result:** `cargo test --lib` = 49 passed; scoped check passed; `eva_repro` = 37 tasks + integrity with `REPRO_OK`; all three hashes exact. `VERDICT: PASS`.
+- **Judgment:** prediction held. The roadmap closes with no adopted-default or frozen-hash changes, and all new claims remain bounded to the fixed harnesses.
+- **Evidence:** `runs/eva_final_report.txt`, `runs/eva_final_report_v12.txt`, `runs/eva_final_report_memory.txt`, `runs/eva_final_report_memory_v12.txt`, `runs/eva_repro_report.txt`, `runs/eva_integrity_report.txt`.
