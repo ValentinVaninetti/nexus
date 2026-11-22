@@ -258,4 +258,4 @@ This is a plan, not a claim and not an adoption. Every phase keeps the permanent
 ## Capability roadmap 16 (approved, 2026-11-22)
 - [x] Phase 59 — version-chain binding: 20/20 canonical reports matched latest versions and memory counts, source unchanged. Evidence: `runs/eva_version_chain.txt`, `MEASURED.md`.
 - [x] Phase 60 — versioned report tamper sweep: all 20 latest versioned reports rejected in isolation at 19/20, restored 20/20 PASS, real evidence unchanged. Evidence: `runs/eva_version_tamper_sweep.txt`, `MEASURED.md`.
-- [ ] Phase 61 — final report v17 and push: phase 0-61 evidence consolidated with 49 tests, 47 repro tasks plus integrity, exact hashes, and explicit boundaries. Evidence: `runs/eva_final_report.txt`, `runs/eva_final_report_v17.txt`, `MEASURED.md`.
+- [x] Phase 61 — final report v17 and push: phase 0-61 evidence consolidated with 49 tests, 47 repro tasks plus integrity, exact hashes, and explicit boundaries. Evidence: `runs/eva_final_report.txt`, `runs/eva_final_report_v17.txt`, `MEASURED.md`.
