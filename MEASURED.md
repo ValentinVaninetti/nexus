@@ -2039,3 +2039,17 @@ Predictions before runs, corrections kept. Every claim needs a number.
 - **Result:** `cargo test --lib` = 49 passed; scoped check passed; `eva_repro` = 41 tasks + integrity with `REPRO_OK`; all three hashes exact. `VERDICT: PASS`.
 - **Judgment:** prediction held. The lock and sweep audits remain bounded negative-control checks, no adopted default or frozen hash changed, and the scratch-copy fix removed a repro bottleneck without weakening the audits.
 - **Evidence:** `runs/eva_final_report.txt`, `runs/eva_final_report_v14.txt`, `runs/eva_final_report_memory.txt`, `runs/eva_final_report_memory_v14.txt`, `runs/eva_repro_report.txt`, `runs/eva_integrity_report.txt`.
+
+### Phase 53 stale idle lock reclaimer — prediction
+- **Prediction:** an `eva_idle.lock` older than the 60-second reclaimer will be removed automatically, allowing one bounded idle cycle with persisted counts and unchanged adopted source.
+- **Implementation:** `eva_idle_stale_lock` builds isolated idle scratch, seeds an active lock, ages it with `touch -d '2 minutes ago'`, invokes `eva_idle`, and checks lock removal, cycles/triggers, and source hash. 49 library tests and scoped check passed.
+- **Result:** stale lock was aged and removed, supervisor reached `cycles=1` and `triggers=1` with `stopped=false`, source unchanged. `CAPABILITY: PASS`, `VERDICT: PASS`.
+- **Judgment:** prediction held. The audit covers the 60-second file-age reclaimer with one seeded lock; it does not claim correctness under OS-level races or concurrent lock acquisition.
+- **Evidence:** `runs/eva_idle_stale_lock_stdout.txt`, `runs/eva_idle_stale_lock.txt`, `runs/eva_idle_stale_lock_report_v1.txt`, `runs/eva_idle_stale_lock_memory.txt`, `MEASURED.md`.
+
+### Phase 54 curated memory tamper sweep — prediction
+- **Prediction:** setting `runs=0` and `last_ok=false` in each curated memory file will make evidence continuity reject exactly that report, with restored memories passing again and real evidence unchanged.
+- **Implementation:** `eva_memory_tamper_sweep` copies only curated reports, memories, and source into isolated scratch, mutates one durable memory at a time, requires a FAIL with exactly 19/20 passing items, restores the memory, and verifies final 20/20 pass plus unchanged real hashes. 49 library tests and scoped check passed.
+- **Result:** baseline `20/20` PASS, `swept=20`, `rejected=20`, `missed=0`, restored `20/20` PASS, real evidence unchanged. `CAPABILITY: PASS`, `VERDICT: PASS`.
+- **Judgment:** prediction held. The sweep covers two invalid memory fields in the curated set; it does not claim detection of arbitrary memory corruption or tampering outside the 20 memories.
+- **Evidence:** `runs/eva_memory_tamper_sweep_stdout.txt`, `runs/eva_memory_tamper_sweep.txt`, `runs/eva_memory_tamper_sweep_report_v1.txt`, `runs/eva_memory_tamper_sweep_memory.txt`, `MEASURED.md`.
