@@ -30,6 +30,8 @@ struct Audit {
 const SOURCE: &str = "second_world_memory_transfer.txt";
 const CANONICAL_REPORT: &str = "eva_final_report.txt";
 const FINAL_MEMORY: &str = "eva_final_report_memory.txt";
+const AUDIT_REPORT: &str = "eva_evidence_link_audit.txt";
+const AUDIT_MEMORY: &str = "eva_evidence_link_audit_memory.txt";
 const SCRATCH_RUNS: &str = "eva_evidence_link_sweep_runs";
 const SCRATCH_ROOT: &str = "eva_evidence_link_sweep_root";
 
@@ -144,6 +146,11 @@ fn snapshot(paths: &[PathBuf]) -> Vec<String> {
         .iter()
         .map(|path| format!("{}={}", path.display(), sha256(path)))
         .collect()
+}
+
+fn restore_audit_state(scratch_runs: &Path, runs: &Path) {
+    fs::copy(runs.join(AUDIT_REPORT), scratch_runs.join(AUDIT_REPORT)).ok();
+    fs::copy(runs.join(AUDIT_MEMORY), scratch_runs.join(AUDIT_MEMORY)).ok();
 }
 
 fn run_audit(scratch_runs: &Path, scratch_root: &Path) -> Audit {
@@ -300,6 +307,7 @@ fn main() {
         }
     }
     let baseline = run_audit(&scratch_runs, &scratch_root);
+    restore_audit_state(&scratch_runs, &runs);
     let mut rejected = Vec::new();
     let mut missed = Vec::new();
     for link in &links {
@@ -310,6 +318,7 @@ fn main() {
         };
         let mutated = mutate(link, &target, phase);
         let output = run_audit(&scratch_runs, &scratch_root);
+        restore_audit_state(&scratch_runs, &runs);
         if mutated
             && !output.pass
             && output.items == links.len() as u64

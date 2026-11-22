@@ -2139,8 +2139,8 @@ Predictions before runs, corrections kept. Every claim needs a number.
 - **Prediction:** mutating each linked target in isolated scratch will make the link audit reject exactly that item, restored inputs will pass again, and real evidence will stay unchanged.
 - **Implementation:** `eva_evidence_link_sweep` copies every linked report/doc plus required memories, canonical final report, final memory, and frozen source into scratch, then flips one target's verdict, repro/integrity marker, or phase marker at a time.
 - **Result:** baseline and restored `40/40` PASS, `swept=40`, `rejected=40`, `missed=0`, real evidence unchanged. `CAPABILITY: PASS`, `VERDICT: PASS`.
-- **Judgment:** prediction held after one calibration: tracked docs contain `VERDICT: PASS` prose, so phase-marker mutation is now selected by `.md` link type before success-marker mutation. The sweep covers the currently linked set only, not arbitrary documentation edits.
-- **Evidence:** `runs/eva_evidence_link_sweep.txt`, `runs/eva_evidence_link_sweep_report_v2.txt`, `runs/eva_evidence_link_sweep_memory.txt`, `MEASURED.md`.
+- **Judgment:** prediction held after two calibrations: tracked docs contain `VERDICT: PASS` prose, so phase-marker mutation is now selected by `.md` link type before success-marker mutation; after v19 linked the audit and sweep reports themselves, the sweep restores the audit report and audit memory from the real source after every audit invocation to prevent a failing audit run from poisoning later labels. The final v19 sweep rejected 42/42 links in isolation and restored 42/42 PASS. The sweep covers the currently linked set only, not arbitrary documentation edits.
+- **Evidence:** `runs/eva_evidence_link_sweep.txt`, `runs/eva_evidence_link_sweep_report_v2.txt`, `runs/eva_evidence_link_sweep_report_v4.txt`, `runs/eva_evidence_link_sweep_memory.txt`, `MEASURED.md`.
 
 ### Phase 67 final report v19 — prediction
 - **Prediction:** the final report will consolidate phases 0-67 with 49 passing library tests, 51 repro tasks plus integrity, exact frozen hashes, and explicit scope limits, then pass after a clean-tree repro.
