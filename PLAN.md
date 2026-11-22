@@ -248,4 +248,4 @@ This is a plan, not a claim and not an adoption. Every phase keeps the permanent
 ## Capability roadmap 14 (approved, 2026-11-21)
 - [x] Phase 53 — stale idle lock reclaimer audit: aged lock removed, `cycles=1` and `triggers=1` resumed, source unchanged. Evidence: `runs/eva_idle_stale_lock.txt`, `MEASURED.md`.
 - [x] Phase 54 — curated memory tamper sweep: all 20 curated memories rejected in isolation, restored 20/20 PASS, real evidence unchanged. Evidence: `runs/eva_memory_tamper_sweep.txt`, `MEASURED.md`.
-- [ ] Phase 55 — final report v15 and push: phase 0-55 evidence consolidated with 49 tests, 43 repro tasks plus integrity, exact hashes, and explicit boundaries. Evidence: `runs/eva_final_report.txt`, `runs/eva_final_report_v15.txt`, `MEASURED.md`.
+- [x] Phase 55 — final report v15 and push: phase 0-55 evidence consolidated with 49 tests, 43 repro tasks plus integrity, exact hashes, and explicit boundaries. Evidence: `runs/eva_final_report.txt`, `runs/eva_final_report_v15.txt`, `MEASURED.md`.
