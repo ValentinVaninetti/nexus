@@ -77,6 +77,12 @@ const TASKS: &[(&str, &str, &str)] = &[
     ("evidence_missing_sweep", "eva_evidence_missing_sweep", "."),
     ("version_chain", "eva_version_chain", "."),
     ("version_tamper_sweep", "eva_version_tamper_sweep", "."),
+    ("report_consistency", "eva_report_consistency", "."),
+    (
+        "report_consistency_tamper_sweep",
+        "eva_report_consistency_tamper_sweep",
+        ".",
+    ),
 ];
 
 const ARG_TASKS: &[(&str, &str, &[&str])] = &[

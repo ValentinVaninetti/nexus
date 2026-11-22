@@ -484,3 +484,11 @@ path = "src/bin/eva_version_chain.rs"
 [[bin]]
 name = "eva_version_tamper_sweep"
 path = "src/bin/eva_version_tamper_sweep.rs"
+
+[[bin]]
+name = "eva_report_consistency"
+path = "src/bin/eva_report_consistency.rs"
+
+[[bin]]
+name = "eva_report_consistency_tamper_sweep"
+path = "src/bin/eva_report_consistency_tamper_sweep.rs"

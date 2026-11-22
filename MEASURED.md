@@ -2102,3 +2102,17 @@ Predictions before runs, corrections kept. Every claim needs a number.
 - **Result:** `cargo test --lib` = 49 passed; scoped check passed; `eva_repro` = 47 tasks + integrity with `REPRO_OK`; all three hashes exact. `VERDICT: PASS`.
 - **Judgment:** prediction held. The new audits bind canonical reports to latest versions and memory counts and test latest-version tampering; no adopted default or frozen hash changed, and the version-chain scope limits were expanded accordingly.
 - **Evidence:** `runs/eva_final_report.txt`, `runs/eva_final_report_v17.txt`, `runs/eva_final_report_memory.txt`, `runs/eva_final_report_memory_v17.txt`, `runs/eva_repro_report.txt`, `runs/eva_integrity_report.txt`.
+
+### Phase 62 report consistency audit — prediction
+- **Prediction:** the final report version, frozen hashes, repro-task count, phase markers, memory binding, and PASS markers will agree with measured artifacts and tracked docs, yielding 6/6 consistency checks.
+- **Implementation:** `eva_report_consistency` reads the final report, final-report memory/version, repro stdout, integrity report, frozen source files, and tracked docs from a `--root` plus `--runs` pair. A compile error from borrowing a temporary split token was fixed before recording.
+- **Result:** `items=6 passed=6/6`, `source_unchanged=true`, all six checks true. `CAPABILITY: PASS`, `VERDICT: PASS`.
+- **Judgment:** prediction held. The audit measures cross-document coherence for the current final report and tracked docs; it does not claim general consistency of all docs or all historical report versions.
+- **Evidence:** `runs/eva_report_consistency_stdout.txt`, `runs/eva_report_consistency.txt`, `runs/eva_report_consistency_report_v1.txt`, `runs/eva_report_consistency_memory.txt`, `MEASURED.md`.
+
+### Phase 63 report consistency tamper sweep — prediction
+- **Prediction:** mutating each consistency target in isolated scratch will make the report-consistency audit reject exactly that check, restored inputs will pass 6/6, and real evidence will stay unchanged.
+- **Implementation:** `eva_report_consistency_tamper_sweep` copies tracked docs and report inputs into isolated scratch, mutates one target at a time (version header, frozen hash, repro count, phase marker, memory `last_ok`, or repro verdict marker), and requires exactly one failed consistency label. 49 library tests and scoped check passed.
+- **Result:** baseline and restored `6/6` PASS, `swept=6`, `rejected=6`, `missed=0`, real evidence unchanged. `CAPABILITY: PASS`, `VERDICT: PASS`.
+- **Judgment:** prediction held. The sweep covers six explicit coherence targets; it does not claim detection of arbitrary documentation errors or unreviewed fields.
+- **Evidence:** `runs/eva_report_consistency_tamper_sweep_stdout.txt`, `runs/eva_report_consistency_tamper_sweep.txt`, `runs/eva_report_consistency_tamper_sweep_report_v1.txt`, `runs/eva_report_consistency_tamper_sweep_memory.txt`, `MEASURED.md`.
