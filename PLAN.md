@@ -234,3 +234,8 @@ This is a plan, not a claim and not an adoption. Every phase keeps the permanent
 - [x] Phase 44 — idle supervisor lifecycle audit: stagnation stop persisted, blocked rerun stayed at one cycle, reset resumed to two cycles with historical stop retained, source preserved. Evidence: `runs/eva_idle_lifecycle.txt`, `MEASURED.md`.
 - [x] Phase 45 — idle activity gate audit: fresh stamp produced zero cycles and two skips, aged stamp triggered one cycle with persisted counts, source preserved. Evidence: `runs/eva_idle_gate.txt`, `MEASURED.md`.
 - [x] Phase 46 — final report v12 and push: phase 0-46 evidence consolidated with 49 tests, 37 repro tasks plus integrity, exact hashes, and explicit boundaries. Evidence: `runs/eva_final_report.txt`, `runs/eva_final_report_v12.txt`, `MEASURED.md`.
+
+## Capability roadmap 12 (approved, 2026-11-21)
+- [x] Phase 47 — freeze tamper detection: baseline accepted, altered source and altered audit rejected, restored copies accepted, real evidence hashes unchanged. Evidence: `runs/eva_freeze_tamper.txt`, `MEASURED.md`.
+- [ ] Phase 48 — evidence tamper detection: copy curated evidence into isolated scratch, verify continuity accepts the baseline, then rejects a report carrying a FAIL verdict, with real evidence unchanged. Evidence: `runs/eva_evidence_tamper.txt`, `MEASURED.md`.
+- [ ] Phase 49 — final report v13 and push: phase 0-49 evidence consolidated with 39 repro tasks plus integrity, exact hashes, and explicit boundaries. Evidence: `runs/eva_final_report.txt`, `runs/eva_final_report_v13.txt`, `MEASURED.md`.

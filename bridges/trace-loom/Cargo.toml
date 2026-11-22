@@ -444,3 +444,7 @@ path = "src/bin/eva_idle_lifecycle.rs"
 [[bin]]
 name = "eva_idle_gate"
 path = "src/bin/eva_idle_gate.rs"
+
+[[bin]]
+name = "eva_freeze_tamper"
+path = "src/bin/eva_freeze_tamper.rs"

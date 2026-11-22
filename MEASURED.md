@@ -1997,3 +1997,10 @@ Predictions before runs, corrections kept. Every claim needs a number.
 - **Result:** `cargo test --lib` = 49 passed; scoped check passed; `eva_repro` = 37 tasks + integrity with `REPRO_OK`; all three hashes exact. `VERDICT: PASS`.
 - **Judgment:** prediction held. The roadmap closes with no adopted-default or frozen-hash changes, and all new claims remain bounded to the fixed harnesses.
 - **Evidence:** `runs/eva_final_report.txt`, `runs/eva_final_report_v12.txt`, `runs/eva_final_report_memory.txt`, `runs/eva_final_report_memory_v12.txt`, `runs/eva_repro_report.txt`, `runs/eva_integrity_report.txt`.
+
+### Phase 47 freeze tamper detection — prediction
+- **Prediction:** the integrity gate will accept an untouched scratch evidence copy, reject a modified frozen source and a modified audit report, then accept restored copies, while the real frozen files stay unchanged.
+- **Implementation:** `eva_freeze_tamper` recursively copies evidence into isolated scratch, runs `eva_integrity` five times, and parses exact label statuses for `adopted_source` and `audit_eva_bounded_stress.txt`. The first calibration appended a FAIL line to a report that still contained PASS; the harness was corrected to replace the PASS verdict. 49 library tests and scoped check passed.
+- **Result:** baseline source/audit `Some(true)`, source tamper detected, source restored, audit tamper detected, audit restored, real source and audit hashes unchanged. `CAPABILITY: PASS`, `VERDICT: PASS`.
+- **Judgment:** prediction held after calibration. The audit proves negative-control detection for the two selected evidence classes; it does not claim detection of arbitrary tampering.
+- **Evidence:** `runs/eva_freeze_tamper_stdout.txt`, `runs/eva_freeze_tamper.txt`, `runs/eva_freeze_tamper_report_v2.txt`, `runs/eva_freeze_tamper_memory.txt`, `MEASURED.md`.
