@@ -436,3 +436,11 @@ path = "src/bin/eva_bounded_stress.rs"
 [[bin]]
 name = "eva_ledger_recovery"
 path = "src/bin/eva_ledger_recovery.rs"
+
+[[bin]]
+name = "eva_idle_lifecycle"
+path = "src/bin/eva_idle_lifecycle.rs"
+
+[[bin]]
+name = "eva_idle_gate"
+path = "src/bin/eva_idle_gate.rs"

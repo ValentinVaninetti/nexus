@@ -1976,3 +1976,17 @@ Predictions before runs, corrections kept. Every claim needs a number.
 - **Result:** `cargo test --lib` = 49 passed; scoped check passed; `eva_repro` = 35 tasks + integrity with `REPRO_OK`; all three hashes exact. `VERDICT: PASS`.
 - **Judgment:** prediction held. The roadmap closes with no adopted-default or frozen-hash changes, and all new claims remain bounded to the fixed harnesses.
 - **Evidence:** `runs/eva_final_report.txt`, `runs/eva_final_report_v11.txt`, `runs/eva_final_report_memory.txt`, `runs/eva_final_report_memory_v11.txt`, `runs/eva_repro_report.txt`, `runs/eva_integrity_report.txt`.
+
+### Phase 44 idle supervisor lifecycle — prediction
+- **Prediction:** a stagnation stop will persist and block further cycles, `--reset-stop` will authorize a new cycle while retaining historical stop state, and the frozen source will remain unchanged.
+- **Implementation:** `eva_idle_lifecycle` seeds a high artifact best score to force stagnation, runs `eva_idle` with a one-cycle limit, repeats without reset, then repeats with `--reset-stop` and stagnation disabled. Each stage verifies command status, persisted idle memory fields, explicit stop/reset messages, and source hash. 49 library tests and scoped check passed.
+- **Result:** first stop `cycles=1`, `stops=1`, `stopped=true`, `last_stop_reason=stagnation`; blocked rerun stayed at `cycles=1`; reset rerun reached `cycles=2` with `stops=1` and `stopped=false`; `source_unchanged=true`. `CAPABILITY: PASS`, `VERDICT: PASS`.
+- **Judgment:** prediction held. The audit covers the fixed idle supervisor lifecycle; it does not claim scheduler correctness under arbitrary locks, clock changes, or concurrent supervisors.
+- **Evidence:** `runs/eva_idle_lifecycle_stdout.txt`, `runs/eva_idle_lifecycle.txt`, `runs/eva_idle_lifecycle_report_v1.txt`, `runs/eva_idle_lifecycle_memory.txt`, `MEASURED.md`.
+
+### Phase 45 idle activity gate — prediction
+- **Prediction:** a fresh activity stamp will produce skips and zero cycles within a bounded wait, while an aged stamp will trigger exactly one cycle with persisted skip/cycle counts and unchanged source.
+- **Implementation:** `eva_idle_gate` sets a current activity stamp, runs `eva_idle` with a 60-second gate and two-second budget, then rewrites the stamp to zero and runs with a zero-second gate. Each stage verifies command status and persisted idle memory fields. 49 library tests and scoped check passed.
+- **Result:** fresh stage produced `cycles=0`, `skips=2`, `stopped=false`; aged stage reached `cycles=1`, `triggers=1`, `skips=2`, `stopped=false`; `source_unchanged=true`. `CAPABILITY: PASS`, `VERDICT: PASS`.
+- **Judgment:** prediction held. The audit covers the fixed stamp-gate protocol; it does not claim correctness under concurrent writers or clock manipulation.
+- **Evidence:** `runs/eva_idle_gate_stdout.txt`, `runs/eva_idle_gate.txt`, `runs/eva_idle_gate_report_v1.txt`, `runs/eva_idle_gate_memory.txt`, `MEASURED.md`.
