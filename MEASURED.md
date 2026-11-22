@@ -2081,3 +2081,17 @@ Predictions before runs, corrections kept. Every claim needs a number.
 - **Result:** `cargo test --lib` = 49 passed; scoped check passed; `eva_repro` = 45 tasks + integrity with `REPRO_OK`; all three hashes exact. `VERDICT: PASS`.
 - **Judgment:** prediction held. The new audits measure the current curated allowlist boundary and one-at-a-time absence within it; no adopted default or frozen hash changed, and the evidence scope limits were expanded accordingly.
 - **Evidence:** `runs/eva_final_report.txt`, `runs/eva_final_report_v16.txt`, `runs/eva_final_report_memory.txt`, `runs/eva_final_report_memory_v16.txt`, `runs/eva_repro_report.txt`, `runs/eva_integrity_report.txt`.
+
+### Phase 59 version-chain binding — prediction
+- **Prediction:** every curated canonical report will match its latest versioned copy exactly and its memory `runs` value will equal that version suffix, with real source unchanged.
+- **Implementation:** `eva_version_chain` resolves the latest `vN` report for each curated harness, requires exact canonical/versioned hash equality and memory `runs=N`, then advances versioned memory. A scoped-check warning from an unused path field was removed before recording.
+- **Result:** `items=20 passed=20/20`, `source_unchanged=true`. `CAPABILITY: PASS`, `VERDICT: PASS`.
+- **Judgment:** prediction held. The audit measures explicit curated canonical/version/memory binding; it does not claim that all files under `runs/` are versioned correctly or that older versions are valid.
+- **Evidence:** `runs/eva_version_chain_stdout.txt`, `runs/eva_version_chain.txt`, `runs/eva_version_chain_report_v2.txt`, `runs/eva_version_chain_memory.txt`, `MEASURED.md`.
+
+### Phase 60 versioned report tamper sweep — prediction
+- **Prediction:** tampering the latest versioned report for each curated harness will make the version-chain audit reject exactly that item at 19/20, restored copies will pass 20/20, and real evidence will stay unchanged.
+- **Implementation:** `eva_version_tamper_sweep` copies each curated canonical report, memory, and versioned report set into isolated scratch, changes one latest versioned success marker at a time, and requires a FAIL with `items=20 passed=19/20` and exactly one failed item label. 49 library tests and scoped check passed.
+- **Result:** baseline and restored `20/20` PASS, `swept=20`, `rejected=20`, `missed=0`, real evidence unchanged. `CAPABILITY: PASS`, `VERDICT: PASS`.
+- **Judgment:** prediction held. The sweep covers success-marker tampering of the latest versioned report in the curated set; it does not claim detection of arbitrary edits to older versions or files outside the configured set.
+- **Evidence:** `runs/eva_version_tamper_sweep_stdout.txt`, `runs/eva_version_tamper_sweep.txt`, `runs/eva_version_tamper_sweep_report_v1.txt`, `runs/eva_version_tamper_sweep_memory.txt`, `MEASURED.md`.

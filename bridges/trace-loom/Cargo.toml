@@ -476,3 +476,11 @@ path = "src/bin/eva_evidence_set_isolation.rs"
 [[bin]]
 name = "eva_evidence_missing_sweep"
 path = "src/bin/eva_evidence_missing_sweep.rs"
+
+[[bin]]
+name = "eva_version_chain"
+path = "src/bin/eva_version_chain.rs"
+
+[[bin]]
+name = "eva_version_tamper_sweep"
+path = "src/bin/eva_version_tamper_sweep.rs"
