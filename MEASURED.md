@@ -2124,3 +2124,27 @@ Predictions before runs, corrections kept. Every claim needs a number.
 - **Result:** `cargo test --lib` = 49 passed; scoped check passed; `eva_repro` = 49 tasks + integrity with `REPRO_OK`; all three hashes exact. `VERDICT: PASS`.
 - **Judgment:** prediction held after two repro calibrations. The new audits measure explicit cross-document coherence and six negative controls; no adopted default or frozen hash changed, and the report-consistency scope limits were expanded accordingly.
 - **Evidence:** `runs/eva_final_report.txt`, `runs/eva_final_report_v18.txt`, `runs/eva_final_report_memory.txt`, `runs/eva_final_report_memory_v18.txt`, `runs/eva_report_consistency.txt`, `runs/eva_report_consistency_tamper_sweep.txt`, `runs/eva_repro_report.txt`, `runs/eva_integrity_report.txt`.
+
+### Capability roadmap 18 — prediction
+- **Prediction:** an evidence-link audit will parse the final report EVIDENCE section and accept every listed artifact under the current v18 report; one-at-a-time negative controls will be rejected exactly, restored inputs will pass, and final report v19 will consolidate 51 repro tasks plus integrity without changing defaults or frozen hashes.
+
+### Phase 65 evidence link audit — prediction
+- **Prediction:** each linked `runs/` artifact will exist, carry a PASS/success marker, and match its durable memory where available; the linked versioned final report will match the canonical report and final-report memory, and both tracked docs will exist with the current phase marker.
+- **Implementation:** `eva_evidence_link_audit` parses the current final report EVIDENCE section and checks existence, success markers, durable-memory bindings, tracked-doc phase markers, version/canonical/memory binding for the linked final report, and frozen-source preservation.
+- **Result:** `items=40`, `passed=40/40`, `source_unchanged=true`, `CAPABILITY: PASS`, `VERDICT: PASS`.
+- **Judgment:** prediction held. The audit measures explicit evidence-section integrity under the current final report; it does not certify arbitrary files under `runs/` or general provenance.
+- **Evidence:** `runs/eva_evidence_link_audit.txt`, `runs/eva_evidence_link_audit_report_v1.txt`, `runs/eva_evidence_link_audit_memory.txt`, `MEASURED.md`.
+
+### Phase 66 evidence link tamper sweep — prediction
+- **Prediction:** mutating each linked target in isolated scratch will make the link audit reject exactly that item, restored inputs will pass again, and real evidence will stay unchanged.
+- **Implementation:** `eva_evidence_link_sweep` copies every linked report/doc plus required memories, canonical final report, final memory, and frozen source into scratch, then flips one target's verdict, repro/integrity marker, or phase marker at a time.
+- **Result:** baseline and restored `40/40` PASS, `swept=40`, `rejected=40`, `missed=0`, real evidence unchanged. `CAPABILITY: PASS`, `VERDICT: PASS`.
+- **Judgment:** prediction held after one calibration: tracked docs contain `VERDICT: PASS` prose, so phase-marker mutation is now selected by `.md` link type before success-marker mutation. The sweep covers the currently linked set only, not arbitrary documentation edits.
+- **Evidence:** `runs/eva_evidence_link_sweep.txt`, `runs/eva_evidence_link_sweep_report_v2.txt`, `runs/eva_evidence_link_sweep_memory.txt`, `MEASURED.md`.
+
+### Phase 67 final report v19 — prediction
+- **Prediction:** the final report will consolidate phases 0-67 with 49 passing library tests, 51 repro tasks plus integrity, exact frozen hashes, and explicit scope limits, then pass after a clean-tree repro.
+- **Implementation:** `runs/eva_final_report.txt` was advanced from v18 to v19 with the evidence-link audit, its 40-target one-at-a-time tamper sweep, updated validation counts and evidence paths, and expanded scope limits. Versioned report and memory files were advanced to v19, the roadmap/docs were updated to phase 0-67, and `eva_repro_expected_count.txt` was advanced to 51.
+- **Result:** `cargo test --lib` = 49 passed; scoped check passed; canonical and versioned v19 report hashes matched `c1065701c252a15822bb420837b79a711dc078aa45b0871bf16a43813cd1182b`; final clean-tree repro validated 51 tasks plus integrity.
+- **Judgment:** prediction held. The new audits measure explicit evidence-link integrity for the current final report; no adopted default or frozen hash changed, and the final-report scope limits were expanded accordingly.
+- **Evidence:** `runs/eva_final_report.txt`, `runs/eva_final_report_v19.txt`, `runs/eva_final_report_memory.txt`, `runs/eva_final_report_memory_v19.txt`, `runs/eva_evidence_link_audit.txt`, `runs/eva_evidence_link_sweep.txt`, `runs/eva_repro_report.txt`, `runs/eva_integrity_report.txt`.

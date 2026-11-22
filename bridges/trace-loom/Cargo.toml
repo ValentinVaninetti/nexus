@@ -492,3 +492,11 @@ path = "src/bin/eva_report_consistency.rs"
 [[bin]]
 name = "eva_report_consistency_tamper_sweep"
 path = "src/bin/eva_report_consistency_tamper_sweep.rs"
+
+[[bin]]
+name = "eva_evidence_link_audit"
+path = "src/bin/eva_evidence_link_audit.rs"
+
+[[bin]]
+name = "eva_evidence_link_sweep"
+path = "src/bin/eva_evidence_link_sweep.rs"

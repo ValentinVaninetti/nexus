@@ -264,3 +264,8 @@ This is a plan, not a claim and not an adoption. Every phase keeps the permanent
 - [x] Phase 62 — report consistency audit: 6/6 checks passed across final report, frozen hashes, repro count, phase markers, memory binding, and pass markers. Evidence: `runs/eva_report_consistency.txt`, `MEASURED.md`.
 - [x] Phase 63 — report consistency tamper sweep: all 6 targets rejected in isolation, restored 6/6 PASS, real evidence unchanged. Evidence: `runs/eva_report_consistency_tamper_sweep.txt`, `MEASURED.md`.
 - [x] Phase 64 — final report v18 and push: phase 0-64 evidence consolidated with 49 tests, 49 repro tasks plus integrity, exact hashes, and explicit boundaries. Evidence: `runs/eva_final_report.txt`, `runs/eva_final_report_v18.txt`, `MEASURED.md`.
+
+## Capability roadmap 18 (approved, 2026-11-22)
+- [x] Phase 65 — evidence link audit: 40/40 linked reports and tracked docs in the final EVIDENCE section passed existence, success-marker, durable-memory, phase-marker, and version binding checks. Evidence: `runs/eva_evidence_link_audit.txt`, `MEASURED.md`.
+- [x] Phase 66 — evidence link tamper sweep: all 40 linked targets rejected in isolation, restored 40/40 PASS, real evidence unchanged. Evidence: `runs/eva_evidence_link_sweep.txt`, `MEASURED.md`.
+- [x] Phase 67 — final report v19 and push: phase 0-67 evidence consolidated with 49 tests, 51 repro tasks plus integrity, exact hashes, and explicit boundaries. Evidence: `runs/eva_final_report.txt`, `runs/eva_final_report_v19.txt`, `MEASURED.md`.

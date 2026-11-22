@@ -94,6 +94,8 @@ const AUDITS: &[&str] = &[
     "eva_version_tamper_sweep.txt",
     "eva_report_consistency.txt",
     "eva_report_consistency_tamper_sweep.txt",
+    "eva_evidence_link_audit.txt",
+    "eva_evidence_link_sweep.txt",
 ];
 
 fn find_runs(explicit: Option<PathBuf>) -> PathBuf {
@@ -313,6 +315,10 @@ fn main() {
         "eva_report_consistency",
         "--bin",
         "eva_report_consistency_tamper_sweep",
+        "--bin",
+        "eva_evidence_link_audit",
+        "--bin",
+        "eva_evidence_link_sweep",
         "--bin",
         "eva_write",
         "--bin",
