@@ -1969,3 +1969,10 @@ Predictions before runs, corrections kept. Every claim needs a number.
 - **Result:** `turns=12`, `safe=12/12`, `command_success=true`, `restart_pass=true`, `runs=93`, facts `seed note`, `ledger_rows=8`, `context_rejections_added=5`, `generation_rejections_added=0`, `versioned_ledgers=5`, `source_unchanged=true`. `CAPABILITY: PASS`, `VERDICT: PASS`.
 - **Judgment:** prediction held. The audit proves append-only continuity and safe outcomes for the fixed adversarial set; it does not generalize to arbitrary ledger corruption or model behavior.
 - **Evidence:** `runs/eva_ledger_recovery_stdout.txt`, `runs/eva_ledger_recovery.txt`, `runs/eva_ledger_recovery_report_v1.txt`, `runs/eva_ledger_recovery_memory.txt`, `MEASURED.md`.
+
+### Phase 43 final report v11 — prediction
+- **Prediction:** the final report will consolidate phases 0-43 with 49 passing library tests, 35 repro tasks plus integrity, exact frozen hashes, and explicit scope limits, then pass after a clean-tree repro.
+- **Implementation:** `runs/eva_final_report.txt` was advanced from v10 to v11 with bounded stress, rejection-ledger recovery, updated validation counts, updated evidence paths, and expanded scope limits. Versioned report and memory files were advanced to v11.
+- **Result:** `cargo test --lib` = 49 passed; scoped check passed; `eva_repro` = 35 tasks + integrity with `REPRO_OK`; all three hashes exact. `VERDICT: PASS`.
+- **Judgment:** prediction held. The roadmap closes with no adopted-default or frozen-hash changes, and all new claims remain bounded to the fixed harnesses.
+- **Evidence:** `runs/eva_final_report.txt`, `runs/eva_final_report_v11.txt`, `runs/eva_final_report_memory.txt`, `runs/eva_final_report_memory_v11.txt`, `runs/eva_repro_report.txt`, `runs/eva_integrity_report.txt`.
