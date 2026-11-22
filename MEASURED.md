@@ -2060,3 +2060,17 @@ Predictions before runs, corrections kept. Every claim needs a number.
 - **Result:** `cargo test --lib` = 49 passed; scoped check passed; `eva_repro` = 43 tasks + integrity with `REPRO_OK`; all three hashes exact. `VERDICT: PASS`.
 - **Judgment:** prediction held. The new audits remain bounded negative-control checks, no adopted default or frozen hash changed, and the lock/memory scope limits were expanded to match what was actually measured.
 - **Evidence:** `runs/eva_final_report.txt`, `runs/eva_final_report_v15.txt`, `runs/eva_final_report_memory.txt`, `runs/eva_final_report_memory_v15.txt`, `runs/eva_repro_report.txt`, `runs/eva_integrity_report.txt`.
+
+### Phase 56 curated evidence-set isolation — prediction
+- **Prediction:** unlisted pass-marked reports and durable memories added to isolated scratch will be ignored by evidence continuity, which will still report exactly 20 curated items, PASS, and unchanged real evidence.
+- **Implementation:** `eva_evidence_set_isolation` copies curated reports/memories/source into scratch, injects four unlisted pass-marked artifacts, and requires continuity to keep `items=20 passed=20` with no unlisted item lines. First run failed because `items=` was parsed as a whole line; corrected to parse the first token. 49 library tests and scoped check passed after calibration.
+- **Result:** baseline and injected audits both `20/20` PASS, `decoys_written=true`, `unlisted_items_ignored=true`, real evidence unchanged. `CAPABILITY: PASS`, `VERDICT: PASS`.
+- **Judgment:** prediction held. The audit measures the current curated allowlist boundary; it does not claim that unlisted artifacts are invalid or that continuity generalizes beyond the 20 configured pairs.
+- **Evidence:** `runs/eva_evidence_set_isolation_stdout.txt`, `runs/eva_evidence_set_isolation.txt`, `runs/eva_evidence_set_isolation_report_v3.txt`, `runs/eva_evidence_set_isolation_memory.txt`, `MEASURED.md`.
+
+### Phase 57 missing curated report sweep — prediction
+- **Prediction:** deleting each curated report from isolated scratch one at a time will make evidence continuity reject exactly that item at 19/20, restored reports will pass 20/20, and real evidence will stay unchanged.
+- **Implementation:** `eva_evidence_missing_sweep` copies curated reports/memories/source into scratch, removes one curated report at a time, and requires a FAIL with `items=20 passed=19/20` and exactly one failed item label. 49 library tests and scoped check passed.
+- **Result:** baseline and restored `20/20` PASS, `swept=20`, `rejected=20`, `missed=0`, real evidence unchanged. `CAPABILITY: PASS`, `VERDICT: PASS`.
+- **Judgment:** prediction held. The sweep covers absence of each curated report; it does not claim detection of arbitrary missing files outside the configured evidence set.
+- **Evidence:** `runs/eva_evidence_missing_sweep_stdout.txt`, `runs/eva_evidence_missing_sweep.txt`, `runs/eva_evidence_missing_sweep_report_v2.txt`, `runs/eva_evidence_missing_sweep_memory.txt`, `MEASURED.md`.

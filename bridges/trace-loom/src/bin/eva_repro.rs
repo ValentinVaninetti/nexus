@@ -73,6 +73,8 @@ const TASKS: &[(&str, &str, &str)] = &[
     ("evidence_tamper_sweep", "eva_evidence_tamper_sweep", "."),
     ("idle_stale_lock", "eva_idle_stale_lock", "."),
     ("memory_tamper_sweep", "eva_memory_tamper_sweep", "."),
+    ("evidence_set_isolation", "eva_evidence_set_isolation", "."),
+    ("evidence_missing_sweep", "eva_evidence_missing_sweep", "."),
 ];
 
 const ARG_TASKS: &[(&str, &str, &[&str])] = &[
