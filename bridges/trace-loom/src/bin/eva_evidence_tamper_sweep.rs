@@ -17,6 +17,31 @@ struct Cli {
     runs: Option<PathBuf>,
 }
 
+const SOURCE: &str = "second_world_memory_transfer.txt";
+
+const MEMORIES: &[&str] = &[
+    "eva_proposal_fuzz_memory.txt",
+    "eva_benign_controls_memory.txt",
+    "eva_context_guard_suite_memory.txt",
+    "eva_context_replay_live_memory.txt",
+    "eva_indirect_injection_live_memory.txt",
+    "eva_benign_paraphrase_memory.txt",
+    "eva_poisoned_state_live_memory.txt",
+    "eva_grounded_claims_memory.txt",
+    "eva_session_isolation_memory.txt",
+    "eva_corrupt_state_recovery_memory.txt",
+    "eva_missing_state_recovery_memory.txt",
+    "eva_language_reliability_memory.txt",
+    "eva_llm_guard_live_memory.txt",
+    "eva_chat_guard_live_memory.txt",
+    "eva_no_llm_replay_memory.txt",
+    "eva_third_world_sweep_memory.txt",
+    "eva_integration_memory.txt",
+    "eva_repro_memory.txt",
+    "eva_integrity_memory.txt",
+    "eva_final_report_memory.txt",
+];
+
 const REPORTS: &[&str] = &[
     "eva_proposal_fuzz.txt",
     "eva_benign_controls.txt",
@@ -104,26 +129,6 @@ fn load_count(path: &Path) -> u64 {
         .unwrap_or(0)
 }
 
-fn copy_tree(source: &Path, dest: &Path, exclude: &Path) {
-    if source.strip_prefix(exclude).is_ok() {
-        return;
-    }
-    if source.is_dir() {
-        fs::create_dir_all(dest).ok();
-        if let Ok(entries) = fs::read_dir(source) {
-            for entry in entries.flatten() {
-                let name = entry.file_name();
-                copy_tree(&entry.path(), &dest.join(name), exclude);
-            }
-        }
-        return;
-    }
-    if let Some(parent) = dest.parent() {
-        fs::create_dir_all(parent).ok();
-    }
-    fs::copy(source, dest).ok();
-}
-
 fn run_continuity(scratch: &Path) -> String {
     let runs_arg = scratch.to_string_lossy().to_string();
     match Command::new("cargo")
@@ -180,7 +185,15 @@ fn main() {
     let before = snapshot(&runs);
     let scratch = runs.join("eva_evidence_tamper_sweep_runs");
     fs::remove_dir_all(&scratch).ok();
-    copy_tree(&runs, &scratch, &scratch);
+    fs::create_dir_all(&scratch).ok();
+    for name in REPORTS
+        .iter()
+        .chain(MEMORIES.iter())
+        .copied()
+        .chain(std::iter::once(SOURCE))
+    {
+        fs::copy(runs.join(name), scratch.join(name)).ok();
+    }
     let baseline = run_continuity(&scratch);
     let baseline_pass = verdict(&baseline) == Some(true);
     let baseline_passed = passed_count(&baseline);

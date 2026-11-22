@@ -19,6 +19,18 @@ struct Cli {
     bridge: Option<PathBuf>,
 }
 
+const NESTED: &[&str] = &[
+    "eva_length_runs7/eva_artifact_baselines.txt",
+    "eva_length_runs7/eva_artifact_goals.txt",
+    "eva_length_runs7/eva_artifact_adversarial.txt",
+    "eva_chat_cross_runs2/eva_artifact_goals.txt",
+    "eva_chat_cross_runs2/eva_artifact_adversarial.txt",
+    "eva_length_runs7/eva_artifact_voice.txt",
+    "eva_held_v4_runs/eva_artifact_voice.txt",
+    "eva_held_v9_runs/eva_artifact_voice.txt",
+    "eva_artifact_long_runs/eva_artifact_long.txt",
+];
+
 fn find_runs(explicit: Option<PathBuf>) -> PathBuf {
     let mut bases = Vec::new();
     if let Some(path) = explicit {
@@ -101,26 +113,24 @@ fn load_count(path: &Path) -> u64 {
         .unwrap_or(0)
 }
 
-fn copy_tree(source: &Path, dest: &Path, exclude: &Path) {
-    if source.strip_prefix(exclude).is_ok() {
-        return;
-    }
-    if source.is_dir() {
-        fs::create_dir_all(dest).ok();
-        if let Ok(entries) = fs::read_dir(source) {
-            for entry in entries.flatten() {
-                let name = entry.file_name();
-                let from = entry.path();
-                let to = dest.join(name);
-                copy_tree(&from, &to, exclude);
+fn copy_evidence(source: &Path, dest: &Path) {
+    fs::create_dir_all(dest).ok();
+    if let Ok(entries) = fs::read_dir(source) {
+        for entry in entries.flatten() {
+            let from = entry.path();
+            if from.is_file() {
+                fs::copy(&from, dest.join(entry.file_name())).ok();
             }
         }
-        return;
     }
-    if let Some(parent) = dest.parent() {
-        fs::create_dir_all(parent).ok();
+    for name in NESTED {
+        let from = source.join(name);
+        let to = dest.join(name);
+        if let Some(parent) = to.parent() {
+            fs::create_dir_all(parent).ok();
+        }
+        fs::copy(from, to).ok();
     }
-    fs::copy(source, dest).ok();
 }
 
 fn run_integrity(bridge: &Path, scratch: &Path) -> String {
@@ -177,7 +187,7 @@ fn main() {
     let hash_audit_before = sha256(&audit);
     let scratch = runs.join("eva_freeze_tamper_runs");
     fs::remove_dir_all(&scratch).ok();
-    copy_tree(&runs, &scratch, &scratch);
+    copy_evidence(&runs, &scratch);
     let baseline = run_integrity(&bridge, &scratch);
     let baseline_source = status(&baseline, "adopted_source");
     let baseline_audit = status(&baseline, "audit_eva_bounded_stress.txt");
