@@ -452,3 +452,7 @@ path = "src/bin/eva_freeze_tamper.rs"
 [[bin]]
 name = "eva_evidence_tamper"
 path = "src/bin/eva_evidence_tamper.rs"
+
+[[bin]]
+name = "eva_idle_lock"
+path = "src/bin/eva_idle_lock.rs"

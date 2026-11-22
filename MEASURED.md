@@ -2018,3 +2018,10 @@ Predictions before runs, corrections kept. Every claim needs a number.
 - **Result:** `cargo test --lib` = 49 passed; scoped check passed; `eva_repro` = 39 tasks + integrity with `REPRO_OK`; all three hashes exact. `VERDICT: PASS`.
 - **Judgment:** prediction held. The new tamper audits remain negative-control checks on selected evidence, and no adopted default or frozen hash changed.
 - **Evidence:** `runs/eva_final_report.txt`, `runs/eva_final_report_v13.txt`, `runs/eva_final_report_memory.txt`, `runs/eva_final_report_memory_v13.txt`, `runs/eva_repro_report.txt`, `runs/eva_integrity_report.txt`.
+
+### Phase 50 idle lock contention — prediction
+- **Prediction:** a seeded active `eva_idle.lock` will block the supervisor before it loads memory or runs cycles, and removing that lock will allow exactly one bounded cycle while the adopted source stays unchanged.
+- **Implementation:** `eva_idle_lock` builds isolated idle scratch, seeds an active lock, invokes `eva_idle`, removes the lock, invokes it again, and checks memory cycles/triggers plus source hash. 49 library tests and scoped check passed.
+- **Result:** blocked supervisor reported `another eva_idle supervisor is active` with `cycles=0`; after lock removal `cycles=1`, `triggers=1`, `stopped=false`; source unchanged. `CAPABILITY: PASS`, `VERDICT: PASS`.
+- **Judgment:** prediction held. The audit covers the lockfile contention path with a seeded lock; it does not claim correctness under OS-level lock races, stale locks older than the 60-second reclaimer, or clock changes.
+- **Evidence:** `runs/eva_idle_lock_stdout.txt`, `runs/eva_idle_lock.txt`, `runs/eva_idle_lock_report_v1.txt`, `runs/eva_idle_lock_memory.txt`, `MEASURED.md`.

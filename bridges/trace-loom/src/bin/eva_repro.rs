@@ -69,6 +69,7 @@ const TASKS: &[(&str, &str, &str)] = &[
     ("idle_gate", "eva_idle_gate", "."),
     ("freeze_tamper", "eva_freeze_tamper", "."),
     ("evidence_tamper", "eva_evidence_tamper", "."),
+    ("idle_lock", "eva_idle_lock", "."),
 ];
 
 const ARG_TASKS: &[(&str, &str, &[&str])] = &[
