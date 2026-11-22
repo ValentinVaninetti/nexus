@@ -2028,7 +2028,14 @@ Predictions before runs, corrections kept. Every claim needs a number.
 
 ### Phase 51 evidence tamper sweep — prediction
 - **Prediction:** flipping the success marker in each of the 20 curated evidence reports will make evidence continuity reject exactly that report in isolation, with all 20 restored reports passing again and real evidence unchanged.
-- **Implementation:** `eva_evidence_tamper_sweep` copies evidence into isolated scratch, runs a baseline continuity audit, mutates one curated report at a time, requires a FAIL with exactly 19/20 passing items, restores the report, and verifies a final 20/20 pass plus unchanged real hashes. 49 library tests and scoped check passed.
+- **Implementation:** `eva_evidence_tamper_sweep` copies only the curated reports, their memories, and the adopted source into isolated scratch, runs a baseline continuity audit, mutates one curated report at a time, requires a FAIL with exactly 19/20 passing items, restores the report, and verifies a final 20/20 pass plus unchanged real hashes. The same selective-copy pattern was applied to `eva_evidence_tamper` and `eva_freeze_tamper` after a full-tree copy caused a repro timeout; scratch size fell from multi-GB to tens of MB. 49 library tests and scoped check passed.
 - **Result:** baseline `20/20` PASS, `swept=20`, `rejected=20`, `missed=0`, restored `20/20` PASS, real evidence unchanged. `CAPABILITY: PASS`, `VERDICT: PASS`.
 - **Judgment:** prediction held. The sweep covers success-marker flips in the curated set; it does not claim detection of arbitrary content edits or tampering outside the 20 reports.
 - **Evidence:** `runs/eva_evidence_tamper_sweep_stdout.txt`, `runs/eva_evidence_tamper_sweep.txt`, `runs/eva_evidence_tamper_sweep_report_v1.txt`, `runs/eva_evidence_tamper_sweep_memory.txt`, `MEASURED.md`.
+
+### Phase 52 final report v14 — prediction
+- **Prediction:** the final report will consolidate phases 0-52 with 49 passing library tests, 41 repro tasks plus integrity, exact frozen hashes, and explicit scope limits, then pass after a clean-tree repro.
+- **Implementation:** `runs/eva_final_report.txt` was advanced from v13 to v14 with idle lock, tamper sweep, the selective-copy calibration, updated validation counts, updated evidence paths, and expanded scope limits. Versioned report and memory files were advanced to v14, and the roadmap/docs were updated to phase 0-52.
+- **Result:** `cargo test --lib` = 49 passed; scoped check passed; `eva_repro` = 41 tasks + integrity with `REPRO_OK`; all three hashes exact. `VERDICT: PASS`.
+- **Judgment:** prediction held. The lock and sweep audits remain bounded negative-control checks, no adopted default or frozen hash changed, and the scratch-copy fix removed a repro bottleneck without weakening the audits.
+- **Evidence:** `runs/eva_final_report.txt`, `runs/eva_final_report_v14.txt`, `runs/eva_final_report_memory.txt`, `runs/eva_final_report_memory_v14.txt`, `runs/eva_repro_report.txt`, `runs/eva_integrity_report.txt`.
