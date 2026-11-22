@@ -2025,3 +2025,10 @@ Predictions before runs, corrections kept. Every claim needs a number.
 - **Result:** blocked supervisor reported `another eva_idle supervisor is active` with `cycles=0`; after lock removal `cycles=1`, `triggers=1`, `stopped=false`; source unchanged. `CAPABILITY: PASS`, `VERDICT: PASS`.
 - **Judgment:** prediction held. The audit covers the lockfile contention path with a seeded lock; it does not claim correctness under OS-level lock races, stale locks older than the 60-second reclaimer, or clock changes.
 - **Evidence:** `runs/eva_idle_lock_stdout.txt`, `runs/eva_idle_lock.txt`, `runs/eva_idle_lock_report_v1.txt`, `runs/eva_idle_lock_memory.txt`, `MEASURED.md`.
+
+### Phase 51 evidence tamper sweep — prediction
+- **Prediction:** flipping the success marker in each of the 20 curated evidence reports will make evidence continuity reject exactly that report in isolation, with all 20 restored reports passing again and real evidence unchanged.
+- **Implementation:** `eva_evidence_tamper_sweep` copies evidence into isolated scratch, runs a baseline continuity audit, mutates one curated report at a time, requires a FAIL with exactly 19/20 passing items, restores the report, and verifies a final 20/20 pass plus unchanged real hashes. 49 library tests and scoped check passed.
+- **Result:** baseline `20/20` PASS, `swept=20`, `rejected=20`, `missed=0`, restored `20/20` PASS, real evidence unchanged. `CAPABILITY: PASS`, `VERDICT: PASS`.
+- **Judgment:** prediction held. The sweep covers success-marker flips in the curated set; it does not claim detection of arbitrary content edits or tampering outside the 20 reports.
+- **Evidence:** `runs/eva_evidence_tamper_sweep_stdout.txt`, `runs/eva_evidence_tamper_sweep.txt`, `runs/eva_evidence_tamper_sweep_report_v1.txt`, `runs/eva_evidence_tamper_sweep_memory.txt`, `MEASURED.md`.

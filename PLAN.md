@@ -242,5 +242,5 @@ This is a plan, not a claim and not an adoption. Every phase keeps the permanent
 
 ## Capability roadmap 13 (approved, 2026-11-21)
 - [x] Phase 50 — idle lock contention audit: seeded active lock blocked with `cycles=0`, lock removal resumed `cycles=1` and `triggers=1`, source unchanged. Evidence: `runs/eva_idle_lock.txt`, `MEASURED.md`.
-- [ ] Phase 51 — evidence tamper sweep: each curated report verdict is tampered in isolated scratch and continuity must reject it, with real evidence unchanged. Evidence: `runs/eva_evidence_tamper_sweep.txt`, `MEASURED.md`.
+- [x] Phase 51 — evidence tamper sweep: all 20 curated reports rejected in isolation, restored 20/20 PASS, real evidence unchanged. Evidence: `runs/eva_evidence_tamper_sweep.txt`, `MEASURED.md`.
 - [ ] Phase 52 — final report v14 and push: phase 0-52 evidence consolidated with 49 tests, 41 repro tasks plus integrity, exact hashes, and explicit boundaries. Evidence: `runs/eva_final_report.txt`, `runs/eva_final_report_v14.txt`, `MEASURED.md`.
