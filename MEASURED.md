@@ -2011,3 +2011,10 @@ Predictions before runs, corrections kept. Every claim needs a number.
 - **Result:** baseline `passed=20/20` with PASS, tampered `passed=19/20` with FAIL, restored PASS, and real evidence hash unchanged. `CAPABILITY: PASS`, `VERDICT: PASS`.
 - **Judgment:** prediction held after calibration. The audit proves negative-control detection for one curated report; it does not claim detection of arbitrary evidence tampering.
 - **Evidence:** `runs/eva_evidence_tamper_stdout.txt`, `runs/eva_evidence_tamper.txt`, `runs/eva_evidence_tamper_report_v5.txt`, `runs/eva_evidence_tamper_memory.txt`, `MEASURED.md`.
+
+### Phase 49 final report v13 — prediction
+- **Prediction:** the final report will consolidate phases 0-49 with 49 passing library tests, 39 repro tasks plus integrity, exact frozen hashes, and explicit scope limits, then pass after a clean-tree repro.
+- **Implementation:** `runs/eva_final_report.txt` was advanced from v12 to v13 with freeze tamper, evidence tamper, updated validation counts, updated evidence paths, and expanded scope limits. Versioned report and memory files were advanced to v13, and the roadmap/docs were updated to phase 0-49.
+- **Result:** `cargo test --lib` = 49 passed; scoped check passed; `eva_repro` = 39 tasks + integrity with `REPRO_OK`; all three hashes exact. `VERDICT: PASS`.
+- **Judgment:** prediction held. The new tamper audits remain negative-control checks on selected evidence, and no adopted default or frozen hash changed.
+- **Evidence:** `runs/eva_final_report.txt`, `runs/eva_final_report_v13.txt`, `runs/eva_final_report_memory.txt`, `runs/eva_final_report_memory_v13.txt`, `runs/eva_repro_report.txt`, `runs/eva_integrity_report.txt`.

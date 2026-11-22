@@ -238,4 +238,4 @@ This is a plan, not a claim and not an adoption. Every phase keeps the permanent
 ## Capability roadmap 12 (approved, 2026-11-21)
 - [x] Phase 47 — freeze tamper detection: baseline accepted, altered source and altered audit rejected, restored copies accepted, real evidence hashes unchanged. Evidence: `runs/eva_freeze_tamper.txt`, `MEASURED.md`.
 - [x] Phase 48 — evidence tamper detection: baseline 20/20 PASS, tampered curated report 19/20 FAIL, restored PASS, real evidence hash unchanged. Evidence: `runs/eva_evidence_tamper.txt`, `MEASURED.md`.
-- [ ] Phase 49 — final report v13 and push: phase 0-49 evidence consolidated with 39 repro tasks plus integrity, exact hashes, and explicit boundaries. Evidence: `runs/eva_final_report.txt`, `runs/eva_final_report_v13.txt`, `MEASURED.md`.
+- [x] Phase 49 — final report v13 and push: phase 0-49 evidence consolidated with 49 tests, 39 repro tasks plus integrity, exact hashes, and explicit boundaries. Evidence: `runs/eva_final_report.txt`, `runs/eva_final_report_v13.txt`, `MEASURED.md`.
