@@ -269,3 +269,8 @@ This is a plan, not a claim and not an adoption. Every phase keeps the permanent
 - [x] Phase 65 — evidence link audit: 40/40 linked reports and tracked docs in the final EVIDENCE section passed existence, success-marker, durable-memory, phase-marker, and version binding checks. Evidence: `runs/eva_evidence_link_audit.txt`, `MEASURED.md`.
 - [x] Phase 66 — evidence link tamper sweep: all 40 linked targets rejected in isolation, restored 40/40 PASS, real evidence unchanged. Evidence: `runs/eva_evidence_link_sweep.txt`, `MEASURED.md`.
 - [x] Phase 67 — final report v19 and push: phase 0-67 evidence consolidated with 49 tests, 51 repro tasks plus integrity, exact hashes, and explicit boundaries. Evidence: `runs/eva_final_report.txt`, `runs/eva_final_report_v19.txt`, `MEASURED.md`.
+
+## Capability roadmap 19 (approved, 2026-11-22)
+- [x] Phase 68 — harness registry audit: 461/461 closure items linked repro tasks, integrity audits, scoped checks, Cargo bins, documented harnesses, expected count, memory, and frozen hashes with unchanged source. Evidence: `runs/eva_registry_audit.txt`, `MEASURED.md`.
+- [x] Phase 69 — harness registry tamper sweep: 10 configured targets rejected in isolation, restored 461/461 PASS, real evidence unchanged. Evidence: `runs/eva_registry_tamper_sweep.txt`, `MEASURED.md`.
+- [x] Phase 70 — final report v20 and push: phase 0-70 evidence consolidated with 49 tests, 53 repro tasks plus integrity, exact hashes, and explicit boundaries. Evidence: `runs/eva_final_report.txt`, `runs/eva_final_report_v20.txt`, `MEASURED.md`.

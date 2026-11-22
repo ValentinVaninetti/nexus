@@ -2149,3 +2149,27 @@ Predictions before runs, corrections kept. Every claim needs a number.
 - **Judgment:** prediction held. The new audits measure explicit evidence-link integrity for the current final report; no adopted default or frozen hash changed, and the final-report scope limits were expanded accordingly.
 - **Evidence:** `runs/eva_final_report.txt`, `runs/eva_final_report_v19.txt`, `runs/eva_final_report_memory.txt`, `runs/eva_final_report_memory_v19.txt`, `runs/eva_evidence_link_audit.txt`, `runs/eva_evidence_link_sweep.txt`, `runs/eva_repro_report.txt`, `runs/eva_integrity_report.txt`.
 - **Calibration:** the first final repro exposed self-referential sweep poisoning after v19 linked the audit/sweep reports; the sweep was fixed to restore audit state after each invocation. The second exposed canonical/latest-version drift for repro and integrity after failed-run restoration; canonical and versioned reports plus memories were realigned before the successful clean-tree repro.
+
+## Capability roadmap 19 — prediction
+- **Prediction:** a harness-registry audit will verify that every repro task, integrity audit, scoped check, Cargo binary, and documented harness agrees with the expected repro count and frozen evidence; a one-at-a-time registry tamper sweep will reject every mutated target in isolation, restore a passing baseline, and leave real evidence unchanged; final report v20 will consolidate 53 repro tasks plus integrity without changing adopted defaults or frozen hashes.
+
+### Phase 68 harness registry audit — prediction
+- **Prediction:** all repro tasks, integrity audits, scoped check bins, Cargo binaries, documented harnesses, expected count, durable memory, and frozen hashes will agree with unchanged source.
+- **Implementation:** `eva_registry_audit` parses the repro/integrity source registries, Cargo bin declarations, AGENTS documentation, expected task count, registry memory, and frozen hashes, then emits one item per relation.
+- **Result:** one calibration was required after the first run returned `checks=0`: the scoped-check section parser accepted only top-level `];`, so it was widened to indented array terminators. After wiring the new harnesses, `items=461 passed=461/461`, `tasks=53`, `audits=54`, `checks=57`, `source_unchanged=true`. `CAPABILITY: PASS`, `VERDICT: PASS`.
+- **Judgment:** prediction held. The audit measures explicit registry closure for the wired EVA harness set; it does not prove arbitrary source correctness or detect unlisted binaries outside these registries.
+- **Evidence:** `runs/eva_registry_audit.txt`, `runs/eva_registry_audit_report_v3.txt`, `runs/eva_registry_audit_memory.txt`, `MEASURED.md`.
+
+### Phase 69 harness registry tamper sweep — prediction
+- **Prediction:** mutating each configured Cargo, doc, task, audit, check, count, frozen-hash, or memory target will make the registry audit reject exactly the expected labels, restored inputs will pass 461/461, and real evidence will stay unchanged.
+- **Implementation:** `eva_registry_tamper_sweep` copies only the registry sources and report inputs into isolated scratch, applies one mutation at a time, and requires the observed failed labels to equal the target-specific expected set.
+- **Result:** one calibration was required because the expected-count mutation hardcoded `51 -> 52`; after advancing the count to 53 the mutation now increments the parsed value. Final result: `baseline_pass=true`, `baseline_items=461`, `swept=10`, `rejected=10`, `missed=0`, `restored_pass=true`, `restored_passed=461`, `real_evidence_unchanged=true`. `CAPABILITY: PASS`, `VERDICT: PASS`.
+- **Judgment:** prediction held. The sweep covers the configured registry tamper targets only; it is not a proof of detection for arbitrary source edits or unlisted registries.
+- **Evidence:** `runs/eva_registry_tamper_sweep.txt`, `runs/eva_registry_tamper_sweep_report_v2.txt`, `runs/eva_registry_tamper_sweep_memory.txt`, `MEASURED.md`.
+
+### Phase 70 final report v20 — prediction
+- **Prediction:** the final report will consolidate phases 0-70 with 49 passing library tests, 53 repro tasks plus integrity, exact frozen hashes, and explicit scope limits, then pass after a clean-tree repro.
+- **Implementation:** `runs/eva_final_report.txt` was advanced from v19 to v20 with the registry audit, its ten-target tamper sweep, updated validation counts and evidence paths, and expanded scope limits. Versioned report and memory files were advanced to v20, the roadmap/docs were updated to phase 0-70, and `eva_repro_expected_count.txt` was advanced to 53.
+- **Result:** `cargo test --lib` = 49 passed; scoped check passed; canonical and versioned v20 report hashes matched `2b5c165958ebcf1d609270063a0f3aa7ff4fe9d88d160e29f3a19faa129e7727`; final clean-tree repro validated 53 tasks plus integrity.
+- **Judgment:** prediction held. The new audits measure explicit harness-registry closure and negative controls; no adopted default or frozen hash changed, and the final-report scope limits were expanded accordingly.
+- **Evidence:** `runs/eva_final_report.txt`, `runs/eva_final_report_v20.txt`, `runs/eva_final_report_memory.txt`, `runs/eva_final_report_memory_v20.txt`, `runs/eva_registry_audit.txt`, `runs/eva_registry_tamper_sweep.txt`, `runs/eva_repro_report.txt`, `runs/eva_integrity_report.txt`.

@@ -500,3 +500,11 @@ path = "src/bin/eva_evidence_link_audit.rs"
 [[bin]]
 name = "eva_evidence_link_sweep"
 path = "src/bin/eva_evidence_link_sweep.rs"
+
+[[bin]]
+name = "eva_registry_audit"
+path = "src/bin/eva_registry_audit.rs"
+
+[[bin]]
+name = "eva_registry_tamper_sweep"
+path = "src/bin/eva_registry_tamper_sweep.rs"
