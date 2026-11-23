@@ -154,24 +154,24 @@ fn targets() -> Vec<Target> {
         Target {
             label: "final:measured_evidence_audit",
             mutation: Mutation::Final(
-                "Measured evidence audit: 601/601",
-                "Measured evidence audit: 600/601",
+                "Measured evidence audit: 605/605",
+                "Measured evidence audit: 604/605",
             ),
             expected: "measured_evidence_audit",
         },
         Target {
             label: "final:measured_evidence_sweep",
             mutation: Mutation::Final(
-                "Measured evidence tamper sweep: 599/599",
-                "Measured evidence tamper sweep: 598/599",
+                "Measured evidence tamper sweep: 603/603",
+                "Measured evidence tamper sweep: 602/603",
             ),
             expected: "measured_evidence_sweep",
         },
         Target {
             label: "measured:result_binding",
             mutation: Mutation::Measured(
-                "standalone audit reported `items=601 passed=601/601",
-                "standalone audit reported `items=600 passed=600/601",
+                "standalone audit reported `items=605 passed=605/605",
+                "standalone audit reported `items=604 passed=604/605",
             ),
             expected: "measured_result_binding",
         },
