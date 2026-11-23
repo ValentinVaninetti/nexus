@@ -2242,6 +2242,6 @@ Predictions before runs, corrections kept. Every claim needs a number.
 ### Phase 79 final report v23 — prediction
 - **Prediction:** final report v23 will consolidate 59 repro tasks plus integrity, all linked evidence and scope limits, matching canonical/versioned hashes, memory `runs 23 / last_phase 79`, and unchanged frozen defaults.
 - **Implementation:** updates `runs/eva_final_report.txt`, `runs/eva_final_report_v23.txt`, `runs/eva_final_report_memory.txt`, `runs/eva_final_report_memory_v23.txt`, and `runs/eva_repro_expected_count.txt`.
-- **Result:** pending.
-- **Judgment:** pending.
-- **Evidence:** `runs/eva_final_report.txt`, `runs/eva_final_report_v23.txt`, `runs/eva_final_report_memory.txt`, `runs/eva_final_report_memory_v23.txt`, `MEASURED.md`.
+- **Result:** `cargo test --lib` = 49 passed; scoped check passed; canonical and versioned v23 report hashes matched `f3acbe40d0987e6c6e8b962961c3ecbb50395ba7fab8d83c328d2e4c87ec05e5`; clean-tree repro validated 59 tasks plus integrity with `REPRO_OK`; registry audit 515/515 (`tasks=59 audits=60 checks=63`), link audit 50/50, report consistency 6/6, and version history audit 64/64 passed.
+- **Judgment:** prediction held. The new audits measure curated final-report scope coverage and negative controls; no adopted default or frozen hash changed, and the final-report scope limits were expanded accordingly.
+- **Evidence:** `runs/eva_final_report.txt`, `runs/eva_final_report_v23.txt`, `runs/eva_final_report_memory.txt`, `runs/eva_final_report_memory_v23.txt`, `runs/eva_repro_report.txt`, `runs/eva_integrity_report.txt`, `MEASURED.md`.
