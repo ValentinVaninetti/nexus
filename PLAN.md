@@ -294,3 +294,8 @@ This is a plan, not a claim and not an adoption. Every phase keeps the permanent
 - [x] Phase 80 — phase ledger audit: phases 16-82 checked in PLAN, measured with non-pending result/judgment in MEASURED, present in the final report, and bound to final memory and frozen source. Evidence: `runs/eva_phase_ledger_audit.txt`, `MEASURED.md`.
 - [x] Phase 81 — phase ledger tamper sweep: all configured plan, measured, report, memory, and source targets rejected in isolation, restored inputs pass, real evidence unchanged. Evidence: `runs/eva_phase_ledger_tamper_sweep.txt`, `MEASURED.md`.
 - [x] Phase 82 — final report v24 and push: phase 0-82 evidence consolidated with 49 tests, 61 repro tasks plus integrity, exact hashes, and explicit boundaries. Evidence: `runs/eva_final_report.txt`, `runs/eva_final_report_v24.txt`, `MEASURED.md`.
+
+## Capability roadmap 24 (approved, 2026-11-22)
+- [x] Phase 83 — measured evidence audit: concrete backticked `runs/` paths in MEASURED resolve to non-empty files, every phase 16-85 has an Evidence line, and frozen source hash is unchanged. Evidence: `runs/eva_measured_evidence_audit.txt`, `MEASURED.md`.
+- [x] Phase 84 — measured evidence tamper sweep: all bad-path, missing-evidence-line, and source targets rejected in isolation, restored inputs pass, real evidence unchanged. Evidence: `runs/eva_measured_evidence_tamper_sweep.txt`, `MEASURED.md`.
+- [x] Phase 85 — final report v25 and push: phase 0-85 evidence consolidated with 49 tests, 63 repro tasks plus integrity, exact hashes, and explicit boundaries. Evidence: `runs/eva_final_report.txt`, `runs/eva_final_report_v25.txt`, `MEASURED.md`.
