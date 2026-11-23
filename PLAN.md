@@ -279,3 +279,8 @@ This is a plan, not a claim and not an adoption. Every phase keeps the permanent
 - [x] Phase 71 — dependency pin audit: AGENTS pins, Cargo path dependencies, actual dependency HEADs, clean repo state, memory, and frozen evidence agree with unchanged source. Evidence: `runs/eva_dependency_pin_audit.txt`, `MEASURED.md`.
 - [x] Phase 72 — dependency pin tamper sweep: all pin targets rejected in isolation, restored inputs pass, real evidence unchanged. Evidence: `runs/eva_dependency_pin_tamper_sweep.txt`, `MEASURED.md`.
 - [x] Phase 73 — final report v21 and push: phase 0-73 evidence consolidated with 49 tests, 55 repro tasks plus integrity, exact hashes, and explicit boundaries. Evidence: `runs/eva_final_report.txt`, `runs/eva_final_report_v21.txt`, `MEASURED.md`.
+
+## Capability roadmap 21 (approved, 2026-11-22)
+- [x] Phase 74 — version history audit: contiguous v1..N versioned reports, exact latest/canonical hash binding, and non-empty histories for all curated evidence. Evidence: `runs/eva_version_history_audit.txt`, `MEASURED.md`.
+- [x] Phase 75 — version history tamper sweep: all history targets rejected in isolation, restored inputs pass, real evidence unchanged. Evidence: `runs/eva_version_history_tamper_sweep.txt`, `MEASURED.md`.
+- [x] Phase 76 — final report v22 and push: phase 0-76 evidence consolidated with 49 tests, 57 repro tasks plus integrity, exact hashes, and explicit boundaries. Evidence: `runs/eva_final_report.txt`, `runs/eva_final_report_v22.txt`, `MEASURED.md`.

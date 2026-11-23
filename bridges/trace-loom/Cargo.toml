@@ -516,3 +516,11 @@ path = "src/bin/eva_dependency_pin_audit.rs"
 [[bin]]
 name = "eva_dependency_pin_tamper_sweep"
 path = "src/bin/eva_dependency_pin_tamper_sweep.rs"
+
+[[bin]]
+name = "eva_version_history_audit"
+path = "src/bin/eva_version_history_audit.rs"
+
+[[bin]]
+name = "eva_version_history_tamper_sweep"
+path = "src/bin/eva_version_history_tamper_sweep.rs"

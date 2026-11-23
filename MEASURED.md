@@ -2197,3 +2197,27 @@ Predictions before runs, corrections kept. Every claim needs a number.
 - **Result:** `cargo test --lib` = 49 passed; scoped check passed; canonical and versioned v21 report hashes matched `03622c778c3bd762bdf742a10b755ed89ea6b5a037f3af0348497101b238e4d3`; final clean-tree repro validated 55 tasks plus integrity.
 - **Judgment:** prediction held. The new audits measure explicit dependency pin/path/HEAD/state closure and negative controls; no adopted default or frozen hash changed, and the final-report scope limits were expanded accordingly.
 - **Evidence:** `runs/eva_final_report.txt`, `runs/eva_final_report_v21.txt`, `runs/eva_final_report_memory.txt`, `runs/eva_final_report_memory_v21.txt`, `runs/eva_dependency_pin_audit.txt`, `runs/eva_dependency_pin_tamper_sweep.txt`, `runs/eva_repro_report.txt`, `runs/eva_integrity_report.txt`.
+
+## Capability roadmap 21 — prediction
+- **Prediction:** a version-history audit will verify contiguous versioned report coverage from v1 through each curated memory count with exact latest/canonical hash binding; a one-at-a-time history sweep will reject missing, extra, count-mutated, and hash-mutated targets with expected failed labels, restore a passing baseline, and leave real evidence unchanged; final report v22 will consolidate 57 repro tasks plus integrity without changing adopted defaults or frozen hashes.
+
+### Phase 74 version history audit — prediction
+- **Prediction:** every curated report will have contiguous versioned files from v1 through its memory count, non-empty canonical and versioned files, and an exact latest/canonical hash match with unchanged frozen evidence.
+- **Implementation:** `eva_version_history_audit` mirrors the 20 curated version-chain bindings, enumerates version suffixes, compares the set to `1..=memory.runs`, checks non-empty files, and checks the latest hash against the canonical report.
+- **Result:** standalone audit reported `items=64 passed=64/64 source_unchanged=true histories=20`; `CAPABILITY: PASS`, `VERDICT: PASS`.
+- **Judgment:** prediction held. The audit measures history coverage and latest binding for the curated set; it does not require historical success markers or detect arbitrary edits to non-latest versioned content.
+- **Evidence:** `runs/eva_version_history_audit.txt`, `runs/eva_version_history_audit_memory.txt`, `MEASURED.md`.
+
+### Phase 75 version history tamper sweep — prediction
+- **Prediction:** removing middle or latest versioned reports, adding an extra version, changing a memory count, changing latest/canonical content, changing a frozen hash, or invalidating prior memory will each be rejected with exact expected failed labels; restored inputs will pass 64/64 and real evidence will stay unchanged.
+- **Implementation:** `eva_version_history_tamper_sweep` copies curated versioned reports, canonical reports, memories, and frozen inputs into isolated scratch, applies one mutation at a time, and requires exact observed failed labels.
+- **Result:** `baseline_pass=true`, `baseline_items=64`, `swept=9`, `rejected=9`, `missed=0`, `restored_pass=true`, `restored_passed=64`, `real_evidence_unchanged=true`. `CAPABILITY: PASS`, `VERDICT: PASS`.
+- **Judgment:** prediction held. The sweep covers configured history targets only; arbitrary historical content edits and non-curated artifacts remain outside scope.
+- **Evidence:** `runs/eva_version_history_tamper_sweep.txt`, `runs/eva_version_history_tamper_sweep_memory.txt`, `MEASURED.md`.
+
+### Phase 76 final report v22 — prediction
+- **Prediction:** final report v22 will consolidate 57 repro tasks plus integrity, all linked evidence and scope limits, matching canonical/versioned hashes, memory `runs 22 / last_phase 76`, and unchanged frozen defaults.
+- **Implementation:** updates `runs/eva_final_report.txt`, `runs/eva_final_report_v22.txt`, `runs/eva_final_report_memory.txt`, `runs/eva_final_report_memory_v22.txt`, and `runs/eva_repro_expected_count.txt`.
+- **Result:** validation pending; observed canonical/versioned hash `08ea96e4ea6bfbf97461036a649761af6e332c0ea816da5672b3e047ad12f8da`.
+- **Judgment:** pending clean repro and integrity confirmation.
+- **Evidence:** `runs/eva_final_report.txt`, `runs/eva_final_report_v22.txt`, `runs/eva_final_report_memory.txt`, `runs/eva_final_report_memory_v22.txt`, `MEASURED.md`.
