@@ -2254,18 +2254,18 @@ Predictions before runs, corrections kept. Every claim needs a number.
 - **Implementation:** `eva_phase_ledger_audit` reads tracked docs from `--root` and reports from `--runs`, requires checked PLAN entries, measured sections with non-pending labeled result and judgment values, final-report phase lines, final-memory phase matching the report maximum, and exact frozen source hash.
 - **Result:** standalone audit reported `items=70 passed=70/70 phases=67 source_unchanged=true source_hash=true`; `CAPABILITY: PASS`, `VERDICT: PASS`.
 - **Judgment:** prediction held after calibration. Deriving the phase range from the final report and checking labeled values avoids false failures from explanatory prose and keeps the ledger self-consistent through phase 82; it does not verify semantic correctness of every phase claim.
-- **Evidence:** `runs/eva_phase_ledger_audit.txt`, `runs/eva_phase_ledger_audit_report_v2.txt`, `runs/eva_phase_ledger_audit_memory.txt`, `MEASURED.md`.
+- **Evidence:** `runs/eva_phase_ledger_audit.txt`, `runs/eva_phase_ledger_audit_report_v5.txt`, `runs/eva_phase_ledger_audit_memory.txt`, `MEASURED.md`.
 
 ### Phase 81 phase ledger tamper sweep — prediction
 - **Prediction:** unchecking a PLAN phase, breaking a MEASURED phase heading, marking a labeled result pending, breaking a final-report phase line, changing final memory phase, or changing the frozen source will each be rejected with exact expected failed labels; restored inputs will pass all 70 items and real evidence will stay unchanged.
 - **Implementation:** `eva_phase_ledger_tamper_sweep` copies tracked docs and report inputs into isolated scratch, mutates one ledger target at a time, requires exact observed failed labels, and verifies real evidence hashes are unchanged.
 - **Result:** `baseline_pass=true`, `baseline_items=70`, `baseline_passed=70`, `swept=72`, `rejected=72`, `missed=0`, `restored_pass=true`, `restored_passed=70`, `real_evidence_unchanged=true`. `CAPABILITY: PASS`, `VERDICT: PASS`.
 - **Judgment:** prediction held after calibration. The sweep covers 67 PLAN phases from 16-82 plus five report/memory/source targets only; it does not detect arbitrary semantic rewrites of phase prose.
-- **Evidence:** `runs/eva_phase_ledger_tamper_sweep.txt`, `runs/eva_phase_ledger_tamper_sweep_report_v2.txt`, `runs/eva_phase_ledger_tamper_sweep_memory.txt`, `MEASURED.md`.
+- **Evidence:** `runs/eva_phase_ledger_tamper_sweep.txt`, `runs/eva_phase_ledger_tamper_sweep_report_v4.txt`, `runs/eva_phase_ledger_tamper_sweep_memory.txt`, `MEASURED.md`.
 
 ### Phase 82 final report v24 — prediction
 - **Prediction:** final report v24 will consolidate 61 repro tasks plus integrity, all linked evidence and scope limits, matching canonical/versioned hashes, memory `runs 24 / last_phase 82`, and unchanged frozen defaults.
 - **Implementation:** updates `runs/eva_final_report.txt`, `runs/eva_final_report_v24.txt`, `runs/eva_final_report_memory.txt`, `runs/eva_final_report_memory_v24.txt`, and `runs/eva_repro_expected_count.txt`.
-- **Result:** v24 artifacts were written with expected repro count 61, memory `runs 24 / last_phase 82`, and phase 0-82 consolidation; canonical/versioned hash and clean-tree repro are being measured in this invocation.
-- **Judgment:** provisional record for ledger continuity; the final hash, repro verdict, and audit counts will replace this line after measurement.
-- **Evidence:** `runs/eva_final_report.txt`, `runs/eva_final_report_v24.txt`, `runs/eva_final_report_memory.txt`, `runs/eva_final_report_memory_v24.txt`, `MEASURED.md`.
+- **Result:** `cargo test --lib` = 49 passed; scoped check passed; canonical and versioned v24 report hashes matched `59a0a1650ef8f124b5645ca87d7cc0e07aa353feaaef074a5dab7454b419c49a`; clean-tree repro validated 61 tasks plus integrity with `REPRO_OK`; registry audit 533/533 (`tasks=61 audits=62 checks=65`), link audit 52/52, report consistency 6/6, version history audit 64/64, phase ledger audit 70/70, and phase ledger tamper sweep 72/72 passed.
+- **Judgment:** prediction held. The phase-ledger range now follows the final report through phase 82, all measured artifacts agree without changing adopted defaults or frozen hashes, and scope limits were expanded to state the new audit boundary.
+- **Evidence:** `runs/eva_final_report.txt`, `runs/eva_final_report_v24.txt`, `runs/eva_final_report_memory.txt`, `runs/eva_final_report_memory_v24.txt`, `runs/eva_repro_report.txt`, `runs/eva_integrity_report.txt`, `MEASURED.md`.
