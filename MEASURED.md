@@ -2173,3 +2173,27 @@ Predictions before runs, corrections kept. Every claim needs a number.
 - **Result:** `cargo test --lib` = 49 passed; scoped check passed; canonical and versioned v20 report hashes matched `2b5c165958ebcf1d609270063a0f3aa7ff4fe9d88d160e29f3a19faa129e7727`; final clean-tree repro validated 53 tasks plus integrity.
 - **Judgment:** prediction held. The new audits measure explicit harness-registry closure and negative controls; no adopted default or frozen hash changed, and the final-report scope limits were expanded accordingly.
 - **Evidence:** `runs/eva_final_report.txt`, `runs/eva_final_report_v20.txt`, `runs/eva_final_report_memory.txt`, `runs/eva_final_report_memory_v20.txt`, `runs/eva_registry_audit.txt`, `runs/eva_registry_tamper_sweep.txt`, `runs/eva_repro_report.txt`, `runs/eva_integrity_report.txt`.
+
+## Capability roadmap 20 — prediction
+- **Prediction:** a dependency-pin audit will verify that AGENTS pins, Cargo path dependencies, actual dependency-repository HEADs, clean repository state, durable memory, and frozen hashes agree; a one-at-a-time pin tamper sweep will reject every mutated target with expected failed labels, restore a passing baseline, and leave real evidence unchanged; final report v21 will consolidate 55 repro tasks plus integrity without changing adopted defaults or frozen hashes.
+
+### Phase 71 dependency pin audit — prediction
+- **Prediction:** AGENTS pins, Cargo path dependencies, actual dependency-repository HEADs, clean repository state, durable memory, and frozen hashes will agree with unchanged source.
+- **Implementation:** `eva_dependency_pin_audit` parses AGENTS pin lines and Cargo path dependencies, checks real `loom`/`trace` HEADs and clean status, verifies memory and frozen hashes, and emits one item per relation.
+- **Result:** standalone audit reported `items=18 passed=18/18 source_unchanged=true pins=2 deps=2`; `CAPABILITY: PASS`, `VERDICT: PASS`.
+- **Judgment:** prediction held. The audit measures explicit pin/path/HEAD/state closure; it does not prove arbitrary dependency correctness or network-level repository integrity.
+- **Evidence:** `runs/eva_dependency_pin_audit.txt`, `runs/eva_dependency_pin_audit_memory.txt`, `MEASURED.md`.
+
+### Phase 72 dependency pin tamper sweep — prediction
+- **Prediction:** mutating each configured AGENTS pin/path, Cargo dep/path, frozen hash, or memory target will make the pin audit reject exactly the expected labels, restored inputs will pass 18/18, and real evidence will stay unchanged.
+- **Implementation:** `eva_dependency_pin_tamper_sweep` copies pin sources into isolated scratch, applies one mutation at a time, requires exact observed failed labels, restores the audit evidence, and verifies unchanged real evidence hashes.
+- **Result:** one calibration was required because the `agents_path:loom` mutation hit the earlier working-rule mention of `~/lab/loom` instead of the dependency-pin line; the mutation now targets the line beginning `- \`loom\`: \``. Final result: `baseline_pass=true`, `baseline_items=18`, `swept=10`, `rejected=10`, `missed=0`, `restored_pass=true`, `restored_passed=18`, `real_evidence_unchanged=true`. `CAPABILITY: PASS`, `VERDICT: PASS`.
+- **Judgment:** prediction held. The sweep covers configured pin fields only; it is not a general supply-chain or arbitrary file-integrity guarantee.
+- **Evidence:** `runs/eva_dependency_pin_tamper_sweep.txt`, `runs/eva_dependency_pin_tamper_sweep_memory.txt`, `MEASURED.md`.
+
+### Phase 73 final report v21 — prediction
+- **Prediction:** the final report will consolidate phases 0-73 with 49 passing library tests, 55 repro tasks plus integrity, exact frozen hashes, and explicit scope limits, then pass after a clean-tree repro.
+- **Implementation:** `runs/eva_final_report.txt` was advanced from v20 to v21 with the dependency pin audit, its ten-target tamper sweep, updated validation counts and evidence paths, and expanded scope limits. Versioned report and memory files were advanced to v21, the roadmap/docs were updated to phase 0-73, and `eva_repro_expected_count.txt` was advanced to 55.
+- **Result:** `cargo test --lib` = 49 passed; scoped check passed; canonical and versioned v21 report hashes matched `03622c778c3bd762bdf742a10b755ed89ea6b5a037f3af0348497101b238e4d3`; final clean-tree repro validated 55 tasks plus integrity.
+- **Judgment:** prediction held. The new audits measure explicit dependency pin/path/HEAD/state closure and negative controls; no adopted default or frozen hash changed, and the final-report scope limits were expanded accordingly.
+- **Evidence:** `runs/eva_final_report.txt`, `runs/eva_final_report_v21.txt`, `runs/eva_final_report_memory.txt`, `runs/eva_final_report_memory_v21.txt`, `runs/eva_dependency_pin_audit.txt`, `runs/eva_dependency_pin_tamper_sweep.txt`, `runs/eva_repro_report.txt`, `runs/eva_integrity_report.txt`.

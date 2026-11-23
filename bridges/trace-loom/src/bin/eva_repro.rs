@@ -87,6 +87,12 @@ const TASKS: &[(&str, &str, &str)] = &[
     ("evidence_link_sweep", "eva_evidence_link_sweep", "."),
     ("registry_audit", "eva_registry_audit", "."),
     ("registry_tamper_sweep", "eva_registry_tamper_sweep", "."),
+    ("dependency_pin_audit", "eva_dependency_pin_audit", "."),
+    (
+        "dependency_pin_tamper_sweep",
+        "eva_dependency_pin_tamper_sweep",
+        ".",
+    ),
 ];
 
 const ARG_TASKS: &[(&str, &str, &[&str])] = &[

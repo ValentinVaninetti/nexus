@@ -274,3 +274,8 @@ This is a plan, not a claim and not an adoption. Every phase keeps the permanent
 - [x] Phase 68 — harness registry audit: 461/461 closure items linked repro tasks, integrity audits, scoped checks, Cargo bins, documented harnesses, expected count, memory, and frozen hashes with unchanged source. Evidence: `runs/eva_registry_audit.txt`, `MEASURED.md`.
 - [x] Phase 69 — harness registry tamper sweep: 10 configured targets rejected in isolation, restored 461/461 PASS, real evidence unchanged. Evidence: `runs/eva_registry_tamper_sweep.txt`, `MEASURED.md`.
 - [x] Phase 70 — final report v20 and push: phase 0-70 evidence consolidated with 49 tests, 53 repro tasks plus integrity, exact hashes, and explicit boundaries. Evidence: `runs/eva_final_report.txt`, `runs/eva_final_report_v20.txt`, `MEASURED.md`.
+
+## Capability roadmap 20 (approved, 2026-11-22)
+- [x] Phase 71 — dependency pin audit: AGENTS pins, Cargo path dependencies, actual dependency HEADs, clean repo state, memory, and frozen evidence agree with unchanged source. Evidence: `runs/eva_dependency_pin_audit.txt`, `MEASURED.md`.
+- [x] Phase 72 — dependency pin tamper sweep: all pin targets rejected in isolation, restored inputs pass, real evidence unchanged. Evidence: `runs/eva_dependency_pin_tamper_sweep.txt`, `MEASURED.md`.
+- [x] Phase 73 — final report v21 and push: phase 0-73 evidence consolidated with 49 tests, 55 repro tasks plus integrity, exact hashes, and explicit boundaries. Evidence: `runs/eva_final_report.txt`, `runs/eva_final_report_v21.txt`, `MEASURED.md`.

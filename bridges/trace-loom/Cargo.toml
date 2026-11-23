@@ -508,3 +508,11 @@ path = "src/bin/eva_registry_audit.rs"
 [[bin]]
 name = "eva_registry_tamper_sweep"
 path = "src/bin/eva_registry_tamper_sweep.rs"
+
+[[bin]]
+name = "eva_dependency_pin_audit"
+path = "src/bin/eva_dependency_pin_audit.rs"
+
+[[bin]]
+name = "eva_dependency_pin_tamper_sweep"
+path = "src/bin/eva_dependency_pin_tamper_sweep.rs"
