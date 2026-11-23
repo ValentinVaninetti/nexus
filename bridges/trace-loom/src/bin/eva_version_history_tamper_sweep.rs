@@ -35,7 +35,7 @@ struct Evidence {
 
 enum Mutation {
     Remove(&'static str),
-    AddExtra(&'static str, &'static str, u64),
+    AddExtraProposalFuzz,
     MemoryRuns(&'static str, u64),
     ChangeFile(&'static str),
     ChangeLatestFinalReport,
@@ -271,11 +271,7 @@ fn targets() -> Vec<Target> {
         },
         Target {
             label: "extra:proposal_fuzz",
-            mutation: Mutation::AddExtra(
-                "eva_proposal_fuzz_report_v47.txt",
-                "eva_proposal_fuzz_report_v48.txt",
-                48,
-            ),
+            mutation: Mutation::AddExtraProposalFuzz,
             expected: vec!["versions:proposal_fuzz"],
         },
         Target {
@@ -357,12 +353,19 @@ fn apply(mutation: &Mutation, scratch: &Path) -> bool {
             }
             fs::remove_file(path).is_ok()
         }
-        Mutation::AddExtra(from, to, _version) => {
-            let source = scratch.join(from);
-            if !source.exists() {
+        Mutation::AddExtraProposalFuzz => {
+            let memory = read(&scratch.join("eva_proposal_fuzz_memory.txt"));
+            let Some(version) = field(&memory, "runs ").and_then(|value| value.parse::<u64>().ok())
+            else {
+                return false;
+            };
+            let source = scratch.join(format!("eva_proposal_fuzz_report_v{}.txt", version));
+            let destination =
+                scratch.join(format!("eva_proposal_fuzz_report_v{}.txt", version + 1));
+            if !source.exists() || destination.exists() {
                 return false;
             }
-            fs::copy(source, scratch.join(to)).is_ok()
+            fs::copy(source, destination).is_ok()
         }
         Mutation::MemoryRuns(name, runs) => {
             let path = scratch.join(name);

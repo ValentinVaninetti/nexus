@@ -2211,7 +2211,7 @@ Predictions before runs, corrections kept. Every claim needs a number.
 ### Phase 75 version history tamper sweep — prediction
 - **Prediction:** removing middle or latest versioned reports, adding an extra version, changing a memory count, changing latest/canonical content, changing a frozen hash, or invalidating prior memory will each be rejected with exact expected failed labels; restored inputs will pass 64/64 and real evidence will stay unchanged.
 - **Implementation:** `eva_version_history_tamper_sweep` copies curated versioned reports, canonical reports, memories, and frozen inputs into isolated scratch, applies one mutation at a time, and requires exact observed failed labels.
-- **Result:** `baseline_pass=true`, `baseline_items=64`, `swept=9`, `rejected=9`, `missed=0`, `restored_pass=true`, `restored_passed=64`, `real_evidence_unchanged=true`. `CAPABILITY: PASS`, `VERDICT: PASS`.
+- **Result:** one calibration was required because the repro run advanced `eva_proposal_fuzz_memory.txt` to `runs 48`, making the hardcoded extra v48 target a valid history; the target now copies the current latest version to `latest+1`. Final result: `baseline_pass=true`, `baseline_items=64`, `swept=9`, `rejected=9`, `missed=0`, `restored_pass=true`, `restored_passed=64`, `real_evidence_unchanged=true`. `CAPABILITY: PASS`, `VERDICT: PASS`.
 - **Judgment:** prediction held. The sweep covers configured history targets only; arbitrary historical content edits and non-curated artifacts remain outside scope.
 - **Evidence:** `runs/eva_version_history_tamper_sweep.txt`, `runs/eva_version_history_tamper_sweep_memory.txt`, `MEASURED.md`.
 
