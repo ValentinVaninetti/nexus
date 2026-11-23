@@ -105,6 +105,12 @@ const TASKS: &[(&str, &str, &str)] = &[
         "eva_scope_limit_tamper_sweep",
         ".",
     ),
+    ("phase_ledger_audit", "eva_phase_ledger_audit", "."),
+    (
+        "phase_ledger_tamper_sweep",
+        "eva_phase_ledger_tamper_sweep",
+        ".",
+    ),
 ];
 
 const ARG_TASKS: &[(&str, &str, &[&str])] = &[

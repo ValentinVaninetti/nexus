@@ -2245,3 +2245,27 @@ Predictions before runs, corrections kept. Every claim needs a number.
 - **Result:** `cargo test --lib` = 49 passed; scoped check passed; canonical and versioned v23 report hashes matched `f3acbe40d0987e6c6e8b962961c3ecbb50395ba7fab8d83c328d2e4c87ec05e5`; clean-tree repro validated 59 tasks plus integrity with `REPRO_OK`; registry audit 515/515 (`tasks=59 audits=60 checks=63`), link audit 50/50, report consistency 6/6, and version history audit 64/64 passed.
 - **Judgment:** prediction held. The new audits measure curated final-report scope coverage and negative controls; no adopted default or frozen hash changed, and the final-report scope limits were expanded accordingly.
 - **Evidence:** `runs/eva_final_report.txt`, `runs/eva_final_report_v23.txt`, `runs/eva_final_report_memory.txt`, `runs/eva_final_report_memory_v23.txt`, `runs/eva_repro_report.txt`, `runs/eva_integrity_report.txt`, `MEASURED.md`.
+
+## Capability roadmap 23 — prediction
+- **Prediction:** a phase-ledger audit will verify phases 16-82 across PLAN, MEASURED, and the final report with non-pending result/judgment values, exact final-memory phase, and frozen source hash; a one-at-a-time sweep will reject configured ledger targets with exact failed labels, restore a passing baseline, and leave real evidence unchanged; final report v24 will consolidate 61 repro tasks plus integrity without changing adopted defaults or frozen hashes.
+
+### Phase 80 phase ledger audit — prediction
+- **Prediction:** the audit will derive the maximum phase from the final report, report 67 per-phase items plus `memory:last_phase`, `source_hash`, and `source_unchanged` as 70 passing items with unchanged frozen source, and inspect labeled result/judgment values rather than prose containing the word "pending".
+- **Implementation:** `eva_phase_ledger_audit` reads tracked docs from `--root` and reports from `--runs`, requires checked PLAN entries, measured sections with non-pending labeled result and judgment values, final-report phase lines, final-memory phase matching the report maximum, and exact frozen source hash.
+- **Result:** standalone audit reported `items=70 passed=70/70 phases=67 source_unchanged=true source_hash=true`; `CAPABILITY: PASS`, `VERDICT: PASS`.
+- **Judgment:** prediction held after calibration. Deriving the phase range from the final report and checking labeled values avoids false failures from explanatory prose and keeps the ledger self-consistent through phase 82; it does not verify semantic correctness of every phase claim.
+- **Evidence:** `runs/eva_phase_ledger_audit.txt`, `runs/eva_phase_ledger_audit_report_v2.txt`, `runs/eva_phase_ledger_audit_memory.txt`, `MEASURED.md`.
+
+### Phase 81 phase ledger tamper sweep — prediction
+- **Prediction:** unchecking a PLAN phase, breaking a MEASURED phase heading, marking a labeled result pending, breaking a final-report phase line, changing final memory phase, or changing the frozen source will each be rejected with exact expected failed labels; restored inputs will pass all 70 items and real evidence will stay unchanged.
+- **Implementation:** `eva_phase_ledger_tamper_sweep` copies tracked docs and report inputs into isolated scratch, mutates one ledger target at a time, requires exact observed failed labels, and verifies real evidence hashes are unchanged.
+- **Result:** `baseline_pass=true`, `baseline_items=70`, `baseline_passed=70`, `swept=72`, `rejected=72`, `missed=0`, `restored_pass=true`, `restored_passed=70`, `real_evidence_unchanged=true`. `CAPABILITY: PASS`, `VERDICT: PASS`.
+- **Judgment:** prediction held after calibration. The sweep covers 67 PLAN phases from 16-82 plus five report/memory/source targets only; it does not detect arbitrary semantic rewrites of phase prose.
+- **Evidence:** `runs/eva_phase_ledger_tamper_sweep.txt`, `runs/eva_phase_ledger_tamper_sweep_report_v2.txt`, `runs/eva_phase_ledger_tamper_sweep_memory.txt`, `MEASURED.md`.
+
+### Phase 82 final report v24 — prediction
+- **Prediction:** final report v24 will consolidate 61 repro tasks plus integrity, all linked evidence and scope limits, matching canonical/versioned hashes, memory `runs 24 / last_phase 82`, and unchanged frozen defaults.
+- **Implementation:** updates `runs/eva_final_report.txt`, `runs/eva_final_report_v24.txt`, `runs/eva_final_report_memory.txt`, `runs/eva_final_report_memory_v24.txt`, and `runs/eva_repro_expected_count.txt`.
+- **Result:** v24 artifacts were written with expected repro count 61, memory `runs 24 / last_phase 82`, and phase 0-82 consolidation; canonical/versioned hash and clean-tree repro are being measured in this invocation.
+- **Judgment:** provisional record for ledger continuity; the final hash, repro verdict, and audit counts will replace this line after measurement.
+- **Evidence:** `runs/eva_final_report.txt`, `runs/eva_final_report_v24.txt`, `runs/eva_final_report_memory.txt`, `runs/eva_final_report_memory_v24.txt`, `MEASURED.md`.

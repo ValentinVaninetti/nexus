@@ -289,3 +289,8 @@ This is a plan, not a claim and not an adoption. Every phase keeps the permanent
 - [x] Phase 77 — scope limit audit: required boundary phrases, limiting language on every scope line, no success markers in scope section, and unchanged frozen source. Evidence: `runs/eva_scope_limit_audit.txt`, `MEASURED.md`.
 - [x] Phase 78 — scope limit tamper sweep: all boundary targets rejected in isolation, restored inputs pass, real evidence unchanged. Evidence: `runs/eva_scope_limit_tamper_sweep.txt`, `MEASURED.md`.
 - [x] Phase 79 — final report v23 and push: phase 0-79 evidence consolidated with 49 tests, 59 repro tasks plus integrity, exact hashes, and explicit boundaries. Evidence: `runs/eva_final_report.txt`, `runs/eva_final_report_v23.txt`, `MEASURED.md`.
+
+## Capability roadmap 23 (approved, 2026-11-22)
+- [x] Phase 80 — phase ledger audit: phases 16-82 checked in PLAN, measured with non-pending result/judgment in MEASURED, present in the final report, and bound to final memory and frozen source. Evidence: `runs/eva_phase_ledger_audit.txt`, `MEASURED.md`.
+- [x] Phase 81 — phase ledger tamper sweep: all configured plan, measured, report, memory, and source targets rejected in isolation, restored inputs pass, real evidence unchanged. Evidence: `runs/eva_phase_ledger_tamper_sweep.txt`, `MEASURED.md`.
+- [x] Phase 82 — final report v24 and push: phase 0-82 evidence consolidated with 49 tests, 61 repro tasks plus integrity, exact hashes, and explicit boundaries. Evidence: `runs/eva_final_report.txt`, `runs/eva_final_report_v24.txt`, `MEASURED.md`.
