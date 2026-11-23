@@ -284,3 +284,8 @@ This is a plan, not a claim and not an adoption. Every phase keeps the permanent
 - [x] Phase 74 — version history audit: contiguous v1..N versioned reports, exact latest/canonical hash binding, and non-empty histories for all curated evidence. Evidence: `runs/eva_version_history_audit.txt`, `MEASURED.md`.
 - [x] Phase 75 — version history tamper sweep: all history targets rejected in isolation, restored inputs pass, real evidence unchanged. Evidence: `runs/eva_version_history_tamper_sweep.txt`, `MEASURED.md`.
 - [x] Phase 76 — final report v22 and push: phase 0-76 evidence consolidated with 49 tests, 57 repro tasks plus integrity, exact hashes, and explicit boundaries. Evidence: `runs/eva_final_report.txt`, `runs/eva_final_report_v22.txt`, `MEASURED.md`.
+
+## Capability roadmap 22 (approved, 2026-11-22)
+- [x] Phase 77 — scope limit audit: required boundary phrases, limiting language on every scope line, no success markers in scope section, and unchanged frozen source. Evidence: `runs/eva_scope_limit_audit.txt`, `MEASURED.md`.
+- [x] Phase 78 — scope limit tamper sweep: all boundary targets rejected in isolation, restored inputs pass, real evidence unchanged. Evidence: `runs/eva_scope_limit_tamper_sweep.txt`, `MEASURED.md`.
+- [x] Phase 79 — final report v23 and push: phase 0-79 evidence consolidated with 49 tests, 59 repro tasks plus integrity, exact hashes, and explicit boundaries. Evidence: `runs/eva_final_report.txt`, `runs/eva_final_report_v23.txt`, `MEASURED.md`.

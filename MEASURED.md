@@ -2221,3 +2221,27 @@ Predictions before runs, corrections kept. Every claim needs a number.
 - **Result:** one recovery calibration was required: an intermediate failed repro cascaded FAIL verdicts into the self-referential repro/integrity/link evidence, so canonical/versioned PASS states were bootstrapped and integrity/link/repro were rerun to convergence. Final `cargo test --lib` = 49 passed; scoped check passed; canonical and versioned v22 report hashes matched `08ea96e4ea6bfbf97461036a649761af6e332c0ea816da5672b3e047ad12f8da`; clean-tree repro validated 57 tasks plus integrity with `REPRO_OK`; registry audit 497/497 (`tasks=57 audits=58 checks=61`) and link audit 48/48 passed.
 - **Judgment:** prediction held. The new audits measure explicit version-history coverage and negative controls; no adopted default or frozen hash changed, and the final-report scope limits were expanded accordingly.
 - **Evidence:** `runs/eva_final_report.txt`, `runs/eva_final_report_v22.txt`, `runs/eva_final_report_memory.txt`, `runs/eva_final_report_memory_v22.txt`, `MEASURED.md`.
+
+## Capability roadmap 22 — prediction
+- **Prediction:** a scope-limit audit will verify required boundary phrases, limiting language on every scope line, absence of success markers inside scope limits, and unchanged frozen source; a one-at-a-time sweep will reject phrase and boundary-language mutations with exact failed labels, restore a passing baseline, and leave real evidence unchanged; final report v23 will consolidate 59 repro tasks plus integrity without changing adopted defaults or frozen hashes.
+
+### Phase 77 scope limit audit — prediction
+- **Prediction:** the audit will report `section:present`, 24 required scope phrases, `boundary:language`, `section:no_success_markers`, `source_hash`, and `source_unchanged` as 29 passing items with unchanged frozen source.
+- **Implementation:** `eva_scope_limit_audit` will parse the final report SCOPE LIMITS section, check curated boundary phrases, require limiting language on every scope line, reject embedded success markers, and hash the frozen source before and after.
+- **Result:** standalone audit reported `items=29 passed=29/29 source_unchanged=true source_hash=true`; `CAPABILITY: PASS`, `VERDICT: PASS`.
+- **Judgment:** prediction held. The audit measures curated final-report scope boundaries and frozen source binding; it does not prove the semantic truth of scope claims or detect unlisted omissions.
+- **Evidence:** `runs/eva_scope_limit_audit.txt`, `runs/eva_scope_limit_audit_report_v1.txt`, `runs/eva_scope_limit_audit_memory.txt`, `MEASURED.md`.
+
+### Phase 78 scope limit tamper sweep — prediction
+- **Prediction:** removing any required boundary phrase, removing boundary language from a scope line, or mutating the frozen source will each be rejected with exact expected failed labels; restored inputs will pass all audit items and real evidence will stay unchanged.
+- **Implementation:** `eva_scope_limit_tamper_sweep` will copy the final report and frozen source into isolated scratch, apply one mutation at a time, require exact observed failed labels, and verify the real evidence hashes are unchanged.
+- **Result:** two calibrations were required: prefixing a phrase with `X` left the original phrase as a substring, and replacing the first global occurrence missed phrases that appear earlier in the report while also removing boundary words from two scope lines. The mutation now replaces the phrase only inside `SCOPE LIMITS` with neutral boundary language. Final result: `baseline_pass=true`, `baseline_items=29`, `swept=26`, `rejected=26`, `missed=0`, `restored_pass=true`, `restored_passed=29`, `real_evidence_unchanged=true`. `CAPABILITY: PASS`, `VERDICT: PASS`.
+- **Judgment:** prediction held. The sweep covers configured phrase, boundary-language, and frozen-source targets only; it does not prove semantic truth or detect unlisted scope omissions.
+- **Evidence:** `runs/eva_scope_limit_tamper_sweep.txt`, `runs/eva_scope_limit_tamper_sweep_report_v3.txt`, `runs/eva_scope_limit_tamper_sweep_memory.txt`, `MEASURED.md`.
+
+### Phase 79 final report v23 — prediction
+- **Prediction:** final report v23 will consolidate 59 repro tasks plus integrity, all linked evidence and scope limits, matching canonical/versioned hashes, memory `runs 23 / last_phase 79`, and unchanged frozen defaults.
+- **Implementation:** updates `runs/eva_final_report.txt`, `runs/eva_final_report_v23.txt`, `runs/eva_final_report_memory.txt`, `runs/eva_final_report_memory_v23.txt`, and `runs/eva_repro_expected_count.txt`.
+- **Result:** pending.
+- **Judgment:** pending.
+- **Evidence:** `runs/eva_final_report.txt`, `runs/eva_final_report_v23.txt`, `runs/eva_final_report_memory.txt`, `runs/eva_final_report_memory_v23.txt`, `MEASURED.md`.

@@ -524,3 +524,11 @@ path = "src/bin/eva_version_history_audit.rs"
 [[bin]]
 name = "eva_version_history_tamper_sweep"
 path = "src/bin/eva_version_history_tamper_sweep.rs"
+
+[[bin]]
+name = "eva_scope_limit_audit"
+path = "src/bin/eva_scope_limit_audit.rs"
+
+[[bin]]
+name = "eva_scope_limit_tamper_sweep"
+path = "src/bin/eva_scope_limit_tamper_sweep.rs"
