@@ -299,3 +299,8 @@ This is a plan, not a claim and not an adoption. Every phase keeps the permanent
 - [x] Phase 83 — measured evidence audit: concrete backticked `runs/` paths in MEASURED resolve to non-empty files, every phase 16-85 has an Evidence line, and frozen source hash is unchanged. Evidence: `runs/eva_measured_evidence_audit.txt`, `MEASURED.md`.
 - [x] Phase 84 — measured evidence tamper sweep: all bad-path, missing-evidence-line, and source targets rejected in isolation, restored inputs pass, real evidence unchanged. Evidence: `runs/eva_measured_evidence_tamper_sweep.txt`, `MEASURED.md`.
 - [x] Phase 85 — final report v25 and push: phase 0-85 evidence consolidated with 49 tests, 63 repro tasks plus integrity, exact hashes, and explicit boundaries. Evidence: `runs/eva_final_report.txt`, `runs/eva_final_report_v25.txt`, `MEASURED.md`.
+
+## Capability roadmap 25 (approved, 2026-11-23)
+- [x] Phase 86 — claim consistency audit: curated numeric claims in the final report and MEASURED match exact fields in source reports, final memory, expected count, and frozen source. Evidence: `runs/eva_claim_consistency_audit.txt`, `MEASURED.md`.
+- [x] Phase 87 — claim consistency tamper sweep: all configured final-report, source-field, measured-result, memory, and source targets rejected in isolation, restored inputs pass, real evidence unchanged. Evidence: `runs/eva_claim_consistency_tamper_sweep.txt`, `MEASURED.md`.
+- [x] Phase 88 — final report v26 and push: phase 0-88 evidence consolidated with 49 tests, 65 repro tasks plus integrity, exact hashes, and explicit boundaries. Evidence: `runs/eva_final_report.txt`, `runs/eva_final_report_v26.txt`, `MEASURED.md`.

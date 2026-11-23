@@ -121,6 +121,12 @@ const TASKS: &[(&str, &str, &str)] = &[
         "eva_measured_evidence_tamper_sweep",
         ".",
     ),
+    ("claim_consistency_audit", "eva_claim_consistency_audit", "."),
+    (
+        "claim_consistency_tamper_sweep",
+        "eva_claim_consistency_tamper_sweep",
+        ".",
+    ),
 ];
 
 const ARG_TASKS: &[(&str, &str, &[&str])] = &[

@@ -2252,16 +2252,16 @@ Predictions before runs, corrections kept. Every claim needs a number.
 ### Phase 80 phase ledger audit — prediction
 - **Prediction:** the audit will derive the maximum phase from the final report, report 67 per-phase items plus `memory:last_phase`, `source_hash`, and `source_unchanged` as 70 passing items with unchanged frozen source, and inspect labeled result/judgment values rather than prose containing the word "pending".
 - **Implementation:** `eva_phase_ledger_audit` reads tracked docs from `--root` and reports from `--runs`, requires checked PLAN entries, measured sections with non-pending labeled result and judgment values, final-report phase lines, final-memory phase matching the report maximum, and exact frozen source hash.
-- **Result:** standalone audit reported `items=73 passed=73/73 phases=70 source_unchanged=true source_hash=true`; `CAPABILITY: PASS`, `VERDICT: PASS`.
-- **Judgment:** prediction held after calibration. Deriving the phase range from the final report and checking labeled values avoids false failures from explanatory prose and keeps the ledger self-consistent through phase 85; it does not verify semantic correctness of every phase claim.
-- **Evidence:** `runs/eva_phase_ledger_audit.txt`, `runs/eva_phase_ledger_audit_report_v9.txt`, `runs/eva_phase_ledger_audit_memory.txt`, `MEASURED.md`.
+- **Result:** standalone audit reported `items=76 passed=76/76 phases=73 source_unchanged=true source_hash=true`; `CAPABILITY: PASS`, `VERDICT: PASS`.
+- **Judgment:** prediction held after calibration. Deriving the phase range from the final report and checking labeled values avoids false failures from explanatory prose and keeps the ledger self-consistent through phase 88; it does not verify semantic correctness of every phase claim.
+- **Evidence:** `runs/eva_phase_ledger_audit.txt`, `runs/eva_phase_ledger_audit_report_v16.txt`, `runs/eva_phase_ledger_audit_memory.txt`, `MEASURED.md`.
 
 ### Phase 81 phase ledger tamper sweep — prediction
-- **Prediction:** unchecking a PLAN phase, breaking a MEASURED phase heading, marking a labeled result pending, breaking a final-report phase line, changing final memory phase, or changing the frozen source will each be rejected with exact expected failed labels; restored inputs will pass all 73 items and real evidence will stay unchanged.
+- **Prediction:** unchecking a PLAN phase, breaking a MEASURED phase heading, marking a labeled result pending, breaking a final-report phase line, changing final memory phase, or changing the frozen source will each be rejected with exact expected failed labels; restored inputs will pass all 76 items and real evidence will stay unchanged.
 - **Implementation:** `eva_phase_ledger_tamper_sweep` copies tracked docs and report inputs into isolated scratch, mutates one ledger target at a time, requires exact observed failed labels, and verifies real evidence hashes are unchanged.
-- **Result:** `baseline_pass=true`, `baseline_items=73`, `baseline_passed=73`, `swept=75`, `rejected=75`, `missed=0`, `restored_pass=true`, `restored_passed=73`, `real_evidence_unchanged=true`. `CAPABILITY: PASS`, `VERDICT: PASS`.
-- **Judgment:** prediction held after calibration. The sweep covers 70 PLAN phases from 16-85 plus five report/memory/source targets only; it does not detect arbitrary semantic rewrites of phase prose.
-- **Evidence:** `runs/eva_phase_ledger_tamper_sweep.txt`, `runs/eva_phase_ledger_tamper_sweep_report_v6.txt`, `runs/eva_phase_ledger_tamper_sweep_memory.txt`, `MEASURED.md`.
+- **Result:** `baseline_pass=true`, `baseline_items=76`, `baseline_passed=76`, `swept=78`, `rejected=78`, `missed=0`, `restored_pass=true`, `restored_passed=76`, `real_evidence_unchanged=true`. `CAPABILITY: PASS`, `VERDICT: PASS`.
+- **Judgment:** prediction held after calibration. The sweep covers 73 PLAN phases from 16-88 plus five report/memory/source targets only; it does not detect arbitrary semantic rewrites of phase prose.
+- **Evidence:** `runs/eva_phase_ledger_tamper_sweep.txt`, `runs/eva_phase_ledger_tamper_sweep_report_v11.txt`, `runs/eva_phase_ledger_tamper_sweep_memory.txt`, `MEASURED.md`.
 
 ### Phase 82 final report v24 — prediction
 - **Prediction:** final report v24 will consolidate 61 repro tasks plus integrity, all linked evidence and scope limits, matching canonical/versioned hashes, memory `runs 24 / last_phase 82`, and unchanged frozen defaults.
@@ -2274,18 +2274,18 @@ Predictions before runs, corrections kept. Every claim needs a number.
 - **Prediction:** a measured-evidence audit will resolve concrete backticked `runs/` paths in MEASURED, require an Evidence line for every phase through 85, and check the frozen source hash; a one-at-a-time tamper sweep will reject configured bad-path, missing-line, and source targets with exact failed labels, restore a passing baseline, and leave real evidence unchanged; final report v25 will consolidate 63 repro tasks plus integrity without changing adopted defaults.
 
 ### Phase 83 measured evidence audit — prediction
-- **Prediction:** the audit will emit one item for each concrete `runs/` evidence path outside an explicit legacy-missing set, one evidence-line item for each phase 16-85, and `source_hash`/`source_unchanged`, with all items passing and no real evidence mutation.
+- **Prediction:** the audit will emit one item for each concrete `runs/` evidence path outside an explicit legacy-missing set, one evidence-line item for each phase 16-88, and `source_hash`/`source_unchanged`, with all items passing and no real evidence mutation.
 - **Implementation:** `eva_measured_evidence_audit` reads MEASURED from an optional `--measured` path, derives the maximum phase from the final report, resolves each concrete evidence path relative to `--root`, accepts non-empty files or directories, and supports `--no-write` for read-only sweep probes.
-- **Result:** standalone audit reported `items=594 passed=594/594 phases=70 source_unchanged=true source_hash=true`; `CAPABILITY: PASS`, `VERDICT: PASS`.
+- **Result:** standalone audit reported `items=601 passed=601/601 phases=73 source_unchanged=true source_hash=true`; `CAPABILITY: PASS`, `VERDICT: PASS`.
 - **Judgment:** prediction held after calibration. Directory evidence entries and the audit's own report were excluded from false failures, and read-only probes now preserve real audit evidence; the audit still does not validate glob tokens or the semantic truth of cited evidence.
-- **Evidence:** `runs/eva_measured_evidence_audit.txt`, `runs/eva_measured_evidence_audit_report_v1184.txt`, `runs/eva_measured_evidence_audit_memory.txt`, `MEASURED.md`.
+- **Evidence:** `runs/eva_measured_evidence_audit.txt`, `runs/eva_measured_evidence_audit_report_v1193.txt`, `runs/eva_measured_evidence_audit_memory.txt`, `MEASURED.md`.
 
 ### Phase 84 measured evidence tamper sweep — prediction
 - **Prediction:** replacing one concrete evidence path with a missing path, removing one phase Evidence line, or changing the frozen source will each be rejected with exact expected failed labels; restored inputs will pass every audit item and real evidence will stay unchanged.
 - **Implementation:** `eva_measured_evidence_tamper_sweep` copies MEASURED into isolated scratch, mutates one target at a time, and calls the audit with the scratch evidence file and `--no-write` while reading real evidence for path resolution.
-- **Result:** `baseline_pass=true`, `baseline_items=594`, `baseline_passed=594`, `swept=592`, `rejected=592`, `missed=0`, `restored_pass=true`, `restored_passed=594`, `real_evidence_unchanged=true`. `CAPABILITY: PASS`, `VERDICT: PASS`.
-- **Judgment:** prediction held after calibration. The sweep covers 521 concrete evidence paths, 70 phase Evidence lines, and one source target; read-only audit probes prevent sweep iterations from rewriting real audit evidence or creating version churn.
-- **Evidence:** `runs/eva_measured_evidence_tamper_sweep.txt`, `runs/eva_measured_evidence_tamper_sweep_report_v5.txt`, `runs/eva_measured_evidence_tamper_sweep_memory.txt`, `MEASURED.md`.
+- **Result:** `baseline_pass=true`, `baseline_items=601`, `baseline_passed=601`, `swept=599`, `rejected=599`, `missed=0`, `restored_pass=true`, `restored_passed=601`, `real_evidence_unchanged=true`. `CAPABILITY: PASS`, `VERDICT: PASS`.
+- **Judgment:** prediction held after calibration. The sweep covers 525 concrete evidence paths, 73 phase Evidence lines, and one source target; read-only audit probes prevent sweep iterations from rewriting real audit evidence or creating version churn.
+- **Evidence:** `runs/eva_measured_evidence_tamper_sweep.txt`, `runs/eva_measured_evidence_tamper_sweep_report_v11.txt`, `runs/eva_measured_evidence_tamper_sweep_memory.txt`, `MEASURED.md`.
 
 ### Phase 85 final report v25 — prediction
 - **Prediction:** final report v25 will consolidate 63 repro tasks plus integrity, all linked evidence and scope limits, matching canonical/versioned hashes, memory `runs 25 / last_phase 85`, and unchanged frozen defaults.
@@ -2293,3 +2293,27 @@ Predictions before runs, corrections kept. Every claim needs a number.
 - **Result:** clean repro validated 63 tasks plus integrity with `REPRO_OK` (`eva_repro_memory.txt` runs 82, `eva_integrity_memory.txt` runs 90); canonical and versioned v25 hashes matched `da692a669f9c9f40a3ca83bf58bb8903f4920d0b95c62a20fcff66716d722e64`; `cargo test --lib` = 49 passed and scoped check passed; registry audit 551/551 (`tasks=63 audits=64 checks=67`), link audit 54/54, report consistency 6/6, version history 64/64, phase ledger audit 73/73, phase ledger tamper sweep 75/75, measured evidence audit 594/594, and measured evidence tamper sweep 592/592 passed.
 - **Judgment:** prediction held after calibrating the ledger sweep to derive its maximum phase and memory target from final memory; all linked evidence, scope limits, and memory bindings agree without changing adopted defaults or frozen hashes.
 - **Evidence:** `runs/eva_final_report.txt`, `runs/eva_final_report_v25.txt`, `runs/eva_final_report_memory.txt`, `runs/eva_final_report_memory_v25.txt`, `runs/eva_repro_report.txt`, `runs/eva_integrity_report.txt`, `MEASURED.md`.
+
+## Capability roadmap 25 — prediction
+- **Prediction:** a claim consistency audit will bind curated numeric claims in the final report and MEASURED to exact source fields across repro, integrity, phase, registry, link, scope, version, consistency, and measured-evidence reports; a one-at-a-time tamper sweep will reject configured final-report, source-field, measured-result, memory, and source mutations with exact failed labels, restore a passing baseline, and leave real evidence unchanged; final report v26 will consolidate 65 repro tasks plus integrity without changing adopted defaults.
+
+### Phase 86 claim consistency audit — prediction
+- **Prediction:** the audit will emit one item for each curated numeric claim plus frozen-source checks, with all items passing when final report values, MEASURED results, source report fields, final memory phase, expected repro count, and stable repro task count agree.
+- **Implementation:** `eva_claim_consistency_audit` accepts optional final-report and measured paths plus `--no-write`, derives expected values from source artifacts, and preserves frozen evidence.
+- **Result:** audit reported `items=16 passed=16/16 source_unchanged=true source_hash=true`; `CAPABILITY: PASS`, `VERDICT: PASS`.
+- **Judgment:** prediction held after source-field binding; curated final-report and MEASURED numbers now derive from exact source artifacts without changing defaults.
+- **Evidence:** `runs/eva_claim_consistency_audit.txt`, `runs/eva_claim_consistency_audit_report_v5.txt`, `runs/eva_claim_consistency_audit_memory.txt`, `MEASURED.md`.
+
+### Phase 87 claim consistency tamper sweep — prediction
+- **Prediction:** changing one final-report claim, source report field, MEASURED result, final memory phase, expected repro count, or frozen source will each be rejected with exact expected failed labels; restored inputs will pass every audit item and real evidence will stay unchanged.
+- **Implementation:** `eva_claim_consistency_tamper_sweep` copies curated docs and reports into isolated scratch, invokes the claim audit with `--no-write` and explicit paths, and snapshots real evidence before and after.
+- **Result:** `baseline_pass=true`, `baseline_items=16`, `baseline_passed=16`, `swept=20`, `rejected=20`, `missed=0`, `restored_pass=true`, `restored_passed=16`, `real_evidence_unchanged=true`. `CAPABILITY: PASS`, `VERDICT: PASS`.
+- **Judgment:** prediction held; final-report claim edits, source-field edits, measured-result edits, memory phase, expected count, and source mutations were each rejected with exact failed labels while real evidence stayed unchanged.
+- **Evidence:** `runs/eva_claim_consistency_tamper_sweep.txt`, `runs/eva_claim_consistency_tamper_sweep_report_v5.txt`, `runs/eva_claim_consistency_tamper_sweep_memory.txt`, `MEASURED.md`.
+
+### Phase 88 final report v26 — prediction
+- **Prediction:** final report v26 will consolidate 65 repro tasks plus integrity, all linked evidence and scope limits, matching canonical/versioned hashes, memory `runs 26 / last_phase 88`, and unchanged frozen defaults.
+- **Implementation:** updates `runs/eva_final_report.txt`, `runs/eva_final_report_v26.txt`, `runs/eva_final_report_memory.txt`, `runs/eva_final_report_memory_v26.txt`, and `runs/eva_repro_expected_count.txt`.
+- **Result:** v26 artifacts written with phases 0-88 and 65 expected repro tasks; final hash and clean-repro verdict will be recorded after measurement.
+- **Judgment:** provisional record for ledger continuity; the measured hash and repro verdict will replace this line after the final run.
+- **Evidence:** `runs/eva_final_report.txt`, `runs/eva_final_report_v26.txt`, `runs/eva_final_report_memory.txt`, `runs/eva_final_report_memory_v26.txt`, `MEASURED.md`.
