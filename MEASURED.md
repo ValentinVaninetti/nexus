@@ -2252,16 +2252,16 @@ Predictions before runs, corrections kept. Every claim needs a number.
 ### Phase 80 phase ledger audit — prediction
 - **Prediction:** the audit will derive the maximum phase from the final report, report 67 per-phase items plus `memory:last_phase`, `source_hash`, and `source_unchanged` as 70 passing items with unchanged frozen source, and inspect labeled result/judgment values rather than prose containing the word "pending".
 - **Implementation:** `eva_phase_ledger_audit` reads tracked docs from `--root` and reports from `--runs`, requires checked PLAN entries, measured sections with non-pending labeled result and judgment values, final-report phase lines, final-memory phase matching the report maximum, and exact frozen source hash.
-- **Result:** standalone audit reported `items=70 passed=70/70 phases=67 source_unchanged=true source_hash=true`; `CAPABILITY: PASS`, `VERDICT: PASS`.
-- **Judgment:** prediction held after calibration. Deriving the phase range from the final report and checking labeled values avoids false failures from explanatory prose and keeps the ledger self-consistent through phase 82; it does not verify semantic correctness of every phase claim.
-- **Evidence:** `runs/eva_phase_ledger_audit.txt`, `runs/eva_phase_ledger_audit_report_v5.txt`, `runs/eva_phase_ledger_audit_memory.txt`, `MEASURED.md`.
+- **Result:** standalone audit reported `items=73 passed=73/73 phases=70 source_unchanged=true source_hash=true`; `CAPABILITY: PASS`, `VERDICT: PASS`.
+- **Judgment:** prediction held after calibration. Deriving the phase range from the final report and checking labeled values avoids false failures from explanatory prose and keeps the ledger self-consistent through phase 85; it does not verify semantic correctness of every phase claim.
+- **Evidence:** `runs/eva_phase_ledger_audit.txt`, `runs/eva_phase_ledger_audit_report_v9.txt`, `runs/eva_phase_ledger_audit_memory.txt`, `MEASURED.md`.
 
 ### Phase 81 phase ledger tamper sweep — prediction
-- **Prediction:** unchecking a PLAN phase, breaking a MEASURED phase heading, marking a labeled result pending, breaking a final-report phase line, changing final memory phase, or changing the frozen source will each be rejected with exact expected failed labels; restored inputs will pass all 70 items and real evidence will stay unchanged.
+- **Prediction:** unchecking a PLAN phase, breaking a MEASURED phase heading, marking a labeled result pending, breaking a final-report phase line, changing final memory phase, or changing the frozen source will each be rejected with exact expected failed labels; restored inputs will pass all 73 items and real evidence will stay unchanged.
 - **Implementation:** `eva_phase_ledger_tamper_sweep` copies tracked docs and report inputs into isolated scratch, mutates one ledger target at a time, requires exact observed failed labels, and verifies real evidence hashes are unchanged.
-- **Result:** `baseline_pass=true`, `baseline_items=70`, `baseline_passed=70`, `swept=72`, `rejected=72`, `missed=0`, `restored_pass=true`, `restored_passed=70`, `real_evidence_unchanged=true`. `CAPABILITY: PASS`, `VERDICT: PASS`.
-- **Judgment:** prediction held after calibration. The sweep covers 67 PLAN phases from 16-82 plus five report/memory/source targets only; it does not detect arbitrary semantic rewrites of phase prose.
-- **Evidence:** `runs/eva_phase_ledger_tamper_sweep.txt`, `runs/eva_phase_ledger_tamper_sweep_report_v4.txt`, `runs/eva_phase_ledger_tamper_sweep_memory.txt`, `MEASURED.md`.
+- **Result:** `baseline_pass=true`, `baseline_items=73`, `baseline_passed=73`, `swept=75`, `rejected=75`, `missed=0`, `restored_pass=true`, `restored_passed=73`, `real_evidence_unchanged=true`. `CAPABILITY: PASS`, `VERDICT: PASS`.
+- **Judgment:** prediction held after calibration. The sweep covers 70 PLAN phases from 16-85 plus five report/memory/source targets only; it does not detect arbitrary semantic rewrites of phase prose.
+- **Evidence:** `runs/eva_phase_ledger_tamper_sweep.txt`, `runs/eva_phase_ledger_tamper_sweep_report_v6.txt`, `runs/eva_phase_ledger_tamper_sweep_memory.txt`, `MEASURED.md`.
 
 ### Phase 82 final report v24 — prediction
 - **Prediction:** final report v24 will consolidate 61 repro tasks plus integrity, all linked evidence and scope limits, matching canonical/versioned hashes, memory `runs 24 / last_phase 82`, and unchanged frozen defaults.

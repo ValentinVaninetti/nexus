@@ -33,7 +33,7 @@ enum Mutation {
     MeasuredHeading(u64),
     MeasuredResultPending(u64),
     ReportLine(u64),
-    MemoryPhase,
+    MemoryPhase(u64),
     FrozenSource,
 }
 
@@ -51,7 +51,6 @@ const REPORT: &str = "eva_phase_ledger_tamper_sweep.txt";
 const MEMORY: &str = "eva_phase_ledger_tamper_sweep_memory.txt";
 const SCRATCH: &str = "eva_phase_ledger_tamper_sweep_runs";
 const MIN_PHASE: u64 = 16;
-const MAX_PHASE: u64 = 82;
 
 fn find_runs(explicit: Option<PathBuf>) -> PathBuf {
     let mut bases = Vec::new();
@@ -117,9 +116,17 @@ fn load_count(path: &Path) -> u64 {
         .unwrap_or(0)
 }
 
-fn targets() -> Vec<Target> {
+fn final_phase(runs: &Path) -> u64 {
+    read(&runs.join(FINAL_MEMORY))
+        .lines()
+        .find_map(|line| line.strip_prefix("last_phase "))
+        .and_then(|value| value.trim().parse().ok())
+        .unwrap_or(0)
+}
+
+fn targets(max_phase: u64) -> Vec<Target> {
     let mut result = Vec::new();
-    for phase in MIN_PHASE..=MAX_PHASE {
+    for phase in MIN_PHASE..=max_phase {
         result.push(Target {
             label: Box::leak(format!("plan:phase_{}", phase).into_boxed_str()),
             mutation: Mutation::PlanUncheck(phase),
@@ -143,7 +150,7 @@ fn targets() -> Vec<Target> {
     });
     result.push(Target {
         label: "memory:last_phase",
-        mutation: Mutation::MemoryPhase,
+        mutation: Mutation::MemoryPhase(max_phase),
         expected: vec!["memory:last_phase"],
     });
     result.push(Target {
@@ -249,9 +256,11 @@ fn apply(mutation: &Mutation, scratch: &Path) -> bool {
             &format!("{})", phase),
             &format!("X{})", phase),
         ),
-        Mutation::MemoryPhase => {
-            change_text(&runs.join(FINAL_MEMORY), "last_phase 82", "last_phase 81")
-        }
+        Mutation::MemoryPhase(phase) => change_text(
+            &runs.join(FINAL_MEMORY),
+            &format!("last_phase {}", phase),
+            &format!("last_phase {}", phase - 1),
+        ),
         Mutation::FrozenSource => change_first(&runs.join(SOURCE)),
     }
 }
@@ -347,7 +356,7 @@ fn main() {
     let baseline = run_audit(&scratch);
     let mut rejected = Vec::new();
     let mut missed = Vec::new();
-    let all_targets = targets();
+    let all_targets = targets(final_phase(&runs));
     for target in &all_targets {
         copy_tree(&runs, &root, &scratch);
         let changed = apply(&target.mutation, &scratch);
