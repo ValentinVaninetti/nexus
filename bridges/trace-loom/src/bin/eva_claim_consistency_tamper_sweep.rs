@@ -116,17 +116,17 @@ fn targets() -> Vec<Target> {
     vec![
         Target {
             label: "final:repro_tasks",
-            mutation: Mutation::Final("eva_repro: 65 ", "eva_repro: 64 "),
+            mutation: Mutation::Final("eva_repro: 67 ", "eva_repro: 66 "),
             expected: "repro_tasks",
         },
         Target {
             label: "source:expected_count",
-            mutation: Mutation::Runs("eva_repro_expected_count.txt", "65", "64"),
+            mutation: Mutation::Runs("eva_repro_expected_count.txt", "67", "66"),
             expected: "repro_tasks",
         },
         Target {
             label: "source:final_phase",
-            mutation: Mutation::Runs(FINAL_MEMORY, "last_phase 88", "last_phase 87"),
+            mutation: Mutation::Runs(FINAL_MEMORY, "last_phase 91", "last_phase 90"),
             expected: "final_phase",
         },
         Target {
@@ -138,8 +138,8 @@ fn targets() -> Vec<Target> {
             label: "source:phase_ledger_audit",
             mutation: Mutation::Runs(
                 "eva_phase_ledger_audit.txt",
-                "items=76 passed=76/76",
-                "items=75 passed=75/76",
+                "items=79 passed=79/79",
+                "items=78 passed=78/79",
             ),
             expected: "phase_ledger_audit",
         },
@@ -179,7 +179,7 @@ fn targets() -> Vec<Target> {
             label: "final:registry_audit",
             mutation: Mutation::Final(
                 "Harness registry audit: 587/587",
-                "Harness registry audit: 568/569",
+                "Harness registry audit: 586/587",
             ),
             expected: "registry_audit",
         },
@@ -187,8 +187,8 @@ fn targets() -> Vec<Target> {
             label: "source:registry_audit",
             mutation: Mutation::Runs(
                 "eva_registry_audit.txt",
-                "items=569 passed=569/569",
-                "items=568 passed=568/569",
+                "items=587 passed=587/587",
+                "items=586 passed=586/587",
             ),
             expected: "registry_audit",
         },
