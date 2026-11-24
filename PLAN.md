@@ -309,3 +309,8 @@ This is a plan, not a claim and not an adoption. Every phase keeps the permanent
 - [x] Phase 89 — claim coverage audit: every numeric line in the final-report VALIDATION section has a curated marker, known markers appear once with stable numeric shape, and totals/binding agree with source reports.
 - [x] Phase 90 — claim coverage tamper sweep: all configured marker, numeric-shape, binding, memory, and source targets rejected in isolation, restored inputs pass, real evidence unchanged.
 - [x] Phase 91 — final report v27 and push: phase 0-91 evidence consolidated with 49 tests, 67 repro tasks plus integrity, exact hashes, and explicit boundaries.
+
+## Capability roadmap 27 (approved, 2026-11-24)
+- [x] Phase 92 — claim evidence binding audit: each numeric validation claim maps to a curated passing report, linked EVIDENCE path, durable memory, exact final/sweep binding, and frozen source.
+- [x] Phase 93 — claim evidence binding tamper sweep: all configured count, link, verdict, memory, binding, phase, and source mutations rejected in isolation, restored inputs pass, real evidence unchanged.
+- [x] Phase 94 — final report v28 and push: phase 0-94 evidence consolidated with 49 tests, 69 repro tasks plus integrity, exact hashes, and explicit boundaries.

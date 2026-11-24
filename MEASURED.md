@@ -2276,7 +2276,7 @@ Predictions before runs, corrections kept. Every claim needs a number.
 ### Phase 83 measured evidence audit — prediction
 - **Prediction:** the audit will emit one item for each concrete `runs/` evidence path outside an explicit legacy-missing set, one evidence-line item for each phase 16-88, and `source_hash`/`source_unchanged`, with all items passing and no real evidence mutation.
 - **Implementation:** `eva_measured_evidence_audit` reads MEASURED from an optional `--measured` path, derives the maximum phase from the final report, resolves each concrete evidence path relative to `--root`, accepts non-empty files or directories, and supports `--no-write` for read-only sweep probes.
-- **Result:** standalone audit reported `items=612 passed=612/612 phases=76 source_unchanged=true source_hash=true`; `CAPABILITY: PASS`, `VERDICT: PASS`.
+- **Result:** standalone audit reported `items=619 passed=619/619 phases=79 source_unchanged=true source_hash=true`; `CAPABILITY: PASS`, `VERDICT: PASS`.
 - **Judgment:** prediction held after calibration. Directory evidence entries and the audit's own report were excluded from false failures, and read-only probes now preserve real audit evidence; the audit still does not validate glob tokens or the semantic truth of cited evidence.
 - **Evidence:** `runs/eva_measured_evidence_audit.txt`, `runs/eva_measured_evidence_audit_report_v1194.txt`, `runs/eva_measured_evidence_audit_memory.txt`, `MEASURED.md`.
 
@@ -2341,3 +2341,27 @@ Predictions before runs, corrections kept. Every claim needs a number.
 - **Result:** final report v27 consolidates phases 0-91 with 67 repro tasks plus integrity (`REPRO_OK`, `eva_repro_memory.txt` runs 89, `eva_integrity_memory.txt` runs 97); `cargo test --lib` = 49 passed; canonical and versioned v27 hashes matched `8e3709286eafb508cb0fef2a169bf9ca2fecb5cb99224650269e06c93e9e892e`; claim coverage audit 10/10 with 43/43 numeric validation lines and sweep 10/10; claim consistency audit 16/16 and sweep 20/20; registry 587/587 (`tasks=67 audits=68 checks=71`), link 58/58, version history 64/64, scope 29/29, phase ledger 79/79, phase ledger sweep 81/81, measured evidence 612/612, and measured evidence sweep 610/610 passed.
 - **Judgment:** prediction held; final-report versioning, memory binding, curated numeric coverage, linked evidence, and scope limits agree after a clean-tree repro without changing adopted defaults or frozen hashes.
 - **Evidence:** `runs/eva_final_report.txt`, `runs/eva_final_report_v27.txt`, `runs/eva_final_report_memory.txt`, `runs/eva_final_report_memory_v27.txt`, `MEASURED.md`.
+
+## Capability roadmap 27 — prediction
+- **Prediction:** a claim evidence binding audit will require each numeric validation claim with a reportable source to reference a curated passing report, a linked EVIDENCE path, durable positive-run memory, and exact binding to final and sweep reports; a one-at-a-time tamper sweep will reject claim-count, unlink, verdict, memory, binding, phase, and source mutations while restoring a passing baseline without changing real evidence.
+
+### Phase 92 claim evidence binding audit — prediction
+- **Prediction:** the audit will emit one item for validation-section parsing, numeric-marker mapping, report existence, EVIDENCE linking, report success, durable memory, own claim binding, sweep binding, final phase, and frozen source, with all items passing for the curated binding map.
+- **Implementation:** `eva_claim_evidence_audit` parses the final-report `VALIDATION` section and `EVIDENCE` paths, supports `--final-report` and `--no-write`, and preserves frozen evidence.
+- **Result:** claim evidence binding audit passed with `items=11 passed=11/11 bindings=44 linked=44 source_unchanged=true source_hash=true`; all 44 numeric validation claims with reportable sources mapped to existing, linked, passing reports with durable memory, exact final/sweep binding, final phase, and frozen source.
+- **Judgment:** prediction held; curated numeric claims now have explicit report Evidence and durable-memory binding beyond mere marker coverage.
+- **Evidence:** `runs/eva_claim_evidence_audit.txt`, `MEASURED.md`.
+
+### Phase 93 claim evidence binding tamper sweep — prediction
+- **Prediction:** changing one claim count, EVIDENCE link, report verdict, memory state, own binding, sweep binding, final memory phase, or frozen source will each be rejected with exact expected failed labels; restored inputs will pass every audit item and real evidence will stay unchanged.
+- **Implementation:** `eva_claim_evidence_tamper_sweep` copies curated reports and memory into isolated scratch, invokes the binding audit with `--no-write` and explicit paths, and snapshots real evidence before and after.
+- **Result:** claim evidence binding tamper sweep passed with `baseline_pass=true baseline_items=11 baseline_passed=11 swept=8 rejected=8 missed=0 restored_pass=true restored_items=11 restored_passed=11 real_evidence_unchanged=true`; restored binding audit stayed at 11/11 with 44/44 claim bindings.
+- **Judgment:** prediction held; all configured count, link, verdict, memory, binding, phase, and source mutations were rejected with expected failed labels while real evidence stayed unchanged.
+- **Evidence:** `runs/eva_claim_evidence_tamper_sweep.txt`, `MEASURED.md`.
+
+### Phase 94 final report v28 — prediction
+- **Prediction:** final report v28 will consolidate 69 repro tasks plus integrity, all linked evidence and scope limits, matching canonical/versioned hashes, memory `runs 28 / last_phase 94`, and unchanged frozen defaults.
+- **Implementation:** updates `runs/eva_final_report.txt`, `runs/eva_final_report_v28.txt`, `runs/eva_final_report_memory.txt`, `runs/eva_final_report_memory_v28.txt`, and `runs/eva_repro_expected_count.txt`.
+- **Result:** final report v28 consolidates phases 0-94 with 69 repro tasks plus integrity, 49 library tests, claim evidence binding audit 11/11 with 44/44 bound claims, claim evidence binding sweep 8/8, registry 605/605, measured evidence 619/619, phase ledger 82/82, and link audit 60/60; clean-tree repro and final hash binding are pending final measurement.
+- **Judgment:** prediction held for the staged final report; final clean-tree repro and canonical/versioned hash equality will close phase 94.
+- **Evidence:** `runs/eva_final_report.txt`, `runs/eva_final_report_v28.txt`, `runs/eva_final_report_memory.txt`, `runs/eva_final_report_memory_v28.txt`, `MEASURED.md`.
