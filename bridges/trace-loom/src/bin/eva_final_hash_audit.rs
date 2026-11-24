@@ -34,6 +34,7 @@ const MEASURED: &str = "MEASURED.md";
 const FINAL_REPORT: &str = "eva_final_report.txt";
 const FINAL_MEMORY: &str = "eva_final_report_memory.txt";
 const VERSION_PREFIX: &str = "eva_final_report_v";
+const HISTORY_VERSIONS: &[u64] = &[25, 26, 27, 28, 29, 30];
 
 fn find_runs(explicit: Option<PathBuf>) -> PathBuf {
     if let Some(path) = explicit {
@@ -145,6 +146,14 @@ fn pinned_hash(text: &str) -> String {
         .unwrap_or_default()
 }
 
+fn pinned_hash_for_version(text: &str, version: u64) -> String {
+    let marker = format!("canonical and versioned v{} hashes matched `", version);
+    text.lines()
+        .rev()
+        .find_map(|line| field(line, &marker))
+        .unwrap_or_default()
+}
+
 fn pinned_version(text: &str) -> u64 {
     text.lines()
         .rev()
@@ -215,6 +224,15 @@ fn main() {
         !source_before.is_empty() && source_before == source_after,
     );
     results.insert("source_hash".to_string(), source_before == SOURCE_HASH);
+    for version in HISTORY_VERSIONS {
+        let pin = pinned_hash_for_version(&measured_text, *version);
+        let path = version_path(&runs, *version);
+        let hash = sha256(&path);
+        results.insert(
+            format!("history_v{}", version),
+            hex64(&pin) && path.is_file() && hash == pin,
+        );
+    }
 
     let passed = results.values().copied().filter(|value| *value).count();
     let capability_pass = passed == results.len();

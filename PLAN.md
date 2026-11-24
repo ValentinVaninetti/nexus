@@ -319,3 +319,8 @@ This is a plan, not a claim and not an adoption. Every phase keeps the permanent
 - [x] Phase 95 — final hash binding audit: the latest measured final-report hash pin, canonical report hash, latest versioned report hash, final memory version/phase, and frozen source agree.
 - [x] Phase 96 — final hash tamper sweep: all configured measured-pin, report, version, memory, and source mutations rejected in isolation, restored inputs pass, real evidence unchanged.
 - [x] Phase 97 — final report v29 and push: phase 0-97 evidence consolidated with 49 tests, 71 repro tasks plus integrity, exact hashes, and explicit boundaries.
+
+## Capability roadmap 29 (approved, 2026-11-24)
+- [x] Phase 98 — final hash history audit: explicit measured pins for final-report versions v25-v30 each match the matching versioned report hash, in addition to the latest canonical/version/memory bindings.
+- [x] Phase 99 — final hash history tamper sweep: all configured historical-pin, latest-pin, report, version, memory, and source mutations rejected in isolation, restored inputs pass, real evidence unchanged.
+- [x] Phase 100 — final report v30 and push: phase 0-100 evidence consolidated with 49 tests, 71 repro tasks plus integrity, exact hashes, and explicit boundaries.
