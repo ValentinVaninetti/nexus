@@ -314,3 +314,8 @@ This is a plan, not a claim and not an adoption. Every phase keeps the permanent
 - [x] Phase 92 — claim evidence binding audit: each numeric validation claim maps to a curated passing report, linked EVIDENCE path, durable memory, exact final/sweep binding, and frozen source.
 - [x] Phase 93 — claim evidence binding tamper sweep: all configured count, link, verdict, memory, binding, phase, and source mutations rejected in isolation, restored inputs pass, real evidence unchanged.
 - [x] Phase 94 — final report v28 and push: phase 0-94 evidence consolidated with 49 tests, 69 repro tasks plus integrity, exact hashes, and explicit boundaries.
+
+## Capability roadmap 28 (approved, 2026-11-24)
+- [x] Phase 95 — final hash binding audit: the latest measured final-report hash pin, canonical report hash, latest versioned report hash, final memory version/phase, and frozen source agree.
+- [x] Phase 96 — final hash tamper sweep: all configured measured-pin, report, version, memory, and source mutations rejected in isolation, restored inputs pass, real evidence unchanged.
+- [x] Phase 97 — final report v29 and push: phase 0-97 evidence consolidated with 49 tests, 71 repro tasks plus integrity, exact hashes, and explicit boundaries.

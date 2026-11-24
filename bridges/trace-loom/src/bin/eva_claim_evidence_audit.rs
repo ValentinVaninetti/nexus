@@ -113,6 +113,11 @@ const BINDINGS: &[(&str, &str)] = &[
         "Claim evidence binding tamper sweep:",
         "eva_claim_evidence_tamper_sweep.txt",
     ),
+    ("Final hash binding audit:", "eva_final_hash_audit.txt"),
+    (
+        "Final hash tamper sweep:",
+        "eva_final_hash_tamper_sweep.txt",
+    ),
 ];
 
 fn find_runs(explicit: Option<PathBuf>) -> PathBuf {
@@ -344,7 +349,7 @@ fn main() {
     let phase = field(&read(&runs.join(FINAL_MEMORY)), "last_phase ").unwrap_or_default();
     results.insert(
         "final_phase".to_string(),
-        phase == "94" && final_text.contains("94) final report v28:"),
+        phase == "97" && final_text.contains("97) final report v29:"),
     );
     let source_after = sha256(&runs.join(SOURCE));
     results.insert(

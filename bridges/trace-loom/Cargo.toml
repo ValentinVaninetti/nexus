@@ -572,3 +572,11 @@ path = "src/bin/eva_claim_evidence_audit.rs"
 [[bin]]
 name = "eva_claim_evidence_tamper_sweep"
 path = "src/bin/eva_claim_evidence_tamper_sweep.rs"
+
+[[bin]]
+name = "eva_final_hash_audit"
+path = "src/bin/eva_final_hash_audit.rs"
+
+[[bin]]
+name = "eva_final_hash_tamper_sweep"
+path = "src/bin/eva_final_hash_tamper_sweep.rs"

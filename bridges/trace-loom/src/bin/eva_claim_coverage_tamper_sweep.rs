@@ -133,8 +133,8 @@ fn targets() -> Vec<Target> {
         Target {
             label: "final:duplicate_marker",
             mutation: Mutation::Final(
-                "Phase ledger audit: 82/82 ledger items passed across PLAN, MEASURED, final report, final memory, and frozen source.\n",
-                "Phase ledger audit: 82/82 ledger items passed across PLAN, MEASURED, final report, final memory, and frozen source.\nPhase ledger audit: 82/82 ledger items passed across PLAN, MEASURED, final report, final memory, and frozen source.\n",
+                "Phase ledger audit: 85/85 ledger items passed across PLAN, MEASURED, final report, final memory, and frozen source.\n",
+                "Phase ledger audit: 85/85 ledger items passed across PLAN, MEASURED, final report, final memory, and frozen source.\nPhase ledger audit: 85/85 ledger items passed across PLAN, MEASURED, final report, final memory, and frozen source.\n",
             ),
             expected: &["coverage_count", "marker_presence"],
         },
@@ -149,8 +149,8 @@ fn targets() -> Vec<Target> {
         Target {
             label: "final:claim_binding",
             mutation: Mutation::Final(
-                "Claim coverage audit: 45/45",
-                "Claim coverage audit: 44/45",
+                "Claim coverage audit: 47/47",
+                "Claim coverage audit: 46/47",
             ),
             expected: &["claim_binding"],
         },
@@ -158,8 +158,8 @@ fn targets() -> Vec<Target> {
             label: "source:claim_binding",
             mutation: Mutation::Runs(
                 AUDIT_REPORT,
-                "numeric_lines=45 covered=45",
-                "numeric_lines=44 covered=45",
+                "numeric_lines=47 covered=47",
+                "numeric_lines=46 covered=47",
             ),
             expected: &["claim_binding"],
         },
@@ -178,7 +178,7 @@ fn targets() -> Vec<Target> {
         },
         Target {
             label: "source:final_phase",
-            mutation: Mutation::Runs(FINAL_MEMORY, "last_phase 94", "last_phase 93"),
+            mutation: Mutation::Runs(FINAL_MEMORY, "last_phase 97", "last_phase 96"),
             expected: &["final_phase"],
         },
         Target {
