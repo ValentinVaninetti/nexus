@@ -131,7 +131,7 @@ fn targets() -> Vec<Target> {
         },
         Target {
             label: "final:phase_ledger_audit",
-            mutation: Mutation::Final("Phase ledger audit: 76/76", "Phase ledger audit: 75/76"),
+            mutation: Mutation::Final("Phase ledger audit: 79/79", "Phase ledger audit: 75/76"),
             expected: "phase_ledger_audit",
         },
         Target {
@@ -146,7 +146,7 @@ fn targets() -> Vec<Target> {
         Target {
             label: "final:phase_ledger_sweep",
             mutation: Mutation::Final(
-                "Phase ledger tamper sweep: 78/78",
+                "Phase ledger tamper sweep: 81/81",
                 "Phase ledger tamper sweep: 77/78",
             ),
             expected: "phase_ledger_sweep",
@@ -154,7 +154,7 @@ fn targets() -> Vec<Target> {
         Target {
             label: "final:measured_evidence_audit",
             mutation: Mutation::Final(
-                "Measured evidence audit: 605/605",
+                "Measured evidence audit: 612/612",
                 "Measured evidence audit: 604/605",
             ),
             expected: "measured_evidence_audit",
@@ -162,7 +162,7 @@ fn targets() -> Vec<Target> {
         Target {
             label: "final:measured_evidence_sweep",
             mutation: Mutation::Final(
-                "Measured evidence tamper sweep: 603/603",
+                "Measured evidence tamper sweep: 610/610",
                 "Measured evidence tamper sweep: 602/603",
             ),
             expected: "measured_evidence_sweep",
@@ -170,7 +170,7 @@ fn targets() -> Vec<Target> {
         Target {
             label: "measured:result_binding",
             mutation: Mutation::Measured(
-                "standalone audit reported `items=605 passed=605/605",
+                "standalone audit reported `items=612 passed=612/612",
                 "standalone audit reported `items=604 passed=604/605",
             ),
             expected: "measured_result_binding",
@@ -178,7 +178,7 @@ fn targets() -> Vec<Target> {
         Target {
             label: "final:registry_audit",
             mutation: Mutation::Final(
-                "Harness registry audit: 569/569",
+                "Harness registry audit: 587/587",
                 "Harness registry audit: 568/569",
             ),
             expected: "registry_audit",
@@ -194,7 +194,7 @@ fn targets() -> Vec<Target> {
         },
         Target {
             label: "final:link_audit",
-            mutation: Mutation::Final("Evidence link audit: 56/56", "Evidence link audit: 55/56"),
+            mutation: Mutation::Final("Evidence link audit: 58/58", "Evidence link audit: 55/56"),
             expected: "link_audit",
         },
         Target {

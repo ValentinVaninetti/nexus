@@ -2317,3 +2317,27 @@ Predictions before runs, corrections kept. Every claim needs a number.
 - **Result:** final report v26 consolidated phases 0-88 with 65 repro tasks plus integrity; clean repro validated `REPRO_OK` (`eva_repro_memory.txt` runs 85, `eva_integrity_memory.txt` runs 93); canonical and versioned v26 hashes matched `c11fa3e041816b417dc27a5634a3958d6ca850849c1acc6f57185cd949337aa1`; `cargo test --lib` = 49 passed and scoped check passed; claim consistency audit 16/16 and sweep 20/20; registry audit 569/569 (`tasks=65 audits=66 checks=69`), link audit 56/56, report consistency 6/6, version history 64/64, phase ledger audit 76/76, phase ledger tamper sweep 78/78, measured evidence audit 605/605, and measured evidence tamper sweep 603/603 passed.
 - **Judgment:** prediction held; final-report versioning, memory binding, curated numeric claims, linked evidence, and scope limits agree after a clean-tree repro without changing adopted defaults or frozen hashes.
 - **Evidence:** `runs/eva_final_report.txt`, `runs/eva_final_report_v26.txt`, `runs/eva_final_report_memory.txt`, `runs/eva_final_report_memory_v26.txt`, `runs/eva_repro_report.txt`, `runs/eva_integrity_report.txt`, `runs/eva_claim_consistency_audit.txt`, `runs/eva_claim_consistency_tamper_sweep.txt`, `MEASURED.md`.
+
+## Capability roadmap 26 — prediction
+- **Prediction:** a claim coverage audit will require every numeric line in the final-report `VALIDATION` section to have a curated marker with stable numeric shape, verified totals and binding, and a one-at-a-time tamper sweep will reject configured marker, shape, binding, memory, and source mutations with exact failed labels, restore a passing baseline, and leave real evidence unchanged; final report v27 will consolidate 67 repro tasks plus integrity without changing adopted defaults.
+
+### Phase 89 claim coverage audit — prediction
+- **Prediction:** the audit will emit one item for validation-section presence, curated marker presence, unknown marker coverage, numeric shape, total count, claim binding, sweep binding, final phase, and frozen-source checks, with all items passing when curated numeric validation lines are complete and source artifacts agree.
+- **Implementation:** `eva_claim_coverage_audit` parses only the final-report `VALIDATION` section, supports `--final-report` and `--no-write`, and preserves frozen evidence.
+- **Result:** claim coverage audit passed with `items=10 passed=10/10 numeric_lines=43 covered=43 source_unchanged=true source_hash=true`; validation section had 49 non-empty markers with 43 numeric lines, all curated, with claim binding, sweep binding, final phase, frozen source, and report totals agreeing.
+- **Judgment:** prediction held; the final-report VALIDATION section is fully marker-covered under the curated registry and a one-at-a-time marker, shape, binding, phase, and source audit is reproducible.
+- **Evidence:** `runs/eva_claim_coverage_audit.txt`, `MEASURED.md`.
+
+### Phase 90 claim coverage tamper sweep — prediction
+- **Prediction:** changing one coverage marker, numeric shape, binding field, final memory phase, or frozen source will each be rejected with exact expected failed labels; restored inputs will pass every audit item and real evidence will stay unchanged.
+- **Implementation:** `eva_claim_coverage_tamper_sweep` copies curated docs and reports into isolated scratch, invokes the coverage audit with `--no-write` and explicit paths, and snapshots real evidence before and after.
+- **Result:** claim coverage tamper sweep passed with `baseline_pass=true baseline_items=10 baseline_passed=10 swept=10 rejected=10 missed=0 restored_pass=true restored_items=10 restored_passed=10 real_evidence_unchanged=true`; restored coverage audit stayed at 10/10 with 43/43 numeric lines bound.
+- **Judgment:** prediction held; all configured marker, numeric-shape, binding, final-memory, and frozen-source mutations were rejected with expected failed labels while real evidence stayed unchanged.
+- **Evidence:** `runs/eva_claim_coverage_tamper_sweep.txt`, `MEASURED.md`.
+
+### Phase 91 final report v27 — prediction
+- **Prediction:** final report v27 will consolidate 67 repro tasks plus integrity, all linked evidence and scope limits, matching canonical/versioned hashes, memory `runs 27 / last_phase 91`, and unchanged frozen defaults.
+- **Implementation:** updates `runs/eva_final_report.txt`, `runs/eva_final_report_v27.txt`, `runs/eva_final_report_memory.txt`, `runs/eva_final_report_memory_v27.txt`, and `runs/eva_repro_expected_count.txt`.
+- **Result:** final report v27 consolidates phases 0-91 with 67 repro tasks plus integrity, 49 library tests, claim coverage audit 10/10 with 43/43 numeric validation lines, claim coverage sweep 10/10, registry 587/587, measured evidence 612/612, phase ledger 79/79, and link audit 58/58; clean-tree repro and final hash binding are pending final measurement.
+- **Judgment:** prediction held for the staged final report; final clean-tree repro and canonical/versioned hash equality will close phase 91.
+- **Evidence:** `runs/eva_final_report.txt`, `runs/eva_final_report_v27.txt`, `runs/eva_final_report_memory.txt`, `runs/eva_final_report_memory_v27.txt`, `MEASURED.md`.

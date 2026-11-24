@@ -304,3 +304,8 @@ This is a plan, not a claim and not an adoption. Every phase keeps the permanent
 - [x] Phase 86 — claim consistency audit: curated numeric claims in the final report and MEASURED match exact fields in source reports, final memory, expected count, and frozen source. Evidence: `runs/eva_claim_consistency_audit.txt`, `MEASURED.md`.
 - [x] Phase 87 — claim consistency tamper sweep: all configured final-report, source-field, measured-result, memory, and source targets rejected in isolation, restored inputs pass, real evidence unchanged. Evidence: `runs/eva_claim_consistency_tamper_sweep.txt`, `MEASURED.md`.
 - [x] Phase 88 — final report v26 and push: phase 0-88 evidence consolidated with 49 tests, 65 repro tasks plus integrity, exact hashes, and explicit boundaries. Evidence: `runs/eva_final_report.txt`, `runs/eva_final_report_v26.txt`, `MEASURED.md`.
+
+## Capability roadmap 26 (approved, 2026-11-24)
+- [x] Phase 89 — claim coverage audit: every numeric line in the final-report VALIDATION section has a curated marker, known markers appear once with stable numeric shape, and totals/binding agree with source reports.
+- [x] Phase 90 — claim coverage tamper sweep: all configured marker, numeric-shape, binding, memory, and source targets rejected in isolation, restored inputs pass, real evidence unchanged.
+- [x] Phase 91 — final report v27 and push: phase 0-91 evidence consolidated with 49 tests, 67 repro tasks plus integrity, exact hashes, and explicit boundaries.

@@ -556,3 +556,11 @@ path = "src/bin/eva_claim_consistency_audit.rs"
 [[bin]]
 name = "eva_claim_consistency_tamper_sweep"
 path = "src/bin/eva_claim_consistency_tamper_sweep.rs"
+
+[[bin]]
+name = "eva_claim_coverage_audit"
+path = "src/bin/eva_claim_coverage_audit.rs"
+
+[[bin]]
+name = "eva_claim_coverage_tamper_sweep"
+path = "src/bin/eva_claim_coverage_tamper_sweep.rs"
