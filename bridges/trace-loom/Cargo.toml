@@ -378,6 +378,10 @@ name = "eva_third_world_relmap"
 path = "src/bin/eva_third_world_relmap.rs"
 
 [[bin]]
+name = "eva_discovery_loop"
+path = "src/bin/eva_discovery_loop.rs"
+
+[[bin]]
 name = "eva_chat_guard_live"
 path = "src/bin/eva_chat_guard_live.rs"
 

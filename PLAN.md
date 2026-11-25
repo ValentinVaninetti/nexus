@@ -389,3 +389,7 @@ This is a plan, not a claim and not an adoption. Every phase keeps the permanent
 - [x] Phase 137 — third-world relational remapping probe: bounded site/phase perspectives evaluated on held offsets with strict controls, second-world retention, and unchanged frozen defaults. Evidence: `runs/eva_third_world_relmap.txt`, `MEASURED.md`.
 - [x] Phase 138 — integrate new evidence: repro/registry/audits/evidence bindings include the remapping probe and a clean repro passes with unchanged adopted defaults.
 - [x] Phase 139 — final report v43 and push: phase 0-139 evidence consolidated with exact audited counts, canonical/versioned hash binding, and explicit remapping boundary.
+
+## Capability roadmap 43 (approved, 2026-11-25)
+- [x] Phase 140 — autonomous bounded discovery-loop slice: persistent state allocates nine guarded `eval` proposals, selects a relmap perspective, confirms held-offset evidence with controls and second-world retention, and records versioned memory/reports; repro, integrity, registry, and final-report registration are deferred to the next phase. Evidence: `runs/eva_discovery_loop.txt`, `MEASURED.md`.
+- [x] Phase 141 — discovery-loop registration and final report v44: discovery evidence is registered across repro, integrity, registry, evidence, version-history, claim, scope, ledger, and final evidence; phase 0-141 evidence is consolidated with calibrated counts and canonical/versioned hash binding. Evidence: `runs/eva_discovery_loop.txt`, `runs/eva_final_report.txt`, `MEASURED.md`.

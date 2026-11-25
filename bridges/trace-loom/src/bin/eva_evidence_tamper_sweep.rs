@@ -37,6 +37,7 @@ const MEMORIES: &[&str] = &[
     "eva_no_llm_replay_memory.txt",
     "eva_third_world_sweep_memory.txt",
     "eva_third_world_relmap_memory.txt",
+    "eva_discovery_loop_memory.txt",
     "eva_integration_memory.txt",
     "eva_repro_memory.txt",
     "eva_integrity_memory.txt",
@@ -61,6 +62,7 @@ const REPORTS: &[&str] = &[
     "eva_no_llm_replay.txt",
     "eva_third_world_sweep.txt",
     "eva_third_world_relmap.txt",
+    "eva_discovery_loop.txt",
     "eva_integration.txt",
     "eva_repro_report.txt",
     "eva_integrity_report.txt",
@@ -223,8 +225,8 @@ fn main() {
     let real_evidence_unchanged =
         before == after && before.iter().all(|entry| !entry.ends_with('='));
     let capability_pass = baseline_pass
-        && baseline_passed == 21
-        && rejected.len() == 21
+        && baseline_passed == 22
+        && rejected.len() == 22
         && missed.is_empty()
         && restored_pass;
     let ok = capability_pass && real_evidence_unchanged;

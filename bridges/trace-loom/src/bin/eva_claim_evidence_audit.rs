@@ -122,6 +122,7 @@ const BINDINGS: &[(&str, &str)] = &[
         "Third-world relational remap:",
         "eva_third_world_relmap.txt",
     ),
+    ("Bounded discovery loop:", "eva_discovery_loop.txt"),
 ];
 
 fn find_runs(explicit: Option<PathBuf>) -> PathBuf {
@@ -353,7 +354,7 @@ fn main() {
     let phase = field(&read(&runs.join(FINAL_MEMORY)), "last_phase ").unwrap_or_default();
     results.insert(
         "final_phase".to_string(),
-        phase == "139" && final_text.contains("139) final report v43:"),
+        phase == "141" && final_text.contains("141) final report v44:"),
     );
     let source_after = sha256(&runs.join(SOURCE));
     results.insert(

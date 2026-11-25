@@ -95,6 +95,7 @@ const REPORTS: &[&str] = &[
     "eva_final_hash_audit.txt",
     "eva_final_hash_tamper_sweep.txt",
     "eva_third_world_relmap.txt",
+    "eva_discovery_loop.txt",
 ];
 const MEMORIES: &[&str] = &[
     "eva_repro_memory.txt",
@@ -144,6 +145,7 @@ const MEMORIES: &[&str] = &[
     "eva_final_hash_audit_memory.txt",
     "eva_final_hash_tamper_sweep_memory.txt",
     "eva_third_world_relmap_memory.txt",
+    "eva_discovery_loop_memory.txt",
 ];
 
 fn find_runs(explicit: Option<PathBuf>) -> PathBuf {
@@ -213,8 +215,8 @@ fn targets() -> Vec<Target> {
         Target {
             label: "final:claim_binding",
             mutation: Mutation::Final(
-                "Claim evidence binding: 47/47",
-                "Claim evidence binding: 45/47",
+                "Claim evidence binding: 48/48",
+                "Claim evidence binding: 46/48",
             ),
             expected: &["claim_binding"],
         },
@@ -241,8 +243,8 @@ fn targets() -> Vec<Target> {
             label: "source:own_binding",
             mutation: Mutation::Runs(
                 AUDIT_REPORT,
-                "bindings=47 linked=47",
-                "bindings=45 linked=47",
+                "bindings=48 linked=48",
+                "bindings=46 linked=48",
             ),
             expected: &["claim_binding"],
         },
@@ -253,7 +255,7 @@ fn targets() -> Vec<Target> {
         },
         Target {
             label: "source:final_phase",
-            mutation: Mutation::Runs(FINAL_MEMORY, "last_phase 139", "last_phase 99"),
+            mutation: Mutation::Runs(FINAL_MEMORY, "last_phase 141", "last_phase 99"),
             expected: &["final_phase"],
         },
         Target {

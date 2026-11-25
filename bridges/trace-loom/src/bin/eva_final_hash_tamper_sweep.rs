@@ -54,7 +54,7 @@ const FINAL_MEMORY: &str = "eva_final_report_memory.txt";
 const VERSION_PREFIX: &str = "eva_final_report_v";
 const HISTORY_VERSIONS: &[u64] = &[
     1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26,
-    27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42,
+    27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43,
 ];
 const HISTORY_1: &str = "ea422016c523729af3e813383fb7499f8b3b7db3b66821069afc22a9a2882184";
 const HISTORY_2: &str = "6a0a36d7239cd4774537aefedecc29c38d9fcf60ebb5c8e41ec64d1efb0ee23a";
@@ -98,7 +98,8 @@ const HISTORY_39: &str = "cb774298b87858dc682e0e2c608b7388ecb1220b7633efd746ec15
 const HISTORY_40: &str = "c6119426173608be63d7afef83d75920b0b70fcc23320b0d2ab980e54786daf5";
 const HISTORY_41: &str = "1987b1be0c6a0b66a4844a5140942224ee94cb93aa84269a8cb44e2dae0a6015";
 const HISTORY_42: &str = "e80e9609f862c640eb779eb3e9703e2cd55ff2e1168d71c06e737187b0cc371c";
-const PINNED_HASH: &str = "3fa4b084aa1e3fca94b9648c4d7f2dfdc9c9be013e794235469026727d09fbbb";
+const HISTORY_43: &str = "3fa4b084aa1e3fca94b9648c4d7f2dfdc9c9be013e794235469026727d09fbbb";
+const PINNED_HASH: &str = "4460f46b492f663db770538b5b130d2563c16d7919f9beba07d22e1e54fbcc1b";
 
 fn find_runs(explicit: Option<PathBuf>) -> PathBuf {
     if let Some(path) = explicit {
@@ -524,6 +525,14 @@ fn targets() -> Vec<Target> {
             expected: &["history_v42"],
         },
         Target {
+            label: "history:v43",
+            mutation: Mutation::MeasuredAll(
+                HISTORY_43,
+                "0000000000000000000000000000000000000000000000000000000000000000",
+            ),
+            expected: &["history_v43"],
+        },
+        Target {
             label: "final:content",
             mutation: Mutation::FinalAppend,
             expected: &["canonical_hash", "version_hash"],
@@ -535,7 +544,7 @@ fn targets() -> Vec<Target> {
         },
         Target {
             label: "memory:runs",
-            mutation: Mutation::Runs(FINAL_MEMORY, "runs 43", "runs 999"),
+            mutation: Mutation::Runs(FINAL_MEMORY, "runs 44", "runs 999"),
             expected: &[
                 "versioned_exists",
                 "version_hash",
@@ -545,7 +554,7 @@ fn targets() -> Vec<Target> {
         },
         Target {
             label: "memory:phase",
-            mutation: Mutation::Runs(FINAL_MEMORY, "last_phase 139", "last_phase 99"),
+            mutation: Mutation::Runs(FINAL_MEMORY, "last_phase 141", "last_phase 99"),
             expected: &["memory_phase"],
         },
         Target {

@@ -51,6 +51,10 @@ const PHRASES: &[ScopePhrase] = &[
         text: "Third-world relational remaps are not general transfer",
     },
     ScopePhrase {
+        label: "discovery_loop",
+        text: "Bounded discovery loops are not general autonomy",
+    },
+    ScopePhrase {
         label: "repeated_ood",
         text: "Repeated OOD",
     },
