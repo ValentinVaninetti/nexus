@@ -2276,7 +2276,7 @@ Predictions before runs, corrections kept. Every claim needs a number.
 ### Phase 83 measured evidence audit — prediction
 - **Prediction:** the audit will emit one item for each concrete `runs/` evidence path outside an explicit legacy-missing set, one evidence-line item for each phase 16-88, and `source_hash`/`source_unchanged`, with all items passing and no real evidence mutation.
 - **Implementation:** `eva_measured_evidence_audit` reads MEASURED from an optional `--measured` path, derives the maximum phase from the final report, resolves each concrete evidence path relative to `--root`, accepts non-empty files or directories, and supports `--no-write` for read-only sweep probes.
-- **Result:** standalone audit reported `items=631 passed=631/631 phases=85 source_unchanged=true source_hash=true`; `CAPABILITY: PASS`, `VERDICT: PASS`.
+- **Result:** standalone audit reported `items=636 passed=636/636 phases=88 source_unchanged=true source_hash=true`; `CAPABILITY: PASS`, `VERDICT: PASS`.
 - **Judgment:** prediction held after calibration. Directory evidence entries and the audit's own report were excluded from false failures, and read-only probes now preserve real audit evidence; the audit still does not validate glob tokens or the semantic truth of cited evidence.
 - **Evidence:** `runs/eva_measured_evidence_audit.txt`, `runs/eva_measured_evidence_audit_report_v1194.txt`, `runs/eva_measured_evidence_audit_memory.txt`, `MEASURED.md`.
 
@@ -2410,3 +2410,52 @@ Predictions before runs, corrections kept. Every claim needs a number.
 - **Result:** final report v30 consolidates phases 0-100 with 71 repro tasks plus integrity, all linked evidence and scope limits, canonical and versioned v30 hashes matched `9dbfecce02ace4368fa5ccaf1d034ac7c7842c964a5206273c634b3653f0c8cc`, memory `runs 30 / last_phase 100`, and unchanged frozen defaults; final hash audit 17/17 and sweep 14/14, claim evidence 11/11 with 46/46 bindings and sweep 8/8, claim consistency 16/16 and sweep 20/20, claim coverage 10/10 with 47/47 numeric lines and sweep 10/10, registry 623/623 (`tasks=71 audits=72 checks=75`), link 62/62, version history 64/64, scope 29/29, phase ledger 88/88, phase ledger sweep 90/90, measured evidence 631/631, and measured evidence sweep 629/629 passed.
 - **Judgment:** prediction held; final-report versioning, historical hash pinning, curated numeric coverage, linked evidence, and scope limits agree without changing adopted defaults or frozen hashes.
 - **Evidence:** `runs/eva_final_report.txt`, `runs/eva_final_report_v30.txt`, `runs/eva_final_report_memory.txt`, `runs/eva_final_report_memory_v30.txt`, `MEASURED.md`.
+
+## Capability roadmap 30 — prediction
+- **Prediction:** a full final-hash history audit will bind explicit measured pins for every final-report version v1-v30 while preserving the latest canonical/version/memory checks; a one-at-a-time tamper sweep will reject all 38 historical and latest pin, report, version, memory, and source mutations, restore a passing baseline, and leave real evidence unchanged; final report v31 will consolidate 71 repro tasks plus integrity without changing adopted defaults.
+
+### Phase 101 final hash full-history audit — prediction
+- **Prediction:** the extended audit will emit 41 items: the existing 11 canonical/latest/measured/memory/phase/source checks plus one historical hash bind for each of v1 through v30, with all items passing for the staged v31 report and unchanged frozen source.
+- **Implementation:** `eva_final_hash_audit` extends `HISTORY_VERSIONS` to v1-v30, and MEASURED records explicit `canonical and versioned vN hashes matched` pins for v1-v24 alongside the existing v25-v30 pins.
+- `canonical and versioned v1 hashes matched `ea422016c523729af3e813383fb7499f8b3b7db3b66821069afc22a9a2882184``
+- `canonical and versioned v2 hashes matched `6a0a36d7239cd4774537aefedecc29c38d9fcf60ebb5c8e41ec64d1efb0ee23a``
+- `canonical and versioned v3 hashes matched `8f9cdb1ee071ca98490cbd14f3738bb97c2bf87c74ff70e1c0f94889ef08f837``
+- `canonical and versioned v4 hashes matched `69114f2c3211b757d299c868b4f8385a24591a9027f3faff0425f9e3042f6cb9``
+- `canonical and versioned v5 hashes matched `c301b0a0f9b95c41d7e7e028f5cea4430d9b687284533244f439b2c1b0018d03``
+- `canonical and versioned v6 hashes matched `41ea728ad939696516fea0b24c0c2f252a32c3f79247211f47b6b446b294e991``
+- `canonical and versioned v7 hashes matched `addc5b3c7dadc299a80240ea3c005b092f2d4553fd843e81f8cf913401ead869``
+- `canonical and versioned v8 hashes matched `9a90790e5b54b2b65e46d0bfedfd82b0cb186e93efb487b2f4d3758fa24f8032``
+- `canonical and versioned v9 hashes matched `33afea2818ff600768af4f62f3a940d98ec90f3948013d1ca9d673ac206da0e2``
+- `canonical and versioned v10 hashes matched `c806daa80eb6397b62a3d38795a02eaab78cddaf9c3c370efe574a2cb20ca49f``
+- `canonical and versioned v11 hashes matched `be3c5359e1d77c6e1beaf4ab46c3226653b6f568d9f14d9dc8c0c463963dcf88``
+- `canonical and versioned v12 hashes matched `926d033ca648eb52b3c8b4c07adcb24e44f0e2fe761adc4f8232ffdcd4215294``
+- `canonical and versioned v13 hashes matched `af460027a046c2e3f639761fc18b46134905d4cd3a1d639d8a06b574fd6e3d4c``
+- `canonical and versioned v14 hashes matched `01d355fad4542fdd3483c2e1c20bd643aba4e9126456b81eaa150b43ffdb84d8``
+- `canonical and versioned v15 hashes matched `e1a94b318893dd062f0ecc26ede7c19e3ecb6bd0f0231852e3e1e2d2731e72c3``
+- `canonical and versioned v16 hashes matched `0716269743939979ea74c84669d3f695dd018238b0b80faf45c805e8ef4b9037``
+- `canonical and versioned v17 hashes matched `3fd0109434fdee3e15f7f7f6b9b239d476b9a5d2b84578c3b3d70cb8ea5bc7c0``
+- `canonical and versioned v18 hashes matched `21ae04a20fbcfb927a746e794ea2fa0f23141feb550b4c8a9ca60af39bfd7cad``
+- `canonical and versioned v19 hashes matched `c1065701c252a15822bb420837b79a711dc078aa45b0871bf16a43813cd1182b``
+- `canonical and versioned v20 hashes matched `2b5c165958ebcf1d609270063a0f3aa7ff4fe9d88d160e29f3a19faa129e7727``
+- `canonical and versioned v21 hashes matched `03622c778c3bd762bdf742a10b755ed89ea6b5a037f3af0348497101b238e4d3``
+- `canonical and versioned v22 hashes matched `08ea96e4ea6bfbf97461036a649761af6e332c0ea816da5672b3e047ad12f8da``
+- `canonical and versioned v23 hashes matched `f3acbe40d0987e6c6e8b962961c3ecbb50395ba7fab8d83c328d2e4c87ec05e5``
+- `canonical and versioned v24 hashes matched `59a0a1650ef8f124b5645ca87d7cc0e07aa353feaaef074a5dab7454b419c49a``
+- `canonical and versioned v31 hashes matched `6c75656a701651e56bcf4ac19e6175fc31617d5b58ba3d4e1b16d1e5c654d755``
+- **Result:** final hash binding audit passed with `items=41 passed=41/41 pinned=6c75656a701651e56bcf4ac19e6175fc31617d5b58ba3d4e1b16d1e5c654d755 canonical=6c75656a701651e56bcf4ac19e6175fc31617d5b58ba3d4e1b16d1e5c654d755 version=31 phase=103 source_unchanged=true source_hash=true`; canonical, latest versioned, full historical v1-v30 pins, final memory, phase marker, and frozen source agreed.
+- **Judgment:** prediction held; final-report hash pinning now covers every historical version through v30 plus the latest canonical/version/memory binding.
+- **Evidence:** `runs/eva_final_hash_audit.txt`, `MEASURED.md`.
+
+### Phase 102 final hash full-history tamper sweep — prediction
+- **Prediction:** changing one full-history pin, latest measured pin, canonical report, latest versioned report, final memory version, final memory phase, final memory durability, canonical report existence, or frozen source will each be rejected with exact expected failed labels; restored inputs will pass every audit item and real evidence will stay unchanged.
+- **Implementation:** `eva_final_hash_tamper_sweep` copies v1-v30 versioned reports into isolated scratch, mutates one pin/report/version/memory/source target at a time, invokes the extended hash audit with `--no-write`, and snapshots real evidence before and after.
+- **Result:** final hash tamper sweep passed with `baseline_pass=true baseline_items=41 baseline_passed=41 swept=38 rejected=38 missed=0 restored_pass=true restored_items=41 restored_passed=41 real_evidence_unchanged=true`; restored hash audit stayed at 41/41 with full historical and latest equality.
+- **Judgment:** prediction held; full-history and latest pin mutations, report/version/memory mutations, and source mutations were rejected with exact failed labels while real evidence stayed unchanged.
+- **Evidence:** `runs/eva_final_hash_tamper_sweep.txt`, `MEASURED.md`.
+
+### Phase 103 final report v31 — prediction
+- **Prediction:** final report v31 will consolidate phases 0-103 with 71 repro tasks plus integrity, all linked evidence and scope limits, matching canonical/versioned hashes, memory `runs 31 / last_phase 103`, and unchanged frozen defaults.
+- **Implementation:** updates `runs/eva_final_report.txt`, `runs/eva_final_report_v31.txt`, `runs/eva_final_report_memory.txt`, `runs/eva_final_report_memory_v31.txt`, and tracked phase/version documentation.
+- **Result:** final report v31 consolidates phases 0-103 with 71 repro tasks plus integrity, all linked evidence and scope limits, canonical and versioned v31 hashes matched `6c75656a701651e56bcf4ac19e6175fc31617d5b58ba3d4e1b16d1e5c654d755`, memory `runs 31 / last_phase 103`, and unchanged frozen defaults; final hash audit 41/41 and sweep 38/38, claim evidence 11/11 with 46/46 bindings and sweep 8/8, claim consistency 16/16 and sweep 20/20, claim coverage 10/10 with 47/47 numeric lines and sweep 10/10, registry 623/623 (`tasks=71 audits=72 checks=75`), link 62/62, version history 64/64, scope 29/29, phase ledger 91/91, phase ledger sweep 93/93, measured evidence 636/636, and measured evidence sweep 634/634 passed.
+- **Judgment:** prediction held; final-report versioning, full historical hash pinning, curated numeric coverage, linked evidence, and scope limits agree without changing adopted defaults or frozen hashes.
+- **Evidence:** `runs/eva_final_report.txt`, `runs/eva_final_report_v31.txt`, `runs/eva_final_report_memory.txt`, `runs/eva_final_report_memory_v31.txt`, `MEASURED.md`.

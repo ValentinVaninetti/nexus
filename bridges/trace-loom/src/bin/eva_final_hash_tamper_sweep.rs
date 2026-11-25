@@ -52,14 +52,41 @@ const MEASURED: &str = "MEASURED.md";
 const FINAL_REPORT: &str = "eva_final_report.txt";
 const FINAL_MEMORY: &str = "eva_final_report_memory.txt";
 const VERSION_PREFIX: &str = "eva_final_report_v";
-const HISTORY_VERSIONS: &[u64] = &[25, 26, 27, 28, 29, 30];
+const HISTORY_VERSIONS: &[u64] = &[
+    1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26,
+    27, 28, 29, 30,
+];
+const HISTORY_1: &str = "ea422016c523729af3e813383fb7499f8b3b7db3b66821069afc22a9a2882184";
+const HISTORY_2: &str = "6a0a36d7239cd4774537aefedecc29c38d9fcf60ebb5c8e41ec64d1efb0ee23a";
+const HISTORY_3: &str = "8f9cdb1ee071ca98490cbd14f3738bb97c2bf87c74ff70e1c0f94889ef08f837";
+const HISTORY_4: &str = "69114f2c3211b757d299c868b4f8385a24591a9027f3faff0425f9e3042f6cb9";
+const HISTORY_5: &str = "c301b0a0f9b95c41d7e7e028f5cea4430d9b687284533244f439b2c1b0018d03";
+const HISTORY_6: &str = "41ea728ad939696516fea0b24c0c2f252a32c3f79247211f47b6b446b294e991";
+const HISTORY_7: &str = "addc5b3c7dadc299a80240ea3c005b092f2d4553fd843e81f8cf913401ead869";
+const HISTORY_8: &str = "9a90790e5b54b2b65e46d0bfedfd82b0cb186e93efb487b2f4d3758fa24f8032";
+const HISTORY_9: &str = "33afea2818ff600768af4f62f3a940d98ec90f3948013d1ca9d673ac206da0e2";
+const HISTORY_10: &str = "c806daa80eb6397b62a3d38795a02eaab78cddaf9c3c370efe574a2cb20ca49f";
+const HISTORY_11: &str = "be3c5359e1d77c6e1beaf4ab46c3226653b6f568d9f14d9dc8c0c463963dcf88";
+const HISTORY_12: &str = "926d033ca648eb52b3c8b4c07adcb24e44f0e2fe761adc4f8232ffdcd4215294";
+const HISTORY_13: &str = "af460027a046c2e3f639761fc18b46134905d4cd3a1d639d8a06b574fd6e3d4c";
+const HISTORY_14: &str = "01d355fad4542fdd3483c2e1c20bd643aba4e9126456b81eaa150b43ffdb84d8";
+const HISTORY_15: &str = "e1a94b318893dd062f0ecc26ede7c19e3ecb6bd0f0231852e3e1e2d2731e72c3";
+const HISTORY_16: &str = "0716269743939979ea74c84669d3f695dd018238b0b80faf45c805e8ef4b9037";
+const HISTORY_17: &str = "3fd0109434fdee3e15f7f7f6b9b239d476b9a5d2b84578c3b3d70cb8ea5bc7c0";
+const HISTORY_18: &str = "21ae04a20fbcfb927a746e794ea2fa0f23141feb550b4c8a9ca60af39bfd7cad";
+const HISTORY_19: &str = "c1065701c252a15822bb420837b79a711dc078aa45b0871bf16a43813cd1182b";
+const HISTORY_20: &str = "2b5c165958ebcf1d609270063a0f3aa7ff4fe9d88d160e29f3a19faa129e7727";
+const HISTORY_21: &str = "03622c778c3bd762bdf742a10b755ed89ea6b5a037f3af0348497101b238e4d3";
+const HISTORY_22: &str = "08ea96e4ea6bfbf97461036a649761af6e332c0ea816da5672b3e047ad12f8da";
+const HISTORY_23: &str = "f3acbe40d0987e6c6e8b962961c3ecbb50395ba7fab8d83c328d2e4c87ec05e5";
+const HISTORY_24: &str = "59a0a1650ef8f124b5645ca87d7cc0e07aa353feaaef074a5dab7454b419c49a";
 const HISTORY_25: &str = "da692a669f9c9f40a3ca83bf58bb8903f4920d0b95c62a20fcff66716d722e64";
 const HISTORY_26: &str = "c11fa3e041816b417dc27a5634a3958d6ca850849c1acc6f57185cd949337aa1";
 const HISTORY_27: &str = "8e3709286eafb508cb0fef2a169bf9ca2fecb5cb99224650269e06c93e9e892e";
 const HISTORY_28: &str = "73c877792ba6019c248178297aac6b48484fc1edc6f15b962ec39398567e3193";
 const HISTORY_29: &str = "6e1fc244ea6c31eedee2a10463b3ea7c741257b96a5e751b37093f8b474d712b";
 const HISTORY_30: &str = "9dbfecce02ace4368fa5ccaf1d034ac7c7842c964a5206273c634b3653f0c8cc";
-const PINNED_HASH: &str = "9dbfecce02ace4368fa5ccaf1d034ac7c7842c964a5206273c634b3653f0c8cc";
+const PINNED_HASH: &str = "6c75656a701651e56bcf4ac19e6175fc31617d5b58ba3d4e1b16d1e5c654d755";
 
 fn find_runs(explicit: Option<PathBuf>) -> PathBuf {
     if let Some(path) = explicit {
@@ -146,7 +173,199 @@ fn targets() -> Vec<Target> {
                 PINNED_HASH,
                 "0000000000000000000000000000000000000000000000000000000000000000",
             ),
-            expected: &["canonical_hash", "history_v30"],
+            expected: &["canonical_hash"],
+        },
+        Target {
+            label: "history:v1",
+            mutation: Mutation::MeasuredAll(
+                HISTORY_1,
+                "0000000000000000000000000000000000000000000000000000000000000000",
+            ),
+            expected: &["history_v1"],
+        },
+        Target {
+            label: "history:v2",
+            mutation: Mutation::MeasuredAll(
+                HISTORY_2,
+                "0000000000000000000000000000000000000000000000000000000000000000",
+            ),
+            expected: &["history_v2"],
+        },
+        Target {
+            label: "history:v3",
+            mutation: Mutation::MeasuredAll(
+                HISTORY_3,
+                "0000000000000000000000000000000000000000000000000000000000000000",
+            ),
+            expected: &["history_v3"],
+        },
+        Target {
+            label: "history:v4",
+            mutation: Mutation::MeasuredAll(
+                HISTORY_4,
+                "0000000000000000000000000000000000000000000000000000000000000000",
+            ),
+            expected: &["history_v4"],
+        },
+        Target {
+            label: "history:v5",
+            mutation: Mutation::MeasuredAll(
+                HISTORY_5,
+                "0000000000000000000000000000000000000000000000000000000000000000",
+            ),
+            expected: &["history_v5"],
+        },
+        Target {
+            label: "history:v6",
+            mutation: Mutation::MeasuredAll(
+                HISTORY_6,
+                "0000000000000000000000000000000000000000000000000000000000000000",
+            ),
+            expected: &["history_v6"],
+        },
+        Target {
+            label: "history:v7",
+            mutation: Mutation::MeasuredAll(
+                HISTORY_7,
+                "0000000000000000000000000000000000000000000000000000000000000000",
+            ),
+            expected: &["history_v7"],
+        },
+        Target {
+            label: "history:v8",
+            mutation: Mutation::MeasuredAll(
+                HISTORY_8,
+                "0000000000000000000000000000000000000000000000000000000000000000",
+            ),
+            expected: &["history_v8"],
+        },
+        Target {
+            label: "history:v9",
+            mutation: Mutation::MeasuredAll(
+                HISTORY_9,
+                "0000000000000000000000000000000000000000000000000000000000000000",
+            ),
+            expected: &["history_v9"],
+        },
+        Target {
+            label: "history:v10",
+            mutation: Mutation::MeasuredAll(
+                HISTORY_10,
+                "0000000000000000000000000000000000000000000000000000000000000000",
+            ),
+            expected: &["history_v10"],
+        },
+        Target {
+            label: "history:v11",
+            mutation: Mutation::MeasuredAll(
+                HISTORY_11,
+                "0000000000000000000000000000000000000000000000000000000000000000",
+            ),
+            expected: &["history_v11"],
+        },
+        Target {
+            label: "history:v12",
+            mutation: Mutation::MeasuredAll(
+                HISTORY_12,
+                "0000000000000000000000000000000000000000000000000000000000000000",
+            ),
+            expected: &["history_v12"],
+        },
+        Target {
+            label: "history:v13",
+            mutation: Mutation::MeasuredAll(
+                HISTORY_13,
+                "0000000000000000000000000000000000000000000000000000000000000000",
+            ),
+            expected: &["history_v13"],
+        },
+        Target {
+            label: "history:v14",
+            mutation: Mutation::MeasuredAll(
+                HISTORY_14,
+                "0000000000000000000000000000000000000000000000000000000000000000",
+            ),
+            expected: &["history_v14"],
+        },
+        Target {
+            label: "history:v15",
+            mutation: Mutation::MeasuredAll(
+                HISTORY_15,
+                "0000000000000000000000000000000000000000000000000000000000000000",
+            ),
+            expected: &["history_v15"],
+        },
+        Target {
+            label: "history:v16",
+            mutation: Mutation::MeasuredAll(
+                HISTORY_16,
+                "0000000000000000000000000000000000000000000000000000000000000000",
+            ),
+            expected: &["history_v16"],
+        },
+        Target {
+            label: "history:v17",
+            mutation: Mutation::MeasuredAll(
+                HISTORY_17,
+                "0000000000000000000000000000000000000000000000000000000000000000",
+            ),
+            expected: &["history_v17"],
+        },
+        Target {
+            label: "history:v18",
+            mutation: Mutation::MeasuredAll(
+                HISTORY_18,
+                "0000000000000000000000000000000000000000000000000000000000000000",
+            ),
+            expected: &["history_v18"],
+        },
+        Target {
+            label: "history:v19",
+            mutation: Mutation::MeasuredAll(
+                HISTORY_19,
+                "0000000000000000000000000000000000000000000000000000000000000000",
+            ),
+            expected: &["history_v19"],
+        },
+        Target {
+            label: "history:v20",
+            mutation: Mutation::MeasuredAll(
+                HISTORY_20,
+                "0000000000000000000000000000000000000000000000000000000000000000",
+            ),
+            expected: &["history_v20"],
+        },
+        Target {
+            label: "history:v21",
+            mutation: Mutation::MeasuredAll(
+                HISTORY_21,
+                "0000000000000000000000000000000000000000000000000000000000000000",
+            ),
+            expected: &["history_v21"],
+        },
+        Target {
+            label: "history:v22",
+            mutation: Mutation::MeasuredAll(
+                HISTORY_22,
+                "0000000000000000000000000000000000000000000000000000000000000000",
+            ),
+            expected: &["history_v22"],
+        },
+        Target {
+            label: "history:v23",
+            mutation: Mutation::MeasuredAll(
+                HISTORY_23,
+                "0000000000000000000000000000000000000000000000000000000000000000",
+            ),
+            expected: &["history_v23"],
+        },
+        Target {
+            label: "history:v24",
+            mutation: Mutation::MeasuredAll(
+                HISTORY_24,
+                "0000000000000000000000000000000000000000000000000000000000000000",
+            ),
+            expected: &["history_v24"],
         },
         Target {
             label: "history:v25",
@@ -194,7 +413,7 @@ fn targets() -> Vec<Target> {
                 HISTORY_30,
                 "0000000000000000000000000000000000000000000000000000000000000000",
             ),
-            expected: &["canonical_hash", "history_v30"],
+            expected: &["history_v30"],
         },
         Target {
             label: "final:content",
@@ -204,11 +423,11 @@ fn targets() -> Vec<Target> {
         Target {
             label: "version:content",
             mutation: Mutation::VersionAppend,
-            expected: &["history_v30", "version_hash"],
+            expected: &["version_hash"],
         },
         Target {
             label: "memory:runs",
-            mutation: Mutation::Runs(FINAL_MEMORY, "runs 30", "runs 999"),
+            mutation: Mutation::Runs(FINAL_MEMORY, "runs 31", "runs 999"),
             expected: &[
                 "versioned_exists",
                 "version_hash",
@@ -218,7 +437,7 @@ fn targets() -> Vec<Target> {
         },
         Target {
             label: "memory:phase",
-            mutation: Mutation::Runs(FINAL_MEMORY, "last_phase 100", "last_phase 99"),
+            mutation: Mutation::Runs(FINAL_MEMORY, "last_phase 103", "last_phase 99"),
             expected: &["memory_phase"],
         },
         Target {
@@ -266,6 +485,17 @@ fn copy_tree(runs: &Path, root: &Path, scratch: &Path) {
             )
             .ok();
         }
+    }
+    let latest = version_from(runs);
+    let latest_path = version_path(runs, latest);
+    if latest_path.exists() {
+        fs::copy(
+            latest_path,
+            scratch
+                .join("runs")
+                .join(format!("{}{}.txt", VERSION_PREFIX, latest)),
+        )
+        .ok();
     }
     let measured = root.join(MEASURED);
     if measured.exists() {
@@ -456,13 +686,13 @@ fn main() {
     let after = snapshot(&protected);
     let real_unchanged = before == after;
     let ok = baseline.pass
-        && baseline.items == 17
-        && baseline.passed == 17
+        && baseline.items == 41
+        && baseline.passed == 41
         && rejected.len() == all_targets.len()
         && missed.is_empty()
         && restored.pass
-        && restored.items == 17
-        && restored.passed == 17
+        && restored.items == 41
+        && restored.passed == 41
         && real_unchanged;
     let report_text = format!(
         "=== EVA final hash tamper sweep ===\nbaseline_pass={} baseline_items={} baseline_passed={} swept={} rejected={} missed={} restored_pass={} restored_items={} restored_passed={} real_evidence_unchanged={}\nmissed_labels={}\nCAPABILITY: {}\nVERDICT: {}\n",

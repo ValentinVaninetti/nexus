@@ -34,7 +34,10 @@ const MEASURED: &str = "MEASURED.md";
 const FINAL_REPORT: &str = "eva_final_report.txt";
 const FINAL_MEMORY: &str = "eva_final_report_memory.txt";
 const VERSION_PREFIX: &str = "eva_final_report_v";
-const HISTORY_VERSIONS: &[u64] = &[25, 26, 27, 28, 29, 30];
+const HISTORY_VERSIONS: &[u64] = &[
+    1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26,
+    27, 28, 29, 30,
+];
 
 fn find_runs(explicit: Option<PathBuf>) -> PathBuf {
     if let Some(path) = explicit {
@@ -136,32 +139,41 @@ fn version_path(runs: &Path, version: u64) -> PathBuf {
     runs.join(format!("{}{}.txt", VERSION_PREFIX, version))
 }
 
+fn history_pins(text: &str) -> BTreeMap<u64, String> {
+    let mut pins = BTreeMap::new();
+    for line in text.lines() {
+        if !(line.contains("canonical and versioned v") && line.contains("hashes matched `")) {
+            continue;
+        }
+        let Some(version) = field(line, "versioned v").and_then(|value| value.parse::<u64>().ok())
+        else {
+            continue;
+        };
+        let Some(hash) = field(line, "hashes matched `") else {
+            continue;
+        };
+        pins.insert(version, hash);
+    }
+    pins
+}
+
 fn pinned_hash(text: &str) -> String {
-    text.lines()
-        .rev()
-        .filter(|line| {
-            line.contains("canonical and versioned v") && line.contains("hashes matched `")
-        })
-        .find_map(|line| field(line, "hashes matched `"))
+    history_pins(text)
+        .values()
+        .next_back()
+        .cloned()
         .unwrap_or_default()
 }
 
 fn pinned_hash_for_version(text: &str, version: u64) -> String {
-    let marker = format!("canonical and versioned v{} hashes matched `", version);
-    text.lines()
-        .rev()
-        .find_map(|line| field(line, &marker))
+    history_pins(text)
+        .get(&version)
+        .cloned()
         .unwrap_or_default()
 }
 
 fn pinned_version(text: &str) -> u64 {
-    text.lines()
-        .rev()
-        .filter(|line| {
-            line.contains("canonical and versioned v") && line.contains("hashes matched `")
-        })
-        .find_map(|line| field(line, "versioned v").and_then(|value| value.parse::<u64>().ok()))
-        .unwrap_or(0)
+    history_pins(text).keys().next_back().copied().unwrap_or(0)
 }
 
 fn main() {
