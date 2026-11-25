@@ -54,7 +54,7 @@ const FINAL_MEMORY: &str = "eva_final_report_memory.txt";
 const VERSION_PREFIX: &str = "eva_final_report_v";
 const HISTORY_VERSIONS: &[u64] = &[
     1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26,
-    27, 28, 29, 30, 31,
+    27, 28, 29, 30, 31, 32,
 ];
 const HISTORY_1: &str = "ea422016c523729af3e813383fb7499f8b3b7db3b66821069afc22a9a2882184";
 const HISTORY_2: &str = "6a0a36d7239cd4774537aefedecc29c38d9fcf60ebb5c8e41ec64d1efb0ee23a";
@@ -87,7 +87,8 @@ const HISTORY_28: &str = "73c877792ba6019c248178297aac6b48484fc1edc6f15b962ec393
 const HISTORY_29: &str = "6e1fc244ea6c31eedee2a10463b3ea7c741257b96a5e751b37093f8b474d712b";
 const HISTORY_30: &str = "9dbfecce02ace4368fa5ccaf1d034ac7c7842c964a5206273c634b3653f0c8cc";
 const HISTORY_31: &str = "6c75656a701651e56bcf4ac19e6175fc31617d5b58ba3d4e1b16d1e5c654d755";
-const PINNED_HASH: &str = "3a28ab71af0c0f9c23f88ef0c349dd62c5d8a564e7c5d524b36bb1257d6c9271";
+const HISTORY_32: &str = "3a28ab71af0c0f9c23f88ef0c349dd62c5d8a564e7c5d524b36bb1257d6c9271";
+const PINNED_HASH: &str = "537b3dbb9d8f75db1b24ed3e8bc641b155db91ffe1ddc3d346b849f496712c1b";
 
 fn find_runs(explicit: Option<PathBuf>) -> PathBuf {
     if let Some(path) = explicit {
@@ -425,6 +426,14 @@ fn targets() -> Vec<Target> {
             expected: &["history_v31"],
         },
         Target {
+            label: "history:v32",
+            mutation: Mutation::MeasuredAll(
+                HISTORY_32,
+                "0000000000000000000000000000000000000000000000000000000000000000",
+            ),
+            expected: &["history_v32"],
+        },
+        Target {
             label: "final:content",
             mutation: Mutation::FinalAppend,
             expected: &["canonical_hash", "version_hash"],
@@ -436,7 +445,7 @@ fn targets() -> Vec<Target> {
         },
         Target {
             label: "memory:runs",
-            mutation: Mutation::Runs(FINAL_MEMORY, "runs 32", "runs 999"),
+            mutation: Mutation::Runs(FINAL_MEMORY, "runs 33", "runs 999"),
             expected: &[
                 "versioned_exists",
                 "version_hash",
@@ -446,7 +455,7 @@ fn targets() -> Vec<Target> {
         },
         Target {
             label: "memory:phase",
-            mutation: Mutation::Runs(FINAL_MEMORY, "last_phase 106", "last_phase 99"),
+            mutation: Mutation::Runs(FINAL_MEMORY, "last_phase 109", "last_phase 99"),
             expected: &["memory_phase"],
         },
         Target {
@@ -695,13 +704,13 @@ fn main() {
     let after = snapshot(&protected);
     let real_unchanged = before == after;
     let ok = baseline.pass
-        && baseline.items == 42
-        && baseline.passed == 42
+        && baseline.items == 43
+        && baseline.passed == 43
         && rejected.len() == all_targets.len()
         && missed.is_empty()
         && restored.pass
-        && restored.items == 42
-        && restored.passed == 42
+        && restored.items == 43
+        && restored.passed == 43
         && real_unchanged;
     let report_text = format!(
         "=== EVA final hash tamper sweep ===\nbaseline_pass={} baseline_items={} baseline_passed={} swept={} rejected={} missed={} restored_pass={} restored_items={} restored_passed={} real_evidence_unchanged={}\nmissed_labels={}\nCAPABILITY: {}\nVERDICT: {}\n",
