@@ -133,8 +133,8 @@ fn targets() -> Vec<Target> {
         Target {
             label: "final:duplicate_marker",
             mutation: Mutation::Final(
-                "Phase ledger audit: 124/124 ledger items passed across PLAN, MEASURED, final report, final memory, and frozen source.\n",
-                "Phase ledger audit: 124/124 ledger items passed across PLAN, MEASURED, final report, final memory, and frozen source.\nPhase ledger audit: 124/124 ledger items passed across PLAN, MEASURED, final report, final memory, and frozen source.\n",
+                "Phase ledger audit: 127/127 ledger items passed across PLAN, MEASURED, final report, final memory, and frozen source.\n",
+                "Phase ledger audit: 127/127 ledger items passed across PLAN, MEASURED, final report, final memory, and frozen source.\nPhase ledger audit: 127/127 ledger items passed across PLAN, MEASURED, final report, final memory, and frozen source.\n",
             ),
             expected: &["coverage_count", "marker_presence"],
         },
@@ -149,8 +149,8 @@ fn targets() -> Vec<Target> {
         Target {
             label: "final:claim_binding",
             mutation: Mutation::Final(
-                "Claim coverage audit: 47/47",
-                "Claim coverage audit: 46/47",
+                "Claim coverage audit: 48/48",
+                "Claim coverage audit: 47/48",
             ),
             expected: &["claim_binding"],
         },
@@ -158,8 +158,8 @@ fn targets() -> Vec<Target> {
             label: "source:claim_binding",
             mutation: Mutation::Runs(
                 AUDIT_REPORT,
-                "numeric_lines=47 covered=47",
-                "numeric_lines=46 covered=47",
+                "numeric_lines=48 covered=48",
+                "numeric_lines=47 covered=48",
             ),
             expected: &["claim_binding"],
         },

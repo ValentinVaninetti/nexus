@@ -2276,15 +2276,15 @@ Predictions before runs, corrections kept. Every claim needs a number.
 ### Phase 83 measured evidence audit — prediction
 - **Prediction:** the audit will emit one item for each concrete `runs/` evidence path outside an explicit legacy-missing set, one evidence-line item for each phase 16-88, and `source_hash`/`source_unchanged`, with all items passing and no real evidence mutation.
 - **Implementation:** `eva_measured_evidence_audit` reads MEASURED from an optional `--measured` path, derives the maximum phase from the final report, resolves each concrete evidence path relative to `--root`, accepts non-empty files or directories, and supports `--no-write` for read-only sweep probes.
-- **Result:** standalone audit reported `items=691 passed=691/691 phases=121 source_unchanged=true source_hash=true`; `CAPABILITY: PASS`, `VERDICT: PASS`.
+- **Result:** standalone audit reported `items=701 passed=701/701 phases=124 source_unchanged=true source_hash=true`; `CAPABILITY: PASS`, `VERDICT: PASS`.
 - **Judgment:** prediction held after calibration. Directory evidence entries and the audit's own report were excluded from false failures, and read-only probes now preserve real audit evidence; the audit still does not validate glob tokens or the semantic truth of cited evidence.
 - **Evidence:** `runs/eva_measured_evidence_audit.txt`, `runs/eva_measured_evidence_audit_report_v1194.txt`, `runs/eva_measured_evidence_audit_memory.txt`, `MEASURED.md`.
 
 ### Phase 84 measured evidence tamper sweep — prediction
 - **Prediction:** replacing one concrete evidence path with a missing path, removing one phase Evidence line, or changing the frozen source will each be rejected with exact expected failed labels; restored inputs will pass every audit item and real evidence will stay unchanged.
 - **Implementation:** `eva_measured_evidence_tamper_sweep` copies MEASURED into isolated scratch, mutates one target at a time, and calls the audit with the scratch evidence file and `--no-write` while reading real evidence for path resolution.
-- **Result:** `baseline_pass=true`, `baseline_items=605`, `baseline_passed=605`, `swept=603`, `rejected=603`, `missed=0`, `restored_pass=true`, `restored_passed=605`, `real_evidence_unchanged=true`. `CAPABILITY: PASS`, `VERDICT: PASS`.
-- **Judgment:** prediction held after calibration. The sweep covers 529 concrete evidence paths, 73 phase Evidence lines, and one source target; read-only audit probes prevent sweep iterations from rewriting real audit evidence or creating version churn.
+- **Result:** `baseline_pass=true`, `baseline_items=701`, `baseline_passed=701`, `swept=699`, `rejected=699`, `missed=0`, `restored_pass=true`, `restored_passed=701`, `real_evidence_unchanged=true`. `CAPABILITY: PASS`, `VERDICT: PASS`.
+- **Judgment:** prediction held after calibration. The sweep covers all concrete evidence paths, all phase Evidence lines, and the source target; read-only audit probes prevent sweep iterations from rewriting real audit evidence or creating version churn.
 - **Evidence:** `runs/eva_measured_evidence_tamper_sweep.txt`, `runs/eva_measured_evidence_tamper_sweep_report_v12.txt`, `runs/eva_measured_evidence_tamper_sweep_memory.txt`, `MEASURED.md`.
 
 ### Phase 85 final report v25 — prediction

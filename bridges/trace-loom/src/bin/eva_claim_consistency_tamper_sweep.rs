@@ -116,12 +116,12 @@ fn targets() -> Vec<Target> {
     vec![
         Target {
             label: "final:repro_tasks",
-            mutation: Mutation::Final("eva_repro: 71 ", "eva_repro: 70 "),
+            mutation: Mutation::Final("eva_repro: 72 ", "eva_repro: 70 "),
             expected: "repro_tasks",
         },
         Target {
             label: "source:expected_count",
-            mutation: Mutation::Runs("eva_repro_expected_count.txt", "71", "70"),
+            mutation: Mutation::Runs("eva_repro_expected_count.txt", "72", "70"),
             expected: "repro_tasks",
         },
         Target {
@@ -131,55 +131,55 @@ fn targets() -> Vec<Target> {
         },
         Target {
             label: "final:phase_ledger_audit",
-            mutation: Mutation::Final("Phase ledger audit: 124/124", "Phase ledger audit: 120/124"),
+            mutation: Mutation::Final("Phase ledger audit: 127/127", "Phase ledger audit: 120/127"),
             expected: "phase_ledger_audit",
         },
         Target {
             label: "source:phase_ledger_audit",
             mutation: Mutation::Runs(
                 "eva_phase_ledger_audit.txt",
-                "items=124 passed=124/124",
-                "items=120 passed=120/124",
+                "items=127 passed=127/127",
+                "items=120 passed=120/127",
             ),
             expected: "phase_ledger_audit",
         },
         Target {
             label: "final:phase_ledger_sweep",
             mutation: Mutation::Final(
-                "Phase ledger tamper sweep: 126/126",
-                "Phase ledger tamper sweep: 113/126",
+                "Phase ledger tamper sweep: 129/129",
+                "Phase ledger tamper sweep: 113/129",
             ),
             expected: "phase_ledger_sweep",
         },
         Target {
             label: "final:measured_evidence_audit",
             mutation: Mutation::Final(
-                "Measured evidence audit: 691/691",
-                "Measured evidence audit: 664/691",
+                "Measured evidence audit: 701/701",
+                "Measured evidence audit: 664/701",
             ),
             expected: "measured_evidence_audit",
         },
         Target {
             label: "final:measured_evidence_sweep",
             mutation: Mutation::Final(
-                "Measured evidence tamper sweep: 689/689",
-                "Measured evidence tamper sweep: 662/689",
+                "Measured evidence tamper sweep: 699/699",
+                "Measured evidence tamper sweep: 662/699",
             ),
             expected: "measured_evidence_sweep",
         },
         Target {
             label: "measured:result_binding",
             mutation: Mutation::Measured(
-                "standalone audit reported `items=691 passed=691/691",
-                "standalone audit reported `items=664 passed=664/691",
+                "standalone audit reported `items=701 passed=701/701",
+                "standalone audit reported `items=664 passed=664/701",
             ),
             expected: "measured_result_binding",
         },
         Target {
             label: "final:registry_audit",
             mutation: Mutation::Final(
-                "Harness registry audit: 623/623",
-                "Harness registry audit: 604/623",
+                "Harness registry audit: 632/632",
+                "Harness registry audit: 604/632",
             ),
             expected: "registry_audit",
         },
@@ -187,27 +187,27 @@ fn targets() -> Vec<Target> {
             label: "source:registry_audit",
             mutation: Mutation::Runs(
                 "eva_registry_audit.txt",
-                "items=623 passed=623/623",
-                "items=622 passed=622/623",
+                "items=632 passed=632/632",
+                "items=622 passed=622/632",
             ),
             expected: "registry_audit",
         },
         Target {
             label: "final:link_audit",
-            mutation: Mutation::Final("Evidence link audit: 62/62", "Evidence link audit: 57/62"),
+            mutation: Mutation::Final("Evidence link audit: 63/63", "Evidence link audit: 57/63"),
             expected: "link_audit",
         },
         Target {
             label: "final:version_history_audit",
             mutation: Mutation::Final(
-                "Version history audit: 64/64",
-                "Version history audit: 63/64",
+                "Version history audit: 67/67",
+                "Version history audit: 63/67",
             ),
             expected: "version_history_audit",
         },
         Target {
             label: "final:scope_limit_audit",
-            mutation: Mutation::Final("Scope limit audit: 29/29", "Scope limit audit: 28/29"),
+            mutation: Mutation::Final("Scope limit audit: 30/30", "Scope limit audit: 28/30"),
             expected: "scope_limit_audit",
         },
         Target {

@@ -213,8 +213,8 @@ fn targets() -> Vec<Target> {
         Target {
             label: "final:claim_binding",
             mutation: Mutation::Final(
-                "Claim evidence binding: 46/46",
-                "Claim evidence binding: 45/46",
+                "Claim evidence binding: 47/47",
+                "Claim evidence binding: 45/47",
             ),
             expected: &["claim_binding"],
         },
@@ -241,8 +241,8 @@ fn targets() -> Vec<Target> {
             label: "source:own_binding",
             mutation: Mutation::Runs(
                 AUDIT_REPORT,
-                "bindings=46 linked=46",
-                "bindings=45 linked=46",
+                "bindings=47 linked=47",
+                "bindings=45 linked=47",
             ),
             expected: &["claim_binding"],
         },
