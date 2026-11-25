@@ -369,3 +369,8 @@ This is a plan, not a claim and not an adoption. Every phase keeps the permanent
 - [x] Phase 125 — final hash history through v38: explicit measured pins for final-report versions v1-v38 each match the matching versioned report hash, in addition to the latest canonical/version/memory bindings.
 - [x] Phase 126 — final hash tamper sweep through v38: all configured full-history-pin, latest-pin, report, version, memory, and source mutations rejected in isolation, restored inputs pass, real evidence unchanged.
 - [x] Phase 127 — final report v39 and push: phase 0-127 evidence consolidated with 49 tests, 71 repro tasks plus integrity, exact hashes, and explicit boundaries.
+
+## Capability roadmap 39 (approved, 2026-11-25)
+- [x] Phase 128 — final hash history through v39: explicit measured pins for final-report versions v1-v39 each match the matching versioned report hash, in addition to the latest canonical/version/memory bindings.
+- [x] Phase 129 — final hash tamper sweep through v39: all configured full-history-pin, latest-pin, report, version, memory, and source mutations rejected in isolation, restored inputs pass, real evidence unchanged.
+- [x] Phase 130 — final report v40 and push: phase 0-130 evidence consolidated with 49 tests, 71 repro tasks plus integrity, exact hashes, and explicit boundaries.
