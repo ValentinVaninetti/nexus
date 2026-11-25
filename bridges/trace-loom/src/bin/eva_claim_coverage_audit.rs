@@ -295,7 +295,7 @@ fn main() {
     let memory_phase = token_after(&read(&runs.join(FINAL_MEMORY)), "last_phase ");
     results.insert(
         "final_phase".to_string(),
-        memory_phase == "118" && final_text.contains("118) final report v36:"),
+        memory_phase == "121" && final_text.contains("121) final report v37:"),
     );
     let source_after = sha256(&runs.join(SOURCE));
     results.insert(
