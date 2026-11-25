@@ -68,6 +68,10 @@ const PHRASES: &[ScopePhrase] = &[
         text: "Third-world direct reuse",
     },
     ScopePhrase {
+        label: "third_world_relmap",
+        text: "Third-world relational remaps are not general transfer",
+    },
+    ScopePhrase {
         label: "repeated_ood",
         text: "Repeated OOD",
     },

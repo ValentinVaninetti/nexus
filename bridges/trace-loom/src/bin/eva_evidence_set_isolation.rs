@@ -43,6 +43,7 @@ const MEMORIES: &[&str] = &[
     "eva_chat_guard_live_memory.txt",
     "eva_no_llm_replay_memory.txt",
     "eva_third_world_sweep_memory.txt",
+    "eva_third_world_relmap_memory.txt",
     "eva_integration_memory.txt",
     "eva_repro_memory.txt",
     "eva_integrity_memory.txt",
@@ -66,6 +67,7 @@ const REPORTS: &[&str] = &[
     "eva_chat_guard_live.txt",
     "eva_no_llm_replay.txt",
     "eva_third_world_sweep.txt",
+    "eva_third_world_relmap.txt",
     "eva_integration.txt",
     "eva_repro_report.txt",
     "eva_integrity_report.txt",
@@ -246,10 +248,10 @@ fn main() {
     let after = snapshot(&runs);
     let real_evidence_unchanged =
         before == after && before.iter().all(|entry| !entry.ends_with('='));
-    let baseline_ok = baseline.pass && baseline.items == 20 && baseline.passed == 20;
+    let baseline_ok = baseline.pass && baseline.items == 21 && baseline.passed == 21;
     let isolation_ok = injected.pass
-        && injected.items == 20
-        && injected.passed == 20
+        && injected.items == 21
+        && injected.passed == 21
         && !has_unlisted_item(&injected);
     let capability_pass = baseline_ok && decoys_written && isolation_ok;
     let ok = capability_pass && real_evidence_unchanged;

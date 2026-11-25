@@ -36,6 +36,7 @@ const MEMORIES: &[&str] = &[
     "eva_chat_guard_live_memory.txt",
     "eva_no_llm_replay_memory.txt",
     "eva_third_world_sweep_memory.txt",
+    "eva_third_world_relmap_memory.txt",
     "eva_integration_memory.txt",
     "eva_repro_memory.txt",
     "eva_integrity_memory.txt",
@@ -59,6 +60,7 @@ const REPORTS: &[&str] = &[
     "eva_chat_guard_live.txt",
     "eva_no_llm_replay.txt",
     "eva_third_world_sweep.txt",
+    "eva_third_world_relmap.txt",
     "eva_integration.txt",
     "eva_repro_report.txt",
     "eva_integrity_report.txt",
@@ -213,7 +215,7 @@ fn main() {
     let hash_after = sha256(&audit);
     let real_evidence_unchanged = !hash_before.is_empty() && hash_before == hash_after;
     let capability_pass =
-        baseline_pass && baseline_passed == 20 && tamper_detected && restored_pass;
+        baseline_pass && baseline_passed == 21 && tamper_detected && restored_pass;
     let ok = capability_pass && real_evidence_unchanged;
     let report = format!(
         "=== EVA evidence tamper detection ===\nbaseline_pass={} baseline_passed={} tamper_detected={} tampered_passed={} restored_pass={} real_evidence_unchanged={}\nbaseline_evidence={}\ntampered_evidence={}\nhash={}\nCAPABILITY: {}\nVERDICT: {}\n",

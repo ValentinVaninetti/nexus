@@ -126,6 +126,12 @@ const EVIDENCE: &[Evidence] = &[
         version_prefix: "eva_third_world_sweep_report_v",
     },
     Evidence {
+        label: "third_world_relmap",
+        report: "eva_third_world_relmap.txt",
+        memory: "eva_third_world_relmap_memory.txt",
+        version_prefix: "eva_third_world_relmap_report_v",
+    },
+    Evidence {
         label: "integration",
         report: "eva_integration.txt",
         memory: "eva_integration_memory.txt",

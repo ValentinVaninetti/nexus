@@ -85,6 +85,7 @@ const MARKERS: &[&str] = &[
     "Claim evidence binding tamper sweep:",
     "Final hash binding audit:",
     "Final hash tamper sweep:",
+    "Third-world relational remap:",
 ];
 const NON_NUMERIC: &[&str] = &[
     "Scoped cargo check:",
@@ -295,7 +296,7 @@ fn main() {
     let memory_phase = token_after(&read(&runs.join(FINAL_MEMORY)), "last_phase ");
     results.insert(
         "final_phase".to_string(),
-        memory_phase == "136" && final_text.contains("136) final report v42:"),
+        memory_phase == "139" && final_text.contains("139) final report v43:"),
     );
     let source_after = sha256(&runs.join(SOURCE));
     results.insert(

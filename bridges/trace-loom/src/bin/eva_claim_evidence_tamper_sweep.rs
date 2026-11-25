@@ -94,6 +94,7 @@ const REPORTS: &[&str] = &[
     "eva_claim_coverage_tamper_sweep.txt",
     "eva_final_hash_audit.txt",
     "eva_final_hash_tamper_sweep.txt",
+    "eva_third_world_relmap.txt",
 ];
 const MEMORIES: &[&str] = &[
     "eva_repro_memory.txt",
@@ -142,6 +143,7 @@ const MEMORIES: &[&str] = &[
     "eva_claim_evidence_tamper_sweep_memory.txt",
     "eva_final_hash_audit_memory.txt",
     "eva_final_hash_tamper_sweep_memory.txt",
+    "eva_third_world_relmap_memory.txt",
 ];
 
 fn find_runs(explicit: Option<PathBuf>) -> PathBuf {
@@ -251,7 +253,7 @@ fn targets() -> Vec<Target> {
         },
         Target {
             label: "source:final_phase",
-            mutation: Mutation::Runs(FINAL_MEMORY, "last_phase 136", "last_phase 99"),
+            mutation: Mutation::Runs(FINAL_MEMORY, "last_phase 139", "last_phase 99"),
             expected: &["final_phase"],
         },
         Target {

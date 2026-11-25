@@ -384,3 +384,8 @@ This is a plan, not a claim and not an adoption. Every phase keeps the permanent
 - [x] Phase 134 — final hash history through v41: explicit measured pins for final-report versions v1-v41 each match the matching versioned report hash, in addition to the latest canonical/version/memory bindings.
 - [x] Phase 135 — final hash tamper sweep through v41: all configured full-history-pin, latest-pin, report, version, memory, and source mutations rejected in isolation, restored inputs pass, real evidence unchanged.
 - [x] Phase 136 — final report v42 and push: phase 0-136 evidence consolidated with 49 tests, 71 repro tasks plus integrity, exact hashes, and explicit boundaries.
+
+## Capability roadmap 42 (approved, 2026-11-25)
+- [x] Phase 137 — third-world relational remapping probe: bounded site/phase perspectives evaluated on held offsets with strict controls, second-world retention, and unchanged frozen defaults. Evidence: `runs/eva_third_world_relmap.txt`, `MEASURED.md`.
+- [x] Phase 138 — integrate new evidence: repro/registry/audits/evidence bindings include the remapping probe and a clean repro passes with unchanged adopted defaults.
+- [x] Phase 139 — final report v43 and push: phase 0-139 evidence consolidated with exact audited counts, canonical/versioned hash binding, and explicit remapping boundary.

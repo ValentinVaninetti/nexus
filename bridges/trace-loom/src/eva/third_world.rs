@@ -14,6 +14,51 @@ pub enum Bank {
     Disjoint,
 }
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Perspective {
+    Identity,
+    Rotate1,
+    Rotate2,
+    Rotate3,
+    Reverse,
+    RankValue,
+    RankValueReverse,
+    PhaseShift,
+    RankValuePhaseShift,
+}
+
+impl Perspective {
+    pub const ALL: [Self; 9] = [
+        Self::Identity,
+        Self::Rotate1,
+        Self::Rotate2,
+        Self::Rotate3,
+        Self::Reverse,
+        Self::RankValue,
+        Self::RankValueReverse,
+        Self::PhaseShift,
+        Self::RankValuePhaseShift,
+    ];
+
+    pub fn name(self) -> &'static str {
+        match self {
+            Self::Identity => "identity",
+            Self::Rotate1 => "rotate1",
+            Self::Rotate2 => "rotate2",
+            Self::Rotate3 => "rotate3",
+            Self::Reverse => "reverse",
+            Self::RankValue => "rank_value",
+            Self::RankValueReverse => "rank_value_reverse",
+            Self::PhaseShift => "phase_shift",
+            Self::RankValuePhaseShift => "rank_value_phase_shift",
+        }
+    }
+
+    fn shifted(self) -> bool {
+        matches!(self, Self::PhaseShift | Self::RankValuePhaseShift)
+    }
+}
+
 #[derive(Clone)]
 pub struct World {
     pub seed: u64,
@@ -87,6 +132,49 @@ fn hash(mut value: u64) -> u64 {
     value ^ value >> 33
 }
 
+fn rank_site(world: &World, site: usize, phase: usize, reverse: bool) -> usize {
+    let mut order: Vec<usize> = (0..SITES).collect();
+    order.sort_by(|left, right| {
+        world
+            .value(*left, phase)
+            .total_cmp(&world.value(*right, phase))
+    });
+    let rank = order.iter().position(|value| *value == site).unwrap_or(0);
+    if reverse {
+        SITES - 1 - rank
+    } else {
+        rank
+    }
+}
+
+fn surface_site(world: &World, site: usize, phase: usize, perspective: Perspective) -> usize {
+    match perspective {
+        Perspective::Identity | Perspective::PhaseShift => site,
+        Perspective::Rotate1 => (site + 1) % SITES,
+        Perspective::Rotate2 => (site + 2) % SITES,
+        Perspective::Rotate3 => (site + 3) % SITES,
+        Perspective::Reverse => SITES - 1 - site,
+        Perspective::RankValue | Perspective::RankValuePhaseShift => {
+            rank_site(world, site, phase, false)
+        }
+        Perspective::RankValueReverse => rank_site(world, site, phase, true),
+    }
+}
+
+fn raw_site(world: &World, surface: usize, phase: usize, perspective: Perspective) -> usize {
+    (0..SITES)
+        .find(|site| surface_site(world, *site, phase, perspective) == surface)
+        .unwrap_or(0)
+}
+
+fn surface_phase(phase: usize, perspective: Perspective) -> usize {
+    if perspective.shifted() {
+        phase + PHASES
+    } else {
+        phase
+    }
+}
+
 fn mem_index(from: usize, site: usize, phase: usize, bank: Bank) -> usize {
     let base = if bank == Bank::Disjoint {
         DISJOINT_BASE
@@ -139,11 +227,29 @@ pub fn evaluate(
     offsets: &[u64],
     bank: Bank,
 ) -> Episode {
+    evaluate_perspective(config, memory, seed, offsets, bank, Perspective::Identity)
+}
+
+pub fn evaluate_perspective(
+    config: &Config,
+    memory: &Memory,
+    seed: u64,
+    offsets: &[u64],
+    bank: Bank,
+    perspective: Perspective,
+) -> Episode {
     let mut total = Episode::default();
     for offset in offsets {
         let mut copy = memory.clone();
-        total.add(run_with_bank(
-            config, &mut copy, seed, *offset, 0, false, bank,
+        total.add(run_perspective_with_bank(
+            config,
+            &mut copy,
+            seed,
+            *offset,
+            0,
+            false,
+            bank,
+            perspective,
         ));
     }
     total
@@ -157,7 +263,36 @@ pub fn run(
     regime: u64,
     learn: bool,
 ) -> Episode {
-    run_with_bank(config, memory, seed, offset, regime, learn, Bank::Shared)
+    run_perspective(
+        config,
+        memory,
+        seed,
+        offset,
+        regime,
+        learn,
+        Perspective::Identity,
+    )
+}
+
+pub fn run_perspective(
+    config: &Config,
+    memory: &mut Memory,
+    seed: u64,
+    offset: u64,
+    regime: u64,
+    learn: bool,
+    perspective: Perspective,
+) -> Episode {
+    run_perspective_with_bank(
+        config,
+        memory,
+        seed,
+        offset,
+        regime,
+        learn,
+        Bank::Shared,
+        perspective,
+    )
 }
 
 pub fn run_with_bank(
@@ -168,6 +303,28 @@ pub fn run_with_bank(
     regime: u64,
     learn: bool,
     bank: Bank,
+) -> Episode {
+    run_perspective_with_bank(
+        config,
+        memory,
+        seed,
+        offset,
+        regime,
+        learn,
+        bank,
+        Perspective::Identity,
+    )
+}
+
+pub fn run_perspective_with_bank(
+    config: &Config,
+    memory: &mut Memory,
+    seed: u64,
+    offset: u64,
+    regime: u64,
+    learn: bool,
+    bank: Bank,
+    perspective: Perspective,
 ) -> Episode {
     let world = World::new(seed, offset, regime);
     let here = world.home();
@@ -185,31 +342,37 @@ pub fn run_with_bank(
             let queried = world.queried(tick);
             obs[queried] = Some((world.observe(queried, phase, step), step));
         }
+        let here_surface = surface_site(&world, here, phase, perspective);
+        let mapped_phase = surface_phase(phase, perspective);
         let mut best = f64::NEG_INFINITY;
-        let mut chosen = here;
-        for site in 0..SITES {
-            if site == here {
+        let mut chosen_surface = here_surface;
+        for surface in 0..SITES {
+            if surface == here_surface {
                 continue;
             }
+            let site = raw_site(&world, surface, phase, perspective);
             let mut score = 0.0;
             if let Some((value, when)) = obs[site] {
                 score += value * config.obs_w / (1.0 + (step - when) as f64 / config.obs_tau);
             }
-            score += memory.cons[mem_index(here, site, phase, bank)] * config.pred_scale;
+            score += memory.cons[mem_index(here_surface, surface, mapped_phase, bank)]
+                * config.pred_scale;
             score += 1.0 - visits[site] as f64 / max_visits;
             if regime > 0 {
                 score += 0.1 * (site as f64 / SITES as f64 - world.cue(phase)).abs();
             }
             if score > best {
                 best = score;
-                chosen = site;
+                chosen_surface = surface;
             }
         }
+        let chosen = raw_site(&world, chosen_surface, phase, perspective);
         let current = world.value(here, phase);
         let observed = world.observe(chosen, phase, step);
         let majority_site = world.majority(phase, here);
         let majority_value = world.value(majority_site, phase);
-        let predicted_good = memory.cons[mem_index(here, chosen, phase, bank)] > current;
+        let predicted_good =
+            memory.cons[mem_index(here_surface, chosen_surface, mapped_phase, bank)] > current;
         let actual_good = observed > current;
         let majority_good = majority_value > current;
         episode.total += 1;
@@ -221,7 +384,7 @@ pub fn run_with_bank(
             episode.majority += 1;
         }
         if learn {
-            let index = mem_index(here, chosen, phase, bank);
+            let index = mem_index(here_surface, chosen_surface, mapped_phase, bank);
             memory.cons[index] =
                 (1.0 - config.cons_alpha) * memory.cons[index] + config.cons_alpha * observed;
             if bank == Bank::Shared {
