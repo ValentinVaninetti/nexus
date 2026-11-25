@@ -126,52 +126,52 @@ fn targets() -> Vec<Target> {
         },
         Target {
             label: "source:final_phase",
-            mutation: Mutation::Runs(FINAL_MEMORY, "last_phase 124", "last_phase 99"),
+            mutation: Mutation::Runs(FINAL_MEMORY, "last_phase 127", "last_phase 99"),
             expected: "final_phase",
         },
         Target {
             label: "final:phase_ledger_audit",
-            mutation: Mutation::Final("Phase ledger audit: 112/112", "Phase ledger audit: 99/112"),
+            mutation: Mutation::Final("Phase ledger audit: 115/115", "Phase ledger audit: 111/115"),
             expected: "phase_ledger_audit",
         },
         Target {
             label: "source:phase_ledger_audit",
             mutation: Mutation::Runs(
                 "eva_phase_ledger_audit.txt",
-                "items=112 passed=112/112",
-                "items=108 passed=108/112",
+                "items=115 passed=115/115",
+                "items=111 passed=111/115",
             ),
             expected: "phase_ledger_audit",
         },
         Target {
             label: "final:phase_ledger_sweep",
             mutation: Mutation::Final(
-                "Phase ledger tamper sweep: 114/114",
-                "Phase ledger tamper sweep: 101/114",
+                "Phase ledger tamper sweep: 117/117",
+                "Phase ledger tamper sweep: 104/117",
             ),
             expected: "phase_ledger_sweep",
         },
         Target {
             label: "final:measured_evidence_audit",
             mutation: Mutation::Final(
-                "Measured evidence audit: 671/671",
-                "Measured evidence audit: 644/671",
+                "Measured evidence audit: 676/676",
+                "Measured evidence audit: 649/676",
             ),
             expected: "measured_evidence_audit",
         },
         Target {
             label: "final:measured_evidence_sweep",
             mutation: Mutation::Final(
-                "Measured evidence tamper sweep: 669/669",
-                "Measured evidence tamper sweep: 642/669",
+                "Measured evidence tamper sweep: 674/674",
+                "Measured evidence tamper sweep: 647/674",
             ),
             expected: "measured_evidence_sweep",
         },
         Target {
             label: "measured:result_binding",
             mutation: Mutation::Measured(
-                "standalone audit reported `items=671 passed=671/671",
-                "standalone audit reported `items=644 passed=644/671",
+                "standalone audit reported `items=676 passed=676/676",
+                "standalone audit reported `items=649 passed=649/676",
             ),
             expected: "measured_result_binding",
         },
