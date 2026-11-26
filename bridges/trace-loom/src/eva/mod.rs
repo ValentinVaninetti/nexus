@@ -1,5 +1,6 @@
 pub mod activity;
 pub mod artifacts;
+pub mod audit_recovery;
 pub mod config;
 pub mod idle;
 pub mod llm;

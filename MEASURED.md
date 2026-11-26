@@ -2276,7 +2276,7 @@ Predictions before runs, corrections kept. Every claim needs a number.
 ### Phase 83 measured evidence audit — prediction
 - **Prediction:** the audit will emit one item for each concrete `runs/` evidence path outside an explicit legacy-missing set, one evidence-line item for each phase 16-88, and `source_hash`/`source_unchanged`, with all items passing and no real evidence mutation.
 - **Implementation:** `eva_measured_evidence_audit` reads MEASURED from an optional `--measured` path, derives the maximum phase from the final report, resolves each concrete evidence path relative to `--root`, accepts non-empty files or directories, and supports `--no-write` for read-only sweep probes.
-- **Result:** standalone audit reported `items=709 passed=709/709 phases=147 source_unchanged=true source_hash=true`; `CAPABILITY: PASS`, `VERDICT: PASS`.
+- **Result:** standalone audit reported `items=710 passed=710/710 phases=148 source_unchanged=true source_hash=true`; `CAPABILITY: PASS`, `VERDICT: PASS`.
 - **Judgment:** prediction held after calibration. Directory evidence entries and the audit's own report were excluded from false failures, and read-only probes now preserve real audit evidence; the audit still does not validate glob tokens or the semantic truth of cited evidence.
 - **Evidence:** `runs/eva_measured_evidence_audit.txt`, `runs/eva_measured_evidence_audit_report_v1194.txt`, `runs/eva_measured_evidence_audit_memory.txt`, `MEASURED.md`.
 
@@ -2456,6 +2456,7 @@ Predictions before runs, corrections kept. Every claim needs a number.
 - `canonical and versioned v43 hashes matched `3fa4b084aa1e3fca94b9648c4d7f2dfdc9c9be013e794235469026727d09fbbb``
 - `canonical and versioned v44 hashes matched `c5aab9e4d65fc125abbc9ff76b507c25851f2aad47f74c728e961e46eb738b86``
 - `canonical and versioned v45 hashes matched `7044c536103e1cabcb7519d06da568c36b726fa98c8ac5dfbd7ebd6cbc887d4d``
+- `canonical and versioned v46 hashes matched `27b718c7f4e22fa45bcda6b7a94226fdc6ccc53db4710d06d042a1a223729dc0``
 - **Result:** final hash binding audit passed with `items=41 passed=41/41 pinned=6c75656a701651e56bcf4ac19e6175fc31617d5b58ba3d4e1b16d1e5c654d755 canonical=6c75656a701651e56bcf4ac19e6175fc31617d5b58ba3d4e1b16d1e5c654d755 version=31 phase=103 source_unchanged=true source_hash=true`; canonical, latest versioned, full historical v1-v30 pins, final memory, phase marker, and frozen source agreed.
 - **Judgment:** prediction held; final-report hash pinning now covers every historical version through v30 plus the latest canonical/version/memory binding.
 - **Evidence:** `runs/eva_final_hash_audit.txt`, `MEASURED.md`.
@@ -2820,3 +2821,12 @@ Predictions before runs, corrections kept. Every claim needs a number.
 - **Result:** the harness ran `proposals=27 accepted=27 rejected=0 cycles=3`, `mutation_probe=rejected:context_rejection`, and `source_unchanged=true`; probe order changed across cycles under `selection_mode=least_confidence` with calibration error 0.129, 0.177, and 0.101; the retained best remained `rotate1` with confirmation mean 0.244 below the 0.800 mastery bar, `controls_below=false`, `second_pass=true`, `mastery_pass=false`, and `transition_ready=false`.
 - **Judgment:** prediction held. Confidence-directed ordering changed which fixed probe ran first and produced a finite calibration signal, but the mastery and transition barriers stayed closed; this is bounded self-direction, not general autonomy or consciousness.
 - **Evidence:** runs/eva_discovery_loop.txt, runs/eva_discovery_loop_memory.txt, `MEASURED.md`.
+
+## Capability roadmap 48 — prediction
+
+### Phase 148 deterministic self-audit recovery — prediction
+- **Prediction:** an explicit repro preflight will rebuild exactly the 11 self-referential audit reports and their `last_ok` memory from verified external evidence and final-report claims; it will not change frozen hashes, external reports, or adopted defaults, while every tamper sweep still rejects mutations because it does not request recovery.
+- **Implementation:** add `eva::audit_recovery`, call it once at the start of `eva_repro`, and derive report templates from validated final-report claims plus external audit fields.
+- **Result:** the poisoned scratch probe reported `eligible=true rewritten=22 failures=none`, restored all 11 self-referential reports and their 11 memories to PASS state, kept external evidence unchanged (`external_unchanged=true`, `self_restored=true`, `self_restored_count=11`), and refused recovery after external phase-ledger tampering (`eligible=false rewritten=0 failures=phase_audit`); scoped `rustfmt`, `cargo check --quiet --bin eva_repro`, and 49 library tests passed, final report v46 consolidated phase 148 with canonical/versioned hash `27b718c7f4e22fa45bcda6b7a94226fdc6ccc53db4710d06d042a1a223729dc0` and memory `runs 46 / last_phase 148`, phase ledger moved to 136/136 and 138/138, measured evidence to 710/710 and 708/708, and final hash to 56/56 and 53/53.
+- **Judgment:** prediction held. Recovery is a deterministic repro preflight over verified external evidence and final-report claims; it does not repair external tampering, arbitrary text, or semantic falsehoods, and tamper sweeps remain strict because they never request recovery.
+- **Evidence:** runs/eva_repro_report.txt, runs/eva_final_report.txt, runs/eva_final_report_v46.txt, runs/eva_final_report_memory.txt, runs/eva_phase_ledger_audit.txt, runs/eva_measured_evidence_audit.txt, `bridges/trace-loom/src/eva/audit_recovery.rs`, `MEASURED.md`.

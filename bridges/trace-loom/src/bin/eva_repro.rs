@@ -6,6 +6,8 @@ use std::time::{SystemTime, UNIX_EPOCH};
 
 use clap::Parser;
 
+use trace_loom_bridge::eva::audit_recovery;
+
 #[derive(Parser)]
 #[command(
     name = "eva_repro",
@@ -256,12 +258,23 @@ fn main() {
     let cli = Cli::parse();
     let runs = find_runs(cli.runs);
     let bridge = find_bridge(cli.bridge);
+    let recovery = audit_recovery::recover(&runs);
     let mut lines = vec![
         String::from("=== EVA reproducibility runner ==="),
         format!("runs={}", runs.display()),
         format!("bridge={}", bridge.display()),
+        format!(
+            "audit_recovery: ok={} rewritten={} failures={}",
+            recovery.eligible,
+            recovery.rewritten.len(),
+            if recovery.failures.is_empty() {
+                String::from("none")
+            } else {
+                recovery.failures.join(",")
+            }
+        ),
     ];
-    let mut ok = true;
+    let mut ok = recovery.eligible;
 
     for (label, bin, source) in TASKS {
         let source_dir = runs.join(source);
