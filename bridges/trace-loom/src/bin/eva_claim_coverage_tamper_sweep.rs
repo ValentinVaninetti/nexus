@@ -133,8 +133,8 @@ fn targets() -> Vec<Target> {
         Target {
             label: "final:duplicate_marker",
             mutation: Mutation::Final(
-                "Phase ledger audit: 135/135 ledger items passed across PLAN, MEASURED, final report, final memory, and frozen source.\n",
-                "Phase ledger audit: 135/135 ledger items passed across PLAN, MEASURED, final report, final memory, and frozen source.\nPhase ledger audit: 135/135 ledger items passed across PLAN, MEASURED, final report, final memory, and frozen source.\n",
+                "Phase ledger audit: 136/136 ledger items passed across PLAN, MEASURED, final report, final memory, and frozen source.\n",
+                "Phase ledger audit: 136/136 ledger items passed across PLAN, MEASURED, final report, final memory, and frozen source.\nPhase ledger audit: 136/136 ledger items passed across PLAN, MEASURED, final report, final memory, and frozen source.\n",
             ),
             expected: &["coverage_count", "marker_presence"],
         },
