@@ -326,6 +326,10 @@ name = "eva_repro"
 path = "src/bin/eva_repro.rs"
 
 [[bin]]
+name = "eva_room"
+path = "src/bin/eva_room.rs"
+
+[[bin]]
 name = "eva_artifact_long"
 path = "src/bin/eva_artifact_long.rs"
 

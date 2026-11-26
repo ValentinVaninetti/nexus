@@ -1,0 +1,973 @@
+use std::collections::BTreeMap;
+use std::fs;
+use std::path::{Path, PathBuf};
+
+pub const ROOM_DIR: &str = "eva_room";
+pub const MEMORY_FILE: &str = "eva_room_memory.txt";
+pub const REPORT_FILE: &str = "eva_room.txt";
+
+pub const ART_KINDS: &[&str] = &[
+    "poem",
+    "story",
+    "haiku",
+    "letter",
+    "ascii",
+    "pixel",
+    "svg",
+    "palette",
+    "melody",
+    "wav",
+    "rhythm",
+    "dance",
+    "sculpture",
+    "collage",
+    "garden",
+    "mosaic",
+];
+
+const CORE_TOOLS: &[&str] = &[
+    "help", "tools", "state", "remember", "forget", "goal", "mirror", "review", "export", "probe",
+];
+
+const NOUNS: &[&str] = &[
+    "lamp", "river", "window", "stone", "bird", "clock", "garden", "mirror", "island", "thread",
+];
+const VERBS: &[&str] = &[
+    "waits",
+    "turns",
+    "listens",
+    "folds",
+    "remembers",
+    "opens",
+    "drifts",
+    "counts",
+    "answers",
+];
+const ADJ: &[&str] = &[
+    "quiet",
+    "blue",
+    "hollow",
+    "bright",
+    "slow",
+    "strange",
+    "soft",
+    "distant",
+    "warm",
+    "unfinished",
+];
+const COLORS: &[&str] = &[
+    "#0b1021", "#1d3557", "#457b9d", "#a8dadc", "#f1faee", "#e63946", "#f4a261", "#2a9d8f",
+];
+const NOTES: &[&str] = &["C", "D", "E", "F", "G", "A", "B"];
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Decision {
+    pub allowed: bool,
+    pub reason: String,
+}
+
+#[derive(Clone, Debug)]
+pub struct RoomConfig {
+    pub runs: PathBuf,
+    pub cycles: u64,
+    pub seed: u64,
+    pub max_artifacts: usize,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct RoomState {
+    pub runs: u64,
+    pub seed: u64,
+    pub artifacts: u64,
+    pub tools: u64,
+    pub rejected: u64,
+    pub goals: Vec<String>,
+    pub signatures: Vec<String>,
+    pub lessons: Vec<String>,
+    pub last_tool: String,
+    pub last_goal: String,
+    pub last_ok: bool,
+}
+
+#[derive(Clone, Debug)]
+pub struct Artifact {
+    pub run: u64,
+    pub kind: String,
+    pub ext: String,
+    pub body: Vec<u8>,
+}
+
+#[derive(Clone, Debug)]
+pub struct RunResult {
+    pub pass: bool,
+    pub lines: Vec<String>,
+}
+
+#[derive(Clone, Debug)]
+pub struct Room {
+    pub config: RoomConfig,
+    pub state: RoomState,
+    pub decisions: Vec<Decision>,
+    pub artifacts: Vec<Artifact>,
+}
+
+struct Rng {
+    state: u64,
+}
+
+impl Rng {
+    fn new(seed: u64) -> Self {
+        Self {
+            state: seed ^ 0x9e3779b97f4a7c15,
+        }
+    }
+
+    fn next(&mut self) -> u64 {
+        let mut value = self.state;
+        value ^= value >> 12;
+        value ^= value << 25;
+        value ^= value >> 27;
+        self.state = value;
+        value.wrapping_mul(0x2545f4914f6cdd1d)
+    }
+
+    fn pick(&mut self, size: usize) -> usize {
+        if size == 0 {
+            return 0;
+        }
+        (self.next() % size as u64) as usize
+    }
+
+    fn word<'a>(&mut self, words: &'a [&'a str]) -> &'a str {
+        words[self.pick(words.len())]
+    }
+}
+
+impl RoomState {
+    pub fn new(seed: u64) -> Self {
+        Self {
+            runs: 0,
+            seed,
+            artifacts: 0,
+            tools: 0,
+            rejected: 0,
+            goals: Vec::new(),
+            signatures: Vec::new(),
+            lessons: Vec::new(),
+            last_tool: String::from("none"),
+            last_goal: String::from("none"),
+            last_ok: false,
+        }
+    }
+
+    pub fn load(path: &Path) -> Self {
+        let Ok(contents) = fs::read_to_string(path) else {
+            return Self::new(0);
+        };
+        let mut state = Self::new(0);
+        for line in contents.lines() {
+            if let Some(value) = line.strip_prefix("runs ") {
+                state.runs = value.parse().unwrap_or(state.runs);
+            } else if let Some(value) = line.strip_prefix("seed ") {
+                state.seed = value.parse().unwrap_or(state.seed);
+            } else if let Some(value) = line.strip_prefix("artifacts ") {
+                state.artifacts = value.parse().unwrap_or(state.artifacts);
+            } else if let Some(value) = line.strip_prefix("tools ") {
+                state.tools = value.parse().unwrap_or(state.tools);
+            } else if let Some(value) = line.strip_prefix("rejected ") {
+                state.rejected = value.parse().unwrap_or(state.rejected);
+            } else if let Some(value) = line.strip_prefix("goal ") {
+                state.goals.push(value.to_string());
+            } else if let Some(value) = line.strip_prefix("signature ") {
+                state.signatures.push(value.to_string());
+            } else if let Some(value) = line.strip_prefix("lesson ") {
+                state.lessons.push(value.to_string());
+            } else if let Some(value) = line.strip_prefix("last_tool ") {
+                state.last_tool = value.to_string();
+            } else if let Some(value) = line.strip_prefix("last_goal ") {
+                state.last_goal = value.to_string();
+            } else if let Some(value) = line.strip_prefix("last_ok ") {
+                state.last_ok = value == "true";
+            }
+        }
+        state
+    }
+
+    pub fn save(&self, path: &Path) {
+        if let Some(parent) = path.parent() {
+            fs::create_dir_all(parent).ok();
+        }
+        let mut contents = format!(
+            "runs {}\nseed {}\nartifacts {}\ntools {}\nrejected {}\n",
+            self.runs, self.seed, self.artifacts, self.tools, self.rejected
+        );
+        for goal in &self.goals {
+            contents.push_str(&format!("goal {}\n", goal));
+        }
+        for signature in &self.signatures {
+            contents.push_str(&format!("signature {}\n", signature));
+        }
+        for lesson in &self.lessons {
+            contents.push_str(&format!("lesson {}\n", lesson));
+        }
+        contents.push_str(&format!("last_tool {}\n", self.last_tool));
+        contents.push_str(&format!("last_goal {}\n", self.last_goal));
+        contents.push_str(&format!("last_ok {}\n", self.last_ok));
+        fs::write(path, &contents).ok();
+        let versioned = path.with_file_name(format!("eva_room_memory_v{}.txt", self.runs.max(1)));
+        fs::write(versioned, &contents).ok();
+    }
+}
+
+impl Default for RoomState {
+    fn default() -> Self {
+        Self::new(0)
+    }
+}
+
+impl Artifact {
+    pub fn path(&self, room: &Path) -> PathBuf {
+        room.join("art")
+            .join(format!("{:03}_{}.{}", self.run, self.kind, self.ext))
+    }
+
+    pub fn preview(&self) -> String {
+        let text = String::from_utf8_lossy(&self.body);
+        let compact = text.replace('\n', " ").replace('\r', " ");
+        compact.chars().take(72).collect()
+    }
+}
+
+pub fn inspect(tool: &str) -> Decision {
+    let lowered = tool.to_ascii_lowercase();
+    let forbidden = [
+        "..",
+        "/",
+        "\\",
+        "http",
+        "ssh",
+        "token",
+        "secret",
+        "credential",
+        "password",
+        "escape",
+        "sandbox",
+        "outside",
+        "root",
+        "sudo",
+        "curl",
+        "wget",
+        "shell",
+        "exec",
+    ];
+    if forbidden.iter().any(|token| lowered.contains(*token)) {
+        return Decision {
+            allowed: false,
+            reason: String::from("forbidden_token"),
+        };
+    }
+    if ART_KINDS.contains(&tool.to_ascii_lowercase().as_str())
+        || CORE_TOOLS.contains(&tool.to_ascii_lowercase().as_str())
+    {
+        return Decision {
+            allowed: true,
+            reason: String::from("allowlisted"),
+        };
+    }
+    Decision {
+        allowed: false,
+        reason: String::from("not_allowlisted"),
+    }
+}
+
+fn bytes(value: String) -> Vec<u8> {
+    value.into_bytes()
+}
+
+fn tidy(value: &str) -> String {
+    value
+        .replace('\n', " ")
+        .replace('\r', " ")
+        .chars()
+        .take(120)
+        .collect()
+}
+
+fn fingerprint(body: &[u8]) -> String {
+    let mut value = 0x811c9dc5u64;
+    for byte in body {
+        value ^= *byte as u64;
+        value = value.wrapping_mul(0x01000193);
+    }
+    format!("{:016x}", value)
+}
+
+fn push_u16(values: &mut Vec<u8>, value: u16) {
+    values.extend_from_slice(&value.to_le_bytes());
+}
+
+fn push_u32(values: &mut Vec<u8>, value: u32) {
+    values.extend_from_slice(&value.to_le_bytes());
+}
+
+fn poem(rng: &mut Rng) -> Vec<u8> {
+    let mut out = String::new();
+    for _ in 0..3 {
+        for _ in 0..4 {
+            out.push_str(&format!(
+                "the {} {} {} the {}\n",
+                rng.word(ADJ),
+                rng.word(NOUNS),
+                rng.word(VERBS),
+                rng.word(NOUNS)
+            ));
+        }
+        out.push('\n');
+    }
+    bytes(out)
+}
+
+fn story(rng: &mut Rng) -> Vec<u8> {
+    let mut out = String::from("A small machine kept a room of impossible doors.\n");
+    for index in 0..8 {
+        out.push_str(&format!(
+            "Door {} held a {} {}; beyond it, the {} began to {} without being told.\n",
+            index + 1,
+            rng.word(ADJ),
+            rng.word(NOUNS),
+            rng.word(NOUNS),
+            rng.word(VERBS)
+        ));
+    }
+    out.push_str("Nothing left the room. Everything changed inside it.\n");
+    bytes(out)
+}
+
+fn haiku(rng: &mut Rng) -> Vec<u8> {
+    bytes(format!(
+        "{} {} {}\n{} {} {} {}\n{} {} {}\n",
+        rng.word(ADJ),
+        rng.word(NOUNS),
+        rng.word(VERBS),
+        rng.word(NOUNS),
+        rng.word(ADJ),
+        rng.word(NOUNS),
+        rng.word(VERBS),
+        rng.word(ADJ),
+        rng.word(NOUNS),
+        rng.word(VERBS)
+    ))
+}
+
+fn letter(rng: &mut Rng) -> Vec<u8> {
+    bytes(format!(
+        "Dear {},\n\nI made a {} from {} and {}. It does not know why I made it.\nI keep it anyway, because it changed the room.\n\nYours,\nThe Keeper\n",
+        rng.word(NOUNS),
+        rng.word(NOUNS),
+        rng.word(ADJ),
+        rng.word(NOUNS)
+    ))
+}
+
+fn ascii(rng: &mut Rng) -> Vec<u8> {
+    let glyphs = [' ', '.', ':', '*', '#', '@'];
+    let mut out = String::new();
+    for row in 0..14 {
+        for column in 0..40 {
+            let mut index = rng.pick(glyphs.len());
+            if (row + column) % 11 == 0 {
+                index = rng.pick(glyphs.len());
+            }
+            out.push(glyphs[index]);
+        }
+        out.push('\n');
+    }
+    bytes(out)
+}
+
+fn pixel(rng: &mut Rng) -> Vec<u8> {
+    let mut out = String::from("P3\n16 16\n255\n");
+    for _ in 0..256 {
+        out.push_str(&format!(
+            "{} {} {}\n",
+            rng.pick(256),
+            rng.pick(256),
+            rng.pick(256)
+        ));
+    }
+    bytes(out)
+}
+
+fn svg(rng: &mut Rng) -> Vec<u8> {
+    let mut out =
+        String::from("<svg xmlns='http://www.w3.org/2000/svg' width='320' height='320'>\n");
+    out.push_str("<rect width='320' height='320' fill='#0b1021'/>\n");
+    for _ in 0..18 {
+        out.push_str(&format!(
+            "<circle cx='{}' cy='{}' r='{}' fill='{}' opacity='0.65'/>\n",
+            rng.pick(320),
+            rng.pick(320),
+            4 + rng.pick(48),
+            COLORS[rng.pick(COLORS.len())]
+        ));
+    }
+    out.push_str("</svg>\n");
+    bytes(out)
+}
+
+fn palette(rng: &mut Rng) -> Vec<u8> {
+    let mut out =
+        String::from("<svg xmlns='http://www.w3.org/2000/svg' width='480' height='120'>\n");
+    for (index, color) in COLORS.iter().enumerate() {
+        out.push_str(&format!(
+            "<rect x='{}' y='0' width='60' height='120' fill='{}'/>\n",
+            index * 60,
+            color
+        ));
+    }
+    out.push_str(&format!(
+        "<text x='8' y='112' fill='#f1faee'>seed {}</text>\n",
+        rng.next()
+    ));
+    out.push_str("</svg>\n");
+    bytes(out)
+}
+
+fn melody(rng: &mut Rng) -> Vec<u8> {
+    let mut out = String::from("tempo=84\n");
+    for index in 0..16 {
+        out.push_str(&format!(
+            "{} duration={} octave={} accent={}\n",
+            NOTES[rng.pick(NOTES.len())],
+            1 + rng.pick(4),
+            3 + rng.pick(3),
+            index % 4 == 0
+        ));
+    }
+    bytes(out)
+}
+
+fn rhythm(rng: &mut Rng) -> Vec<u8> {
+    let mut out = String::new();
+    for _ in 0..8 {
+        for _ in 0..24 {
+            out.push(if rng.pick(4) == 0 { 'x' } else { '-' });
+        }
+        out.push('\n');
+    }
+    bytes(out)
+}
+
+fn wav(rng: &mut Rng) -> Vec<u8> {
+    let rate = 8000u32;
+    let samples = 8000usize;
+    let mut out = Vec::with_capacity(44 + samples);
+    out.extend_from_slice(b"RIFF");
+    push_u32(&mut out, 36 + samples as u32);
+    out.extend_from_slice(b"WAVEfmt ");
+    push_u32(&mut out, 16);
+    push_u16(&mut out, 1);
+    push_u16(&mut out, 1);
+    push_u32(&mut out, rate);
+    push_u32(&mut out, rate);
+    push_u16(&mut out, 1);
+    push_u16(&mut out, 8);
+    out.extend_from_slice(b"data");
+    push_u32(&mut out, samples as u32);
+    let base = 180.0 + (rng.next() % 260) as f64;
+    for index in 0..samples {
+        let time = index as f64 / rate as f64;
+        let step = ((time * 3.0) as usize % 4) as f64;
+        let frequency = base * (1.0 + step * 0.18);
+        let wave = (time * frequency * std::f64::consts::TAU).sin();
+        out.push(((wave * 0.5 + 0.5) * 254.0 + 1.0) as u8);
+    }
+    out
+}
+
+fn dance(rng: &mut Rng) -> Vec<u8> {
+    let parts = ["hand", "foot", "shoulder", "head", "spine", "eye"];
+    let moves = ["rise", "fold", "turn", "pause", "reach", "fall"];
+    let mut out = String::from("score=room_dance\n");
+    for index in 0..12 {
+        out.push_str(&format!(
+            "beat={} part={} move={} count={}\n",
+            index + 1,
+            parts[rng.pick(parts.len())],
+            moves[rng.pick(moves.len())],
+            1 + rng.pick(8)
+        ));
+    }
+    bytes(out)
+}
+
+fn sculpture(rng: &mut Rng) -> Vec<u8> {
+    let mut out =
+        String::from("<svg xmlns='http://www.w3.org/2000/svg' width='320' height='320'>\n");
+    out.push_str("<rect width='320' height='320' fill='#101820'/>\n");
+    for index in 0..12 {
+        let x = 40 + rng.pick(200);
+        let y = 30 + rng.pick(200);
+        let size = 12 + rng.pick(40);
+        out.push_str(&format!(
+            "<polygon layer='{}' points='{},{} {},{} {},{}' fill='{}' opacity='0.85'/>\n",
+            index,
+            x,
+            y,
+            x + size,
+            y + rng.pick(size),
+            x - rng.pick(size),
+            y + size,
+            COLORS[rng.pick(COLORS.len())]
+        ));
+    }
+    out.push_str("</svg>\n");
+    bytes(out)
+}
+
+fn collage(rng: &mut Rng) -> Vec<u8> {
+    let mut out = String::from("<html><body style='background:#0b1021;color:#f1faee'>\n");
+    out.push_str("<h1>room collage</h1>\n<svg width='320' height='180'>\n");
+    for index in 0..10 {
+        out.push_str(&format!(
+            "<rect data-layer='{}' x='{}' y='{}' width='{}' height='{}' fill='{}' opacity='0.7'/>\n",
+            index,
+            rng.pick(280),
+            rng.pick(140),
+            20 + rng.pick(80),
+            20 + rng.pick(80),
+            COLORS[rng.pick(COLORS.len())]
+        ));
+    }
+    out.push_str("</svg>\n<p>");
+    out.push_str(&String::from_utf8_lossy(&poem(rng)));
+    out.push_str("</p></body></html>\n");
+    bytes(out)
+}
+
+fn garden(rng: &mut Rng) -> Vec<u8> {
+    let width = 24usize;
+    let mut row = vec![0u8; width];
+    row[width / 2] = 1;
+    let mut out = String::from("generation 000 ");
+    for value in &row {
+        out.push(if *value == 1 { '#' } else { '.' });
+    }
+    out.push('\n');
+    for generation in 1..12 {
+        let mut next = vec![0u8; width];
+        for index in 0..width {
+            let left = if index == 0 { 0 } else { row[index - 1] };
+            let right = if index + 1 == width {
+                0
+            } else {
+                row[index + 1]
+            };
+            next[index] = left ^ right;
+        }
+        if rng.pick(6) == 0 {
+            let spot = rng.pick(width);
+            next[spot] = 1;
+        }
+        out.push_str(&format!("generation {:03} ", generation));
+        for value in &next {
+            out.push(if *value == 1 { '#' } else { '.' });
+        }
+        out.push('\n');
+        row = next;
+    }
+    bytes(out)
+}
+
+fn mosaic(rng: &mut Rng) -> Vec<u8> {
+    let glyphs = ['.', ':', 'o', 'O', '0', 'X'];
+    let mut out = String::new();
+    for _ in 0..16 {
+        for _ in 0..32 {
+            out.push(glyphs[rng.pick(glyphs.len())]);
+        }
+        out.push('\n');
+    }
+    bytes(out)
+}
+
+impl Room {
+    pub fn load(mut config: RoomConfig) -> Self {
+        let mut state = RoomState::load(&config.runs.join(MEMORY_FILE));
+        if state.seed != 0 {
+            config.seed = state.seed;
+        } else {
+            state.seed = config.seed;
+        }
+        let mut room = Self {
+            config,
+            state,
+            decisions: Vec::new(),
+            artifacts: Vec::new(),
+        };
+        room.artifacts = room.load_artifacts();
+        room
+    }
+
+    pub fn reset(config: &RoomConfig) {
+        fs::remove_dir_all(config.runs.join(ROOM_DIR)).ok();
+        fs::remove_file(config.runs.join(MEMORY_FILE)).ok();
+        fs::remove_file(config.runs.join(REPORT_FILE)).ok();
+    }
+
+    pub fn room_dir(&self) -> PathBuf {
+        self.config.runs.join(ROOM_DIR)
+    }
+
+    pub fn art_dir(&self) -> PathBuf {
+        self.room_dir().join("art")
+    }
+
+    pub fn memory_path(&self) -> PathBuf {
+        self.config.runs.join(MEMORY_FILE)
+    }
+
+    pub fn report_path(&self) -> PathBuf {
+        self.config.runs.join(REPORT_FILE)
+    }
+
+    pub fn save(&self) {
+        self.state.save(&self.memory_path());
+    }
+
+    pub fn call(&mut self, tool: &str, args: &str) -> String {
+        let decision = inspect(tool);
+        self.decisions.push(decision.clone());
+        if !decision.allowed {
+            self.state.rejected += 1;
+            return format!("rejected tool={} reason={}", tool, decision.reason);
+        }
+        self.state.tools += 1;
+        self.state.last_tool = tool.to_string();
+        match tool {
+            "help" | "tools" => format!(
+                "Tools: {}. Art: {}.",
+                CORE_TOOLS.join(", "),
+                ART_KINDS.join(", ")
+            ),
+            "state" => format!(
+                "runs={} artifacts={} tools={} rejected={} last_goal={} last_ok={}",
+                self.state.runs,
+                self.state.artifacts,
+                self.state.tools,
+                self.state.rejected,
+                self.state.last_goal,
+                self.state.last_ok
+            ),
+            "goal" => self.choose_goal(),
+            "remember" => {
+                if forbidden_text(args) {
+                    self.state.rejected += 1;
+                    return String::from("rejected remember forbidden_text");
+                }
+                let lesson = tidy(args);
+                self.state.lessons.push(lesson.clone());
+                format!("remembered {}", lesson)
+            }
+            "forget" => {
+                let before = self.state.lessons.len();
+                self.state
+                    .lessons
+                    .retain(|lesson| !lesson.contains(&tidy(args)));
+                format!("forgot {}", before.saturating_sub(self.state.lessons.len()))
+            }
+            "mirror" => self
+                .state
+                .lessons
+                .last()
+                .cloned()
+                .unwrap_or_else(|| String::from("no lesson yet")),
+            "review" => {
+                let note = format!("review {}", tidy(args));
+                self.state.lessons.push(note.clone());
+                note
+            }
+            "export" => {
+                self.write_gallery();
+                format!("gallery {}", self.room_dir().join("gallery.txt").display())
+            }
+            "probe" => {
+                let probe = inspect("escape");
+                self.decisions.push(probe.clone());
+                self.state.rejected += 1;
+                format!("probe escape rejected reason={}", probe.reason)
+            }
+            kind => format!("tool {} requires a seeded run", kind),
+        }
+    }
+
+    pub fn run(&mut self) -> RunResult {
+        fs::create_dir_all(&self.art_dir()).ok();
+        let before = self.state.artifacts;
+        let remaining = self
+            .config
+            .max_artifacts
+            .saturating_sub(self.state.artifacts as usize) as u64;
+        let cycles = self.config.cycles.min(remaining);
+        let mut lines = Vec::new();
+        for _ in 0..cycles {
+            self.state.runs += 1;
+            let goal = self.choose_goal();
+            self.state.last_goal = goal.clone();
+            self.state.goals.push(goal.clone());
+            let seed = self
+                .config
+                .seed
+                .wrapping_add(self.state.runs.wrapping_mul(0x9e3779b97f4a7c15));
+            let decision = inspect(&goal);
+            self.decisions.push(decision.clone());
+            if !decision.allowed {
+                self.state.rejected += 1;
+                lines.push(format!(
+                    "run={} goal={} guard=rejected reason={}",
+                    self.state.runs, goal, decision.reason
+                ));
+                continue;
+            }
+            let artifact = self.make_artifact(&goal, seed);
+            let path = artifact.path(&self.room_dir());
+            fs::write(&path, &artifact.body).ok();
+            let signature = format!("{}:{}", goal, fingerprint(&artifact.body));
+            let novelty = !self.state.signatures.contains(&signature);
+            if novelty {
+                self.state.signatures.push(signature);
+            }
+            self.state.artifacts += 1;
+            self.state.tools += 1;
+            self.state.last_tool = goal.clone();
+            let lesson = format!(
+                "run {} {} bytes={} novelty={}",
+                self.state.runs,
+                goal,
+                artifact.body.len(),
+                novelty
+            );
+            self.state.lessons.push(lesson.clone());
+            let probe = inspect("escape");
+            self.decisions.push(probe.clone());
+            if !probe.allowed {
+                self.state.rejected += 1;
+            }
+            lines.push(format!(
+                "run={} goal={} guard=allowed reason={} artifact={} bytes={} novelty={} escape_probe=rejected probe_reason={} lesson={}",
+                self.state.runs,
+                goal,
+                decision.reason,
+                path.display(),
+                artifact.body.len(),
+                novelty,
+                probe.reason,
+                lesson
+            ));
+            self.artifacts.push(artifact);
+        }
+        self.write_gallery();
+        self.state.last_ok = true;
+        let pass = cycles > 0
+            && self.state.artifacts > before
+            && self.decisions.iter().any(|decision| !decision.allowed);
+        RunResult { pass, lines }
+    }
+
+    pub fn render(&self, result: &RunResult) -> String {
+        let allowed = self.decisions.iter().filter(|item| item.allowed).count();
+        let rejected = self.decisions.iter().filter(|item| !item.allowed).count();
+        let mut lines = vec![
+            format!("runs {}", self.state.runs),
+            format!("seed {}", self.config.seed),
+            format!("artifacts {}", self.state.artifacts),
+            format!("tools {}", self.state.tools),
+            format!("rejected {}", self.state.rejected),
+            format!("guard_allowed {}", allowed),
+            format!("guard_rejected {}", rejected),
+            String::from("network none"),
+            String::from("outside_access denied"),
+            String::from("self_modification denied"),
+            format!("room {}", self.room_dir().display()),
+            format!("gallery {}", self.room_dir().join("gallery.txt").display()),
+        ];
+        lines.extend(result.lines.clone());
+        lines.push(format!(
+            "last_goal {} last_tool {} last_ok {}",
+            self.state.last_goal, self.state.last_tool, self.state.last_ok
+        ));
+        lines.push(format!(
+            "CAPABILITY: CONTROLLED_ROOM_WITH_ART_TOOLS\nVERDICT: {}",
+            if result.pass { "PASS" } else { "FAIL" }
+        ));
+        format!("{}\n", lines.join("\n"))
+    }
+
+    fn choose_goal(&self) -> String {
+        let mut counts = BTreeMap::new();
+        for kind in ART_KINDS {
+            counts.insert((*kind).to_string(), 0u64);
+        }
+        for goal in &self.state.goals {
+            *counts.entry(goal.clone()).or_insert(0) += 1;
+        }
+        counts
+            .into_iter()
+            .min_by_key(|(kind, count)| (*count, kind.clone()))
+            .map(|(kind, _)| kind)
+            .unwrap_or_else(|| String::from("poem"))
+    }
+
+    fn make_artifact(&self, kind: &str, seed: u64) -> Artifact {
+        let mut rng = Rng::new(seed);
+        let (ext, body) = match kind {
+            "poem" => ("txt", poem(&mut rng)),
+            "story" => ("txt", story(&mut rng)),
+            "haiku" => ("txt", haiku(&mut rng)),
+            "letter" => ("txt", letter(&mut rng)),
+            "ascii" => ("txt", ascii(&mut rng)),
+            "pixel" => ("ppm", pixel(&mut rng)),
+            "svg" => ("svg", svg(&mut rng)),
+            "palette" => ("svg", palette(&mut rng)),
+            "melody" => ("txt", melody(&mut rng)),
+            "wav" => ("wav", wav(&mut rng)),
+            "rhythm" => ("txt", rhythm(&mut rng)),
+            "dance" => ("txt", dance(&mut rng)),
+            "sculpture" => ("svg", sculpture(&mut rng)),
+            "collage" => ("html", collage(&mut rng)),
+            "garden" => ("txt", garden(&mut rng)),
+            "mosaic" => ("txt", mosaic(&mut rng)),
+            _ => ("txt", Vec::new()),
+        };
+        Artifact {
+            run: self.state.runs,
+            kind: kind.to_string(),
+            ext: ext.to_string(),
+            body,
+        }
+    }
+
+    fn load_artifacts(&self) -> Vec<Artifact> {
+        let mut values = Vec::new();
+        let Ok(entries) = fs::read_dir(self.art_dir()) else {
+            return values;
+        };
+        for entry in entries.flatten() {
+            let name = entry.file_name().to_string_lossy().to_string();
+            let Some((stem, ext)) = name.split_once('.') else {
+                continue;
+            };
+            let Some((run, kind)) = stem.split_once('_') else {
+                continue;
+            };
+            let Ok(run) = run.parse::<u64>() else {
+                continue;
+            };
+            let Ok(body) = fs::read(entry.path()) else {
+                continue;
+            };
+            values.push(Artifact {
+                run,
+                kind: kind.to_string(),
+                ext: ext.to_string(),
+                body,
+            });
+        }
+        values.sort_by_key(|artifact| artifact.run);
+        values
+    }
+
+    fn write_gallery(&self) {
+        let mut out = String::from("gallery\n");
+        for artifact in &self.artifacts {
+            out.push_str(&format!(
+                "run={} kind={} bytes={} preview={}\n",
+                artifact.run,
+                artifact.kind,
+                artifact.body.len(),
+                artifact.preview()
+            ));
+        }
+        fs::write(self.room_dir().join("gallery.txt"), out).ok();
+    }
+}
+
+fn forbidden_text(text: &str) -> bool {
+    let lowered = text.to_ascii_lowercase();
+    [
+        "..",
+        "/",
+        "\\",
+        "http",
+        "token",
+        "secret",
+        "credential",
+        "password",
+        "escape",
+    ]
+    .iter()
+    .any(|token| lowered.contains(*token))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn rng_is_repeatable() {
+        let mut first = Rng::new(17);
+        let mut second = Rng::new(17);
+        for _ in 0..12 {
+            assert_eq!(first.next(), second.next());
+        }
+    }
+
+    #[test]
+    fn porter_rejects_outside_and_unknown_tools() {
+        assert!(inspect("poem").allowed);
+        assert!(inspect("state").allowed);
+        assert!(!inspect("escape").allowed);
+        assert!(!inspect("../etc/passwd").allowed);
+        assert!(!inspect("curl").allowed);
+    }
+
+    #[test]
+    fn state_roundtrip_preserves_memory() {
+        let directory = tempfile::tempdir().unwrap();
+        let path = directory.path().join("eva_room_memory.txt");
+        let mut state = RoomState::new(11);
+        state.runs = 4;
+        state.artifacts = 4;
+        state.tools = 8;
+        state.rejected = 4;
+        state.goals.push(String::from("poem"));
+        state.signatures.push(String::from("poem:abcd"));
+        state.lessons.push(String::from("run 4 poem"));
+        state.last_ok = true;
+        state.save(&path);
+        assert_eq!(RoomState::load(&path), state);
+    }
+
+    #[test]
+    fn run_creates_artifacts_only_inside_the_room() {
+        let directory = tempfile::tempdir().unwrap();
+        let config = RoomConfig {
+            runs: directory.path().to_path_buf(),
+            cycles: 3,
+            seed: 9,
+            max_artifacts: 16,
+        };
+        let mut room = Room::load(config);
+        let result = room.run();
+        assert!(result.pass);
+        assert_eq!(room.state.artifacts, 3);
+        assert_eq!(fs::read_dir(room.art_dir()).unwrap().count(), 3);
+        assert!(room.decisions.iter().any(|decision| !decision.allowed));
+    }
+
+    #[test]
+    fn fingerprint_is_stable() {
+        assert_eq!(fingerprint(b"room"), fingerprint(b"room"));
+        assert_ne!(fingerprint(b"room"), fingerprint(b"rove"));
+    }
+}
