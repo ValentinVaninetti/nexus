@@ -99,7 +99,7 @@ const HISTORY_40: &str = "c6119426173608be63d7afef83d75920b0b70fcc23320b0d2ab980
 const HISTORY_41: &str = "1987b1be0c6a0b66a4844a5140942224ee94cb93aa84269a8cb44e2dae0a6015";
 const HISTORY_42: &str = "e80e9609f862c640eb779eb3e9703e2cd55ff2e1168d71c06e737187b0cc371c";
 const HISTORY_43: &str = "3fa4b084aa1e3fca94b9648c4d7f2dfdc9c9be013e794235469026727d09fbbb";
-const PINNED_HASH: &str = "8500341463f0672bad1bd744d3abe787079065632ff600dea9d3ad9be71d23c7";
+const PINNED_HASH: &str = "c5aab9e4d65fc125abbc9ff76b507c25851f2aad47f74c728e961e46eb738b86";
 
 fn find_runs(explicit: Option<PathBuf>) -> PathBuf {
     if let Some(path) = explicit {

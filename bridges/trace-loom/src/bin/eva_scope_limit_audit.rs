@@ -52,7 +52,7 @@ const PHRASES: &[ScopePhrase] = &[
     },
     ScopePhrase {
         label: "discovery_loop",
-        text: "Bounded discovery loops are not general autonomy",
+        text: "Multi-cycle bounded discovery remains resource allocation",
     },
     ScopePhrase {
         label: "repeated_ood",
