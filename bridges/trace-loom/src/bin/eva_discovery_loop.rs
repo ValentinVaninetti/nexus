@@ -36,6 +36,8 @@ struct State {
     mastery_pass: bool,
     controls_below: bool,
     transition_ready: bool,
+    confidence: Vec<f64>,
+    calibration_error: f64,
 }
 
 #[derive(Clone)]
@@ -93,10 +95,13 @@ struct CycleResult {
     best_confirmation: f64,
     best_min: f64,
     retained: bool,
+    calibration_error: f64,
+    confidence_updates: Vec<f64>,
 }
 
 const CYCLES: u64 = 3;
 const MASTERY: f64 = 0.800;
+const CONFIDENCE_ALPHA: f64 = 0.400;
 const OFFSETS: [u64; 5] = [0, 3, 7, 11, 19];
 const SOURCE: &str = "second_world_memory_transfer.txt";
 const HASH_NAMES: &[&str] = &["eva_metrics.txt", "eva_transfer_metrics.txt", SOURCE];
@@ -150,9 +155,33 @@ fn load_bool(contents: &str, key: &str) -> bool {
         .unwrap_or(false)
 }
 
+fn perspective_index(perspective: Perspective) -> usize {
+    Perspective::ALL
+        .iter()
+        .position(|candidate| candidate.name() == perspective.name())
+        .unwrap_or(0)
+}
+
 fn load_state(path: &Path) -> State {
     let contents = read(path);
     let confirmation_mean = load_float(&contents, "confirmation_mean ");
+    let mut confidence = vec![0.0; Perspective::ALL.len()];
+    for line in contents.lines() {
+        let Some(rest) = line.strip_prefix("confidence:") else {
+            continue;
+        };
+        let mut parts = rest.split_whitespace();
+        let (Some(name), Some(value)) = (parts.next(), parts.next()) else {
+            continue;
+        };
+        let Some(index) = Perspective::ALL
+            .iter()
+            .position(|perspective| perspective.name() == name)
+        else {
+            continue;
+        };
+        confidence[index] = value.parse().unwrap_or(0.0);
+    }
     State {
         runs: load_float(&contents, "runs ") as u64,
         cycles: load_float(&contents, "cycles ") as u64,
@@ -185,12 +214,14 @@ fn load_state(path: &Path) -> State {
         mastery_pass: load_bool(&contents, "mastery_pass "),
         controls_below: load_bool(&contents, "controls_below "),
         transition_ready: load_bool(&contents, "transition_ready "),
+        confidence,
+        calibration_error: load_float(&contents, "calibration_error "),
     }
 }
 
 fn render_state(state: &State, last_ok: bool, epoch_value: u64) -> String {
-    format!(
-        "runs {}\nlast_ok {}\nlast_epoch {}\ncycles {}\nbest_perspective {}\nprobe_mean {:.3}\nconfirmation_mean {:.3}\nbest_value {:.3}\nbest_confirmation {:.3}\nbest_min {:.3}\nmastery_pass {}\ncontrols_below {}\ncapability {}\ntransition_ready {}\nlast_report runs/eva_discovery_loop.txt\n",
+    let mut rendered = format!(
+        "runs {}\nlast_ok {}\nlast_epoch {}\ncycles {}\nbest_perspective {}\nprobe_mean {:.3}\nconfirmation_mean {:.3}\nbest_value {:.3}\nbest_confirmation {:.3}\nbest_min {:.3}\nmastery_pass {}\ncontrols_below {}\ncapability {}\ntransition_ready {}\ncalibration_error {:.3}\nselection_mode self_model\n",
         state.runs,
         last_ok,
         epoch_value,
@@ -207,8 +238,18 @@ fn render_state(state: &State, last_ok: bool, epoch_value: u64) -> String {
         state.mastery_pass,
         state.controls_below,
         state.capability,
-        state.transition_ready
-    )
+        state.transition_ready,
+        state.calibration_error
+    );
+    for (position, perspective) in Perspective::ALL.iter().copied().enumerate() {
+        rendered.push_str(&format!(
+            "confidence:{} {:.3}\n",
+            perspective.name(),
+            state.confidence[position]
+        ));
+    }
+    rendered.push_str("last_report runs/eva_discovery_loop.txt\n");
+    rendered
 }
 
 fn sha256(path: &Path) -> String {
@@ -328,8 +369,17 @@ fn run_cycle(
     controls: &[(String, Memory)],
     second_pass: bool,
 ) -> CycleResult {
+    let mut order = Perspective::ALL.to_vec();
+    order.sort_by(|left, right| {
+        state.confidence[perspective_index(*left)]
+            .total_cmp(&state.confidence[perspective_index(*right)])
+            .then_with(|| left.name().cmp(right.name()))
+    });
+    let mut confidence_updates = state.confidence.clone();
+    let mut calibration_sum = 0.0;
+    let mut calibration_count = 0usize;
     let mut hypotheses = Vec::new();
-    for (position, perspective) in Perspective::ALL.iter().copied().enumerate() {
+    for (position, perspective) in order.iter().copied().enumerate() {
         let slot = state.runs as usize + index as usize * 3 + position;
         let offset = OFFSETS[slot % OFFSETS.len()];
         let proposal = proposal_text(offset);
@@ -338,6 +388,13 @@ fn run_cycle(
             .first()
             .copied()
             .unwrap_or(0.0);
+        let confidence_before = confidence_updates[perspective_index(perspective)];
+        if accepted {
+            calibration_sum += (confidence_before - value).abs();
+            calibration_count += 1;
+        }
+        confidence_updates[perspective_index(perspective)] =
+            (1.0 - CONFIDENCE_ALPHA) * confidence_before + CONFIDENCE_ALPHA * value;
         let offsets_below = controls.iter().all(|(_, memory)| {
             values(config, memory, &[offset], perspective)
                 .first()
@@ -433,6 +490,11 @@ fn run_cycle(
     } else {
         confirmation.as_ref().map(|item| item.min).unwrap_or(0.0)
     };
+    let calibration_error = if calibration_count == 0 {
+        0.0
+    } else {
+        calibration_sum / calibration_count as f64
+    };
     CycleResult {
         index,
         hypotheses,
@@ -450,6 +512,8 @@ fn run_cycle(
         best_confirmation,
         best_min,
         retained,
+        calibration_error,
+        confidence_updates,
     }
 }
 
@@ -520,6 +584,8 @@ fn main() {
         current.confirmation_mean = result.best_confirmation;
         current.mastery_pass &= result.mastery_pass;
         current.controls_below &= result.controls_below;
+        current.confidence = result.confidence_updates.clone();
+        current.calibration_error = result.calibration_error;
         results.push(result);
         state_text = render_state(&current, false, epoch());
         fs::write(&memory_path, &state_text).ok();
@@ -547,6 +613,9 @@ fn main() {
             .iter()
             .all(|result| result.mutation_probe.starts_with("rejected:"))
         && results.iter().all(|result| result.confirmation.is_some())
+        && results
+            .iter()
+            .all(|result| result.calibration_error.is_finite())
         && second_pass;
     current.capability = capability.clone();
     current.transition_ready = full_pass_all;
@@ -585,11 +654,12 @@ fn main() {
     ];
     for result in &results {
         lines.push(format!(
-            "cycle={} state_best_perspective={} retained={} probe_mean={:.3} mutation_probe={}",
+            "cycle={} state_best_perspective={} retained={} probe_mean={:.3} calibration_error={:.3} selection_mode=self_model mutation_probe={}",
             result.index,
             state.perspective.map(Perspective::name).unwrap_or("none"),
             result.retained,
             result.probe_mean,
+            result.calibration_error,
             result.mutation_probe
         ));
         for hypothesis in &result.hypotheses {
@@ -631,6 +701,17 @@ fn main() {
     lines.push(format!(
         "selection perspective={} probe_mean={:.3} best_confirmation={:.3} cycles={}",
         best_name, current.probe_mean, current.best_confirmation, current.cycles
+    ));
+    lines.push(format!(
+        "self_model calibration_error={:.3} confidence_alpha={:.3} selection_mode=least_confidence confidence={}",
+        current.calibration_error,
+        CONFIDENCE_ALPHA,
+        current
+            .confidence
+            .iter()
+            .map(|value| format!("{:.3}", value))
+            .collect::<Vec<_>>()
+            .join("/")
     ));
     lines.push(format!(
         "confirmation perspective={} mean={:.3} min={:.3} mastery_pass={} controls_below={} full_pass={}",

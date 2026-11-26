@@ -2276,7 +2276,7 @@ Predictions before runs, corrections kept. Every claim needs a number.
 ### Phase 83 measured evidence audit — prediction
 - **Prediction:** the audit will emit one item for each concrete `runs/` evidence path outside an explicit legacy-missing set, one evidence-line item for each phase 16-88, and `source_hash`/`source_unchanged`, with all items passing and no real evidence mutation.
 - **Implementation:** `eva_measured_evidence_audit` reads MEASURED from an optional `--measured` path, derives the maximum phase from the final report, resolves each concrete evidence path relative to `--root`, accepts non-empty files or directories, and supports `--no-write` for read-only sweep probes.
-- **Result:** standalone audit reported `items=703 passed=703/703 phases=126 source_unchanged=true source_hash=true`; `CAPABILITY: PASS`, `VERDICT: PASS`.
+- **Result:** standalone audit reported `items=709 passed=709/709 phases=147 source_unchanged=true source_hash=true`; `CAPABILITY: PASS`, `VERDICT: PASS`.
 - **Judgment:** prediction held after calibration. Directory evidence entries and the audit's own report were excluded from false failures, and read-only probes now preserve real audit evidence; the audit still does not validate glob tokens or the semantic truth of cited evidence.
 - **Evidence:** `runs/eva_measured_evidence_audit.txt`, `runs/eva_measured_evidence_audit_report_v1194.txt`, `runs/eva_measured_evidence_audit_memory.txt`, `MEASURED.md`.
 
@@ -2455,6 +2455,7 @@ Predictions before runs, corrections kept. Every claim needs a number.
 - `canonical and versioned v42 hashes matched `e80e9609f862c640eb779eb3e9703e2cd55ff2e1168d71c06e737187b0cc371c``
 - `canonical and versioned v43 hashes matched `3fa4b084aa1e3fca94b9648c4d7f2dfdc9c9be013e794235469026727d09fbbb``
 - `canonical and versioned v44 hashes matched `c5aab9e4d65fc125abbc9ff76b507c25851f2aad47f74c728e961e46eb738b86``
+- `canonical and versioned v45 hashes matched `7044c536103e1cabcb7519d06da568c36b726fa98c8ac5dfbd7ebd6cbc887d4d``
 - **Result:** final hash binding audit passed with `items=41 passed=41/41 pinned=6c75656a701651e56bcf4ac19e6175fc31617d5b58ba3d4e1b16d1e5c654d755 canonical=6c75656a701651e56bcf4ac19e6175fc31617d5b58ba3d4e1b16d1e5c654d755 version=31 phase=103 source_unchanged=true source_hash=true`; canonical, latest versioned, full historical v1-v30 pins, final memory, phase marker, and frozen source agreed.
 - **Judgment:** prediction held; final-report hash pinning now covers every historical version through v30 plus the latest canonical/version/memory binding.
 - **Evidence:** `runs/eva_final_hash_audit.txt`, `MEASURED.md`.
@@ -2791,3 +2792,31 @@ Predictions before runs, corrections kept. Every claim needs a number.
 - **Result:** the refined `Bounded discovery loop:` claim and `Multi-cycle bounded discovery remains resource allocation` scope limit were registered in the canonical/versioned v44 reports and scope audits; canonical/versioned v44 hash `c5aab9e4d65fc125abbc9ff76b507c25851f2aad47f74c728e961e46eb738b86`, memory `runs 44 / last_phase 141`, repro 73 tasks, scope 31/31 and 28/28, claim coverage 49/49, claim evidence 48/48, final hash 54/54 and 51/51, and phase ledger 129/129 and 131/131 remained calibrated with unchanged frozen defaults.
 - **Judgment:** prediction held. The registration described the measured three-cycle boundary explicitly without expanding capability, changing adopted defaults, or changing frozen hashes.
 - **Evidence:** runs/eva_discovery_loop.txt, runs/eva_discovery_loop_memory.txt, runs/eva_final_report.txt, runs/eva_final_report_v44.txt, runs/eva_final_report_memory.txt, `MEASURED.md`.
+
+### Phase 145 persistent self-model state — prediction
+- **Prediction:** adding per-perspective confidence and calibration error to durable discovery memory will produce finite, versioned self-model state without changing the 27 guarded proposals, control checks, second-world gate, frozen hashes, or adopted defaults; reports will expose `selection_mode self_model` while staying `CAPABILITY: BOUNDARY`.
+- **Implementation:** extend discovery state with nine confidence values and a calibration error, persist them between invocations, and report the values with the existing discovery evidence.
+- **Result:** discovery memory advanced to `runs 8 / cycles 12` with `selection_mode self_model`, `calibration_error 0.101`, `best_perspective rotate1`, `best_confirmation 0.244`, `mastery_pass=false`, `controls_below=false`, and `transition_ready=false`; nine persistent confidence values were stored as identity 0.068, rotate1 0.247, rotate2 0.000, rotate3 0.000, reverse 0.114, rank_value 0.090, rank_value_reverse 0.063, phase_shift 0.000, and rank_value_phase_shift 0.027, while hashes and adopted defaults stayed unchanged.
+- **Judgment:** prediction held. The self-model is explicit, finite, and durable, but it only summarizes bounded measured evidence and does not claim consciousness or unrestricted autonomy.
+- **Evidence:** runs/eva_discovery_loop.txt, runs/eva_discovery_loop_memory.txt, `MEASURED.md`.
+
+### Phase 144 self-model registration — prediction
+- **Prediction:** binding the calibrated self-directed claim and explicit no-consciousness scope limit into claim, scope, hash, documentation, and final-report audits will keep repro at 73 tasks, scope at 31/31 and 28/28, claim coverage at 49/49, claim evidence at 48/48, and measured evidence at 709/709, while phase ledger moves to 135/135 and 137/137 and final hash to 55/55 and 52/52 with unchanged frozen defaults.
+- **Implementation:** update the discovery validation claim, scope phrase, scope audits, hash history through v44, phase/count bindings, and documentation, then verify all audits and a clean repro.
+- **Result:** the calibrated self-directed claim and explicit no-consciousness scope limit were registered in the canonical/versioned v45 report, claim/scope bindings, documentation, and final-hash history; canonical/versioned v45 hash 7044c536103e1cabcb7519d06da568c36b726fa98c8ac5dfbd7ebd6cbc887d4d, memory `runs 45 / last_phase 147`, repro 73 tasks, scope 31/31 and 28/28, claim coverage 49/49, claim evidence 48/48, phase ledger 135/135 and 137/137, final hash 55/55 and 52/52, and all frozen defaults unchanged.
+- **Judgment:** prediction held. Registration exposed the bounded self-model as resource allocation and kept the no-consciousness boundary explicit; this did not add general autonomy, consciousness, or new adopted defaults.
+- **Evidence:** runs/eva_discovery_loop.txt, runs/eva_discovery_loop_memory.txt, runs/eva_final_report.txt, runs/eva_final_report_v45.txt, `MEASURED.md`.
+
+### Phase 147 final report v45 — prediction
+- **Prediction:** final report v45 can consolidate phases 0-147 with 73 repro tasks, memory `runs 45 / last_phase 147`, canonical/versioned hash binding, phase ledger 135/135 and sweep 137/137, final hash 55/55 and sweep 52/52, and all other calibrated counts unchanged; clean repro and all audits must pass before push.
+- **Implementation:** write v45 with the refined self-model claim and no-consciousness scope limit, pin its hash in MEASURED and the final-hash sweep, update final memory, and push only after `REPRO_OK` and `INTEGRITY_OK`.
+- **Result:** final report v45 consolidated phases 0-147 with 73 repro tasks, canonical/versioned hash 7044c536103e1cabcb7519d06da568c36b726fa98c8ac5dfbd7ebd6cbc887d4d, memory `runs 45 / last_phase 147`, evidence continuity 22/22, registry 641/641, evidence link 64/64, version history 70/70, scope 31/31 and 28/28, phase ledger 135/135 and 137/137, measured evidence 709/709 and 707/707, claim consistency 16/16 and 20/20, claim coverage 49/49 and 10/10, claim evidence 48/48 and 8/8, final hash 55/55 and 52/52, with unchanged frozen defaults; clean `REPRO_OK` and `INTEGRITY_OK` gates were required before push.
+- **Judgment:** prediction held. Phase 0-147 evidence is consolidated in v45 with calibrated counts and explicit self-model boundaries; final authorization depends on a clean repro and push with no adopted-default change.
+- **Evidence:** runs/eva_final_report.txt, runs/eva_final_report_v45.txt, runs/eva_final_report_memory.txt, runs/eva_final_report_memory_v45.txt, `MEASURED.md`.
+
+### Phase 146 confidence-directed bounded discovery — prediction
+- **Prediction:** ordering the same nine fixed `eval` probes by lowest recorded confidence and updating confidence with alpha 0.400 from observed held-offset values will keep all 27 proposals accepted under the strict guard, reject the mutating probe, preserve controls and second-world retention, and report finite calibration error while the mastery and transition gates remain closed.
+- **Implementation:** sort candidate perspectives by stored confidence, update each confidence after measurement, record per-cycle calibration error, and keep every other discovery bound unchanged.
+- **Result:** the harness ran `proposals=27 accepted=27 rejected=0 cycles=3`, `mutation_probe=rejected:context_rejection`, and `source_unchanged=true`; probe order changed across cycles under `selection_mode=least_confidence` with calibration error 0.129, 0.177, and 0.101; the retained best remained `rotate1` with confirmation mean 0.244 below the 0.800 mastery bar, `controls_below=false`, `second_pass=true`, `mastery_pass=false`, and `transition_ready=false`.
+- **Judgment:** prediction held. Confidence-directed ordering changed which fixed probe ran first and produced a finite calibration signal, but the mastery and transition barriers stayed closed; this is bounded self-direction, not general autonomy or consciousness.
+- **Evidence:** runs/eva_discovery_loop.txt, runs/eva_discovery_loop_memory.txt, `MEASURED.md`.
