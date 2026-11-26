@@ -126,7 +126,7 @@ fn targets() -> Vec<Target> {
         },
         Target {
             label: "source:final_phase",
-            mutation: Mutation::Runs(FINAL_MEMORY, "last_phase 147", "last_phase 99"),
+            mutation: Mutation::Runs(FINAL_MEMORY, "last_phase 148", "last_phase 99"),
             expected: "final_phase",
         },
         Target {

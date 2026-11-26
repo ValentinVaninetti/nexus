@@ -2824,7 +2824,7 @@ Predictions before runs, corrections kept. Every claim needs a number.
 
 ## Capability roadmap 48 — prediction
 
-### Phase 148 deterministic self-audit recovery — prediction
+### Phase 148 final report v46 deterministic self-audit recovery — prediction
 - **Prediction:** an explicit repro preflight will rebuild exactly the 11 self-referential audit reports and their `last_ok` memory from verified external evidence and final-report claims; it will not change frozen hashes, external reports, or adopted defaults, while every tamper sweep still rejects mutations because it does not request recovery.
 - **Implementation:** add `eva::audit_recovery`, call it once at the start of `eva_repro`, and derive report templates from validated final-report claims plus external audit fields.
 - **Result:** the poisoned scratch probe reported `eligible=true rewritten=22 failures=none`, restored all 11 self-referential reports and their 11 memories to PASS state, kept external evidence unchanged (`external_unchanged=true`, `self_restored=true`, `self_restored_count=11`), and refused recovery after external phase-ledger tampering (`eligible=false rewritten=0 failures=phase_audit`); scoped `rustfmt`, `cargo check --quiet --bin eva_repro`, and 49 library tests passed, final report v46 consolidated phase 148 with canonical/versioned hash `27b718c7f4e22fa45bcda6b7a94226fdc6ccc53db4710d06d042a1a223729dc0` and memory `runs 46 / last_phase 148`, phase ledger moved to 136/136 and 138/138, measured evidence to 710/710 and 708/708, and final hash to 56/56 and 53/53.

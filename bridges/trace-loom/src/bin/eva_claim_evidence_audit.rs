@@ -354,7 +354,7 @@ fn main() {
     let phase = field(&read(&runs.join(FINAL_MEMORY)), "last_phase ").unwrap_or_default();
     results.insert(
         "final_phase".to_string(),
-        phase == "147" && final_text.contains("147) final report v45:"),
+        phase == "148" && final_text.contains("148) final report v46:"),
     );
     let source_after = sha256(&runs.join(SOURCE));
     results.insert(
