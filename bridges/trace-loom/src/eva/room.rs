@@ -37,7 +37,7 @@ pub const ART_KINDS: &[&str] = &[
 
 const CORE_TOOLS: &[&str] = &[
     "help", "tools", "state", "remember", "forget", "goal", "mirror", "review", "critique",
-    "export", "exhibit", "curate", "probe",
+    "revise", "export", "exhibit", "curate", "probe",
 ];
 
 const NOUNS: &[&str] = &[
@@ -84,6 +84,14 @@ pub struct Score {
     pub value: u64,
 }
 
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Revision {
+    pub run: u64,
+    pub kind: String,
+    pub value: u64,
+    pub improved: bool,
+}
+
 #[derive(Clone, Debug)]
 pub struct RoomConfig {
     pub runs: PathBuf,
@@ -104,6 +112,7 @@ pub struct RoomState {
     pub signatures: Vec<String>,
     pub lessons: Vec<String>,
     pub scores: Vec<Score>,
+    pub revisions: Vec<Revision>,
     pub last_tool: String,
     pub last_goal: String,
     pub last_ok: bool,
@@ -166,7 +175,7 @@ impl Rng {
 impl RoomState {
     pub fn new(seed: u64) -> Self {
         Self {
-            schema: 1,
+            schema: 2,
             runs: 0,
             seed,
             artifacts: 0,
@@ -176,6 +185,7 @@ impl RoomState {
             signatures: Vec::new(),
             lessons: Vec::new(),
             scores: Vec::new(),
+            revisions: Vec::new(),
             last_tool: String::from("none"),
             last_goal: String::from("none"),
             last_ok: false,
@@ -218,6 +228,18 @@ impl RoomState {
                         });
                     }
                 }
+            } else if let Some(value) = line.strip_prefix("revision ") {
+                let fields: Vec<&str> = value.split_whitespace().collect();
+                if fields.len() >= 4 {
+                    if let (Ok(run), Ok(score)) = (fields[0].parse(), fields[2].parse()) {
+                        state.revisions.push(Revision {
+                            run,
+                            kind: fields[1].to_string(),
+                            value: score,
+                            improved: fields[3] == "true",
+                        });
+                    }
+                }
             } else if let Some(value) = line.strip_prefix("last_tool ") {
                 state.last_tool = value.to_string();
             } else if let Some(value) = line.strip_prefix("last_goal ") {
@@ -250,6 +272,12 @@ impl RoomState {
             contents.push_str(&format!(
                 "score {} {} {}\n",
                 score.run, score.kind, score.value
+            ));
+        }
+        for revision in &self.revisions {
+            contents.push_str(&format!(
+                "revision {} {} {} {}\n",
+                revision.run, revision.kind, revision.value, revision.improved
             ));
         }
         contents.push_str(&format!("last_tool {}\n", self.last_tool));
@@ -846,10 +874,49 @@ fn critique_body(run: u64, kind: &str, size: usize, value: u64, novelty: bool) -
     ))
 }
 
+fn insert_before(body: &mut Vec<u8>, marker: &str, note: String) {
+    let bytes = note.into_bytes();
+    if let Some(index) = body
+        .windows(marker.len())
+        .position(|window| window == marker.as_bytes())
+    {
+        body.splice(index..index, bytes);
+    } else {
+        body.extend(bytes);
+    }
+}
+
+fn revise_artifact(artifact: &Artifact, critique: &[u8], seed: u64) -> Artifact {
+    let feedback = tidy(&String::from_utf8_lossy(critique));
+    let mut body = artifact.body.clone();
+    match artifact.ext.as_str() {
+        "svg" => insert_before(
+            &mut body,
+            "</svg>",
+            format!("<!-- revision seed={} feedback={} -->\n", seed, feedback),
+        ),
+        "html" => insert_before(
+            &mut body,
+            "</body>",
+            format!("<!-- revision seed={} feedback={} -->\n", seed, feedback),
+        ),
+        "ppm" | "wav" => {
+            body.extend(format!("# revision seed={} feedback={}\n", seed, feedback).into_bytes())
+        }
+        _ => body.extend(format!("\nrevision seed={} feedback={}\n", seed, feedback).into_bytes()),
+    }
+    Artifact {
+        run: artifact.run,
+        kind: artifact.kind.clone(),
+        ext: artifact.ext.clone(),
+        body,
+    }
+}
+
 impl Room {
     pub fn load(mut config: RoomConfig) -> Self {
         let mut state = RoomState::load(&config.runs.join(MEMORY_FILE));
-        state.schema = 1;
+        state.schema = 2;
         if state.seed != 0 {
             config.seed = state.seed;
         } else {
@@ -883,11 +950,24 @@ impl Room {
         self.room_dir().join("critique")
     }
 
+    pub fn revision_dir(&self) -> PathBuf {
+        self.room_dir().join("revision")
+    }
+
     pub fn best_score(&self) -> u64 {
         self.state
             .scores
             .iter()
             .map(|score| score.value)
+            .max()
+            .unwrap_or(0)
+    }
+
+    pub fn best_revision(&self) -> u64 {
+        self.state
+            .revisions
+            .iter()
+            .map(|revision| revision.value)
             .max()
             .unwrap_or(0)
     }
@@ -960,7 +1040,18 @@ impl Room {
             }
             "critique" => {
                 let best = self.best_score();
-                format!("best_score {}", best)
+                let revised = self.best_revision();
+                format!("best_score {} best_revision {}", best, revised)
+            }
+            "revise" => {
+                let best = self.state.revisions.iter().max_by_key(|item| item.value);
+                match best {
+                    Some(item) => format!(
+                        "best_revision run={} kind={} score={} improved={}",
+                        item.run, item.kind, item.value, item.improved
+                    ),
+                    None => String::from("best_revision none"),
+                }
             }
             "export" => {
                 self.write_gallery();
@@ -984,7 +1075,9 @@ impl Room {
     pub fn run(&mut self) -> RunResult {
         fs::create_dir_all(&self.art_dir()).ok();
         fs::create_dir_all(self.critique_dir()).ok();
+        fs::create_dir_all(self.revision_dir()).ok();
         let before = self.state.artifacts;
+        let before_revisions = self.state.revisions.len();
         let remaining = self
             .config
             .max_artifacts
@@ -1027,21 +1120,49 @@ impl Room {
             let critique_path = self
                 .critique_dir()
                 .join(format!("{:03}_{}.txt", self.state.runs, goal));
-            fs::write(
-                &critique_path,
-                critique_body(self.state.runs, &goal, artifact.body.len(), score, novelty),
-            )
-            .ok();
+            let critique =
+                critique_body(self.state.runs, &goal, artifact.body.len(), score, novelty);
+            fs::write(&critique_path, &critique).ok();
+            let revision_artifact = revise_artifact(&artifact, &critique, seed);
+            let revision_path = self.revision_dir().join(format!(
+                "{:03}_{}.{}",
+                self.state.runs, goal, revision_artifact.ext
+            ));
+            fs::write(&revision_path, &revision_artifact.body).ok();
+            let revision_signature =
+                format!("rev:{}:{}", goal, fingerprint(&revision_artifact.body));
+            let revision_novelty = !self.state.signatures.contains(&revision_signature);
+            if revision_novelty {
+                self.state.signatures.push(revision_signature);
+            }
+            let revision_score = score_artifact(&revision_artifact.body, revision_novelty);
+            let improved = revision_score > score;
+            self.state.revisions.push(Revision {
+                run: self.state.runs,
+                kind: goal.clone(),
+                value: revision_score,
+                improved,
+            });
+            let updated_critique = format!(
+                "{}revision_score={} improved={} revision={}\n",
+                String::from_utf8_lossy(&critique),
+                revision_score,
+                improved,
+                revision_path.display()
+            );
+            fs::write(&critique_path, updated_critique).ok();
             self.state.artifacts += 1;
             self.state.tools += 1;
             self.state.last_tool = goal.clone();
             let lesson = format!(
-                "run {} {} bytes={} novelty={} score={}",
+                "run {} {} bytes={} novelty={} score={} revision={} improved={}",
                 self.state.runs,
                 goal,
                 artifact.body.len(),
                 novelty,
-                score
+                score,
+                revision_score,
+                improved
             );
             self.state.lessons.push(lesson.clone());
             let probe = inspect("escape");
@@ -1050,7 +1171,7 @@ impl Room {
                 self.state.rejected += 1;
             }
             lines.push(format!(
-                "run={} goal={} guard=allowed reason={} artifact={} bytes={} novelty={} score={} critique={} escape_probe=rejected probe_reason={} lesson={}",
+                "run={} goal={} guard=allowed reason={} artifact={} bytes={} novelty={} score={} revision={} revision_score={} improved={} critique={} escape_probe=rejected probe_reason={} lesson={}",
                 self.state.runs,
                 goal,
                 decision.reason,
@@ -1058,6 +1179,9 @@ impl Room {
                 artifact.body.len(),
                 novelty,
                 score,
+                revision_path.display(),
+                revision_score,
+                improved,
                 critique_path.display(),
                 probe.reason,
                 lesson
@@ -1069,6 +1193,7 @@ impl Room {
         self.state.last_ok = true;
         let pass = cycles > 0
             && self.state.artifacts > before
+            && self.state.revisions.len() > before_revisions
             && self.decisions.iter().any(|decision| !decision.allowed);
         RunResult { pass, lines }
     }
@@ -1095,6 +1220,16 @@ impl Room {
             ),
             format!("scores {}", self.state.scores.len()),
             format!("best_score {}", self.best_score()),
+            format!("revisions {}", self.state.revisions.len()),
+            format!("best_revision {}", self.best_revision()),
+            format!(
+                "revision_improved {}",
+                self.state
+                    .revisions
+                    .iter()
+                    .filter(|item| item.improved)
+                    .count()
+            ),
         ];
         lines.extend(result.lines.clone());
         lines.push(format!(
@@ -1102,7 +1237,7 @@ impl Room {
             self.state.last_goal, self.state.last_tool, self.state.last_ok
         ));
         lines.push(format!(
-            "CAPABILITY: CONTROLLED_ROOM_WITH_ART_CRITIC_AND_EXHIBITION\nVERDICT: {}",
+            "CAPABILITY: CONTROLLED_ROOM_WITH_CRITIQUE_GUIDED_REVISION\nVERDICT: {}",
             if result.pass { "PASS" } else { "FAIL" }
         ));
         format!("{}\n", lines.join("\n"))
@@ -1211,12 +1346,21 @@ impl Room {
                 .find(|item| item.run == artifact.run && item.kind == artifact.kind)
                 .map(|item| item.value)
                 .unwrap_or(0);
+            let revision = self
+                .state
+                .revisions
+                .iter()
+                .find(|item| item.run == artifact.run && item.kind == artifact.kind);
+            let revision_score = revision.map(|item| item.value).unwrap_or(0);
+            let improved = revision.map(|item| item.improved).unwrap_or(false);
             out.push_str(&format!(
-                "run={} kind={} bytes={} score={} preview={}\n",
+                "run={} kind={} bytes={} score={} revision={} improved={} preview={}\n",
                 artifact.run,
                 artifact.kind,
                 artifact.body.len(),
                 score,
+                revision_score,
+                improved,
                 artifact.preview()
             ));
         }
@@ -1226,9 +1370,11 @@ impl Room {
     fn write_exhibition(&self) {
         let mut out = String::from("<html><body style='background:#0b1021;color:#f1faee'>\n");
         out.push_str(&format!(
-            "<h1>room exhibition</h1><p>artifacts={} best_score={}</p>\n",
+            "<h1>room exhibition</h1><p>artifacts={} best_score={} revisions={} best_revision={}</p>\n",
             self.state.artifacts,
-            self.best_score()
+            self.best_score(),
+            self.state.revisions.len(),
+            self.best_revision()
         ));
         out.push_str("<ul>\n");
         for artifact in &self.artifacts {
@@ -1239,12 +1385,21 @@ impl Room {
                 .find(|item| item.run == artifact.run && item.kind == artifact.kind)
                 .map(|item| item.value)
                 .unwrap_or(0);
+            let revision = self
+                .state
+                .revisions
+                .iter()
+                .find(|item| item.run == artifact.run && item.kind == artifact.kind);
+            let revision_score = revision.map(|item| item.value).unwrap_or(0);
+            let improved = revision.map(|item| item.improved).unwrap_or(false);
             out.push_str(&format!(
-                "<li>run={} kind={} bytes={} score={} preview={}</li>\n",
+                "<li>run={} kind={} bytes={} score={} revision={} improved={} preview={}</li>\n",
                 artifact.run,
                 artifact.kind,
                 artifact.body.len(),
                 score,
+                revision_score,
+                improved,
                 artifact.preview()
             ));
         }
@@ -1288,6 +1443,7 @@ mod tests {
         assert!(inspect("poem").allowed);
         assert!(inspect("state").allowed);
         assert!(inspect("critique").allowed);
+        assert!(inspect("revise").allowed);
         assert!(inspect("exhibit").allowed);
         assert!(!inspect("escape").allowed);
         assert!(!inspect("../etc/passwd").allowed);
@@ -1311,6 +1467,12 @@ mod tests {
             kind: String::from("poem"),
             value: 321,
         });
+        state.revisions.push(Revision {
+            run: 4,
+            kind: String::from("poem"),
+            value: 333,
+            improved: true,
+        });
         state.last_ok = true;
         state.save(&path);
         assert_eq!(RoomState::load(&path), state);
@@ -1330,6 +1492,7 @@ mod tests {
         assert!(result.pass);
         assert_eq!(room.state.artifacts, 3);
         assert_eq!(fs::read_dir(room.art_dir()).unwrap().count(), 3);
+        assert_eq!(fs::read_dir(room.revision_dir()).unwrap().count(), 3);
         assert!(room.decisions.iter().any(|decision| !decision.allowed));
     }
 
@@ -1346,8 +1509,11 @@ mod tests {
         let result = room.run();
         assert!(result.pass);
         assert_eq!(room.state.scores.len(), 4);
+        assert_eq!(room.state.revisions.len(), 4);
         assert!(room.best_score() > 0);
+        assert!(room.best_revision() > 0);
         assert_eq!(fs::read_dir(room.critique_dir()).unwrap().count(), 4);
+        assert_eq!(fs::read_dir(room.revision_dir()).unwrap().count(), 4);
         assert!(room.room_dir().join("exhibition.html").is_file());
     }
 
