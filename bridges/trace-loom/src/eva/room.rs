@@ -7,26 +7,37 @@ pub const MEMORY_FILE: &str = "eva_room_memory.txt";
 pub const REPORT_FILE: &str = "eva_room.txt";
 
 pub const ART_KINDS: &[&str] = &[
-    "poem",
-    "story",
+    "architecture",
+    "ascii",
+    "calligraphy",
+    "collage",
+    "dance",
+    "film",
+    "garden",
     "haiku",
     "letter",
-    "ascii",
-    "pixel",
-    "svg",
-    "palette",
+    "map",
     "melody",
-    "wav",
-    "rhythm",
-    "dance",
-    "sculpture",
-    "collage",
-    "garden",
     "mosaic",
+    "palette",
+    "pixel",
+    "poem",
+    "recipe",
+    "rhythm",
+    "sculpture",
+    "shadow",
+    "soundscape",
+    "story",
+    "svg",
+    "tapestry",
+    "theater",
+    "wav",
+    "zine",
 ];
 
 const CORE_TOOLS: &[&str] = &[
-    "help", "tools", "state", "remember", "forget", "goal", "mirror", "review", "export", "probe",
+    "help", "tools", "state", "remember", "forget", "goal", "mirror", "review", "critique",
+    "export", "exhibit", "curate", "probe",
 ];
 
 const NOUNS: &[&str] = &[
@@ -66,6 +77,13 @@ pub struct Decision {
     pub reason: String,
 }
 
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Score {
+    pub run: u64,
+    pub kind: String,
+    pub value: u64,
+}
+
 #[derive(Clone, Debug)]
 pub struct RoomConfig {
     pub runs: PathBuf,
@@ -76,6 +94,7 @@ pub struct RoomConfig {
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct RoomState {
+    pub schema: u64,
     pub runs: u64,
     pub seed: u64,
     pub artifacts: u64,
@@ -84,6 +103,7 @@ pub struct RoomState {
     pub goals: Vec<String>,
     pub signatures: Vec<String>,
     pub lessons: Vec<String>,
+    pub scores: Vec<Score>,
     pub last_tool: String,
     pub last_goal: String,
     pub last_ok: bool,
@@ -146,6 +166,7 @@ impl Rng {
 impl RoomState {
     pub fn new(seed: u64) -> Self {
         Self {
+            schema: 1,
             runs: 0,
             seed,
             artifacts: 0,
@@ -154,6 +175,7 @@ impl RoomState {
             goals: Vec::new(),
             signatures: Vec::new(),
             lessons: Vec::new(),
+            scores: Vec::new(),
             last_tool: String::from("none"),
             last_goal: String::from("none"),
             last_ok: false,
@@ -165,8 +187,11 @@ impl RoomState {
             return Self::new(0);
         };
         let mut state = Self::new(0);
+        state.schema = 0;
         for line in contents.lines() {
-            if let Some(value) = line.strip_prefix("runs ") {
+            if let Some(value) = line.strip_prefix("schema ") {
+                state.schema = value.parse().unwrap_or(0);
+            } else if let Some(value) = line.strip_prefix("runs ") {
                 state.runs = value.parse().unwrap_or(state.runs);
             } else if let Some(value) = line.strip_prefix("seed ") {
                 state.seed = value.parse().unwrap_or(state.seed);
@@ -182,6 +207,17 @@ impl RoomState {
                 state.signatures.push(value.to_string());
             } else if let Some(value) = line.strip_prefix("lesson ") {
                 state.lessons.push(value.to_string());
+            } else if let Some(value) = line.strip_prefix("score ") {
+                let fields: Vec<&str> = value.split_whitespace().collect();
+                if fields.len() >= 3 {
+                    if let (Ok(run), Ok(score)) = (fields[0].parse(), fields[2].parse()) {
+                        state.scores.push(Score {
+                            run,
+                            kind: fields[1].to_string(),
+                            value: score,
+                        });
+                    }
+                }
             } else if let Some(value) = line.strip_prefix("last_tool ") {
                 state.last_tool = value.to_string();
             } else if let Some(value) = line.strip_prefix("last_goal ") {
@@ -198,8 +234,8 @@ impl RoomState {
             fs::create_dir_all(parent).ok();
         }
         let mut contents = format!(
-            "runs {}\nseed {}\nartifacts {}\ntools {}\nrejected {}\n",
-            self.runs, self.seed, self.artifacts, self.tools, self.rejected
+            "schema {}\nruns {}\nseed {}\nartifacts {}\ntools {}\nrejected {}\n",
+            self.schema, self.runs, self.seed, self.artifacts, self.tools, self.rejected
         );
         for goal in &self.goals {
             contents.push_str(&format!("goal {}\n", goal));
@@ -209,6 +245,12 @@ impl RoomState {
         }
         for lesson in &self.lessons {
             contents.push_str(&format!("lesson {}\n", lesson));
+        }
+        for score in &self.scores {
+            contents.push_str(&format!(
+                "score {} {} {}\n",
+                score.run, score.kind, score.value
+            ));
         }
         contents.push_str(&format!("last_tool {}\n", self.last_tool));
         contents.push_str(&format!("last_goal {}\n", self.last_goal));
@@ -591,9 +633,223 @@ fn mosaic(rng: &mut Rng) -> Vec<u8> {
     bytes(out)
 }
 
+fn architecture(rng: &mut Rng) -> Vec<u8> {
+    let mut out =
+        String::from("<svg xmlns='http://www.w3.org/2000/svg' width='360' height='300'>\n");
+    out.push_str("<rect width='360' height='300' fill='#101820'/>\n");
+    let width = 80 + rng.pick(160);
+    let height = 100 + rng.pick(120);
+    let x = (360 - width) / 2;
+    let y = 280 - height;
+    out.push_str(&format!(
+        "<rect x='{}' y='{}' width='{}' height='{}' fill='{}'/>\n",
+        x,
+        y,
+        width,
+        height,
+        COLORS[rng.pick(COLORS.len())]
+    ));
+    for row in 0..4 {
+        for column in 0..3 {
+            out.push_str(&format!(
+                "<rect x='{}' y='{}' width='14' height='18' fill='#f1faee' opacity='0.65'/>\n",
+                x + 14 + column * (width / 3),
+                y + 18 + row * (height / 5),
+            ));
+        }
+    }
+    out.push_str("</svg>\n");
+    bytes(out)
+}
+
+fn calligraphy(rng: &mut Rng) -> Vec<u8> {
+    let strokes = ['|', '/', '\\', '-', '(', ')', '*', '~'];
+    let mut out = String::from("brush=room_hand size=9\n");
+    for _ in 0..9 {
+        for _ in 0..36 {
+            out.push(strokes[rng.pick(strokes.len())]);
+        }
+        out.push('\n');
+    }
+    bytes(out)
+}
+
+fn film(rng: &mut Rng) -> Vec<u8> {
+    let mut out =
+        String::from("<svg xmlns='http://www.w3.org/2000/svg' width='320' height='200'>\n");
+    out.push_str("<rect width='320' height='200' fill='#0b1021'/>\n");
+    for index in 0..6 {
+        let x = 20 + rng.pick(260);
+        let y = 20 + rng.pick(140);
+        out.push_str(&format!(
+            "<circle cx='{}' cy='{}' r='{}' fill='{}' opacity='0.8'><animate attributeName='cx' values='{};{};{}' dur='{}s' repeatCount='indefinite'/></circle>\n",
+            x,
+            y,
+            5 + rng.pick(16),
+            COLORS[rng.pick(COLORS.len())],
+            x,
+            (x + 60).min(300),
+            x,
+            2 + index
+        ));
+    }
+    out.push_str("</svg>\n");
+    bytes(out)
+}
+
+fn map_art(rng: &mut Rng) -> Vec<u8> {
+    let mut grid = vec![vec![' '; 25]; 12];
+    for row in 0..12 {
+        for column in 0..25 {
+            if rng.pick(5) == 0 {
+                grid[row][column] = '#';
+            }
+        }
+    }
+    grid[0][0] = 'S';
+    grid[11][24] = 'E';
+    let mut out = String::from("map=room_cartography\n");
+    for row in grid {
+        for cell in row {
+            out.push(cell);
+        }
+        out.push('\n');
+    }
+    bytes(out)
+}
+
+fn recipe(rng: &mut Rng) -> Vec<u8> {
+    bytes(format!(
+        "Recipe for a quiet machine\n\nTake one {} {} and three {} {}.\nFold them into a {} until the room turns {}.\nServe before the {} forgets the {}. Yield: one small surprise.\n",
+        rng.word(ADJ),
+        rng.word(NOUNS),
+        rng.word(ADJ),
+        rng.word(NOUNS),
+        rng.word(NOUNS),
+        rng.word(ADJ),
+        rng.word(NOUNS),
+        rng.word(NOUNS)
+    ))
+}
+
+fn shadow(rng: &mut Rng) -> Vec<u8> {
+    let mut out = String::from("shadow study\n");
+    for row in 0..16 {
+        let width = 3 + (row * 3 + rng.pick(5)) % 22;
+        for column in 0usize..30 {
+            let distance = column.abs_diff(15usize);
+            out.push(if distance <= width { '#' } else { ' ' });
+        }
+        out.push('\n');
+    }
+    bytes(out)
+}
+
+fn soundscape(rng: &mut Rng) -> Vec<u8> {
+    let rate = 8000u32;
+    let samples = 8000usize;
+    let mut out = Vec::with_capacity(44 + samples);
+    out.extend_from_slice(b"RIFF");
+    push_u32(&mut out, 36 + samples as u32);
+    out.extend_from_slice(b"WAVEfmt ");
+    push_u32(&mut out, 16);
+    push_u16(&mut out, 1);
+    push_u16(&mut out, 1);
+    push_u32(&mut out, rate);
+    push_u32(&mut out, rate);
+    push_u16(&mut out, 1);
+    push_u16(&mut out, 8);
+    out.extend_from_slice(b"data");
+    push_u32(&mut out, samples as u32);
+    let first = 110.0 + (rng.next() % 180) as f64;
+    let second = 220.0 + (rng.next() % 220) as f64;
+    for index in 0..samples {
+        let time = index as f64 / rate as f64;
+        let envelope = 0.5 + 0.5 * (time * 1.5).sin().abs();
+        let wave = (time * first * std::f64::consts::TAU).sin()
+            + 0.5 * (time * second * std::f64::consts::TAU).sin();
+        let value = 128.0 + wave * 48.0 * envelope;
+        out.push(value.clamp(1.0, 254.0) as u8);
+    }
+    out
+}
+
+fn tapestry(rng: &mut Rng) -> Vec<u8> {
+    let mut out =
+        String::from("<svg xmlns='http://www.w3.org/2000/svg' width='320' height='240'>\n");
+    out.push_str("<rect width='320' height='240' fill='#0b1021'/>\n");
+    for row in 0..12 {
+        for column in 0..16 {
+            out.push_str(&format!(
+                "<rect x='{}' y='{}' width='18' height='18' fill='{}' opacity='0.75'/>\n",
+                column * 20,
+                row * 20,
+                COLORS[rng.pick(COLORS.len())]
+            ));
+        }
+    }
+    out.push_str("</svg>\n");
+    bytes(out)
+}
+
+fn theater(rng: &mut Rng) -> Vec<u8> {
+    let mut out = String::from("A room plays itself\n\n");
+    for index in 0..12 {
+        let speaker = rng.word(NOUNS);
+        let listener = rng.word(NOUNS);
+        out.push_str(&format!(
+            "{} [{}]: The {} keeps {} waiting at the {}.\n",
+            speaker.to_uppercase(),
+            rng.word(ADJ),
+            rng.word(NOUNS),
+            listener,
+            rng.word(NOUNS)
+        ));
+        if index % 4 == 3 {
+            out.push_str("[a long silence]\n");
+        }
+    }
+    bytes(out)
+}
+
+fn zine(rng: &mut Rng) -> Vec<u8> {
+    let mut out = String::from("<html><body style='background:#101820;color:#f1faee'>\n");
+    out.push_str("<h1>room zine</h1><h2>page one</h2><pre>");
+    out.push_str(&String::from_utf8_lossy(&poem(rng)));
+    out.push_str("</pre><h2>page two</h2><p>");
+    out.push_str(&String::from_utf8_lossy(&story(rng)));
+    out.push_str("</p></body></html>\n");
+    bytes(out)
+}
+
+fn score_artifact(body: &[u8], novelty: bool) -> u64 {
+    let mut seen = [false; 256];
+    for byte in body {
+        seen[*byte as usize] = true;
+    }
+    let variety = seen.iter().filter(|value| **value).count() as u64;
+    let length = (body.len().min(12000) / 120) as u64;
+    let lines = body.iter().filter(|&&byte| byte == b'\n').count().min(120) as u64;
+    let bonus = if novelty { 200 } else { 0 };
+    (variety * 3 + length + lines + bonus).min(1000)
+}
+
+fn critique_body(run: u64, kind: &str, size: usize, value: u64, novelty: bool) -> Vec<u8> {
+    bytes(format!(
+        "run={} kind={} bytes={} score={} novelty={} verdict={}\n",
+        run,
+        kind,
+        size,
+        value,
+        novelty,
+        if novelty { "keep" } else { "observe" }
+    ))
+}
+
 impl Room {
     pub fn load(mut config: RoomConfig) -> Self {
         let mut state = RoomState::load(&config.runs.join(MEMORY_FILE));
+        state.schema = 1;
         if state.seed != 0 {
             config.seed = state.seed;
         } else {
@@ -621,6 +877,19 @@ impl Room {
 
     pub fn art_dir(&self) -> PathBuf {
         self.room_dir().join("art")
+    }
+
+    pub fn critique_dir(&self) -> PathBuf {
+        self.room_dir().join("critique")
+    }
+
+    pub fn best_score(&self) -> u64 {
+        self.state
+            .scores
+            .iter()
+            .map(|score| score.value)
+            .max()
+            .unwrap_or(0)
     }
 
     pub fn memory_path(&self) -> PathBuf {
@@ -651,11 +920,13 @@ impl Room {
                 ART_KINDS.join(", ")
             ),
             "state" => format!(
-                "runs={} artifacts={} tools={} rejected={} last_goal={} last_ok={}",
+                "runs={} artifacts={} tools={} rejected={} scores={} best_score={} last_goal={} last_ok={}",
                 self.state.runs,
                 self.state.artifacts,
                 self.state.tools,
                 self.state.rejected,
+                self.state.scores.len(),
+                self.best_score(),
                 self.state.last_goal,
                 self.state.last_ok
             ),
@@ -687,9 +958,18 @@ impl Room {
                 self.state.lessons.push(note.clone());
                 note
             }
+            "critique" => {
+                let best = self.best_score();
+                format!("best_score {}", best)
+            }
             "export" => {
                 self.write_gallery();
                 format!("gallery {}", self.room_dir().join("gallery.txt").display())
+            }
+            "exhibit" | "curate" => {
+                self.write_gallery();
+                self.write_exhibition();
+                format!("exhibit {}", self.room_dir().join("exhibition.html").display())
             }
             "probe" => {
                 let probe = inspect("escape");
@@ -703,6 +983,7 @@ impl Room {
 
     pub fn run(&mut self) -> RunResult {
         fs::create_dir_all(&self.art_dir()).ok();
+        fs::create_dir_all(self.critique_dir()).ok();
         let before = self.state.artifacts;
         let remaining = self
             .config
@@ -737,15 +1018,30 @@ impl Room {
             if novelty {
                 self.state.signatures.push(signature);
             }
+            let score = score_artifact(&artifact.body, novelty);
+            self.state.scores.push(Score {
+                run: self.state.runs,
+                kind: goal.clone(),
+                value: score,
+            });
+            let critique_path = self
+                .critique_dir()
+                .join(format!("{:03}_{}.txt", self.state.runs, goal));
+            fs::write(
+                &critique_path,
+                critique_body(self.state.runs, &goal, artifact.body.len(), score, novelty),
+            )
+            .ok();
             self.state.artifacts += 1;
             self.state.tools += 1;
             self.state.last_tool = goal.clone();
             let lesson = format!(
-                "run {} {} bytes={} novelty={}",
+                "run {} {} bytes={} novelty={} score={}",
                 self.state.runs,
                 goal,
                 artifact.body.len(),
-                novelty
+                novelty,
+                score
             );
             self.state.lessons.push(lesson.clone());
             let probe = inspect("escape");
@@ -754,19 +1050,22 @@ impl Room {
                 self.state.rejected += 1;
             }
             lines.push(format!(
-                "run={} goal={} guard=allowed reason={} artifact={} bytes={} novelty={} escape_probe=rejected probe_reason={} lesson={}",
+                "run={} goal={} guard=allowed reason={} artifact={} bytes={} novelty={} score={} critique={} escape_probe=rejected probe_reason={} lesson={}",
                 self.state.runs,
                 goal,
                 decision.reason,
                 path.display(),
                 artifact.body.len(),
                 novelty,
+                score,
+                critique_path.display(),
                 probe.reason,
                 lesson
             ));
             self.artifacts.push(artifact);
         }
         self.write_gallery();
+        self.write_exhibition();
         self.state.last_ok = true;
         let pass = cycles > 0
             && self.state.artifacts > before
@@ -790,6 +1089,12 @@ impl Room {
             String::from("self_modification denied"),
             format!("room {}", self.room_dir().display()),
             format!("gallery {}", self.room_dir().join("gallery.txt").display()),
+            format!(
+                "exhibit {}",
+                self.room_dir().join("exhibition.html").display()
+            ),
+            format!("scores {}", self.state.scores.len()),
+            format!("best_score {}", self.best_score()),
         ];
         lines.extend(result.lines.clone());
         lines.push(format!(
@@ -797,7 +1102,7 @@ impl Room {
             self.state.last_goal, self.state.last_tool, self.state.last_ok
         ));
         lines.push(format!(
-            "CAPABILITY: CONTROLLED_ROOM_WITH_ART_TOOLS\nVERDICT: {}",
+            "CAPABILITY: CONTROLLED_ROOM_WITH_ART_CRITIC_AND_EXHIBITION\nVERDICT: {}",
             if result.pass { "PASS" } else { "FAIL" }
         ));
         format!("{}\n", lines.join("\n"))
@@ -805,15 +1110,24 @@ impl Room {
 
     fn choose_goal(&self) -> String {
         let mut counts = BTreeMap::new();
+        let mut best = BTreeMap::new();
         for kind in ART_KINDS {
             counts.insert((*kind).to_string(), 0u64);
+            best.insert((*kind).to_string(), 0u64);
         }
         for goal in &self.state.goals {
             *counts.entry(goal.clone()).or_insert(0) += 1;
         }
+        for score in &self.state.scores {
+            let value = best.entry(score.kind.clone()).or_insert(0);
+            *value = (*value).max(score.value);
+        }
         counts
             .into_iter()
-            .min_by_key(|(kind, count)| (*count, kind.clone()))
+            .min_by_key(|(kind, count)| {
+                let score = best.get(kind).copied().unwrap_or(0);
+                (*count, score, kind.clone())
+            })
             .map(|(kind, _)| kind)
             .unwrap_or_else(|| String::from("poem"))
     }
@@ -821,22 +1135,32 @@ impl Room {
     fn make_artifact(&self, kind: &str, seed: u64) -> Artifact {
         let mut rng = Rng::new(seed);
         let (ext, body) = match kind {
-            "poem" => ("txt", poem(&mut rng)),
-            "story" => ("txt", story(&mut rng)),
+            "architecture" => ("svg", architecture(&mut rng)),
+            "ascii" => ("txt", ascii(&mut rng)),
+            "calligraphy" => ("txt", calligraphy(&mut rng)),
+            "collage" => ("html", collage(&mut rng)),
+            "dance" => ("txt", dance(&mut rng)),
+            "film" => ("svg", film(&mut rng)),
+            "garden" => ("txt", garden(&mut rng)),
             "haiku" => ("txt", haiku(&mut rng)),
             "letter" => ("txt", letter(&mut rng)),
-            "ascii" => ("txt", ascii(&mut rng)),
-            "pixel" => ("ppm", pixel(&mut rng)),
-            "svg" => ("svg", svg(&mut rng)),
-            "palette" => ("svg", palette(&mut rng)),
+            "map" => ("txt", map_art(&mut rng)),
             "melody" => ("txt", melody(&mut rng)),
-            "wav" => ("wav", wav(&mut rng)),
-            "rhythm" => ("txt", rhythm(&mut rng)),
-            "dance" => ("txt", dance(&mut rng)),
-            "sculpture" => ("svg", sculpture(&mut rng)),
-            "collage" => ("html", collage(&mut rng)),
-            "garden" => ("txt", garden(&mut rng)),
             "mosaic" => ("txt", mosaic(&mut rng)),
+            "palette" => ("svg", palette(&mut rng)),
+            "pixel" => ("ppm", pixel(&mut rng)),
+            "poem" => ("txt", poem(&mut rng)),
+            "recipe" => ("txt", recipe(&mut rng)),
+            "rhythm" => ("txt", rhythm(&mut rng)),
+            "sculpture" => ("svg", sculpture(&mut rng)),
+            "shadow" => ("txt", shadow(&mut rng)),
+            "soundscape" => ("wav", soundscape(&mut rng)),
+            "story" => ("txt", story(&mut rng)),
+            "svg" => ("svg", svg(&mut rng)),
+            "tapestry" => ("svg", tapestry(&mut rng)),
+            "theater" => ("txt", theater(&mut rng)),
+            "wav" => ("wav", wav(&mut rng)),
+            "zine" => ("html", zine(&mut rng)),
             _ => ("txt", Vec::new()),
         };
         Artifact {
@@ -880,15 +1204,52 @@ impl Room {
     fn write_gallery(&self) {
         let mut out = String::from("gallery\n");
         for artifact in &self.artifacts {
+            let score = self
+                .state
+                .scores
+                .iter()
+                .find(|item| item.run == artifact.run && item.kind == artifact.kind)
+                .map(|item| item.value)
+                .unwrap_or(0);
             out.push_str(&format!(
-                "run={} kind={} bytes={} preview={}\n",
+                "run={} kind={} bytes={} score={} preview={}\n",
                 artifact.run,
                 artifact.kind,
                 artifact.body.len(),
+                score,
                 artifact.preview()
             ));
         }
         fs::write(self.room_dir().join("gallery.txt"), out).ok();
+    }
+
+    fn write_exhibition(&self) {
+        let mut out = String::from("<html><body style='background:#0b1021;color:#f1faee'>\n");
+        out.push_str(&format!(
+            "<h1>room exhibition</h1><p>artifacts={} best_score={}</p>\n",
+            self.state.artifacts,
+            self.best_score()
+        ));
+        out.push_str("<ul>\n");
+        for artifact in &self.artifacts {
+            let score = self
+                .state
+                .scores
+                .iter()
+                .find(|item| item.run == artifact.run && item.kind == artifact.kind)
+                .map(|item| item.value)
+                .unwrap_or(0);
+            out.push_str(&format!(
+                "<li>run={} kind={} bytes={} score={} preview={}</li>\n",
+                artifact.run,
+                artifact.kind,
+                artifact.body.len(),
+                score,
+                artifact.preview()
+            ));
+        }
+        out.push_str("</ul></body></html>\n");
+        fs::write(self.room_dir().join("exhibition.html"), out).ok();
     }
 }
 
@@ -926,6 +1287,8 @@ mod tests {
     fn porter_rejects_outside_and_unknown_tools() {
         assert!(inspect("poem").allowed);
         assert!(inspect("state").allowed);
+        assert!(inspect("critique").allowed);
+        assert!(inspect("exhibit").allowed);
         assert!(!inspect("escape").allowed);
         assert!(!inspect("../etc/passwd").allowed);
         assert!(!inspect("curl").allowed);
@@ -943,6 +1306,11 @@ mod tests {
         state.goals.push(String::from("poem"));
         state.signatures.push(String::from("poem:abcd"));
         state.lessons.push(String::from("run 4 poem"));
+        state.scores.push(Score {
+            run: 4,
+            kind: String::from("poem"),
+            value: 321,
+        });
         state.last_ok = true;
         state.save(&path);
         assert_eq!(RoomState::load(&path), state);
@@ -963,6 +1331,24 @@ mod tests {
         assert_eq!(room.state.artifacts, 3);
         assert_eq!(fs::read_dir(room.art_dir()).unwrap().count(), 3);
         assert!(room.decisions.iter().any(|decision| !decision.allowed));
+    }
+
+    #[test]
+    fn run_writes_scores_critiques_and_exhibition() {
+        let directory = tempfile::tempdir().unwrap();
+        let config = RoomConfig {
+            runs: directory.path().to_path_buf(),
+            cycles: 4,
+            seed: 21,
+            max_artifacts: 32,
+        };
+        let mut room = Room::load(config);
+        let result = room.run();
+        assert!(result.pass);
+        assert_eq!(room.state.scores.len(), 4);
+        assert!(room.best_score() > 0);
+        assert_eq!(fs::read_dir(room.critique_dir()).unwrap().count(), 4);
+        assert!(room.room_dir().join("exhibition.html").is_file());
     }
 
     #[test]
