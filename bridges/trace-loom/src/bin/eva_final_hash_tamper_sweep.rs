@@ -99,7 +99,7 @@ const HISTORY_40: &str = "c6119426173608be63d7afef83d75920b0b70fcc23320b0d2ab980
 const HISTORY_41: &str = "1987b1be0c6a0b66a4844a5140942224ee94cb93aa84269a8cb44e2dae0a6015";
 const HISTORY_42: &str = "e80e9609f862c640eb779eb3e9703e2cd55ff2e1168d71c06e737187b0cc371c";
 const HISTORY_43: &str = "3fa4b084aa1e3fca94b9648c4d7f2dfdc9c9be013e794235469026727d09fbbb";
-const PINNED_HASH: &str = "4460f46b492f663db770538b5b130d2563c16d7919f9beba07d22e1e54fbcc1b";
+const PINNED_HASH: &str = "8500341463f0672bad1bd744d3abe787079065632ff600dea9d3ad9be71d23c7";
 
 fn find_runs(explicit: Option<PathBuf>) -> PathBuf {
     if let Some(path) = explicit {
@@ -803,13 +803,13 @@ fn main() {
     let after = snapshot(&protected);
     let real_unchanged = before == after;
     let ok = baseline.pass
-        && baseline.items == 53
-        && baseline.passed == 53
+        && baseline.items == 54
+        && baseline.passed == 54
         && rejected.len() == all_targets.len()
         && missed.is_empty()
         && restored.pass
-        && restored.items == 53
-        && restored.passed == 53
+        && restored.items == 54
+        && restored.passed == 54
         && real_unchanged;
     let report_text = format!(
         "=== EVA final hash tamper sweep ===\nbaseline_pass={} baseline_items={} baseline_passed={} swept={} rejected={} missed={} restored_pass={} restored_items={} restored_passed={} real_evidence_unchanged={}\nmissed_labels={}\nCAPABILITY: {}\nVERDICT: {}\n",

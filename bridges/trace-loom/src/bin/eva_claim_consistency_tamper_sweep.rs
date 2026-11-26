@@ -154,24 +154,24 @@ fn targets() -> Vec<Target> {
         Target {
             label: "final:measured_evidence_audit",
             mutation: Mutation::Final(
-                "Measured evidence audit: 706/706",
-                "Measured evidence audit: 669/706",
+                "Measured evidence audit: 703/703",
+                "Measured evidence audit: 666/703",
             ),
             expected: "measured_evidence_audit",
         },
         Target {
             label: "final:measured_evidence_sweep",
             mutation: Mutation::Final(
-                "Measured evidence tamper sweep: 705/705",
-                "Measured evidence tamper sweep: 668/705",
+                "Measured evidence tamper sweep: 701/701",
+                "Measured evidence tamper sweep: 664/701",
             ),
             expected: "measured_evidence_sweep",
         },
         Target {
             label: "measured:result_binding",
             mutation: Mutation::Measured(
-                "standalone audit reported `items=706 passed=706/706",
-                "standalone audit reported `items=669 passed=669/706",
+                "standalone audit reported `items=703 passed=703/703",
+                "standalone audit reported `items=666 passed=666/703",
             ),
             expected: "measured_result_binding",
         },
@@ -200,8 +200,8 @@ fn targets() -> Vec<Target> {
         Target {
             label: "final:version_history_audit",
             mutation: Mutation::Final(
-                "Version history audit: 68/68",
-                "Version history audit: 64/68",
+                "Version history audit: 70/70",
+                "Version history audit: 66/70",
             ),
             expected: "version_history_audit",
         },
