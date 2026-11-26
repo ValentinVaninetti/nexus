@@ -9,7 +9,7 @@ use trace_loom_bridge::eva::room::{Room, RoomConfig};
 #[command(
     name = "eva_room",
     version,
-    about = "Run a bounded controlled room with persistent memory, art tools, and critique-guided revision"
+    about = "Run a bounded controlled room with persistent memory, art tools, critique-guided revision, and curation"
 )]
 struct Cli {
     #[arg(long)]

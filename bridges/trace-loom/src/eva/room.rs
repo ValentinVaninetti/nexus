@@ -40,6 +40,8 @@ const CORE_TOOLS: &[&str] = &[
     "revise", "export", "exhibit", "curate", "probe",
 ];
 
+const CURATION_LIMIT: usize = 5;
+
 const NOUNS: &[&str] = &[
     "lamp", "river", "window", "stone", "bird", "clock", "garden", "mirror", "island", "thread",
 ];
@@ -92,6 +94,14 @@ pub struct Revision {
     pub improved: bool,
 }
 
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Curation {
+    pub run: u64,
+    pub kind: String,
+    pub value: u64,
+    pub source: String,
+}
+
 #[derive(Clone, Debug)]
 pub struct RoomConfig {
     pub runs: PathBuf,
@@ -113,6 +123,7 @@ pub struct RoomState {
     pub lessons: Vec<String>,
     pub scores: Vec<Score>,
     pub revisions: Vec<Revision>,
+    pub curated: Vec<Curation>,
     pub last_tool: String,
     pub last_goal: String,
     pub last_ok: bool,
@@ -175,7 +186,7 @@ impl Rng {
 impl RoomState {
     pub fn new(seed: u64) -> Self {
         Self {
-            schema: 2,
+            schema: 3,
             runs: 0,
             seed,
             artifacts: 0,
@@ -186,6 +197,7 @@ impl RoomState {
             lessons: Vec::new(),
             scores: Vec::new(),
             revisions: Vec::new(),
+            curated: Vec::new(),
             last_tool: String::from("none"),
             last_goal: String::from("none"),
             last_ok: false,
@@ -240,6 +252,18 @@ impl RoomState {
                         });
                     }
                 }
+            } else if let Some(value) = line.strip_prefix("curation ") {
+                let fields: Vec<&str> = value.split_whitespace().collect();
+                if fields.len() >= 4 {
+                    if let (Ok(run), Ok(score)) = (fields[0].parse(), fields[2].parse()) {
+                        state.curated.push(Curation {
+                            run,
+                            kind: fields[1].to_string(),
+                            value: score,
+                            source: fields[3].to_string(),
+                        });
+                    }
+                }
             } else if let Some(value) = line.strip_prefix("last_tool ") {
                 state.last_tool = value.to_string();
             } else if let Some(value) = line.strip_prefix("last_goal ") {
@@ -278,6 +302,12 @@ impl RoomState {
             contents.push_str(&format!(
                 "revision {} {} {} {}\n",
                 revision.run, revision.kind, revision.value, revision.improved
+            ));
+        }
+        for curation in &self.curated {
+            contents.push_str(&format!(
+                "curation {} {} {} {}\n",
+                curation.run, curation.kind, curation.value, curation.source
             ));
         }
         contents.push_str(&format!("last_tool {}\n", self.last_tool));
@@ -916,7 +946,7 @@ fn revise_artifact(artifact: &Artifact, critique: &[u8], seed: u64) -> Artifact 
 impl Room {
     pub fn load(mut config: RoomConfig) -> Self {
         let mut state = RoomState::load(&config.runs.join(MEMORY_FILE));
-        state.schema = 2;
+        state.schema = 3;
         if state.seed != 0 {
             config.seed = state.seed;
         } else {
@@ -954,6 +984,14 @@ impl Room {
         self.room_dir().join("revision")
     }
 
+    pub fn catalog_path(&self) -> PathBuf {
+        self.room_dir().join("catalog.txt")
+    }
+
+    pub fn catalog_html_path(&self) -> PathBuf {
+        self.room_dir().join("catalog.html")
+    }
+
     pub fn best_score(&self) -> u64 {
         self.state
             .scores
@@ -968,6 +1006,15 @@ impl Room {
             .revisions
             .iter()
             .map(|revision| revision.value)
+            .max()
+            .unwrap_or(0)
+    }
+
+    pub fn best_curation(&self) -> u64 {
+        self.state
+            .curated
+            .iter()
+            .map(|curation| curation.value)
             .max()
             .unwrap_or(0)
     }
@@ -1041,7 +1088,11 @@ impl Room {
             "critique" => {
                 let best = self.best_score();
                 let revised = self.best_revision();
-                format!("best_score {} best_revision {}", best, revised)
+                let curated = self.best_curation();
+                format!(
+                    "best_score {} best_revision {} best_curation {}",
+                    best, revised, curated
+                )
             }
             "revise" => {
                 let best = self.state.revisions.iter().max_by_key(|item| item.value);
@@ -1060,7 +1111,12 @@ impl Room {
             "exhibit" | "curate" => {
                 self.write_gallery();
                 self.write_exhibition();
-                format!("exhibit {}", self.room_dir().join("exhibition.html").display())
+                self.refresh_catalog();
+                format!(
+                    "exhibit {} catalog {}",
+                    self.room_dir().join("exhibition.html").display(),
+                    self.catalog_path().display()
+                )
             }
             "probe" => {
                 let probe = inspect("escape");
@@ -1190,10 +1246,12 @@ impl Room {
         }
         self.write_gallery();
         self.write_exhibition();
+        self.refresh_catalog();
         self.state.last_ok = true;
         let pass = cycles > 0
             && self.state.artifacts > before
             && self.state.revisions.len() > before_revisions
+            && !self.state.curated.is_empty()
             && self.decisions.iter().any(|decision| !decision.allowed);
         RunResult { pass, lines }
     }
@@ -1218,6 +1276,7 @@ impl Room {
                 "exhibit {}",
                 self.room_dir().join("exhibition.html").display()
             ),
+            format!("catalog {}", self.catalog_path().display()),
             format!("scores {}", self.state.scores.len()),
             format!("best_score {}", self.best_score()),
             format!("revisions {}", self.state.revisions.len()),
@@ -1230,6 +1289,8 @@ impl Room {
                     .filter(|item| item.improved)
                     .count()
             ),
+            format!("curated {}", self.state.curated.len()),
+            format!("best_curation {}", self.best_curation()),
         ];
         lines.extend(result.lines.clone());
         lines.push(format!(
@@ -1237,7 +1298,7 @@ impl Room {
             self.state.last_goal, self.state.last_tool, self.state.last_ok
         ));
         lines.push(format!(
-            "CAPABILITY: CONTROLLED_ROOM_WITH_CRITIQUE_GUIDED_REVISION\nVERDICT: {}",
+            "CAPABILITY: CONTROLLED_ROOM_WITH_CRITIQUE_REVISION_AND_CURATION\nVERDICT: {}",
             if result.pass { "PASS" } else { "FAIL" }
         ));
         format!("{}\n", lines.join("\n"))
@@ -1334,6 +1395,64 @@ impl Room {
         }
         values.sort_by_key(|artifact| artifact.run);
         values
+    }
+
+    fn refresh_catalog(&mut self) {
+        let mut curated = Vec::new();
+        for score in &self.state.scores {
+            let revision = self
+                .state
+                .revisions
+                .iter()
+                .find(|item| item.run == score.run && item.kind == score.kind);
+            let revision_value = revision.map(|item| item.value).unwrap_or(0);
+            let value = score.value.max(revision_value);
+            let source = if revision_value > score.value {
+                "revision"
+            } else {
+                "original"
+            };
+            curated.push(Curation {
+                run: score.run,
+                kind: score.kind.clone(),
+                value,
+                source: String::from(source),
+            });
+        }
+        curated.sort_by(|left, right| {
+            right
+                .value
+                .cmp(&left.value)
+                .then(right.run.cmp(&left.run))
+                .then(left.kind.cmp(&right.kind))
+        });
+        curated.truncate(CURATION_LIMIT);
+        self.state.curated = curated;
+        let mut text = format!("catalog\nitems={}\n", self.state.curated.len());
+        for item in &self.state.curated {
+            text.push_str(&format!(
+                "run={} kind={} value={} source={}\n",
+                item.run, item.kind, item.value, item.source
+            ));
+        }
+        fs::write(self.catalog_path(), text).ok();
+        let mut html = String::from(
+            "<html><body style='background:#0b1021;color:#f1faee'>\n<h1>room catalog</h1>\n",
+        );
+        html.push_str(&format!(
+            "<p>artifacts={} curated={} best_curation={}</p>\n<ul>\n",
+            self.state.artifacts,
+            self.state.curated.len(),
+            self.best_curation()
+        ));
+        for item in &self.state.curated {
+            html.push_str(&format!(
+                "<li>run={} kind={} value={} source={}</li>\n",
+                item.run, item.kind, item.value, item.source
+            ));
+        }
+        html.push_str("</ul></body></html>\n");
+        fs::write(self.catalog_html_path(), html).ok();
     }
 
     fn write_gallery(&self) {
@@ -1445,6 +1564,7 @@ mod tests {
         assert!(inspect("critique").allowed);
         assert!(inspect("revise").allowed);
         assert!(inspect("exhibit").allowed);
+        assert!(inspect("curate").allowed);
         assert!(!inspect("escape").allowed);
         assert!(!inspect("../etc/passwd").allowed);
         assert!(!inspect("curl").allowed);
@@ -1473,6 +1593,12 @@ mod tests {
             value: 333,
             improved: true,
         });
+        state.curated.push(Curation {
+            run: 4,
+            kind: String::from("poem"),
+            value: 333,
+            source: String::from("revision"),
+        });
         state.last_ok = true;
         state.save(&path);
         assert_eq!(RoomState::load(&path), state);
@@ -1493,6 +1619,9 @@ mod tests {
         assert_eq!(room.state.artifacts, 3);
         assert_eq!(fs::read_dir(room.art_dir()).unwrap().count(), 3);
         assert_eq!(fs::read_dir(room.revision_dir()).unwrap().count(), 3);
+        assert_eq!(room.state.curated.len(), 3);
+        assert!(room.catalog_path().is_file());
+        assert!(room.catalog_html_path().is_file());
         assert!(room.decisions.iter().any(|decision| !decision.allowed));
     }
 
@@ -1514,6 +1643,10 @@ mod tests {
         assert!(room.best_revision() > 0);
         assert_eq!(fs::read_dir(room.critique_dir()).unwrap().count(), 4);
         assert_eq!(fs::read_dir(room.revision_dir()).unwrap().count(), 4);
+        assert_eq!(room.state.curated.len(), 4);
+        assert!(room.best_curation() > 0);
+        assert!(room.catalog_path().is_file());
+        assert!(room.catalog_html_path().is_file());
         assert!(room.room_dir().join("exhibition.html").is_file());
     }
 
