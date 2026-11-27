@@ -5,6 +5,7 @@ use std::path::{Path, PathBuf};
 pub const ROOM_DIR: &str = "eva_room";
 pub const MEMORY_FILE: &str = "eva_room_memory.txt";
 pub const REPORT_FILE: &str = "eva_room.txt";
+pub const INTERVENTION_BUDGET: u64 = 256;
 
 pub const ART_KINDS: &[&str] = &[
     "architecture",
@@ -61,6 +62,7 @@ const CORE_TOOLS: &[&str] = &[
     "recover",
     "selfmodel",
     "decisions",
+    "budget",
     "probe",
 ];
 
@@ -202,6 +204,8 @@ pub struct RoomState {
     pub selfmodel_ok: bool,
     pub decision_entries: u64,
     pub decision_ok: bool,
+    pub budget_entries: u64,
+    pub budget_ok: bool,
     pub manifest_entries: u64,
     pub manifest_ok: bool,
     pub last_tool: String,
@@ -266,7 +270,7 @@ impl Rng {
 impl RoomState {
     pub fn new(seed: u64) -> Self {
         Self {
-            schema: 16,
+            schema: 17,
             runs: 0,
             seed,
             artifacts: 0,
@@ -299,6 +303,8 @@ impl RoomState {
             selfmodel_ok: false,
             decision_entries: 0,
             decision_ok: false,
+            budget_entries: 0,
+            budget_ok: false,
             manifest_entries: 0,
             manifest_ok: false,
             last_tool: String::from("none"),
@@ -352,6 +358,10 @@ impl RoomState {
                 state.decision_entries = value.parse().unwrap_or(state.decision_entries);
             } else if let Some(value) = line.strip_prefix("decision_ok ") {
                 state.decision_ok = value == "true";
+            } else if let Some(value) = line.strip_prefix("budget_entries ") {
+                state.budget_entries = value.parse().unwrap_or(state.budget_entries);
+            } else if let Some(value) = line.strip_prefix("budget_ok ") {
+                state.budget_ok = value == "true";
             } else if let Some(value) = line.strip_prefix("score ") {
                 let fields: Vec<&str> = value.split_whitespace().collect();
                 if fields.len() >= 3 {
@@ -562,6 +572,8 @@ impl RoomState {
         contents.push_str(&format!("selfmodel_ok {}\n", self.selfmodel_ok));
         contents.push_str(&format!("decision_entries {}\n", self.decision_entries));
         contents.push_str(&format!("decision_ok {}\n", self.decision_ok));
+        contents.push_str(&format!("budget_entries {}\n", self.budget_entries));
+        contents.push_str(&format!("budget_ok {}\n", self.budget_ok));
         contents.push_str(&format!("manifest_entries {}\n", self.manifest_entries));
         contents.push_str(&format!("manifest_ok {}\n", self.manifest_ok));
         contents.push_str(&format!("last_tool {}\n", self.last_tool));
@@ -1260,7 +1272,7 @@ fn revise_artifact(artifact: &Artifact, critique: &[u8], seed: u64) -> Artifact 
 impl Room {
     pub fn load(mut config: RoomConfig) -> Self {
         let mut state = RoomState::load(&config.runs.join(MEMORY_FILE));
-        state.schema = 16;
+        state.schema = 17;
         if state.seed != 0 {
             config.seed = state.seed;
         } else {
@@ -1356,6 +1368,10 @@ impl Room {
 
     pub fn decisions_path(&self) -> PathBuf {
         self.room_dir().join("decisions.txt")
+    }
+
+    pub fn budget_path(&self) -> PathBuf {
+        self.room_dir().join("budget.txt")
     }
 
     pub fn catalog_path(&self) -> PathBuf {
@@ -1494,6 +1510,14 @@ impl Room {
                     self.state.decision_ok
                 )
             }
+            "budget" => {
+                self.refresh_budget();
+                self.refresh_manifest();
+                format!(
+                    "budget limit={} interventions={} ok={}",
+                    INTERVENTION_BUDGET, self.state.budget_entries, self.state.budget_ok
+                )
+            }
             "state" => format!(
                 "runs={} artifacts={} tools={} rejected={} scores={} best_score={} last_goal={} last_ok={}",
                 self.state.runs,
@@ -1607,6 +1631,8 @@ impl Room {
             "repair" => {
                 self.refresh_manifest();
                 self.state.repairs += 1;
+                self.refresh_budget();
+                self.refresh_manifest();
                 format!(
                     "repair entries={} ok={} repairs={}",
                     self.manifest_sources().len(),
@@ -1624,8 +1650,18 @@ impl Room {
                 self.state.quarantine_invalid,
                 self.state.quarantine_ok
             ),
-            "restore" => self.restore_artifacts(),
-            "recover" => self.recover_room(),
+            "restore" => {
+                let reply = self.restore_artifacts();
+                self.refresh_budget();
+                self.refresh_manifest();
+                reply
+            }
+            "recover" => {
+                let reply = self.recover_room();
+                self.refresh_budget();
+                self.refresh_manifest();
+                reply
+            }
             "probe" => {
                 let probe = inspect("escape");
                 self.decisions.push(probe.clone());
@@ -1778,6 +1814,7 @@ impl Room {
         self.write_recovery_ledger(&[]);
         self.refresh_tool_accounting();
         self.refresh_decisions();
+        self.refresh_budget();
         fs::write(self.selfmodel_path(), "selfmodel entries=0 ok=false\n").ok();
         self.refresh_quarantine();
         self.refresh_selfmodel();
@@ -1796,6 +1833,7 @@ impl Room {
             && self.state.quarantine_ok
             && self.state.tool_accounting_ok
             && self.state.decision_ok
+            && self.state.budget_ok
             && self.state.selfmodel_ok
             && self.state.manifest_ok
             && self.decisions.iter().any(|decision| !decision.allowed);
@@ -1834,6 +1872,7 @@ impl Room {
             format!("tool_accounting {}", self.tool_accounting_path().display()),
             format!("selfmodel {}", self.selfmodel_path().display()),
             format!("decisions {}", self.decisions_path().display()),
+            format!("budget {}", self.budget_path().display()),
             format!("manifest {}", self.manifest_path().display()),
             format!("scores {}", self.state.scores.len()),
             format!("best_score {}", self.best_score()),
@@ -1881,6 +1920,8 @@ impl Room {
             format!("selfmodel_ok {}", self.state.selfmodel_ok),
             format!("decision_entries {}", self.state.decision_entries),
             format!("decision_ok {}", self.state.decision_ok),
+            format!("budget_entries {}", self.state.budget_entries),
+            format!("budget_ok {}", self.state.budget_ok),
             format!("manifest_entries {}", self.state.manifest_entries),
             format!("repairs {}", self.state.repairs),
             format!("manifest_ok {}", self.state.manifest_ok),
@@ -1891,7 +1932,7 @@ impl Room {
             self.state.last_goal, self.state.last_tool, self.state.last_ok
         ));
         lines.push(format!(
-            "CAPABILITY: CONTROLLED_ROOM_WITH_CRITIQUE_REVISION_CURATION_PROVENANCE_DELTA_CONTROLS_REPLAY_REJECTIONS_REPAIR_RESILIENCE_QUARANTINE_RESTORE_RECOVERY_TOOL_ACCOUNTING_SELF_MODEL_AND_DECISION_LEDGER\nVERDICT: {}",
+            "CAPABILITY: CONTROLLED_ROOM_WITH_CRITIQUE_REVISION_CURATION_PROVENANCE_DELTA_CONTROLS_REPLAY_REJECTIONS_REPAIR_RESILIENCE_QUARANTINE_RESTORE_RECOVERY_TOOL_ACCOUNTING_SELF_MODEL_DECISION_LEDGER_AND_INTERVENTION_BUDGET\nVERDICT: {}",
             if result.pass { "PASS" } else { "FAIL" }
         ));
         format!("{}\n", lines.join("\n"))
@@ -2056,6 +2097,25 @@ impl Room {
         fs::write(self.resilience_path(), summary).ok();
     }
 
+    fn refresh_budget(&mut self) {
+        let interventions = self
+            .state
+            .repairs
+            .saturating_add(self.state.restores)
+            .saturating_add(self.state.recoveries);
+        let ok = interventions <= INTERVENTION_BUDGET;
+        self.state.budget_entries = interventions;
+        self.state.budget_ok = ok;
+        fs::write(
+            self.budget_path(),
+            format!(
+                "budget limit={} interventions={} ok={}\n",
+                INTERVENTION_BUDGET, interventions, ok
+            ),
+        )
+        .ok();
+    }
+
     fn refresh_decisions(&mut self) {
         let allowed = self.state.tools;
         let denied = self.state.rejected;
@@ -2082,6 +2142,7 @@ impl Room {
             && self.state.quarantine_ok
             && self.state.tool_accounting_ok
             && self.state.decision_ok
+            && self.state.budget_ok
             && self.state.manifest_ok
             && self.best_revision() >= self.best_control()
             && !self.state.curated.is_empty();
@@ -2103,6 +2164,7 @@ impl Room {
             format!("quarantine_ok {}", self.state.quarantine_ok),
             format!("tool_accounting_ok {}", self.state.tool_accounting_ok),
             format!("decision_ok {}", self.state.decision_ok),
+            format!("budget_ok {}", self.state.budget_ok),
             format!("manifest_ok {}", self.state.manifest_ok),
             String::from("network none"),
             String::from("outside_access denied"),
@@ -2296,6 +2358,7 @@ impl Room {
             "recovery.txt",
             "tools.txt",
             "decisions.txt",
+            "budget.txt",
             "selfmodel.txt",
             "manifest.txt",
         ];
@@ -2529,6 +2592,7 @@ impl Room {
             "recovery.txt",
             "tools.txt",
             "decisions.txt",
+            "budget.txt",
             "selfmodel.txt",
         ] {
             if let Ok(body) = fs::read(self.room_dir().join(name)) {
@@ -2751,6 +2815,7 @@ mod tests {
         assert!(inspect("recover").allowed);
         assert!(inspect("selfmodel").allowed);
         assert!(inspect("decisions").allowed);
+        assert!(inspect("budget").allowed);
         assert!(!inspect("escape").allowed);
         assert!(!inspect("../etc/passwd").allowed);
         assert!(!inspect("curl").allowed);
@@ -2822,10 +2887,12 @@ mod tests {
         state.tool_counts.insert(String::from("state"), 4);
         state.tool_accounting_entries = 1;
         state.tool_accounting_ok = true;
-        state.selfmodel_entries = 18;
+        state.selfmodel_entries = 19;
         state.selfmodel_ok = true;
         state.decision_entries = 12;
         state.decision_ok = true;
+        state.budget_entries = 3;
+        state.budget_ok = true;
         state.manifest_entries = 12;
         state.manifest_ok = true;
         state.last_ok = true;
@@ -2871,15 +2938,17 @@ mod tests {
         assert!(room.tool_accounting_path().is_file());
         assert!(room.selfmodel_path().is_file());
         assert!(room.decisions_path().is_file());
+        assert!(room.budget_path().is_file());
         assert_eq!(room.state.recoveries, 0);
         assert_eq!(room.state.recovery_entries, 0);
         assert!(room.state.tool_accounting_ok);
         assert!(room.state.tool_accounting_entries > 0);
         assert!(room.state.selfmodel_ok);
-        assert_eq!(room.state.selfmodel_entries, 18);
+        assert_eq!(room.state.selfmodel_entries, 19);
         assert!(room.state.decision_ok);
         assert!(room.state.decision_entries > 0);
-        assert_eq!(room.state.quarantine_entries, 19);
+        assert!(room.state.budget_ok);
+        assert_eq!(room.state.quarantine_entries, 20);
         assert_eq!(room.state.quarantine_invalid, 0);
         assert!(room.state.quarantine_ok);
         assert_eq!(room.state.curated.len(), 3);
@@ -3196,6 +3265,38 @@ mod tests {
         let text = fs::read_to_string(room.decisions_path()).unwrap();
         assert!(text.contains("allowed=2"));
         assert!(text.contains("reason=forbidden_token"));
+    }
+
+    #[test]
+    fn budget_enforces_intervention_cap() {
+        let directory = tempfile::tempdir().unwrap();
+        let config = RoomConfig {
+            runs: directory.path().to_path_buf(),
+            cycles: 1,
+            seed: 67,
+            max_artifacts: 8,
+        };
+        let mut room = Room::load(config);
+        assert!(room.run().pass);
+        assert!(room.state.budget_ok);
+        room.state.repairs = INTERVENTION_BUDGET;
+        room.refresh_budget();
+        assert!(room.state.budget_ok);
+        room.state.repairs += 1;
+        room.refresh_budget();
+        assert!(!room.state.budget_ok);
+        assert!(fs::read_to_string(room.budget_path())
+            .unwrap()
+            .contains("ok=false"));
+        room.state.repairs = 0;
+        fs::write(
+            room.budget_path(),
+            "budget limit=0 interventions=999 ok=false\n",
+        )
+        .ok();
+        assert!(room.call("budget", "").contains("ok=true"));
+        assert!(room.state.budget_ok);
+        assert!(room.verify_manifest());
     }
 
     #[test]
