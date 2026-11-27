@@ -54,6 +54,7 @@ const CORE_TOOLS: &[&str] = &[
     "control",
     "replay",
     "rejections",
+    "repair",
     "probe",
 ];
 
@@ -177,6 +178,7 @@ pub struct RoomState {
     pub controls: Vec<Control>,
     pub replay: Vec<ReplayEntry>,
     pub rejections: Vec<Rejection>,
+    pub repairs: u64,
     pub manifest_entries: u64,
     pub manifest_ok: bool,
     pub last_tool: String,
@@ -241,7 +243,7 @@ impl Rng {
 impl RoomState {
     pub fn new(seed: u64) -> Self {
         Self {
-            schema: 8,
+            schema: 9,
             runs: 0,
             seed,
             artifacts: 0,
@@ -257,6 +259,7 @@ impl RoomState {
             controls: Vec::new(),
             replay: Vec::new(),
             rejections: Vec::new(),
+            repairs: 0,
             manifest_entries: 0,
             manifest_ok: false,
             last_tool: String::from("none"),
@@ -381,6 +384,8 @@ impl RoomState {
                         });
                     }
                 }
+            } else if let Some(value) = line.strip_prefix("repairs ") {
+                state.repairs = value.parse().unwrap_or(state.repairs);
             } else if let Some(value) = line.strip_prefix("manifest_entries ") {
                 state.manifest_entries = value.parse().unwrap_or(state.manifest_entries);
             } else if let Some(value) = line.strip_prefix("manifest_ok ") {
@@ -455,6 +460,7 @@ impl RoomState {
                 rejection.run, rejection.tool, rejection.reason
             ));
         }
+        contents.push_str(&format!("repairs {}\n", self.repairs));
         contents.push_str(&format!("manifest_entries {}\n", self.manifest_entries));
         contents.push_str(&format!("manifest_ok {}\n", self.manifest_ok));
         contents.push_str(&format!("last_tool {}\n", self.last_tool));
@@ -1142,7 +1148,7 @@ fn revise_artifact(artifact: &Artifact, critique: &[u8], seed: u64) -> Artifact 
 impl Room {
     pub fn load(mut config: RoomConfig) -> Self {
         let mut state = RoomState::load(&config.runs.join(MEMORY_FILE));
-        state.schema = 8;
+        state.schema = 9;
         if state.seed != 0 {
             config.seed = state.seed;
         } else {
@@ -1430,6 +1436,16 @@ impl Room {
                 self.state.rejections.len(),
                 self.all_rejections_denied()
             ),
+            "repair" => {
+                self.refresh_manifest();
+                self.state.repairs += 1;
+                format!(
+                    "repair entries={} ok={} repairs={}",
+                    self.manifest_sources().len(),
+                    self.state.manifest_ok,
+                    self.state.repairs
+                )
+            }
             "probe" => {
                 let probe = inspect("escape");
                 self.decisions.push(probe.clone());
@@ -1646,6 +1662,7 @@ impl Room {
             format!("rejection_entries {}", self.state.rejections.len()),
             format!("rejection_all_denied {}", self.all_rejections_denied()),
             format!("manifest_entries {}", self.state.manifest_entries),
+            format!("repairs {}", self.state.repairs),
             format!("manifest_ok {}", self.state.manifest_ok),
         ];
         lines.extend(result.lines.clone());
@@ -1654,7 +1671,7 @@ impl Room {
             self.state.last_goal, self.state.last_tool, self.state.last_ok
         ));
         lines.push(format!(
-            "CAPABILITY: CONTROLLED_ROOM_WITH_CRITIQUE_REVISION_CURATION_PROVENANCE_DELTA_CONTROLS_REPLAY_AND_REJECTIONS\nVERDICT: {}",
+            "CAPABILITY: CONTROLLED_ROOM_WITH_CRITIQUE_REVISION_CURATION_PROVENANCE_DELTA_CONTROLS_REPLAY_REJECTIONS_AND_REPAIR\nVERDICT: {}",
             if result.pass { "PASS" } else { "FAIL" }
         ));
         format!("{}\n", lines.join("\n"))
@@ -2193,6 +2210,7 @@ mod tests {
         assert!(inspect("control").allowed);
         assert!(inspect("replay").allowed);
         assert!(inspect("rejections").allowed);
+        assert!(inspect("repair").allowed);
         assert!(!inspect("escape").allowed);
         assert!(!inspect("../etc/passwd").allowed);
         assert!(!inspect("curl").allowed);
@@ -2251,6 +2269,7 @@ mod tests {
             tool: String::from("escape"),
             reason: String::from("forbidden_token"),
         });
+        state.repairs = 2;
         state.manifest_entries = 12;
         state.manifest_ok = true;
         state.last_ok = true;
@@ -2389,6 +2408,28 @@ mod tests {
         assert!(room.all_rejections_denied());
         room.state.rejections[0].reason = String::from("allowed");
         assert!(!room.all_rejections_denied());
+    }
+
+    #[test]
+    fn repair_rebuilds_only_the_sandbox_manifest() {
+        let directory = tempfile::tempdir().unwrap();
+        let config = RoomConfig {
+            runs: directory.path().to_path_buf(),
+            cycles: 1,
+            seed: 29,
+            max_artifacts: 8,
+        };
+        let mut room = Room::load(config);
+        assert!(room.run().pass);
+        room.save();
+        let source = fs::read(room.memory_path()).unwrap();
+        fs::write(room.manifest_path(), "manifest\nentries=0\n").ok();
+        assert!(!room.verify_manifest());
+        let reply = room.call("repair", "");
+        assert!(reply.contains("ok=true"));
+        assert!(room.verify_manifest());
+        assert_eq!(room.state.repairs, 1);
+        assert_eq!(fs::read(room.memory_path()).unwrap(), source);
     }
 
     #[test]
