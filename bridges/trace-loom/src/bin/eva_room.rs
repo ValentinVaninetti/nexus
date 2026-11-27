@@ -9,7 +9,7 @@ use trace_loom_bridge::eva::room::{Room, RoomConfig};
 #[command(
     name = "eva_room",
     version,
-    about = "Run a bounded controlled room with persistent memory, art tools, revision, curation, provenance verification, deltas, baseline controls, replay, rejection ledger, sandbox manifest repair, corrupt-state resilience drill, and artifact quarantine audit"
+    about = "Run a bounded controlled room with persistent memory, art tools, revision, curation, provenance verification, deltas, baseline controls, replay, rejection ledger, sandbox manifest repair, corrupt-state resilience drill, artifact quarantine audit, and deterministic artifact restore"
 )]
 struct Cli {
     #[arg(long)]

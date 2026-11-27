@@ -57,6 +57,7 @@ const CORE_TOOLS: &[&str] = &[
     "repair",
     "resilience",
     "quarantine",
+    "restore",
     "probe",
 ];
 
@@ -186,6 +187,8 @@ pub struct RoomState {
     pub quarantine_entries: u64,
     pub quarantine_invalid: u64,
     pub quarantine_ok: bool,
+    pub restores: u64,
+    pub restore_entries: u64,
     pub manifest_entries: u64,
     pub manifest_ok: bool,
     pub last_tool: String,
@@ -250,7 +253,7 @@ impl Rng {
 impl RoomState {
     pub fn new(seed: u64) -> Self {
         Self {
-            schema: 11,
+            schema: 12,
             runs: 0,
             seed,
             artifacts: 0,
@@ -272,6 +275,8 @@ impl RoomState {
             quarantine_entries: 0,
             quarantine_invalid: 0,
             quarantine_ok: false,
+            restores: 0,
+            restore_entries: 0,
             manifest_entries: 0,
             manifest_ok: false,
             last_tool: String::from("none"),
@@ -408,6 +413,10 @@ impl RoomState {
                 state.quarantine_invalid = value.parse().unwrap_or(state.quarantine_invalid);
             } else if let Some(value) = line.strip_prefix("quarantine_ok ") {
                 state.quarantine_ok = value == "true";
+            } else if let Some(value) = line.strip_prefix("restores ") {
+                state.restores = value.parse().unwrap_or(state.restores);
+            } else if let Some(value) = line.strip_prefix("restore_entries ") {
+                state.restore_entries = value.parse().unwrap_or(state.restore_entries);
             } else if let Some(value) = line.strip_prefix("manifest_entries ") {
                 state.manifest_entries = value.parse().unwrap_or(state.manifest_entries);
             } else if let Some(value) = line.strip_prefix("manifest_ok ") {
@@ -485,6 +494,8 @@ impl RoomState {
         contents.push_str(&format!("quarantine_entries {}\n", self.quarantine_entries));
         contents.push_str(&format!("quarantine_invalid {}\n", self.quarantine_invalid));
         contents.push_str(&format!("quarantine_ok {}\n", self.quarantine_ok));
+        contents.push_str(&format!("restores {}\n", self.restores));
+        contents.push_str(&format!("restore_entries {}\n", self.restore_entries));
         contents.push_str(&format!("manifest_entries {}\n", self.manifest_entries));
         contents.push_str(&format!("manifest_ok {}\n", self.manifest_ok));
         contents.push_str(&format!("last_tool {}\n", self.last_tool));
@@ -1180,7 +1191,7 @@ fn revise_artifact(artifact: &Artifact, critique: &[u8], seed: u64) -> Artifact 
 impl Room {
     pub fn load(mut config: RoomConfig) -> Self {
         let mut state = RoomState::load(&config.runs.join(MEMORY_FILE));
-        state.schema = 11;
+        state.schema = 12;
         if state.seed != 0 {
             config.seed = state.seed;
         } else {
@@ -1256,6 +1267,10 @@ impl Room {
 
     pub fn quarantine_path(&self) -> PathBuf {
         self.room_dir().join("quarantine.txt")
+    }
+
+    pub fn restore_path(&self) -> PathBuf {
+        self.room_dir().join("restore.txt")
     }
 
     pub fn catalog_path(&self) -> PathBuf {
@@ -1500,6 +1515,7 @@ impl Room {
                 self.state.quarantine_invalid,
                 self.state.quarantine_ok
             ),
+            "restore" => self.restore_artifacts(),
             "probe" => {
                 let probe = inspect("escape");
                 self.decisions.push(probe.clone());
@@ -1647,6 +1663,7 @@ impl Room {
         self.refresh_replay();
         self.refresh_manifest();
         self.refresh_resilience();
+        self.write_restore_ledger(&[]);
         self.refresh_quarantine();
         self.refresh_manifest();
         self.state.last_ok = true;
@@ -1693,6 +1710,7 @@ impl Room {
             format!("rejections {}", self.rejections_path().display()),
             format!("resilience {}", self.resilience_path().display()),
             format!("quarantine {}", self.quarantine_path().display()),
+            format!("restore {}", self.restore_path().display()),
             format!("manifest {}", self.manifest_path().display()),
             format!("scores {}", self.state.scores.len()),
             format!("best_score {}", self.best_score()),
@@ -1727,6 +1745,8 @@ impl Room {
             format!("quarantine_entries {}", self.state.quarantine_entries),
             format!("quarantine_invalid {}", self.state.quarantine_invalid),
             format!("quarantine_ok {}", self.state.quarantine_ok),
+            format!("restores {}", self.state.restores),
+            format!("restore_entries {}", self.state.restore_entries),
             format!("manifest_entries {}", self.state.manifest_entries),
             format!("repairs {}", self.state.repairs),
             format!("manifest_ok {}", self.state.manifest_ok),
@@ -1737,7 +1757,7 @@ impl Room {
             self.state.last_goal, self.state.last_tool, self.state.last_ok
         ));
         lines.push(format!(
-            "CAPABILITY: CONTROLLED_ROOM_WITH_CRITIQUE_REVISION_CURATION_PROVENANCE_DELTA_CONTROLS_REPLAY_REJECTIONS_REPAIR_RESILIENCE_AND_QUARANTINE\nVERDICT: {}",
+            "CAPABILITY: CONTROLLED_ROOM_WITH_CRITIQUE_REVISION_CURATION_PROVENANCE_DELTA_CONTROLS_REPLAY_REJECTIONS_REPAIR_RESILIENCE_QUARANTINE_AND_RESTORE\nVERDICT: {}",
             if result.pass { "PASS" } else { "FAIL" }
         ));
         format!("{}\n", lines.join("\n"))
@@ -1767,7 +1787,7 @@ impl Room {
             .unwrap_or_else(|| String::from("poem"))
     }
 
-    fn make_artifact(&self, kind: &str, seed: u64) -> Artifact {
+    fn artifact_recipe(kind: &str, seed: u64) -> (String, Vec<u8>) {
         let mut rng = Rng::new(seed);
         let (ext, body) = match kind {
             "architecture" => ("svg", architecture(&mut rng)),
@@ -1798,10 +1818,15 @@ impl Room {
             "zine" => ("html", zine(&mut rng)),
             _ => ("txt", Vec::new()),
         };
+        (ext.to_string(), body)
+    }
+
+    fn make_artifact(&self, kind: &str, seed: u64) -> Artifact {
+        let (ext, body) = Self::artifact_recipe(kind, seed);
         Artifact {
             run: self.state.runs,
             kind: kind.to_string(),
-            ext: ext.to_string(),
+            ext,
             body,
         }
     }
@@ -1897,7 +1922,65 @@ impl Room {
         fs::write(self.resilience_path(), summary).ok();
     }
 
+    fn write_restore_ledger(&self, restored: &[String]) {
+        let mut lines = format!(
+            "restore entries={} total={}\n",
+            restored.len(),
+            self.state.restores
+        );
+        for entry in restored {
+            lines.push_str(&format!("restored {}\n", entry));
+        }
+        fs::write(self.restore_path(), lines).ok();
+    }
+
+    fn restore_artifacts(&mut self) -> String {
+        let mut restored: Vec<String> = Vec::new();
+        let mut updated: Vec<Artifact> = Vec::new();
+        for artifact in self.artifacts.clone() {
+            let seed = self
+                .config
+                .seed
+                .wrapping_add(artifact.run.wrapping_mul(0x9e3779b97f4a7c15));
+            let (ext, body) = Self::artifact_recipe(&artifact.kind, seed);
+            let current = fs::read(artifact.path(&self.room_dir())).ok();
+            if current.as_deref() != Some(body.as_slice()) || artifact.ext != ext {
+                let corrected = Artifact {
+                    run: artifact.run,
+                    kind: artifact.kind.clone(),
+                    ext: ext.clone(),
+                    body: body.clone(),
+                };
+                fs::write(corrected.path(&self.room_dir()), &body).ok();
+                if corrected.ext != artifact.ext {
+                    fs::remove_file(artifact.path(&self.room_dir())).ok();
+                }
+                restored.push(format!("{} {} {}", artifact.run, artifact.kind, ext));
+                updated.push(corrected);
+            } else {
+                updated.push(artifact);
+            }
+        }
+        self.artifacts = updated;
+        self.state.restore_entries = restored.len() as u64;
+        self.state.restores += restored.len() as u64;
+        self.write_restore_ledger(&restored);
+        self.refresh_quarantine();
+        self.refresh_manifest();
+        format!(
+            "restore entries={} total={} quarantine_ok={}",
+            restored.len(),
+            self.state.restores,
+            self.state.quarantine_ok
+        )
+    }
+
     fn refresh_quarantine(&mut self) {
+        fs::write(
+            self.quarantine_path(),
+            "quarantine entries=0 invalid=0 ok=true\n",
+        )
+        .ok();
         let terms = [
             "token",
             "secret",
@@ -1950,6 +2033,8 @@ impl Room {
             "replay.txt",
             "rejections.txt",
             "resilience.txt",
+            "quarantine.txt",
+            "restore.txt",
             "manifest.txt",
         ];
         for name in files {
@@ -2178,6 +2263,7 @@ impl Room {
             "rejections.txt",
             "resilience.txt",
             "quarantine.txt",
+            "restore.txt",
         ] {
             if let Ok(body) = fs::read(self.room_dir().join(name)) {
                 values.push((String::from(name), body));
@@ -2395,6 +2481,7 @@ mod tests {
         assert!(inspect("repair").allowed);
         assert!(inspect("resilience").allowed);
         assert!(inspect("quarantine").allowed);
+        assert!(inspect("restore").allowed);
         assert!(!inspect("escape").allowed);
         assert!(!inspect("../etc/passwd").allowed);
         assert!(!inspect("curl").allowed);
@@ -2459,6 +2546,8 @@ mod tests {
         state.quarantine_entries = 12;
         state.quarantine_invalid = 1;
         state.quarantine_ok = false;
+        state.restores = 3;
+        state.restore_entries = 1;
         state.manifest_entries = 12;
         state.manifest_ok = true;
         state.last_ok = true;
@@ -2499,7 +2588,8 @@ mod tests {
         assert_eq!(room.state.resilience_entries, 1);
         assert!(room.state.resilience_ok);
         assert!(room.quarantine_path().is_file());
-        assert_eq!(room.state.quarantine_entries, 13);
+        assert!(room.restore_path().is_file());
+        assert_eq!(room.state.quarantine_entries, 15);
         assert_eq!(room.state.quarantine_invalid, 0);
         assert!(room.state.quarantine_ok);
         assert_eq!(room.state.curated.len(), 3);
@@ -2677,6 +2767,34 @@ mod tests {
         room.refresh_quarantine();
         assert_eq!(room.state.quarantine_invalid, 0);
         assert!(room.state.quarantine_ok);
+    }
+
+    #[test]
+    fn restore_regenerates_only_tampered_artifacts() {
+        let directory = tempfile::tempdir().unwrap();
+        let config = RoomConfig {
+            runs: directory.path().to_path_buf(),
+            cycles: 1,
+            seed: 43,
+            max_artifacts: 8,
+        };
+        let mut room = Room::load(config);
+        assert!(room.run().pass);
+        let path = room.artifacts[0].path(&room.room_dir());
+        let source = fs::read(&path).unwrap();
+        fs::write(&path, "secret").ok();
+        room.refresh_quarantine();
+        assert!(!room.state.quarantine_ok);
+        let reply = room.call("restore", "");
+        assert!(reply.contains("entries=1"));
+        assert_eq!(fs::read(&path).unwrap(), source);
+        assert_eq!(room.state.restores, 1);
+        assert_eq!(room.state.restore_entries, 1);
+        assert!(room.state.quarantine_ok);
+        assert!(room.state.manifest_ok);
+        assert!(fs::read_to_string(room.restore_path())
+            .unwrap()
+            .contains("restored 1 "));
     }
 
     #[test]
