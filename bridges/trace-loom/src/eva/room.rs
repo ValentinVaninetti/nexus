@@ -3332,6 +3332,14 @@ impl Room {
                 "continuity_field_entries".to_string(),
                 self.continuity_field_entries().to_string(),
             ),
+            (
+                "continuity_head".to_string(),
+                self.state
+                    .continuity
+                    .last()
+                    .map(|entry| entry.chain.clone())
+                    .unwrap_or_else(|| String::from("0")),
+            ),
         ]
     }
 
@@ -5013,7 +5021,7 @@ mod tests {
         let mut room = Room::load(config);
         assert!(room.run().pass);
         assert!(room.state.digest_ok);
-        assert_eq!(room.state.digest_entries, 20);
+        assert_eq!(room.state.digest_entries, 21);
         fs::write(room.digest_path(), "digest entries=0 ok=false\n").ok();
         assert!(!room.verify_digest());
         assert!(room.call("digest", "").contains("ok=true"));
