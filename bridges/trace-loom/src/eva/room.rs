@@ -4786,6 +4786,18 @@ mod tests {
             .call("continuity_fields", "")
             .contains("entries=6 ok=true"));
         assert!(room.verify_manifest());
+        fs::write(
+            room.continuity_fields_path(),
+            b"continuity_fields entries=0 ok=false\n",
+        )
+        .ok();
+        assert!(room.call("sweep", "").contains("ok=false"));
+        assert!(room
+            .call("continuity_fields", "")
+            .contains("entries=6 ok=true"));
+        assert!(room.state.continuity_field_ok);
+        assert!(room.call("sweep", "").contains("ok=true"));
+        assert!(room.verify_manifest());
     }
 
     #[test]
