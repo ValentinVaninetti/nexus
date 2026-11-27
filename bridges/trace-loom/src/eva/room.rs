@@ -10,7 +10,7 @@ pub const TRANSCRIPT_LIMIT: usize = 64;
 pub const SNAPSHOT_LIMIT: usize = 3;
 pub const SNAPSHOT_RESTORE_LIMIT: usize = 8;
 pub const SWEEP_CHECKS: usize = 13;
-pub const DRILL_TARGETS: usize = 11;
+pub const DRILL_TARGETS: usize = 12;
 pub const CONTINUITY_LIMIT: usize = 8;
 pub const CAPABILITY: &str = "CONTROLLED_ROOM_WITH_CRITIQUE_REVISION_CURATION_PROVENANCE_DELTA_CONTROLS_REPLAY_REJECTIONS_REPAIR_RESILIENCE_QUARANTINE_RESTORE_RECOVERY_TOOL_ACCOUNTING_SELF_MODEL_DECISION_LEDGER_INTERVENTION_BUDGET_DURABLE_ATTESTATION_BOUNDED_TRANSCRIPT_MEMORY_DIGEST_BOUNDED_SNAPSHOTS_SNAPSHOT_RESTORE_SNAPSHOT_INTEGRITY_AND_EVIDENCE_SWEEP_AND_CAPABILITY_RECEIPT_AND_LEDGER_DRILL_AND_CONTINUITY_CHAIN";
 
@@ -2759,6 +2759,7 @@ impl Room {
             "selfmodel.txt",
             "attestation.txt",
             "quarantine.txt",
+            "continuity.txt",
         ];
         let mut checks = Vec::new();
         for target in targets {
@@ -4150,7 +4151,7 @@ mod tests {
         state.sweep_ok = true;
         state.capability_entries = 3;
         state.capability_ok = true;
-        state.drill_entries = 11;
+        state.drill_entries = 12;
         state.drill_ok = true;
         state.continuity.push(ContinuityEntry {
             run: 4,
@@ -4239,7 +4240,7 @@ mod tests {
         assert_eq!(room.state.capability_entries, 3);
         assert!(room.drill_path().is_file());
         assert!(room.state.drill_ok);
-        assert_eq!(room.state.drill_entries, 11);
+        assert_eq!(room.state.drill_entries, 12);
         assert_eq!(room.state.attestation_entries, 20);
         assert_eq!(room.state.quarantine_entries, 30);
         assert_eq!(room.state.quarantine_invalid, 0);
@@ -4601,10 +4602,10 @@ mod tests {
         let mut room = Room::load(config);
         assert!(room.run().pass);
         assert!(room.state.drill_ok);
-        assert_eq!(room.state.drill_entries, 11);
+        assert_eq!(room.state.drill_entries, 12);
         let ledger = fs::read_to_string(room.drill_path()).unwrap();
-        assert!(ledger.contains("drill entries=11 ok=true"));
-        assert_eq!(ledger.matches("detected=true").count(), 11);
+        assert!(ledger.contains("drill entries=12 ok=true"));
+        assert_eq!(ledger.matches("detected=true").count(), 12);
         fs::write(room.drill_path(), b"drill entries=0 ok=false\n").ok();
         assert!(room.call("sweep", "").contains("ok=false"));
         assert!(room.call("drill", "").contains("ok=true"));
