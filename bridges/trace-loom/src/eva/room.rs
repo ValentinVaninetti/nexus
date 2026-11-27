@@ -37,7 +37,7 @@ pub const ART_KINDS: &[&str] = &[
 
 const CORE_TOOLS: &[&str] = &[
     "help", "tools", "state", "remember", "forget", "goal", "mirror", "review", "critique",
-    "revise", "export", "exhibit", "curate", "probe",
+    "revise", "export", "exhibit", "curate", "verify", "probe",
 ];
 
 const CURATION_LIMIT: usize = 5;
@@ -124,6 +124,8 @@ pub struct RoomState {
     pub scores: Vec<Score>,
     pub revisions: Vec<Revision>,
     pub curated: Vec<Curation>,
+    pub manifest_entries: u64,
+    pub manifest_ok: bool,
     pub last_tool: String,
     pub last_goal: String,
     pub last_ok: bool,
@@ -186,7 +188,7 @@ impl Rng {
 impl RoomState {
     pub fn new(seed: u64) -> Self {
         Self {
-            schema: 3,
+            schema: 4,
             runs: 0,
             seed,
             artifacts: 0,
@@ -198,6 +200,8 @@ impl RoomState {
             scores: Vec::new(),
             revisions: Vec::new(),
             curated: Vec::new(),
+            manifest_entries: 0,
+            manifest_ok: false,
             last_tool: String::from("none"),
             last_goal: String::from("none"),
             last_ok: false,
@@ -264,6 +268,10 @@ impl RoomState {
                         });
                     }
                 }
+            } else if let Some(value) = line.strip_prefix("manifest_entries ") {
+                state.manifest_entries = value.parse().unwrap_or(state.manifest_entries);
+            } else if let Some(value) = line.strip_prefix("manifest_ok ") {
+                state.manifest_ok = value == "true";
             } else if let Some(value) = line.strip_prefix("last_tool ") {
                 state.last_tool = value.to_string();
             } else if let Some(value) = line.strip_prefix("last_goal ") {
@@ -310,6 +318,8 @@ impl RoomState {
                 curation.run, curation.kind, curation.value, curation.source
             ));
         }
+        contents.push_str(&format!("manifest_entries {}\n", self.manifest_entries));
+        contents.push_str(&format!("manifest_ok {}\n", self.manifest_ok));
         contents.push_str(&format!("last_tool {}\n", self.last_tool));
         contents.push_str(&format!("last_goal {}\n", self.last_goal));
         contents.push_str(&format!("last_ok {}\n", self.last_ok));
@@ -946,7 +956,7 @@ fn revise_artifact(artifact: &Artifact, critique: &[u8], seed: u64) -> Artifact 
 impl Room {
     pub fn load(mut config: RoomConfig) -> Self {
         let mut state = RoomState::load(&config.runs.join(MEMORY_FILE));
-        state.schema = 3;
+        state.schema = 4;
         if state.seed != 0 {
             config.seed = state.seed;
         } else {
@@ -990,6 +1000,10 @@ impl Room {
 
     pub fn catalog_html_path(&self) -> PathBuf {
         self.room_dir().join("catalog.html")
+    }
+
+    pub fn manifest_path(&self) -> PathBuf {
+        self.room_dir().join("manifest.txt")
     }
 
     pub fn best_score(&self) -> u64 {
@@ -1106,16 +1120,32 @@ impl Room {
             }
             "export" => {
                 self.write_gallery();
-                format!("gallery {}", self.room_dir().join("gallery.txt").display())
+                self.refresh_manifest();
+                format!(
+                    "gallery {} manifest {}",
+                    self.room_dir().join("gallery.txt").display(),
+                    self.manifest_path().display()
+                )
             }
             "exhibit" | "curate" => {
                 self.write_gallery();
                 self.write_exhibition();
                 self.refresh_catalog();
+                self.refresh_manifest();
                 format!(
-                    "exhibit {} catalog {}",
+                    "exhibit {} catalog {} manifest {}",
                     self.room_dir().join("exhibition.html").display(),
-                    self.catalog_path().display()
+                    self.catalog_path().display(),
+                    self.manifest_path().display()
+                )
+            }
+            "verify" => {
+                let ok = self.verify_manifest();
+                self.state.manifest_ok = ok;
+                format!(
+                    "verify entries={} ok={}",
+                    self.manifest_sources().len(),
+                    ok
                 )
             }
             "probe" => {
@@ -1247,11 +1277,13 @@ impl Room {
         self.write_gallery();
         self.write_exhibition();
         self.refresh_catalog();
+        self.refresh_manifest();
         self.state.last_ok = true;
         let pass = cycles > 0
             && self.state.artifacts > before
             && self.state.revisions.len() > before_revisions
             && !self.state.curated.is_empty()
+            && self.state.manifest_ok
             && self.decisions.iter().any(|decision| !decision.allowed);
         RunResult { pass, lines }
     }
@@ -1277,6 +1309,7 @@ impl Room {
                 self.room_dir().join("exhibition.html").display()
             ),
             format!("catalog {}", self.catalog_path().display()),
+            format!("manifest {}", self.manifest_path().display()),
             format!("scores {}", self.state.scores.len()),
             format!("best_score {}", self.best_score()),
             format!("revisions {}", self.state.revisions.len()),
@@ -1291,6 +1324,8 @@ impl Room {
             ),
             format!("curated {}", self.state.curated.len()),
             format!("best_curation {}", self.best_curation()),
+            format!("manifest_entries {}", self.state.manifest_entries),
+            format!("manifest_ok {}", self.state.manifest_ok),
         ];
         lines.extend(result.lines.clone());
         lines.push(format!(
@@ -1298,7 +1333,7 @@ impl Room {
             self.state.last_goal, self.state.last_tool, self.state.last_ok
         ));
         lines.push(format!(
-            "CAPABILITY: CONTROLLED_ROOM_WITH_CRITIQUE_REVISION_AND_CURATION\nVERDICT: {}",
+            "CAPABILITY: CONTROLLED_ROOM_WITH_CRITIQUE_REVISION_CURATION_AND_PROVENANCE\nVERDICT: {}",
             if result.pass { "PASS" } else { "FAIL" }
         ));
         format!("{}\n", lines.join("\n"))
@@ -1395,6 +1430,74 @@ impl Room {
         }
         values.sort_by_key(|artifact| artifact.run);
         values
+    }
+
+    fn manifest_sources(&self) -> Vec<(String, Vec<u8>)> {
+        let mut values = Vec::new();
+        let groups = [
+            (self.art_dir(), "art"),
+            (self.critique_dir(), "critique"),
+            (self.revision_dir(), "revision"),
+        ];
+        for (directory, prefix) in groups {
+            let Ok(entries) = fs::read_dir(directory) else {
+                continue;
+            };
+            for entry in entries.flatten() {
+                if !entry.path().is_file() {
+                    continue;
+                }
+                let name = entry.file_name().to_string_lossy().to_string();
+                let Ok(body) = fs::read(entry.path()) else {
+                    continue;
+                };
+                values.push((format!("{}/{}", prefix, name), body));
+            }
+        }
+        for name in [
+            "gallery.txt",
+            "exhibition.html",
+            "catalog.txt",
+            "catalog.html",
+        ] {
+            if let Ok(body) = fs::read(self.room_dir().join(name)) {
+                values.push((String::from(name), body));
+            }
+        }
+        values.sort_by(|left, right| left.0.cmp(&right.0));
+        values.dedup_by(|left, right| left.0 == right.0);
+        values
+    }
+
+    fn manifest_lines(&self) -> Vec<String> {
+        let sources = self.manifest_sources();
+        let mut lines = vec![
+            String::from("manifest"),
+            format!("entries={}", sources.len()),
+        ];
+        for (path, body) in &sources {
+            lines.push(format!("path={} hash={}", path, fingerprint(body)));
+        }
+        lines
+    }
+
+    fn refresh_manifest(&mut self) {
+        let lines = self.manifest_lines();
+        fs::write(self.manifest_path(), format!("{}\n", lines.join("\n"))).ok();
+        self.state.manifest_entries = self.manifest_sources().len() as u64;
+        self.state.manifest_ok = self.verify_manifest();
+    }
+
+    fn verify_manifest(&self) -> bool {
+        let Ok(text) = fs::read_to_string(self.manifest_path()) else {
+            return false;
+        };
+        let actual: Vec<String> = text
+            .trim_end_matches('\n')
+            .lines()
+            .map(String::from)
+            .collect();
+        actual == self.manifest_lines()
     }
 
     fn refresh_catalog(&mut self) {
@@ -1565,6 +1668,7 @@ mod tests {
         assert!(inspect("revise").allowed);
         assert!(inspect("exhibit").allowed);
         assert!(inspect("curate").allowed);
+        assert!(inspect("verify").allowed);
         assert!(!inspect("escape").allowed);
         assert!(!inspect("../etc/passwd").allowed);
         assert!(!inspect("curl").allowed);
@@ -1599,6 +1703,8 @@ mod tests {
             value: 333,
             source: String::from("revision"),
         });
+        state.manifest_entries = 12;
+        state.manifest_ok = true;
         state.last_ok = true;
         state.save(&path);
         assert_eq!(RoomState::load(&path), state);
@@ -1622,6 +1728,9 @@ mod tests {
         assert_eq!(room.state.curated.len(), 3);
         assert!(room.catalog_path().is_file());
         assert!(room.catalog_html_path().is_file());
+        assert!(room.manifest_path().is_file());
+        assert!(room.state.manifest_ok);
+        assert!(room.state.manifest_entries > 0);
         assert!(room.decisions.iter().any(|decision| !decision.allowed));
     }
 
@@ -1647,6 +1756,9 @@ mod tests {
         assert!(room.best_curation() > 0);
         assert!(room.catalog_path().is_file());
         assert!(room.catalog_html_path().is_file());
+        assert!(room.manifest_path().is_file());
+        assert!(room.state.manifest_ok);
+        assert!(room.state.manifest_entries > 0);
         assert!(room.room_dir().join("exhibition.html").is_file());
     }
 
@@ -1654,5 +1766,21 @@ mod tests {
     fn fingerprint_is_stable() {
         assert_eq!(fingerprint(b"room"), fingerprint(b"room"));
         assert_ne!(fingerprint(b"room"), fingerprint(b"rove"));
+    }
+
+    #[test]
+    fn manifest_verify_rejects_tampering() {
+        let directory = tempfile::tempdir().unwrap();
+        let config = RoomConfig {
+            runs: directory.path().to_path_buf(),
+            cycles: 1,
+            seed: 31,
+            max_artifacts: 8,
+        };
+        let mut room = Room::load(config);
+        assert!(room.run().pass);
+        assert!(room.verify_manifest());
+        fs::write(room.manifest_path(), "manifest\nentries=0\n").ok();
+        assert!(!room.verify_manifest());
     }
 }
