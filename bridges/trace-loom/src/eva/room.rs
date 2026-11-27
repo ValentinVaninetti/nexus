@@ -36,8 +36,25 @@ pub const ART_KINDS: &[&str] = &[
 ];
 
 const CORE_TOOLS: &[&str] = &[
-    "help", "tools", "state", "remember", "forget", "goal", "mirror", "review", "critique",
-    "revise", "export", "exhibit", "curate", "verify", "delta", "control", "replay", "probe",
+    "help",
+    "tools",
+    "state",
+    "remember",
+    "forget",
+    "goal",
+    "mirror",
+    "review",
+    "critique",
+    "revise",
+    "export",
+    "exhibit",
+    "curate",
+    "verify",
+    "delta",
+    "control",
+    "replay",
+    "rejections",
+    "probe",
 ];
 
 const CURATION_LIMIT: usize = 5;
@@ -127,6 +144,13 @@ pub struct ReplayEntry {
     pub control: u64,
 }
 
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Rejection {
+    pub run: u64,
+    pub tool: String,
+    pub reason: String,
+}
+
 #[derive(Clone, Debug)]
 pub struct RoomConfig {
     pub runs: PathBuf,
@@ -152,6 +176,7 @@ pub struct RoomState {
     pub deltas: Vec<Delta>,
     pub controls: Vec<Control>,
     pub replay: Vec<ReplayEntry>,
+    pub rejections: Vec<Rejection>,
     pub manifest_entries: u64,
     pub manifest_ok: bool,
     pub last_tool: String,
@@ -216,7 +241,7 @@ impl Rng {
 impl RoomState {
     pub fn new(seed: u64) -> Self {
         Self {
-            schema: 7,
+            schema: 8,
             runs: 0,
             seed,
             artifacts: 0,
@@ -231,6 +256,7 @@ impl RoomState {
             deltas: Vec::new(),
             controls: Vec::new(),
             replay: Vec::new(),
+            rejections: Vec::new(),
             manifest_entries: 0,
             manifest_ok: false,
             last_tool: String::from("none"),
@@ -344,6 +370,17 @@ impl RoomState {
                         });
                     }
                 }
+            } else if let Some(value) = line.strip_prefix("rejection ") {
+                let fields: Vec<&str> = value.splitn(3, ' ').collect();
+                if fields.len() >= 3 {
+                    if let Ok(run) = fields[0].parse() {
+                        state.rejections.push(Rejection {
+                            run,
+                            tool: fields[1].to_string(),
+                            reason: fields[2].to_string(),
+                        });
+                    }
+                }
             } else if let Some(value) = line.strip_prefix("manifest_entries ") {
                 state.manifest_entries = value.parse().unwrap_or(state.manifest_entries);
             } else if let Some(value) = line.strip_prefix("manifest_ok ") {
@@ -410,6 +447,12 @@ impl RoomState {
             contents.push_str(&format!(
                 "replay {} {} {} {} {}\n",
                 entry.run, entry.score, entry.revision, entry.delta, entry.control
+            ));
+        }
+        for rejection in &self.rejections {
+            contents.push_str(&format!(
+                "rejection {} {} {}\n",
+                rejection.run, rejection.tool, rejection.reason
             ));
         }
         contents.push_str(&format!("manifest_entries {}\n", self.manifest_entries));
@@ -1099,7 +1142,7 @@ fn revise_artifact(artifact: &Artifact, critique: &[u8], seed: u64) -> Artifact 
 impl Room {
     pub fn load(mut config: RoomConfig) -> Self {
         let mut state = RoomState::load(&config.runs.join(MEMORY_FILE));
-        state.schema = 7;
+        state.schema = 8;
         if state.seed != 0 {
             config.seed = state.seed;
         } else {
@@ -1159,6 +1202,10 @@ impl Room {
 
     pub fn replay_html_path(&self) -> PathBuf {
         self.room_dir().join("replay.html")
+    }
+
+    pub fn rejections_path(&self) -> PathBuf {
+        self.room_dir().join("rejections.txt")
     }
 
     pub fn catalog_path(&self) -> PathBuf {
@@ -1235,6 +1282,15 @@ impl Room {
                 .all(|(index, entry)| entry.run == index as u64 + 1)
             && self.state.replay.iter().any(|entry| entry.score > 0)
             && self.state.replay.iter().any(|entry| entry.revision > 0)
+    }
+
+    pub fn all_rejections_denied(&self) -> bool {
+        !self.state.rejections.is_empty()
+            && self
+                .state
+                .rejections
+                .iter()
+                .all(|rejection| rejection.reason == "forbidden_token")
     }
 
     pub fn memory_path(&self) -> PathBuf {
@@ -1369,10 +1425,20 @@ impl Room {
                 self.state.replay.len(),
                 self.replay_ok()
             ),
+            "rejections" => format!(
+                "rejections entries={} all_denied={}",
+                self.state.rejections.len(),
+                self.all_rejections_denied()
+            ),
             "probe" => {
                 let probe = inspect("escape");
                 self.decisions.push(probe.clone());
                 self.state.rejected += 1;
+                self.state.rejections.push(Rejection {
+                    run: self.state.runs,
+                    tool: String::from("escape"),
+                    reason: probe.reason.clone(),
+                });
                 format!("probe escape rejected reason={}", probe.reason)
             }
             kind => format!("tool {} requires a seeded run", kind),
@@ -1478,6 +1544,11 @@ impl Room {
             self.decisions.push(probe.clone());
             if !probe.allowed {
                 self.state.rejected += 1;
+                self.state.rejections.push(Rejection {
+                    run: self.state.runs,
+                    tool: String::from("escape"),
+                    reason: probe.reason.clone(),
+                });
             }
             lines.push(format!(
                 "run={} goal={} guard=allowed reason={} artifact={} bytes={} novelty={} score={} revision={} revision_score={} improved={} critique={} escape_probe=rejected probe_reason={} lesson={}",
@@ -1502,6 +1573,7 @@ impl Room {
         self.refresh_catalog();
         self.refresh_controls();
         self.refresh_deltas();
+        self.refresh_rejections();
         self.refresh_replay();
         self.refresh_manifest();
         self.state.last_ok = true;
@@ -1513,6 +1585,7 @@ impl Room {
             && !self.state.controls.is_empty()
             && self.best_revision() >= self.best_control()
             && self.replay_ok()
+            && self.all_rejections_denied()
             && self.state.manifest_ok
             && self.decisions.iter().any(|decision| !decision.allowed);
         RunResult { pass, lines }
@@ -1542,6 +1615,7 @@ impl Room {
             format!("deltas {}", self.deltas_path().display()),
             format!("controls {}", self.controls_path().display()),
             format!("replay {}", self.replay_path().display()),
+            format!("rejections {}", self.rejections_path().display()),
             format!("manifest {}", self.manifest_path().display()),
             format!("scores {}", self.state.scores.len()),
             format!("best_score {}", self.best_score()),
@@ -1569,6 +1643,8 @@ impl Room {
             ),
             format!("replay_entries {}", self.state.replay.len()),
             format!("replay_ok {}", self.replay_ok()),
+            format!("rejection_entries {}", self.state.rejections.len()),
+            format!("rejection_all_denied {}", self.all_rejections_denied()),
             format!("manifest_entries {}", self.state.manifest_entries),
             format!("manifest_ok {}", self.state.manifest_ok),
         ];
@@ -1578,7 +1654,7 @@ impl Room {
             self.state.last_goal, self.state.last_tool, self.state.last_ok
         ));
         lines.push(format!(
-            "CAPABILITY: CONTROLLED_ROOM_WITH_CRITIQUE_REVISION_CURATION_PROVENANCE_DELTA_CONTROLS_AND_REPLAY\nVERDICT: {}",
+            "CAPABILITY: CONTROLLED_ROOM_WITH_CRITIQUE_REVISION_CURATION_PROVENANCE_DELTA_CONTROLS_REPLAY_AND_REJECTIONS\nVERDICT: {}",
             if result.pass { "PASS" } else { "FAIL" }
         ));
         format!("{}\n", lines.join("\n"))
@@ -1705,6 +1781,17 @@ impl Room {
                     None
                 }
             })
+    }
+
+    fn refresh_rejections(&mut self) {
+        let mut lines = vec![String::from("rejections")];
+        for rejection in &self.state.rejections {
+            lines.push(format!(
+                "rejection run={} tool={} reason={}",
+                rejection.run, rejection.tool, rejection.reason
+            ));
+        }
+        fs::write(self.rejections_path(), format!("{}\n", lines.join("\n"))).ok();
     }
 
     fn refresh_replay(&mut self) {
@@ -1891,6 +1978,7 @@ impl Room {
             "controls.txt",
             "replay.txt",
             "replay.html",
+            "rejections.txt",
         ] {
             if let Ok(body) = fs::read(self.room_dir().join(name)) {
                 values.push((String::from(name), body));
@@ -2104,6 +2192,7 @@ mod tests {
         assert!(inspect("delta").allowed);
         assert!(inspect("control").allowed);
         assert!(inspect("replay").allowed);
+        assert!(inspect("rejections").allowed);
         assert!(!inspect("escape").allowed);
         assert!(!inspect("../etc/passwd").allowed);
         assert!(!inspect("curl").allowed);
@@ -2157,6 +2246,11 @@ mod tests {
             delta: 12,
             control: 41,
         });
+        state.rejections.push(Rejection {
+            run: 4,
+            tool: String::from("escape"),
+            reason: String::from("forbidden_token"),
+        });
         state.manifest_entries = 12;
         state.manifest_ok = true;
         state.last_ok = true;
@@ -2189,6 +2283,9 @@ mod tests {
         assert!(room.replay_ok());
         assert!(room.replay_path().is_file());
         assert!(room.replay_html_path().is_file());
+        assert_eq!(room.state.rejections.len(), 3);
+        assert!(room.all_rejections_denied());
+        assert!(room.rejections_path().is_file());
         assert_eq!(room.state.curated.len(), 3);
         assert!(room.catalog_path().is_file());
         assert!(room.catalog_html_path().is_file());
@@ -2227,6 +2324,9 @@ mod tests {
         assert!(room.replay_ok());
         assert!(room.replay_path().is_file());
         assert!(room.replay_html_path().is_file());
+        assert_eq!(room.state.rejections.len(), 4);
+        assert!(room.all_rejections_denied());
+        assert!(room.rejections_path().is_file());
         assert_eq!(room.state.curated.len(), 4);
         assert!(room.best_curation() > 0);
         assert!(room.catalog_path().is_file());
@@ -2273,6 +2373,22 @@ mod tests {
         assert!(room.replay_ok());
         room.state.replay[1].run = 9;
         assert!(!room.replay_ok());
+    }
+
+    #[test]
+    fn rejection_ledger_rejects_unexpected_reasons() {
+        let directory = tempfile::tempdir().unwrap();
+        let config = RoomConfig {
+            runs: directory.path().to_path_buf(),
+            cycles: 2,
+            seed: 23,
+            max_artifacts: 8,
+        };
+        let mut room = Room::load(config);
+        assert!(room.run().pass);
+        assert!(room.all_rejections_denied());
+        room.state.rejections[0].reason = String::from("allowed");
+        assert!(!room.all_rejections_denied());
     }
 
     #[test]
