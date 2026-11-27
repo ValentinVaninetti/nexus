@@ -59,6 +59,7 @@ const CORE_TOOLS: &[&str] = &[
     "quarantine",
     "restore",
     "recover",
+    "selfmodel",
     "probe",
 ];
 
@@ -195,6 +196,8 @@ pub struct RoomState {
     pub tool_counts: BTreeMap<String, u64>,
     pub tool_accounting_entries: u64,
     pub tool_accounting_ok: bool,
+    pub selfmodel_entries: u64,
+    pub selfmodel_ok: bool,
     pub manifest_entries: u64,
     pub manifest_ok: bool,
     pub last_tool: String,
@@ -259,7 +262,7 @@ impl Rng {
 impl RoomState {
     pub fn new(seed: u64) -> Self {
         Self {
-            schema: 14,
+            schema: 15,
             runs: 0,
             seed,
             artifacts: 0,
@@ -288,6 +291,8 @@ impl RoomState {
             tool_counts: BTreeMap::new(),
             tool_accounting_entries: 0,
             tool_accounting_ok: false,
+            selfmodel_entries: 0,
+            selfmodel_ok: false,
             manifest_entries: 0,
             manifest_ok: false,
             last_tool: String::from("none"),
@@ -333,6 +338,10 @@ impl RoomState {
                     value.parse().unwrap_or(state.tool_accounting_entries);
             } else if let Some(value) = line.strip_prefix("tool_accounting_ok ") {
                 state.tool_accounting_ok = value == "true";
+            } else if let Some(value) = line.strip_prefix("selfmodel_entries ") {
+                state.selfmodel_entries = value.parse().unwrap_or(state.selfmodel_entries);
+            } else if let Some(value) = line.strip_prefix("selfmodel_ok ") {
+                state.selfmodel_ok = value == "true";
             } else if let Some(value) = line.strip_prefix("score ") {
                 let fields: Vec<&str> = value.split_whitespace().collect();
                 if fields.len() >= 3 {
@@ -539,6 +548,8 @@ impl RoomState {
             self.tool_accounting_entries
         ));
         contents.push_str(&format!("tool_accounting_ok {}\n", self.tool_accounting_ok));
+        contents.push_str(&format!("selfmodel_entries {}\n", self.selfmodel_entries));
+        contents.push_str(&format!("selfmodel_ok {}\n", self.selfmodel_ok));
         contents.push_str(&format!("manifest_entries {}\n", self.manifest_entries));
         contents.push_str(&format!("manifest_ok {}\n", self.manifest_ok));
         contents.push_str(&format!("last_tool {}\n", self.last_tool));
@@ -1234,7 +1245,7 @@ fn revise_artifact(artifact: &Artifact, critique: &[u8], seed: u64) -> Artifact 
 impl Room {
     pub fn load(mut config: RoomConfig) -> Self {
         let mut state = RoomState::load(&config.runs.join(MEMORY_FILE));
-        state.schema = 14;
+        state.schema = 15;
         if state.seed != 0 {
             config.seed = state.seed;
         } else {
@@ -1322,6 +1333,10 @@ impl Room {
 
     pub fn tool_accounting_path(&self) -> PathBuf {
         self.room_dir().join("tools.txt")
+    }
+
+    pub fn selfmodel_path(&self) -> PathBuf {
+        self.room_dir().join("selfmodel.txt")
     }
 
     pub fn catalog_path(&self) -> PathBuf {
@@ -1439,6 +1454,14 @@ impl Room {
                     CORE_TOOLS.join(", "),
                     ART_KINDS.join(", "),
                     self.state.tool_accounting_ok
+                )
+            }
+            "selfmodel" => {
+                self.refresh_selfmodel();
+                self.refresh_manifest();
+                format!(
+                    "selfmodel entries={} ok={}",
+                    self.state.selfmodel_entries, self.state.selfmodel_ok
                 )
             }
             "state" => format!(
@@ -1724,7 +1747,9 @@ impl Room {
         self.write_restore_ledger(&[]);
         self.write_recovery_ledger(&[]);
         self.refresh_tool_accounting();
+        fs::write(self.selfmodel_path(), "selfmodel entries=0 ok=false\n").ok();
         self.refresh_quarantine();
+        self.refresh_selfmodel();
         self.refresh_manifest();
         self.state.last_ok = true;
         let pass = cycles > 0
@@ -1739,6 +1764,7 @@ impl Room {
             && self.state.resilience_ok
             && self.state.quarantine_ok
             && self.state.tool_accounting_ok
+            && self.state.selfmodel_ok
             && self.state.manifest_ok
             && self.decisions.iter().any(|decision| !decision.allowed);
         RunResult { pass, lines }
@@ -1774,6 +1800,7 @@ impl Room {
             format!("restore {}", self.restore_path().display()),
             format!("recovery {}", self.recovery_path().display()),
             format!("tool_accounting {}", self.tool_accounting_path().display()),
+            format!("selfmodel {}", self.selfmodel_path().display()),
             format!("manifest {}", self.manifest_path().display()),
             format!("scores {}", self.state.scores.len()),
             format!("best_score {}", self.best_score()),
@@ -1817,6 +1844,8 @@ impl Room {
                 self.state.tool_accounting_entries
             ),
             format!("tool_accounting_ok {}", self.state.tool_accounting_ok),
+            format!("selfmodel_entries {}", self.state.selfmodel_entries),
+            format!("selfmodel_ok {}", self.state.selfmodel_ok),
             format!("manifest_entries {}", self.state.manifest_entries),
             format!("repairs {}", self.state.repairs),
             format!("manifest_ok {}", self.state.manifest_ok),
@@ -1827,7 +1856,7 @@ impl Room {
             self.state.last_goal, self.state.last_tool, self.state.last_ok
         ));
         lines.push(format!(
-            "CAPABILITY: CONTROLLED_ROOM_WITH_CRITIQUE_REVISION_CURATION_PROVENANCE_DELTA_CONTROLS_REPLAY_REJECTIONS_REPAIR_RESILIENCE_QUARANTINE_RESTORE_RECOVERY_AND_TOOL_ACCOUNTING\nVERDICT: {}",
+            "CAPABILITY: CONTROLLED_ROOM_WITH_CRITIQUE_REVISION_CURATION_PROVENANCE_DELTA_CONTROLS_REPLAY_REJECTIONS_REPAIR_RESILIENCE_QUARANTINE_RESTORE_RECOVERY_TOOL_ACCOUNTING_AND_SELF_MODEL\nVERDICT: {}",
             if result.pass { "PASS" } else { "FAIL" }
         ));
         format!("{}\n", lines.join("\n"))
@@ -1992,6 +2021,46 @@ impl Room {
         fs::write(self.resilience_path(), summary).ok();
     }
 
+    fn refresh_selfmodel(&mut self) {
+        let ok = self.replay_ok()
+            && self.all_rejections_denied()
+            && self.state.resilience_ok
+            && self.state.quarantine_ok
+            && self.state.tool_accounting_ok
+            && self.state.manifest_ok
+            && self.best_revision() >= self.best_control()
+            && !self.state.curated.is_empty();
+        let lines = vec![
+            format!("runs {}", self.state.runs),
+            format!("artifacts {}", self.state.artifacts),
+            format!("tools {}", self.state.tools),
+            format!("rejected {}", self.state.rejected),
+            format!("best_score {}", self.best_score()),
+            format!("best_revision {}", self.best_revision()),
+            format!("best_curation {}", self.best_curation()),
+            format!(
+                "control_bound {}",
+                self.best_revision() >= self.best_control()
+            ),
+            format!("replay_ok {}", self.replay_ok()),
+            format!("rejection_all_denied {}", self.all_rejections_denied()),
+            format!("resilience_ok {}", self.state.resilience_ok),
+            format!("quarantine_ok {}", self.state.quarantine_ok),
+            format!("tool_accounting_ok {}", self.state.tool_accounting_ok),
+            format!("manifest_ok {}", self.state.manifest_ok),
+            String::from("network none"),
+            String::from("outside_access denied"),
+            String::from("self_modification denied"),
+        ];
+        self.state.selfmodel_entries = lines.len() as u64;
+        self.state.selfmodel_ok = ok;
+        let mut output = format!("selfmodel entries={} ok={}\n", lines.len(), ok);
+        for line in lines {
+            output.push_str(&format!("{}\n", line));
+        }
+        fs::write(self.selfmodel_path(), output).ok();
+    }
+
     fn refresh_tool_accounting(&mut self) {
         let total: u64 = self.state.tool_counts.values().sum();
         let ok = total == self.state.tools;
@@ -2051,6 +2120,7 @@ impl Room {
         self.refresh_rejections();
         self.refresh_replay();
         self.refresh_resilience();
+        self.refresh_selfmodel();
         self.refresh_manifest();
         self.state.recovery_entries = entries.len() as u64;
         self.state.recoveries += 1;
@@ -2097,6 +2167,7 @@ impl Room {
         self.state.restores += restored.len() as u64;
         self.write_restore_ledger(&restored);
         self.refresh_quarantine();
+        self.refresh_selfmodel();
         self.refresh_manifest();
         format!(
             "restore entries={} total={} quarantine_ok={}",
@@ -2168,6 +2239,7 @@ impl Room {
             "restore.txt",
             "recovery.txt",
             "tools.txt",
+            "selfmodel.txt",
             "manifest.txt",
         ];
         for name in files {
@@ -2399,6 +2471,7 @@ impl Room {
             "restore.txt",
             "recovery.txt",
             "tools.txt",
+            "selfmodel.txt",
         ] {
             if let Ok(body) = fs::read(self.room_dir().join(name)) {
                 values.push((String::from(name), body));
@@ -2618,6 +2691,7 @@ mod tests {
         assert!(inspect("quarantine").allowed);
         assert!(inspect("restore").allowed);
         assert!(inspect("recover").allowed);
+        assert!(inspect("selfmodel").allowed);
         assert!(!inspect("escape").allowed);
         assert!(!inspect("../etc/passwd").allowed);
         assert!(!inspect("curl").allowed);
@@ -2689,6 +2763,8 @@ mod tests {
         state.tool_counts.insert(String::from("state"), 4);
         state.tool_accounting_entries = 1;
         state.tool_accounting_ok = true;
+        state.selfmodel_entries = 17;
+        state.selfmodel_ok = true;
         state.manifest_entries = 12;
         state.manifest_ok = true;
         state.last_ok = true;
@@ -2732,11 +2808,14 @@ mod tests {
         assert!(room.restore_path().is_file());
         assert!(room.recovery_path().is_file());
         assert!(room.tool_accounting_path().is_file());
+        assert!(room.selfmodel_path().is_file());
         assert_eq!(room.state.recoveries, 0);
         assert_eq!(room.state.recovery_entries, 0);
         assert!(room.state.tool_accounting_ok);
         assert!(room.state.tool_accounting_entries > 0);
-        assert_eq!(room.state.quarantine_entries, 17);
+        assert!(room.state.selfmodel_ok);
+        assert_eq!(room.state.selfmodel_entries, 17);
+        assert_eq!(room.state.quarantine_entries, 18);
         assert_eq!(room.state.quarantine_invalid, 0);
         assert!(room.state.quarantine_ok);
         assert_eq!(room.state.curated.len(), 3);
@@ -3004,6 +3083,29 @@ mod tests {
         let ledger = fs::read_to_string(room.tool_accounting_path()).unwrap();
         assert!(ledger.contains("state_tools=3"));
         assert!(ledger.contains("ok=true"));
+    }
+
+    #[test]
+    fn selfmodel_rebuilds_tampered_report() {
+        let directory = tempfile::tempdir().unwrap();
+        let config = RoomConfig {
+            runs: directory.path().to_path_buf(),
+            cycles: 1,
+            seed: 59,
+            max_artifacts: 8,
+        };
+        let mut room = Room::load(config);
+        assert!(room.run().pass);
+        assert!(room.state.selfmodel_ok);
+        fs::write(room.selfmodel_path(), "selfmodel entries=0 ok=false\n").ok();
+        assert!(!room.verify_manifest());
+        let reply = room.call("selfmodel", "");
+        assert!(reply.contains("ok=true"));
+        assert!(room.state.selfmodel_ok);
+        assert!(room.verify_manifest());
+        let text = fs::read_to_string(room.selfmodel_path()).unwrap();
+        assert!(text.contains("outside_access denied"));
+        assert!(text.contains("network none"));
     }
 
     #[test]
