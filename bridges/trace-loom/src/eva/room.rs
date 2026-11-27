@@ -7,6 +7,7 @@ pub const MEMORY_FILE: &str = "eva_room_memory.txt";
 pub const REPORT_FILE: &str = "eva_room.txt";
 pub const INTERVENTION_BUDGET: u64 = 256;
 pub const TRANSCRIPT_LIMIT: usize = 64;
+pub const SNAPSHOT_LIMIT: usize = 3;
 
 pub const ART_KINDS: &[&str] = &[
     "architecture",
@@ -67,6 +68,7 @@ const CORE_TOOLS: &[&str] = &[
     "attest",
     "transcript",
     "digest",
+    "snapshot",
     "probe",
 ];
 
@@ -173,6 +175,13 @@ pub struct CallRecord {
     pub reply_len: usize,
 }
 
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct SnapshotEntry {
+    pub run: u64,
+    pub entries: u64,
+    pub ok: bool,
+}
+
 #[derive(Clone, Debug)]
 pub struct RoomConfig {
     pub runs: PathBuf,
@@ -225,6 +234,9 @@ pub struct RoomState {
     pub transcript_ok: bool,
     pub digest_entries: u64,
     pub digest_ok: bool,
+    pub snapshots: Vec<SnapshotEntry>,
+    pub snapshot_entries: u64,
+    pub snapshot_ok: bool,
     pub manifest_entries: u64,
     pub manifest_ok: bool,
     pub last_tool: String,
@@ -289,7 +301,7 @@ impl Rng {
 impl RoomState {
     pub fn new(seed: u64) -> Self {
         Self {
-            schema: 20,
+            schema: 21,
             runs: 0,
             seed,
             artifacts: 0,
@@ -331,6 +343,9 @@ impl RoomState {
             transcript_ok: false,
             digest_entries: 0,
             digest_ok: false,
+            snapshots: Vec::new(),
+            snapshot_entries: 0,
+            snapshot_ok: false,
             manifest_entries: 0,
             manifest_ok: false,
             last_tool: String::from("none"),
@@ -424,6 +439,21 @@ impl RoomState {
                 state.digest_entries = value.parse().unwrap_or(state.digest_entries);
             } else if let Some(value) = line.strip_prefix("digest_ok ") {
                 state.digest_ok = value == "true";
+            } else if let Some(value) = line.strip_prefix("snapshot ") {
+                let fields: Vec<&str> = value.split_whitespace().collect();
+                if fields.len() >= 3 {
+                    if let (Ok(run), Ok(entries)) = (fields[0].parse(), fields[1].parse()) {
+                        state.snapshots.push(SnapshotEntry {
+                            run,
+                            entries,
+                            ok: fields[2] == "true",
+                        });
+                    }
+                }
+            } else if let Some(value) = line.strip_prefix("snapshot_entries ") {
+                state.snapshot_entries = value.parse().unwrap_or(state.snapshot_entries);
+            } else if let Some(value) = line.strip_prefix("snapshot_ok ") {
+                state.snapshot_ok = value == "true";
             } else if let Some(value) = line.strip_prefix("score ") {
                 let fields: Vec<&str> = value.split_whitespace().collect();
                 if fields.len() >= 3 {
@@ -651,6 +681,14 @@ impl RoomState {
         contents.push_str(&format!("transcript_ok {}\n", self.transcript_ok));
         contents.push_str(&format!("digest_entries {}\n", self.digest_entries));
         contents.push_str(&format!("digest_ok {}\n", self.digest_ok));
+        for snapshot in &self.snapshots {
+            contents.push_str(&format!(
+                "snapshot {} {} {}\n",
+                snapshot.run, snapshot.entries, snapshot.ok
+            ));
+        }
+        contents.push_str(&format!("snapshot_entries {}\n", self.snapshot_entries));
+        contents.push_str(&format!("snapshot_ok {}\n", self.snapshot_ok));
         contents.push_str(&format!("manifest_entries {}\n", self.manifest_entries));
         contents.push_str(&format!("manifest_ok {}\n", self.manifest_ok));
         contents.push_str(&format!("last_tool {}\n", self.last_tool));
@@ -1349,7 +1387,7 @@ fn revise_artifact(artifact: &Artifact, critique: &[u8], seed: u64) -> Artifact 
 impl Room {
     pub fn load(mut config: RoomConfig) -> Self {
         let mut state = RoomState::load(&config.runs.join(MEMORY_FILE));
-        state.schema = 20;
+        state.schema = 21;
         if state.seed != 0 {
             config.seed = state.seed;
         } else {
@@ -1461,6 +1499,14 @@ impl Room {
 
     pub fn digest_path(&self) -> PathBuf {
         self.room_dir().join("digest.txt")
+    }
+
+    pub fn snapshots_path(&self) -> PathBuf {
+        self.room_dir().join("snapshots.txt")
+    }
+
+    pub fn snapshot_dir(&self) -> PathBuf {
+        self.room_dir().join("snapshot")
     }
 
     pub fn catalog_path(&self) -> PathBuf {
@@ -1633,6 +1679,14 @@ impl Room {
                 format!(
                     "digest entries={} ok={} verified={}",
                     self.state.digest_entries, self.state.digest_ok, verified
+                )
+            }
+            "snapshot" => {
+                self.take_snapshot();
+                self.refresh_manifest();
+                format!(
+                    "snapshot entries={} ok={}",
+                    self.state.snapshot_entries, self.state.snapshot_ok
                 )
             }
             "state" => format!(
@@ -1946,9 +2000,20 @@ impl Room {
         )
         .ok();
         fs::write(self.digest_path(), "digest entries=0 ok=false\n").ok();
+        fs::write(
+            self.snapshots_path(),
+            "snapshots entries=0 limit=3 ok=false\n",
+        )
+        .ok();
         self.refresh_transcript();
         self.refresh_digest();
         self.refresh_quarantine();
+        self.state.snapshot_ok = true;
+        self.refresh_selfmodel();
+        self.refresh_attestation();
+        self.refresh_manifest();
+        self.take_snapshot();
+        self.refresh_manifest();
         self.refresh_selfmodel();
         self.refresh_attestation();
         self.refresh_manifest();
@@ -1970,6 +2035,7 @@ impl Room {
             && self.state.attestation_ok
             && self.state.transcript_ok
             && self.state.digest_ok
+            && self.state.snapshot_ok
             && self.state.selfmodel_ok
             && self.state.manifest_ok
             && self.decisions.iter().any(|decision| !decision.allowed);
@@ -2012,6 +2078,7 @@ impl Room {
             format!("attestation {}", self.attestation_path().display()),
             format!("transcript {}", self.transcript_path().display()),
             format!("digest {}", self.digest_path().display()),
+            format!("snapshots {}", self.snapshots_path().display()),
             format!("manifest {}", self.manifest_path().display()),
             format!("scores {}", self.state.scores.len()),
             format!("best_score {}", self.best_score()),
@@ -2067,6 +2134,8 @@ impl Room {
             format!("transcript_ok {}", self.state.transcript_ok),
             format!("digest_entries {}", self.state.digest_entries),
             format!("digest_ok {}", self.state.digest_ok),
+            format!("snapshot_entries {}", self.state.snapshot_entries),
+            format!("snapshot_ok {}", self.state.snapshot_ok),
             format!("manifest_entries {}", self.state.manifest_entries),
             format!("repairs {}", self.state.repairs),
             format!("manifest_ok {}", self.state.manifest_ok),
@@ -2077,7 +2146,7 @@ impl Room {
             self.state.last_goal, self.state.last_tool, self.state.last_ok
         ));
         lines.push(format!(
-            "CAPABILITY: CONTROLLED_ROOM_WITH_CRITIQUE_REVISION_CURATION_PROVENANCE_DELTA_CONTROLS_REPLAY_REJECTIONS_REPAIR_RESILIENCE_QUARANTINE_RESTORE_RECOVERY_TOOL_ACCOUNTING_SELF_MODEL_DECISION_LEDGER_INTERVENTION_BUDGET_DURABLE_ATTESTATION_BOUNDED_TRANSCRIPT_AND_MEMORY_DIGEST\nVERDICT: {}",
+            "CAPABILITY: CONTROLLED_ROOM_WITH_CRITIQUE_REVISION_CURATION_PROVENANCE_DELTA_CONTROLS_REPLAY_REJECTIONS_REPAIR_RESILIENCE_QUARANTINE_RESTORE_RECOVERY_TOOL_ACCOUNTING_SELF_MODEL_DECISION_LEDGER_INTERVENTION_BUDGET_DURABLE_ATTESTATION_BOUNDED_TRANSCRIPT_MEMORY_DIGEST_AND_BOUNDED_SNAPSHOTS\nVERDICT: {}",
             if result.pass { "PASS" } else { "FAIL" }
         ));
         format!("{}\n", lines.join("\n"))
@@ -2261,6 +2330,81 @@ impl Room {
         .ok();
     }
 
+    fn snapshots_text(&self) -> String {
+        let ok = self.state.snapshots.len() <= SNAPSHOT_LIMIT
+            && self.state.snapshots.iter().all(|entry| entry.ok);
+        let mut lines = vec![format!(
+            "snapshots entries={} limit={} ok={}",
+            self.state.snapshots.len(),
+            SNAPSHOT_LIMIT,
+            ok
+        )];
+        for entry in &self.state.snapshots {
+            lines.push(format!(
+                "snapshot run={} entries={} ok={}",
+                entry.run, entry.entries, entry.ok
+            ));
+        }
+        lines.join("\n") + "\n"
+    }
+
+    fn verify_snapshots(&mut self) -> bool {
+        let expected = self.snapshots_text();
+        let indexed = fs::read_to_string(self.snapshots_path())
+            .map(|text| text == expected)
+            .unwrap_or(false);
+        let dirs = self
+            .state
+            .snapshots
+            .iter()
+            .all(|entry| self.snapshot_dir().join(entry.run.to_string()).is_dir());
+        let ok = indexed && dirs && self.state.snapshots.len() <= SNAPSHOT_LIMIT;
+        self.state.snapshot_entries = self.state.snapshots.len() as u64;
+        self.state.snapshot_ok = ok;
+        ok
+    }
+
+    fn take_snapshot(&mut self) {
+        let sources: Vec<(String, Vec<u8>)> = self
+            .manifest_sources()
+            .into_iter()
+            .filter(|(path, _)| path != "snapshots.txt")
+            .collect();
+        let target = self.snapshot_dir().join(self.state.runs.to_string());
+        fs::create_dir_all(&target).ok();
+        for (path, body) in &sources {
+            let destination = target.join(path);
+            if let Some(parent) = destination.parent() {
+                fs::create_dir_all(parent).ok();
+            }
+            fs::write(destination, body).ok();
+        }
+        let run = self.state.runs;
+        self.state.snapshots.retain(|entry| entry.run != run);
+        self.state.snapshots.push(SnapshotEntry {
+            run,
+            entries: sources.len() as u64,
+            ok: self.verify_manifest(),
+        });
+        while self.state.snapshots.len() > SNAPSHOT_LIMIT {
+            self.state.snapshots.remove(0);
+        }
+        let retained: Vec<u64> = self.state.snapshots.iter().map(|entry| entry.run).collect();
+        if let Ok(entries) = fs::read_dir(self.snapshot_dir()) {
+            for entry in entries.flatten() {
+                let name = entry.file_name().to_string_lossy().to_string();
+                if let Ok(run) = name.parse::<u64>() {
+                    if !retained.contains(&run) {
+                        fs::remove_dir_all(entry.path()).ok();
+                    }
+                }
+            }
+        }
+        self.state.snapshot_entries = self.state.snapshots.len() as u64;
+        fs::write(self.snapshots_path(), self.snapshots_text()).ok();
+        self.state.snapshot_ok = self.verify_snapshots();
+    }
+
     fn digest_pairs(&self) -> Vec<(String, String)> {
         vec![
             ("runs".to_string(), self.state.runs.to_string()),
@@ -2378,6 +2522,7 @@ impl Room {
             ("budget", self.state.budget_ok),
             ("transcript", self.state.transcript_ok),
             ("digest", self.state.digest_ok),
+            ("snapshot", self.state.snapshot_ok),
             ("manifest", self.state.manifest_ok),
         ];
         let ok = checks.iter().all(|(_, value)| *value);
@@ -2418,6 +2563,7 @@ impl Room {
             && self.state.decision_ok
             && self.state.budget_ok
             && self.state.digest_ok
+            && self.state.snapshot_ok
             && self.state.manifest_ok
             && self.best_revision() >= self.best_control()
             && !self.state.curated.is_empty();
@@ -2441,6 +2587,7 @@ impl Room {
             format!("decision_ok {}", self.state.decision_ok),
             format!("budget_ok {}", self.state.budget_ok),
             format!("digest_ok {}", self.state.digest_ok),
+            format!("snapshot_ok {}", self.state.snapshot_ok),
             format!("manifest_ok {}", self.state.manifest_ok),
             String::from("network none"),
             String::from("outside_access denied"),
@@ -2638,6 +2785,7 @@ impl Room {
             "attestation.txt",
             "transcript.txt",
             "digest.txt",
+            "snapshots.txt",
             "selfmodel.txt",
             "manifest.txt",
         ];
@@ -2875,6 +3023,7 @@ impl Room {
             "attestation.txt",
             "transcript.txt",
             "digest.txt",
+            "snapshots.txt",
             "selfmodel.txt",
         ] {
             if let Ok(body) = fs::read(self.room_dir().join(name)) {
@@ -3101,6 +3250,7 @@ mod tests {
         assert!(inspect("attest").allowed);
         assert!(inspect("transcript").allowed);
         assert!(inspect("digest").allowed);
+        assert!(inspect("snapshot").allowed);
         assert!(!inspect("escape").allowed);
         assert!(!inspect("../etc/passwd").allowed);
         assert!(!inspect("curl").allowed);
@@ -3190,6 +3340,13 @@ mod tests {
         state.transcript_ok = true;
         state.digest_entries = 18;
         state.digest_ok = true;
+        state.snapshots.push(SnapshotEntry {
+            run: 1,
+            entries: 10,
+            ok: true,
+        });
+        state.snapshot_entries = 1;
+        state.snapshot_ok = true;
         state.manifest_entries = 12;
         state.manifest_ok = true;
         state.last_ok = true;
@@ -3239,20 +3396,22 @@ mod tests {
         assert!(room.attestation_path().is_file());
         assert!(room.transcript_path().is_file());
         assert!(room.digest_path().is_file());
+        assert!(room.snapshots_path().is_file());
         assert_eq!(room.state.recoveries, 0);
         assert_eq!(room.state.recovery_entries, 0);
         assert!(room.state.tool_accounting_ok);
         assert!(room.state.tool_accounting_entries > 0);
         assert!(room.state.selfmodel_ok);
-        assert_eq!(room.state.selfmodel_entries, 20);
+        assert_eq!(room.state.selfmodel_entries, 21);
         assert!(room.state.decision_ok);
         assert!(room.state.decision_entries > 0);
         assert!(room.state.budget_ok);
         assert!(room.state.attestation_ok);
         assert!(room.state.transcript_ok);
         assert!(room.state.digest_ok);
-        assert_eq!(room.state.attestation_entries, 13);
-        assert_eq!(room.state.quarantine_entries, 23);
+        assert!(room.state.snapshot_ok);
+        assert_eq!(room.state.attestation_entries, 14);
+        assert_eq!(room.state.quarantine_entries, 24);
         assert_eq!(room.state.quarantine_invalid, 0);
         assert!(room.state.quarantine_ok);
         assert_eq!(room.state.curated.len(), 3);
@@ -3569,6 +3728,30 @@ mod tests {
         let text = fs::read_to_string(room.decisions_path()).unwrap();
         assert!(text.contains("allowed=2"));
         assert!(text.contains("reason=forbidden_token"));
+    }
+
+    #[test]
+    fn snapshots_are_bounded_and_rebuildable() {
+        let directory = tempfile::tempdir().unwrap();
+        let config = RoomConfig {
+            runs: directory.path().to_path_buf(),
+            cycles: 1,
+            seed: 71,
+            max_artifacts: 8,
+        };
+        let mut room = Room::load(config);
+        assert!(room.run().pass);
+        assert!(room.state.snapshot_ok);
+        assert_eq!(room.state.snapshot_entries, 1);
+        assert!(room
+            .snapshot_dir()
+            .join(room.state.runs.to_string())
+            .is_dir());
+        fs::write(room.snapshots_path(), "snapshots entries=0 ok=false\n").ok();
+        assert!(!room.verify_snapshots());
+        assert!(room.call("snapshot", "").contains("ok=true"));
+        assert!(room.state.snapshot_ok);
+        assert!(room.verify_manifest());
     }
 
     #[test]
