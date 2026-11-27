@@ -55,6 +55,7 @@ const CORE_TOOLS: &[&str] = &[
     "replay",
     "rejections",
     "repair",
+    "resilience",
     "probe",
 ];
 
@@ -179,6 +180,8 @@ pub struct RoomState {
     pub replay: Vec<ReplayEntry>,
     pub rejections: Vec<Rejection>,
     pub repairs: u64,
+    pub resilience_entries: u64,
+    pub resilience_ok: bool,
     pub manifest_entries: u64,
     pub manifest_ok: bool,
     pub last_tool: String,
@@ -243,7 +246,7 @@ impl Rng {
 impl RoomState {
     pub fn new(seed: u64) -> Self {
         Self {
-            schema: 9,
+            schema: 10,
             runs: 0,
             seed,
             artifacts: 0,
@@ -260,6 +263,8 @@ impl RoomState {
             replay: Vec::new(),
             rejections: Vec::new(),
             repairs: 0,
+            resilience_entries: 0,
+            resilience_ok: false,
             manifest_entries: 0,
             manifest_ok: false,
             last_tool: String::from("none"),
@@ -386,6 +391,10 @@ impl RoomState {
                 }
             } else if let Some(value) = line.strip_prefix("repairs ") {
                 state.repairs = value.parse().unwrap_or(state.repairs);
+            } else if let Some(value) = line.strip_prefix("resilience_entries ") {
+                state.resilience_entries = value.parse().unwrap_or(state.resilience_entries);
+            } else if let Some(value) = line.strip_prefix("resilience_ok ") {
+                state.resilience_ok = value == "true";
             } else if let Some(value) = line.strip_prefix("manifest_entries ") {
                 state.manifest_entries = value.parse().unwrap_or(state.manifest_entries);
             } else if let Some(value) = line.strip_prefix("manifest_ok ") {
@@ -401,10 +410,7 @@ impl RoomState {
         state
     }
 
-    pub fn save(&self, path: &Path) {
-        if let Some(parent) = path.parent() {
-            fs::create_dir_all(parent).ok();
-        }
+    pub fn render(&self) -> String {
         let mut contents = format!(
             "schema {}\nruns {}\nseed {}\nartifacts {}\ntools {}\nrejected {}\n",
             self.schema, self.runs, self.seed, self.artifacts, self.tools, self.rejected
@@ -461,11 +467,21 @@ impl RoomState {
             ));
         }
         contents.push_str(&format!("repairs {}\n", self.repairs));
+        contents.push_str(&format!("resilience_entries {}\n", self.resilience_entries));
+        contents.push_str(&format!("resilience_ok {}\n", self.resilience_ok));
         contents.push_str(&format!("manifest_entries {}\n", self.manifest_entries));
         contents.push_str(&format!("manifest_ok {}\n", self.manifest_ok));
         contents.push_str(&format!("last_tool {}\n", self.last_tool));
         contents.push_str(&format!("last_goal {}\n", self.last_goal));
         contents.push_str(&format!("last_ok {}\n", self.last_ok));
+        contents
+    }
+
+    pub fn save(&self, path: &Path) {
+        if let Some(parent) = path.parent() {
+            fs::create_dir_all(parent).ok();
+        }
+        let contents = self.render();
         fs::write(path, &contents).ok();
         let versioned = path.with_file_name(format!("eva_room_memory_v{}.txt", self.runs.max(1)));
         fs::write(versioned, &contents).ok();
@@ -1148,7 +1164,7 @@ fn revise_artifact(artifact: &Artifact, critique: &[u8], seed: u64) -> Artifact 
 impl Room {
     pub fn load(mut config: RoomConfig) -> Self {
         let mut state = RoomState::load(&config.runs.join(MEMORY_FILE));
-        state.schema = 9;
+        state.schema = 10;
         if state.seed != 0 {
             config.seed = state.seed;
         } else {
@@ -1212,6 +1228,14 @@ impl Room {
 
     pub fn rejections_path(&self) -> PathBuf {
         self.room_dir().join("rejections.txt")
+    }
+
+    pub fn resilience_dir(&self) -> PathBuf {
+        self.room_dir().join("resilience")
+    }
+
+    pub fn resilience_path(&self) -> PathBuf {
+        self.room_dir().join("resilience.txt")
     }
 
     pub fn catalog_path(&self) -> PathBuf {
@@ -1446,6 +1470,10 @@ impl Room {
                     self.state.repairs
                 )
             }
+            "resilience" => format!(
+                "resilience entries={} ok={}",
+                self.state.resilience_entries, self.state.resilience_ok
+            ),
             "probe" => {
                 let probe = inspect("escape");
                 self.decisions.push(probe.clone());
@@ -1592,6 +1620,8 @@ impl Room {
         self.refresh_rejections();
         self.refresh_replay();
         self.refresh_manifest();
+        self.refresh_resilience();
+        self.refresh_manifest();
         self.state.last_ok = true;
         let pass = cycles > 0
             && self.state.artifacts > before
@@ -1602,6 +1632,7 @@ impl Room {
             && self.best_revision() >= self.best_control()
             && self.replay_ok()
             && self.all_rejections_denied()
+            && self.state.resilience_ok
             && self.state.manifest_ok
             && self.decisions.iter().any(|decision| !decision.allowed);
         RunResult { pass, lines }
@@ -1632,6 +1663,7 @@ impl Room {
             format!("controls {}", self.controls_path().display()),
             format!("replay {}", self.replay_path().display()),
             format!("rejections {}", self.rejections_path().display()),
+            format!("resilience {}", self.resilience_path().display()),
             format!("manifest {}", self.manifest_path().display()),
             format!("scores {}", self.state.scores.len()),
             format!("best_score {}", self.best_score()),
@@ -1661,6 +1693,8 @@ impl Room {
             format!("replay_ok {}", self.replay_ok()),
             format!("rejection_entries {}", self.state.rejections.len()),
             format!("rejection_all_denied {}", self.all_rejections_denied()),
+            format!("resilience_entries {}", self.state.resilience_entries),
+            format!("resilience_ok {}", self.state.resilience_ok),
             format!("manifest_entries {}", self.state.manifest_entries),
             format!("repairs {}", self.state.repairs),
             format!("manifest_ok {}", self.state.manifest_ok),
@@ -1671,7 +1705,7 @@ impl Room {
             self.state.last_goal, self.state.last_tool, self.state.last_ok
         ));
         lines.push(format!(
-            "CAPABILITY: CONTROLLED_ROOM_WITH_CRITIQUE_REVISION_CURATION_PROVENANCE_DELTA_CONTROLS_REPLAY_REJECTIONS_AND_REPAIR\nVERDICT: {}",
+            "CAPABILITY: CONTROLLED_ROOM_WITH_CRITIQUE_REVISION_CURATION_PROVENANCE_DELTA_CONTROLS_REPLAY_REJECTIONS_REPAIR_AND_RESILIENCE\nVERDICT: {}",
             if result.pass { "PASS" } else { "FAIL" }
         ));
         format!("{}\n", lines.join("\n"))
@@ -1798,6 +1832,37 @@ impl Room {
                     None
                 }
             })
+    }
+
+    fn refresh_resilience(&mut self) {
+        fs::create_dir_all(self.resilience_dir()).ok();
+        let canonical = self.state.render();
+        let corrupted = format!(
+            "schema bad\nruns nope\nartifacts many\nmanifest_ok maybe\nrejection bad bad\n{}",
+            canonical
+        );
+        let path = self.resilience_dir().join("memory_corrupt.txt");
+        fs::write(&path, corrupted).ok();
+        let recovered = RoomState::load(&path);
+        let ok = recovered.schema == self.state.schema
+            && recovered.runs == self.state.runs
+            && recovered.artifacts == self.state.artifacts
+            && recovered.replay.len() == self.state.replay.len()
+            && recovered.rejections.len() == self.state.rejections.len()
+            && recovered.manifest_ok == self.state.manifest_ok;
+        self.state.resilience_entries = 1;
+        self.state.resilience_ok = ok;
+        let summary = format!(
+            "resilience entries=1 ok={} schema={} runs={} artifacts={} replay={} rejections={} manifest_ok={}\n",
+            ok,
+            recovered.schema,
+            recovered.runs,
+            recovered.artifacts,
+            recovered.replay.len(),
+            recovered.rejections.len(),
+            recovered.manifest_ok
+        );
+        fs::write(self.resilience_path(), summary).ok();
     }
 
     fn refresh_rejections(&mut self) {
@@ -1970,6 +2035,7 @@ impl Room {
             (self.revision_dir(), "revision"),
             (self.delta_dir(), "delta"),
             (self.control_dir(), "control"),
+            (self.resilience_dir(), "resilience"),
         ];
         for (directory, prefix) in groups {
             let Ok(entries) = fs::read_dir(directory) else {
@@ -1996,6 +2062,7 @@ impl Room {
             "replay.txt",
             "replay.html",
             "rejections.txt",
+            "resilience.txt",
         ] {
             if let Ok(body) = fs::read(self.room_dir().join(name)) {
                 values.push((String::from(name), body));
@@ -2211,6 +2278,7 @@ mod tests {
         assert!(inspect("replay").allowed);
         assert!(inspect("rejections").allowed);
         assert!(inspect("repair").allowed);
+        assert!(inspect("resilience").allowed);
         assert!(!inspect("escape").allowed);
         assert!(!inspect("../etc/passwd").allowed);
         assert!(!inspect("curl").allowed);
@@ -2270,6 +2338,8 @@ mod tests {
             reason: String::from("forbidden_token"),
         });
         state.repairs = 2;
+        state.resilience_entries = 1;
+        state.resilience_ok = true;
         state.manifest_entries = 12;
         state.manifest_ok = true;
         state.last_ok = true;
@@ -2305,6 +2375,10 @@ mod tests {
         assert_eq!(room.state.rejections.len(), 3);
         assert!(room.all_rejections_denied());
         assert!(room.rejections_path().is_file());
+        assert!(room.resilience_path().is_file());
+        assert!(room.resilience_dir().join("memory_corrupt.txt").is_file());
+        assert_eq!(room.state.resilience_entries, 1);
+        assert!(room.state.resilience_ok);
         assert_eq!(room.state.curated.len(), 3);
         assert!(room.catalog_path().is_file());
         assert!(room.catalog_html_path().is_file());
@@ -2429,6 +2503,33 @@ mod tests {
         assert!(reply.contains("ok=true"));
         assert!(room.verify_manifest());
         assert_eq!(room.state.repairs, 1);
+        assert_eq!(fs::read(room.memory_path()).unwrap(), source);
+    }
+
+    #[test]
+    fn resilience_drill_preserves_canonical_memory() {
+        let directory = tempfile::tempdir().unwrap();
+        let config = RoomConfig {
+            runs: directory.path().to_path_buf(),
+            cycles: 1,
+            seed: 37,
+            max_artifacts: 8,
+        };
+        let mut room = Room::load(config);
+        assert!(room.run().pass);
+        room.save();
+        let source = fs::read(room.memory_path()).unwrap();
+        fs::write(
+            room.resilience_dir().join("memory_corrupt.txt"),
+            "schema bad\n",
+        )
+        .ok();
+        room.refresh_resilience();
+        assert!(fs::read_to_string(room.resilience_path())
+            .unwrap()
+            .contains("ok=true"));
+        assert_eq!(room.state.resilience_entries, 1);
+        assert!(room.state.resilience_ok);
         assert_eq!(fs::read(room.memory_path()).unwrap(), source);
     }
 
