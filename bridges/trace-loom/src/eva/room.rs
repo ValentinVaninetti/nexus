@@ -63,6 +63,7 @@ const CORE_TOOLS: &[&str] = &[
     "selfmodel",
     "decisions",
     "budget",
+    "attest",
     "probe",
 ];
 
@@ -206,6 +207,8 @@ pub struct RoomState {
     pub decision_ok: bool,
     pub budget_entries: u64,
     pub budget_ok: bool,
+    pub attestation_entries: u64,
+    pub attestation_ok: bool,
     pub manifest_entries: u64,
     pub manifest_ok: bool,
     pub last_tool: String,
@@ -270,7 +273,7 @@ impl Rng {
 impl RoomState {
     pub fn new(seed: u64) -> Self {
         Self {
-            schema: 17,
+            schema: 18,
             runs: 0,
             seed,
             artifacts: 0,
@@ -305,6 +308,8 @@ impl RoomState {
             decision_ok: false,
             budget_entries: 0,
             budget_ok: false,
+            attestation_entries: 0,
+            attestation_ok: false,
             manifest_entries: 0,
             manifest_ok: false,
             last_tool: String::from("none"),
@@ -362,6 +367,10 @@ impl RoomState {
                 state.budget_entries = value.parse().unwrap_or(state.budget_entries);
             } else if let Some(value) = line.strip_prefix("budget_ok ") {
                 state.budget_ok = value == "true";
+            } else if let Some(value) = line.strip_prefix("attestation_entries ") {
+                state.attestation_entries = value.parse().unwrap_or(state.attestation_entries);
+            } else if let Some(value) = line.strip_prefix("attestation_ok ") {
+                state.attestation_ok = value == "true";
             } else if let Some(value) = line.strip_prefix("score ") {
                 let fields: Vec<&str> = value.split_whitespace().collect();
                 if fields.len() >= 3 {
@@ -574,6 +583,11 @@ impl RoomState {
         contents.push_str(&format!("decision_ok {}\n", self.decision_ok));
         contents.push_str(&format!("budget_entries {}\n", self.budget_entries));
         contents.push_str(&format!("budget_ok {}\n", self.budget_ok));
+        contents.push_str(&format!(
+            "attestation_entries {}\n",
+            self.attestation_entries
+        ));
+        contents.push_str(&format!("attestation_ok {}\n", self.attestation_ok));
         contents.push_str(&format!("manifest_entries {}\n", self.manifest_entries));
         contents.push_str(&format!("manifest_ok {}\n", self.manifest_ok));
         contents.push_str(&format!("last_tool {}\n", self.last_tool));
@@ -1272,7 +1286,7 @@ fn revise_artifact(artifact: &Artifact, critique: &[u8], seed: u64) -> Artifact 
 impl Room {
     pub fn load(mut config: RoomConfig) -> Self {
         let mut state = RoomState::load(&config.runs.join(MEMORY_FILE));
-        state.schema = 17;
+        state.schema = 18;
         if state.seed != 0 {
             config.seed = state.seed;
         } else {
@@ -1372,6 +1386,10 @@ impl Room {
 
     pub fn budget_path(&self) -> PathBuf {
         self.room_dir().join("budget.txt")
+    }
+
+    pub fn attestation_path(&self) -> PathBuf {
+        self.room_dir().join("attestation.txt")
     }
 
     pub fn catalog_path(&self) -> PathBuf {
@@ -1516,6 +1534,14 @@ impl Room {
                 format!(
                     "budget limit={} interventions={} ok={}",
                     INTERVENTION_BUDGET, self.state.budget_entries, self.state.budget_ok
+                )
+            }
+            "attest" => {
+                self.refresh_attestation();
+                self.refresh_manifest();
+                format!(
+                    "attestation entries={} ok={}",
+                    self.state.attestation_entries, self.state.attestation_ok
                 )
             }
             "state" => format!(
@@ -1816,8 +1842,10 @@ impl Room {
         self.refresh_decisions();
         self.refresh_budget();
         fs::write(self.selfmodel_path(), "selfmodel entries=0 ok=false\n").ok();
+        fs::write(self.attestation_path(), "attestation entries=0 ok=false\n").ok();
         self.refresh_quarantine();
         self.refresh_selfmodel();
+        self.refresh_attestation();
         self.refresh_manifest();
         self.state.last_ok = true;
         let pass = cycles > 0
@@ -1834,6 +1862,7 @@ impl Room {
             && self.state.tool_accounting_ok
             && self.state.decision_ok
             && self.state.budget_ok
+            && self.state.attestation_ok
             && self.state.selfmodel_ok
             && self.state.manifest_ok
             && self.decisions.iter().any(|decision| !decision.allowed);
@@ -1873,6 +1902,7 @@ impl Room {
             format!("selfmodel {}", self.selfmodel_path().display()),
             format!("decisions {}", self.decisions_path().display()),
             format!("budget {}", self.budget_path().display()),
+            format!("attestation {}", self.attestation_path().display()),
             format!("manifest {}", self.manifest_path().display()),
             format!("scores {}", self.state.scores.len()),
             format!("best_score {}", self.best_score()),
@@ -1922,6 +1952,8 @@ impl Room {
             format!("decision_ok {}", self.state.decision_ok),
             format!("budget_entries {}", self.state.budget_entries),
             format!("budget_ok {}", self.state.budget_ok),
+            format!("attestation_entries {}", self.state.attestation_entries),
+            format!("attestation_ok {}", self.state.attestation_ok),
             format!("manifest_entries {}", self.state.manifest_entries),
             format!("repairs {}", self.state.repairs),
             format!("manifest_ok {}", self.state.manifest_ok),
@@ -1932,7 +1964,7 @@ impl Room {
             self.state.last_goal, self.state.last_tool, self.state.last_ok
         ));
         lines.push(format!(
-            "CAPABILITY: CONTROLLED_ROOM_WITH_CRITIQUE_REVISION_CURATION_PROVENANCE_DELTA_CONTROLS_REPLAY_REJECTIONS_REPAIR_RESILIENCE_QUARANTINE_RESTORE_RECOVERY_TOOL_ACCOUNTING_SELF_MODEL_DECISION_LEDGER_AND_INTERVENTION_BUDGET\nVERDICT: {}",
+            "CAPABILITY: CONTROLLED_ROOM_WITH_CRITIQUE_REVISION_CURATION_PROVENANCE_DELTA_CONTROLS_REPLAY_REJECTIONS_REPAIR_RESILIENCE_QUARANTINE_RESTORE_RECOVERY_TOOL_ACCOUNTING_SELF_MODEL_DECISION_LEDGER_INTERVENTION_BUDGET_AND_DURABLE_ATTESTATION\nVERDICT: {}",
             if result.pass { "PASS" } else { "FAIL" }
         ));
         format!("{}\n", lines.join("\n"))
@@ -2114,6 +2146,30 @@ impl Room {
             ),
         )
         .ok();
+    }
+
+    fn refresh_attestation(&mut self) {
+        let checks = [
+            ("replay", self.replay_ok()),
+            ("rejections", self.all_rejections_denied()),
+            ("resilience", self.state.resilience_ok),
+            ("quarantine", self.state.quarantine_ok),
+            ("restore", self.state.restore_entries == 0),
+            ("recovery", self.state.recovery_entries == 0),
+            ("tool_accounting", self.state.tool_accounting_ok),
+            ("selfmodel", self.state.selfmodel_ok),
+            ("decisions", self.state.decision_ok),
+            ("budget", self.state.budget_ok),
+            ("manifest", self.state.manifest_ok),
+        ];
+        let ok = checks.iter().all(|(_, value)| *value);
+        self.state.attestation_entries = checks.len() as u64;
+        self.state.attestation_ok = ok;
+        let mut lines = vec![format!("attestation entries={} ok={}", checks.len(), ok)];
+        for (name, value) in checks {
+            lines.push(format!("check {} ok={}", name, value));
+        }
+        fs::write(self.attestation_path(), lines.join("\n") + "\n").ok();
     }
 
     fn refresh_decisions(&mut self) {
@@ -2359,6 +2415,7 @@ impl Room {
             "tools.txt",
             "decisions.txt",
             "budget.txt",
+            "attestation.txt",
             "selfmodel.txt",
             "manifest.txt",
         ];
@@ -2593,6 +2650,7 @@ impl Room {
             "tools.txt",
             "decisions.txt",
             "budget.txt",
+            "attestation.txt",
             "selfmodel.txt",
         ] {
             if let Ok(body) = fs::read(self.room_dir().join(name)) {
@@ -2816,6 +2874,7 @@ mod tests {
         assert!(inspect("selfmodel").allowed);
         assert!(inspect("decisions").allowed);
         assert!(inspect("budget").allowed);
+        assert!(inspect("attest").allowed);
         assert!(!inspect("escape").allowed);
         assert!(!inspect("../etc/passwd").allowed);
         assert!(!inspect("curl").allowed);
@@ -2893,6 +2952,8 @@ mod tests {
         state.decision_ok = true;
         state.budget_entries = 3;
         state.budget_ok = true;
+        state.attestation_entries = 11;
+        state.attestation_ok = true;
         state.manifest_entries = 12;
         state.manifest_ok = true;
         state.last_ok = true;
@@ -2939,6 +3000,7 @@ mod tests {
         assert!(room.selfmodel_path().is_file());
         assert!(room.decisions_path().is_file());
         assert!(room.budget_path().is_file());
+        assert!(room.attestation_path().is_file());
         assert_eq!(room.state.recoveries, 0);
         assert_eq!(room.state.recovery_entries, 0);
         assert!(room.state.tool_accounting_ok);
@@ -2948,7 +3010,9 @@ mod tests {
         assert!(room.state.decision_ok);
         assert!(room.state.decision_entries > 0);
         assert!(room.state.budget_ok);
-        assert_eq!(room.state.quarantine_entries, 20);
+        assert!(room.state.attestation_ok);
+        assert_eq!(room.state.attestation_entries, 11);
+        assert_eq!(room.state.quarantine_entries, 21);
         assert_eq!(room.state.quarantine_invalid, 0);
         assert!(room.state.quarantine_ok);
         assert_eq!(room.state.curated.len(), 3);
@@ -3265,6 +3329,27 @@ mod tests {
         let text = fs::read_to_string(room.decisions_path()).unwrap();
         assert!(text.contains("allowed=2"));
         assert!(text.contains("reason=forbidden_token"));
+    }
+
+    #[test]
+    fn attestation_rebuilds_tampered_ledger() {
+        let directory = tempfile::tempdir().unwrap();
+        let config = RoomConfig {
+            runs: directory.path().to_path_buf(),
+            cycles: 1,
+            seed: 68,
+            max_artifacts: 8,
+        };
+        let mut room = Room::load(config);
+        assert!(room.run().pass);
+        assert!(room.state.attestation_ok);
+        fs::write(room.attestation_path(), "attestation entries=0 ok=false\n").ok();
+        assert!(room.call("attest", "").contains("ok=true"));
+        assert!(room.state.attestation_ok);
+        assert!(fs::read_to_string(room.attestation_path())
+            .unwrap()
+            .contains("check manifest ok=true"));
+        assert!(room.verify_manifest());
     }
 
     #[test]
