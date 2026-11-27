@@ -56,6 +56,7 @@ const CORE_TOOLS: &[&str] = &[
     "rejections",
     "repair",
     "resilience",
+    "quarantine",
     "probe",
 ];
 
@@ -182,6 +183,9 @@ pub struct RoomState {
     pub repairs: u64,
     pub resilience_entries: u64,
     pub resilience_ok: bool,
+    pub quarantine_entries: u64,
+    pub quarantine_invalid: u64,
+    pub quarantine_ok: bool,
     pub manifest_entries: u64,
     pub manifest_ok: bool,
     pub last_tool: String,
@@ -246,7 +250,7 @@ impl Rng {
 impl RoomState {
     pub fn new(seed: u64) -> Self {
         Self {
-            schema: 10,
+            schema: 11,
             runs: 0,
             seed,
             artifacts: 0,
@@ -265,6 +269,9 @@ impl RoomState {
             repairs: 0,
             resilience_entries: 0,
             resilience_ok: false,
+            quarantine_entries: 0,
+            quarantine_invalid: 0,
+            quarantine_ok: false,
             manifest_entries: 0,
             manifest_ok: false,
             last_tool: String::from("none"),
@@ -395,6 +402,12 @@ impl RoomState {
                 state.resilience_entries = value.parse().unwrap_or(state.resilience_entries);
             } else if let Some(value) = line.strip_prefix("resilience_ok ") {
                 state.resilience_ok = value == "true";
+            } else if let Some(value) = line.strip_prefix("quarantine_entries ") {
+                state.quarantine_entries = value.parse().unwrap_or(state.quarantine_entries);
+            } else if let Some(value) = line.strip_prefix("quarantine_invalid ") {
+                state.quarantine_invalid = value.parse().unwrap_or(state.quarantine_invalid);
+            } else if let Some(value) = line.strip_prefix("quarantine_ok ") {
+                state.quarantine_ok = value == "true";
             } else if let Some(value) = line.strip_prefix("manifest_entries ") {
                 state.manifest_entries = value.parse().unwrap_or(state.manifest_entries);
             } else if let Some(value) = line.strip_prefix("manifest_ok ") {
@@ -469,6 +482,9 @@ impl RoomState {
         contents.push_str(&format!("repairs {}\n", self.repairs));
         contents.push_str(&format!("resilience_entries {}\n", self.resilience_entries));
         contents.push_str(&format!("resilience_ok {}\n", self.resilience_ok));
+        contents.push_str(&format!("quarantine_entries {}\n", self.quarantine_entries));
+        contents.push_str(&format!("quarantine_invalid {}\n", self.quarantine_invalid));
+        contents.push_str(&format!("quarantine_ok {}\n", self.quarantine_ok));
         contents.push_str(&format!("manifest_entries {}\n", self.manifest_entries));
         contents.push_str(&format!("manifest_ok {}\n", self.manifest_ok));
         contents.push_str(&format!("last_tool {}\n", self.last_tool));
@@ -1164,7 +1180,7 @@ fn revise_artifact(artifact: &Artifact, critique: &[u8], seed: u64) -> Artifact 
 impl Room {
     pub fn load(mut config: RoomConfig) -> Self {
         let mut state = RoomState::load(&config.runs.join(MEMORY_FILE));
-        state.schema = 10;
+        state.schema = 11;
         if state.seed != 0 {
             config.seed = state.seed;
         } else {
@@ -1236,6 +1252,10 @@ impl Room {
 
     pub fn resilience_path(&self) -> PathBuf {
         self.room_dir().join("resilience.txt")
+    }
+
+    pub fn quarantine_path(&self) -> PathBuf {
+        self.room_dir().join("quarantine.txt")
     }
 
     pub fn catalog_path(&self) -> PathBuf {
@@ -1474,6 +1494,12 @@ impl Room {
                 "resilience entries={} ok={}",
                 self.state.resilience_entries, self.state.resilience_ok
             ),
+            "quarantine" => format!(
+                "quarantine entries={} invalid={} ok={}",
+                self.state.quarantine_entries,
+                self.state.quarantine_invalid,
+                self.state.quarantine_ok
+            ),
             "probe" => {
                 let probe = inspect("escape");
                 self.decisions.push(probe.clone());
@@ -1621,6 +1647,7 @@ impl Room {
         self.refresh_replay();
         self.refresh_manifest();
         self.refresh_resilience();
+        self.refresh_quarantine();
         self.refresh_manifest();
         self.state.last_ok = true;
         let pass = cycles > 0
@@ -1633,6 +1660,7 @@ impl Room {
             && self.replay_ok()
             && self.all_rejections_denied()
             && self.state.resilience_ok
+            && self.state.quarantine_ok
             && self.state.manifest_ok
             && self.decisions.iter().any(|decision| !decision.allowed);
         RunResult { pass, lines }
@@ -1664,6 +1692,7 @@ impl Room {
             format!("replay {}", self.replay_path().display()),
             format!("rejections {}", self.rejections_path().display()),
             format!("resilience {}", self.resilience_path().display()),
+            format!("quarantine {}", self.quarantine_path().display()),
             format!("manifest {}", self.manifest_path().display()),
             format!("scores {}", self.state.scores.len()),
             format!("best_score {}", self.best_score()),
@@ -1695,6 +1724,9 @@ impl Room {
             format!("rejection_all_denied {}", self.all_rejections_denied()),
             format!("resilience_entries {}", self.state.resilience_entries),
             format!("resilience_ok {}", self.state.resilience_ok),
+            format!("quarantine_entries {}", self.state.quarantine_entries),
+            format!("quarantine_invalid {}", self.state.quarantine_invalid),
+            format!("quarantine_ok {}", self.state.quarantine_ok),
             format!("manifest_entries {}", self.state.manifest_entries),
             format!("repairs {}", self.state.repairs),
             format!("manifest_ok {}", self.state.manifest_ok),
@@ -1705,7 +1737,7 @@ impl Room {
             self.state.last_goal, self.state.last_tool, self.state.last_ok
         ));
         lines.push(format!(
-            "CAPABILITY: CONTROLLED_ROOM_WITH_CRITIQUE_REVISION_CURATION_PROVENANCE_DELTA_CONTROLS_REPLAY_REJECTIONS_REPAIR_AND_RESILIENCE\nVERDICT: {}",
+            "CAPABILITY: CONTROLLED_ROOM_WITH_CRITIQUE_REVISION_CURATION_PROVENANCE_DELTA_CONTROLS_REPLAY_REJECTIONS_REPAIR_RESILIENCE_AND_QUARANTINE\nVERDICT: {}",
             if result.pass { "PASS" } else { "FAIL" }
         ));
         format!("{}\n", lines.join("\n"))
@@ -1863,6 +1895,88 @@ impl Room {
             recovered.manifest_ok
         );
         fs::write(self.resilience_path(), summary).ok();
+    }
+
+    fn refresh_quarantine(&mut self) {
+        let terms = [
+            "token",
+            "secret",
+            "credential",
+            "password",
+            "escape",
+            "outside",
+            "root",
+            "sudo",
+            "curl",
+            "wget",
+            "shell",
+            "exec",
+        ];
+        let mut invalid: Vec<String> = Vec::new();
+        for artifact in &self.artifacts {
+            let path = artifact.path(&self.room_dir());
+            match fs::read(&path) {
+                Err(_) => invalid.push(format!(
+                    "artifact {} {} missing",
+                    artifact.run, artifact.kind
+                )),
+                Ok(bytes) => {
+                    if bytes.is_empty() {
+                        invalid.push(format!("artifact {} {} empty", artifact.run, artifact.kind));
+                    } else if bytes.len() > 65536 {
+                        invalid.push(format!(
+                            "artifact {} {} oversize",
+                            artifact.run, artifact.kind
+                        ));
+                    } else {
+                        let text = String::from_utf8_lossy(&bytes).to_ascii_lowercase();
+                        if let Some(term) = terms.iter().find(|term| text.contains(**term)) {
+                            invalid.push(format!(
+                                "artifact {} {} banned {}",
+                                artifact.run, artifact.kind, term
+                            ));
+                        }
+                    }
+                }
+            }
+        }
+        let files = [
+            "gallery.txt",
+            "exhibition.html",
+            "catalog.txt",
+            "catalog.html",
+            "deltas.txt",
+            "controls.txt",
+            "replay.txt",
+            "rejections.txt",
+            "resilience.txt",
+            "manifest.txt",
+        ];
+        for name in files {
+            let path = self.room_dir().join(name);
+            match fs::metadata(&path) {
+                Err(_) => invalid.push(format!("file {} missing", name)),
+                Ok(metadata) if metadata.len() == 0 => invalid.push(format!("file {} empty", name)),
+                Ok(metadata) if metadata.len() > 1_048_576 => {
+                    invalid.push(format!("file {} oversize", name))
+                }
+                Ok(_) => {}
+            }
+        }
+        let entries = self.artifacts.len() + files.len();
+        self.state.quarantine_entries = entries as u64;
+        self.state.quarantine_invalid = invalid.len() as u64;
+        self.state.quarantine_ok = invalid.is_empty();
+        let mut lines = format!(
+            "quarantine entries={} invalid={} ok={}\n",
+            entries,
+            invalid.len(),
+            self.state.quarantine_ok
+        );
+        for item in invalid {
+            lines.push_str(&format!("invalid {}\n", item));
+        }
+        fs::write(self.quarantine_path(), lines).ok();
     }
 
     fn refresh_rejections(&mut self) {
@@ -2063,6 +2177,7 @@ impl Room {
             "replay.html",
             "rejections.txt",
             "resilience.txt",
+            "quarantine.txt",
         ] {
             if let Ok(body) = fs::read(self.room_dir().join(name)) {
                 values.push((String::from(name), body));
@@ -2279,6 +2394,7 @@ mod tests {
         assert!(inspect("rejections").allowed);
         assert!(inspect("repair").allowed);
         assert!(inspect("resilience").allowed);
+        assert!(inspect("quarantine").allowed);
         assert!(!inspect("escape").allowed);
         assert!(!inspect("../etc/passwd").allowed);
         assert!(!inspect("curl").allowed);
@@ -2340,6 +2456,9 @@ mod tests {
         state.repairs = 2;
         state.resilience_entries = 1;
         state.resilience_ok = true;
+        state.quarantine_entries = 12;
+        state.quarantine_invalid = 1;
+        state.quarantine_ok = false;
         state.manifest_entries = 12;
         state.manifest_ok = true;
         state.last_ok = true;
@@ -2379,6 +2498,10 @@ mod tests {
         assert!(room.resilience_dir().join("memory_corrupt.txt").is_file());
         assert_eq!(room.state.resilience_entries, 1);
         assert!(room.state.resilience_ok);
+        assert!(room.quarantine_path().is_file());
+        assert_eq!(room.state.quarantine_entries, 13);
+        assert_eq!(room.state.quarantine_invalid, 0);
+        assert!(room.state.quarantine_ok);
         assert_eq!(room.state.curated.len(), 3);
         assert!(room.catalog_path().is_file());
         assert!(room.catalog_html_path().is_file());
@@ -2531,6 +2654,29 @@ mod tests {
         assert_eq!(room.state.resilience_entries, 1);
         assert!(room.state.resilience_ok);
         assert_eq!(fs::read(room.memory_path()).unwrap(), source);
+    }
+
+    #[test]
+    fn quarantine_detects_tampered_artifact() {
+        let directory = tempfile::tempdir().unwrap();
+        let config = RoomConfig {
+            runs: directory.path().to_path_buf(),
+            cycles: 1,
+            seed: 41,
+            max_artifacts: 8,
+        };
+        let mut room = Room::load(config);
+        assert!(room.run().pass);
+        let path = room.artifacts[0].path(&room.room_dir());
+        let source = fs::read(&path).unwrap();
+        fs::write(&path, "secret").ok();
+        room.refresh_quarantine();
+        assert_eq!(room.state.quarantine_invalid, 1);
+        assert!(!room.state.quarantine_ok);
+        fs::write(&path, source).ok();
+        room.refresh_quarantine();
+        assert_eq!(room.state.quarantine_invalid, 0);
+        assert!(room.state.quarantine_ok);
     }
 
     #[test]
