@@ -192,6 +192,9 @@ pub struct RoomState {
     pub restore_entries: u64,
     pub recoveries: u64,
     pub recovery_entries: u64,
+    pub tool_counts: BTreeMap<String, u64>,
+    pub tool_accounting_entries: u64,
+    pub tool_accounting_ok: bool,
     pub manifest_entries: u64,
     pub manifest_ok: bool,
     pub last_tool: String,
@@ -256,7 +259,7 @@ impl Rng {
 impl RoomState {
     pub fn new(seed: u64) -> Self {
         Self {
-            schema: 13,
+            schema: 14,
             runs: 0,
             seed,
             artifacts: 0,
@@ -282,6 +285,9 @@ impl RoomState {
             restore_entries: 0,
             recoveries: 0,
             recovery_entries: 0,
+            tool_counts: BTreeMap::new(),
+            tool_accounting_entries: 0,
+            tool_accounting_ok: false,
             manifest_entries: 0,
             manifest_ok: false,
             last_tool: String::from("none"),
@@ -315,6 +321,18 @@ impl RoomState {
                 state.signatures.push(value.to_string());
             } else if let Some(value) = line.strip_prefix("lesson ") {
                 state.lessons.push(value.to_string());
+            } else if let Some(value) = line.strip_prefix("tool ") {
+                let fields: Vec<&str> = value.split_whitespace().collect();
+                if fields.len() >= 2 {
+                    if let Ok(count) = fields[1].parse() {
+                        state.tool_counts.insert(fields[0].to_string(), count);
+                    }
+                }
+            } else if let Some(value) = line.strip_prefix("tool_accounting_entries ") {
+                state.tool_accounting_entries =
+                    value.parse().unwrap_or(state.tool_accounting_entries);
+            } else if let Some(value) = line.strip_prefix("tool_accounting_ok ") {
+                state.tool_accounting_ok = value == "true";
             } else if let Some(value) = line.strip_prefix("score ") {
                 let fields: Vec<&str> = value.split_whitespace().collect();
                 if fields.len() >= 3 {
@@ -438,6 +456,12 @@ impl RoomState {
                 state.last_ok = value == "true";
             }
         }
+        let known: u64 = state.tool_counts.values().sum();
+        if state.tools > known {
+            state
+                .tool_counts
+                .insert(String::from("legacy"), state.tools - known);
+        }
         state
     }
 
@@ -454,6 +478,9 @@ impl RoomState {
         }
         for lesson in &self.lessons {
             contents.push_str(&format!("lesson {}\n", lesson));
+        }
+        for (tool, count) in &self.tool_counts {
+            contents.push_str(&format!("tool {} {}\n", tool, count));
         }
         for score in &self.scores {
             contents.push_str(&format!(
@@ -507,6 +534,11 @@ impl RoomState {
         contents.push_str(&format!("restore_entries {}\n", self.restore_entries));
         contents.push_str(&format!("recoveries {}\n", self.recoveries));
         contents.push_str(&format!("recovery_entries {}\n", self.recovery_entries));
+        contents.push_str(&format!(
+            "tool_accounting_entries {}\n",
+            self.tool_accounting_entries
+        ));
+        contents.push_str(&format!("tool_accounting_ok {}\n", self.tool_accounting_ok));
         contents.push_str(&format!("manifest_entries {}\n", self.manifest_entries));
         contents.push_str(&format!("manifest_ok {}\n", self.manifest_ok));
         contents.push_str(&format!("last_tool {}\n", self.last_tool));
@@ -1202,7 +1234,7 @@ fn revise_artifact(artifact: &Artifact, critique: &[u8], seed: u64) -> Artifact 
 impl Room {
     pub fn load(mut config: RoomConfig) -> Self {
         let mut state = RoomState::load(&config.runs.join(MEMORY_FILE));
-        state.schema = 13;
+        state.schema = 14;
         if state.seed != 0 {
             config.seed = state.seed;
         } else {
@@ -1286,6 +1318,10 @@ impl Room {
 
     pub fn recovery_path(&self) -> PathBuf {
         self.room_dir().join("recovery.txt")
+    }
+
+    pub fn tool_accounting_path(&self) -> PathBuf {
+        self.room_dir().join("tools.txt")
     }
 
     pub fn catalog_path(&self) -> PathBuf {
@@ -1393,13 +1429,18 @@ impl Room {
             return format!("rejected tool={} reason={}", tool, decision.reason);
         }
         self.state.tools += 1;
+        *self.state.tool_counts.entry(tool.to_string()).or_insert(0) += 1;
         self.state.last_tool = tool.to_string();
         match tool {
-            "help" | "tools" => format!(
-                "Tools: {}. Art: {}.",
-                CORE_TOOLS.join(", "),
-                ART_KINDS.join(", ")
-            ),
+            "help" | "tools" => {
+                self.refresh_tool_accounting();
+                format!(
+                    "Tools: {}. Art: {}. accounting={}",
+                    CORE_TOOLS.join(", "),
+                    ART_KINDS.join(", "),
+                    self.state.tool_accounting_ok
+                )
+            }
             "state" => format!(
                 "runs={} artifacts={} tools={} rejected={} scores={} best_score={} last_goal={} last_ok={}",
                 self.state.runs,
@@ -1630,6 +1671,7 @@ impl Room {
             fs::write(&critique_path, updated_critique).ok();
             self.state.artifacts += 1;
             self.state.tools += 1;
+            *self.state.tool_counts.entry(goal.clone()).or_insert(0) += 1;
             self.state.last_tool = goal.clone();
             let lesson = format!(
                 "run {} {} bytes={} novelty={} score={} revision={} improved={}",
@@ -1681,6 +1723,7 @@ impl Room {
         self.refresh_resilience();
         self.write_restore_ledger(&[]);
         self.write_recovery_ledger(&[]);
+        self.refresh_tool_accounting();
         self.refresh_quarantine();
         self.refresh_manifest();
         self.state.last_ok = true;
@@ -1695,6 +1738,7 @@ impl Room {
             && self.all_rejections_denied()
             && self.state.resilience_ok
             && self.state.quarantine_ok
+            && self.state.tool_accounting_ok
             && self.state.manifest_ok
             && self.decisions.iter().any(|decision| !decision.allowed);
         RunResult { pass, lines }
@@ -1729,6 +1773,7 @@ impl Room {
             format!("quarantine {}", self.quarantine_path().display()),
             format!("restore {}", self.restore_path().display()),
             format!("recovery {}", self.recovery_path().display()),
+            format!("tool_accounting {}", self.tool_accounting_path().display()),
             format!("manifest {}", self.manifest_path().display()),
             format!("scores {}", self.state.scores.len()),
             format!("best_score {}", self.best_score()),
@@ -1767,6 +1812,11 @@ impl Room {
             format!("restore_entries {}", self.state.restore_entries),
             format!("recoveries {}", self.state.recoveries),
             format!("recovery_entries {}", self.state.recovery_entries),
+            format!(
+                "tool_accounting_entries {}",
+                self.state.tool_accounting_entries
+            ),
+            format!("tool_accounting_ok {}", self.state.tool_accounting_ok),
             format!("manifest_entries {}", self.state.manifest_entries),
             format!("repairs {}", self.state.repairs),
             format!("manifest_ok {}", self.state.manifest_ok),
@@ -1777,7 +1827,7 @@ impl Room {
             self.state.last_goal, self.state.last_tool, self.state.last_ok
         ));
         lines.push(format!(
-            "CAPABILITY: CONTROLLED_ROOM_WITH_CRITIQUE_REVISION_CURATION_PROVENANCE_DELTA_CONTROLS_REPLAY_REJECTIONS_REPAIR_RESILIENCE_QUARANTINE_RESTORE_AND_RECOVERY\nVERDICT: {}",
+            "CAPABILITY: CONTROLLED_ROOM_WITH_CRITIQUE_REVISION_CURATION_PROVENANCE_DELTA_CONTROLS_REPLAY_REJECTIONS_REPAIR_RESILIENCE_QUARANTINE_RESTORE_RECOVERY_AND_TOOL_ACCOUNTING\nVERDICT: {}",
             if result.pass { "PASS" } else { "FAIL" }
         ));
         format!("{}\n", lines.join("\n"))
@@ -1942,6 +1992,24 @@ impl Room {
         fs::write(self.resilience_path(), summary).ok();
     }
 
+    fn refresh_tool_accounting(&mut self) {
+        let total: u64 = self.state.tool_counts.values().sum();
+        let ok = total == self.state.tools;
+        self.state.tool_accounting_entries = self.state.tool_counts.len() as u64;
+        self.state.tool_accounting_ok = ok;
+        let mut lines = format!(
+            "tools entries={} total={} state_tools={} ok={}\n",
+            self.state.tool_counts.len(),
+            total,
+            self.state.tools,
+            ok
+        );
+        for (tool, count) in &self.state.tool_counts {
+            lines.push_str(&format!("tool {} {}\n", tool, count));
+        }
+        fs::write(self.tool_accounting_path(), lines).ok();
+    }
+
     fn write_restore_ledger(&self, restored: &[String]) {
         let mut lines = format!(
             "restore entries={} total={}\n",
@@ -2099,6 +2167,7 @@ impl Room {
             "quarantine.txt",
             "restore.txt",
             "recovery.txt",
+            "tools.txt",
             "manifest.txt",
         ];
         for name in files {
@@ -2329,6 +2398,7 @@ impl Room {
             "quarantine.txt",
             "restore.txt",
             "recovery.txt",
+            "tools.txt",
         ] {
             if let Ok(body) = fs::read(self.room_dir().join(name)) {
                 values.push((String::from(name), body));
@@ -2560,7 +2630,7 @@ mod tests {
         let mut state = RoomState::new(11);
         state.runs = 4;
         state.artifacts = 4;
-        state.tools = 8;
+        state.tools = 4;
         state.rejected = 4;
         state.goals.push(String::from("poem"));
         state.signatures.push(String::from("poem:abcd"));
@@ -2616,6 +2686,9 @@ mod tests {
         state.restore_entries = 1;
         state.recoveries = 2;
         state.recovery_entries = 7;
+        state.tool_counts.insert(String::from("state"), 4);
+        state.tool_accounting_entries = 1;
+        state.tool_accounting_ok = true;
         state.manifest_entries = 12;
         state.manifest_ok = true;
         state.last_ok = true;
@@ -2658,9 +2731,12 @@ mod tests {
         assert!(room.quarantine_path().is_file());
         assert!(room.restore_path().is_file());
         assert!(room.recovery_path().is_file());
+        assert!(room.tool_accounting_path().is_file());
         assert_eq!(room.state.recoveries, 0);
         assert_eq!(room.state.recovery_entries, 0);
-        assert_eq!(room.state.quarantine_entries, 16);
+        assert!(room.state.tool_accounting_ok);
+        assert!(room.state.tool_accounting_entries > 0);
+        assert_eq!(room.state.quarantine_entries, 17);
         assert_eq!(room.state.quarantine_invalid, 0);
         assert!(room.state.quarantine_ok);
         assert_eq!(room.state.curated.len(), 3);
@@ -2903,6 +2979,31 @@ mod tests {
         assert!(fs::read_to_string(room.recovery_path())
             .unwrap()
             .contains("rebuilt catalog"));
+    }
+
+    #[test]
+    fn tool_accounting_rebuilds_tampered_ledger() {
+        let directory = tempfile::tempdir().unwrap();
+        let config = RoomConfig {
+            runs: directory.path().to_path_buf(),
+            cycles: 2,
+            seed: 53,
+            max_artifacts: 8,
+        };
+        let mut room = Room::load(config);
+        assert!(room.run().pass);
+        assert!(room.state.tool_accounting_ok);
+        fs::write(
+            room.tool_accounting_path(),
+            "tools entries=0 total=0 state_tools=2 ok=false\n",
+        )
+        .ok();
+        let reply = room.call("tools", "");
+        assert!(reply.contains("accounting=true"));
+        assert!(room.state.tool_accounting_ok);
+        let ledger = fs::read_to_string(room.tool_accounting_path()).unwrap();
+        assert!(ledger.contains("state_tools=3"));
+        assert!(ledger.contains("ok=true"));
     }
 
     #[test]
