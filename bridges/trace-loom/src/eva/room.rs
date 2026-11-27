@@ -2700,6 +2700,14 @@ impl Room {
             })
     }
 
+    fn continuity_head(&self) -> String {
+        self.state
+            .continuity
+            .last()
+            .map(|entry| entry.chain.clone())
+            .unwrap_or_else(|| String::from("0"))
+    }
+
     fn continuity_text(&self) -> String {
         let ok = self.continuity_valid();
         let mut lines = vec![format!(
@@ -3332,14 +3340,7 @@ impl Room {
                 "continuity_field_entries".to_string(),
                 self.continuity_field_entries().to_string(),
             ),
-            (
-                "continuity_head".to_string(),
-                self.state
-                    .continuity
-                    .last()
-                    .map(|entry| entry.chain.clone())
-                    .unwrap_or_else(|| String::from("0")),
-            ),
+            ("continuity_head".to_string(), self.continuity_head()),
         ]
     }
 
@@ -3412,6 +3413,24 @@ impl Room {
     }
 
     fn refresh_attestation(&mut self) {
+        let head = self.continuity_head();
+        let digest_head = fs::read_to_string(self.digest_path())
+            .ok()
+            .and_then(|text| {
+                text.lines()
+                    .find_map(|line| line.strip_prefix("field continuity_head value="))
+                    .map(String::from)
+            })
+            .unwrap_or_default();
+        let selfmodel_head = fs::read_to_string(self.selfmodel_path())
+            .ok()
+            .and_then(|text| {
+                text.lines()
+                    .find_map(|line| line.strip_prefix("continuity_head "))
+                    .map(String::from)
+            })
+            .unwrap_or_default();
+        let continuity_head = head == digest_head && head == selfmodel_head;
         let checks = [
             ("replay", self.replay_ok()),
             ("rejections", self.all_rejections_denied()),
@@ -3433,6 +3452,7 @@ impl Room {
             ("drill", self.state.drill_ok),
             ("continuity", self.state.continuity_ok),
             ("continuity_fields", self.state.continuity_field_ok),
+            ("continuity_head", continuity_head),
             ("manifest", self.state.manifest_ok),
         ];
         let ok = checks.iter().all(|(_, value)| *value);
@@ -3512,14 +3532,7 @@ impl Room {
             format!("drill_ok {}", self.state.drill_ok),
             format!("continuity_ok {}", self.state.continuity_ok),
             format!("continuity_limit {}", CONTINUITY_LIMIT),
-            format!(
-                "continuity_head {}",
-                self.state
-                    .continuity
-                    .last()
-                    .map(|entry| entry.chain.clone())
-                    .unwrap_or_else(|| String::from("0"))
-            ),
+            format!("continuity_head {}", self.continuity_head()),
             format!("continuity_field_ok {}", self.state.continuity_field_ok),
             format!(
                 "continuity_field_limit {}",
@@ -3610,8 +3623,9 @@ impl Room {
         self.repair_continuity();
         self.refresh_continuity_fields();
         self.refresh_sweep(false);
-        self.refresh_attestation();
+        self.refresh_digest();
         self.refresh_selfmodel();
+        self.refresh_attestation();
         self.refresh_manifest();
         self.state.recovery_entries = entries.len() as u64;
         self.state.recoveries += 1;
@@ -4423,7 +4437,7 @@ mod tests {
         assert!(room.drill_path().is_file());
         assert!(room.state.drill_ok);
         assert_eq!(room.state.drill_entries, 13);
-        assert_eq!(room.state.attestation_entries, 21);
+        assert_eq!(room.state.attestation_entries, 22);
         assert_eq!(room.state.quarantine_entries, 31);
         assert_eq!(room.state.quarantine_invalid, 0);
         assert!(room.state.quarantine_ok);
