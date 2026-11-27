@@ -3512,6 +3512,14 @@ impl Room {
             format!("drill_ok {}", self.state.drill_ok),
             format!("continuity_ok {}", self.state.continuity_ok),
             format!("continuity_limit {}", CONTINUITY_LIMIT),
+            format!(
+                "continuity_head {}",
+                self.state
+                    .continuity
+                    .last()
+                    .map(|entry| entry.chain.clone())
+                    .unwrap_or_else(|| String::from("0"))
+            ),
             format!("continuity_field_ok {}", self.state.continuity_field_ok),
             format!(
                 "continuity_field_limit {}",
@@ -4393,7 +4401,7 @@ mod tests {
         assert!(room.state.tool_accounting_ok);
         assert!(room.state.tool_accounting_entries > 0);
         assert!(room.state.selfmodel_ok);
-        assert_eq!(room.state.selfmodel_entries, 30);
+        assert_eq!(room.state.selfmodel_entries, 31);
         assert!(room.state.decision_ok);
         assert!(room.state.decision_entries > 0);
         assert!(room.state.budget_ok);
