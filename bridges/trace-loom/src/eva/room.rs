@@ -3503,7 +3503,12 @@ impl Room {
             format!("capability_ok {}", self.state.capability_ok),
             format!("drill_ok {}", self.state.drill_ok),
             format!("continuity_ok {}", self.state.continuity_ok),
+            format!("continuity_limit {}", CONTINUITY_LIMIT),
             format!("continuity_field_ok {}", self.state.continuity_field_ok),
+            format!(
+                "continuity_field_limit {}",
+                CONTINUITY_LIMIT * CONTINUITY_FIELDS.len()
+            ),
             format!("manifest_ok {}", self.state.manifest_ok),
             String::from("network none"),
             String::from("outside_access denied"),
@@ -4380,7 +4385,7 @@ mod tests {
         assert!(room.state.tool_accounting_ok);
         assert!(room.state.tool_accounting_entries > 0);
         assert!(room.state.selfmodel_ok);
-        assert_eq!(room.state.selfmodel_entries, 28);
+        assert_eq!(room.state.selfmodel_entries, 30);
         assert!(room.state.decision_ok);
         assert!(room.state.decision_entries > 0);
         assert!(room.state.budget_ok);
