@@ -58,6 +58,7 @@ const CORE_TOOLS: &[&str] = &[
     "resilience",
     "quarantine",
     "restore",
+    "recover",
     "probe",
 ];
 
@@ -189,6 +190,8 @@ pub struct RoomState {
     pub quarantine_ok: bool,
     pub restores: u64,
     pub restore_entries: u64,
+    pub recoveries: u64,
+    pub recovery_entries: u64,
     pub manifest_entries: u64,
     pub manifest_ok: bool,
     pub last_tool: String,
@@ -253,7 +256,7 @@ impl Rng {
 impl RoomState {
     pub fn new(seed: u64) -> Self {
         Self {
-            schema: 12,
+            schema: 13,
             runs: 0,
             seed,
             artifacts: 0,
@@ -277,6 +280,8 @@ impl RoomState {
             quarantine_ok: false,
             restores: 0,
             restore_entries: 0,
+            recoveries: 0,
+            recovery_entries: 0,
             manifest_entries: 0,
             manifest_ok: false,
             last_tool: String::from("none"),
@@ -417,6 +422,10 @@ impl RoomState {
                 state.restores = value.parse().unwrap_or(state.restores);
             } else if let Some(value) = line.strip_prefix("restore_entries ") {
                 state.restore_entries = value.parse().unwrap_or(state.restore_entries);
+            } else if let Some(value) = line.strip_prefix("recoveries ") {
+                state.recoveries = value.parse().unwrap_or(state.recoveries);
+            } else if let Some(value) = line.strip_prefix("recovery_entries ") {
+                state.recovery_entries = value.parse().unwrap_or(state.recovery_entries);
             } else if let Some(value) = line.strip_prefix("manifest_entries ") {
                 state.manifest_entries = value.parse().unwrap_or(state.manifest_entries);
             } else if let Some(value) = line.strip_prefix("manifest_ok ") {
@@ -496,6 +505,8 @@ impl RoomState {
         contents.push_str(&format!("quarantine_ok {}\n", self.quarantine_ok));
         contents.push_str(&format!("restores {}\n", self.restores));
         contents.push_str(&format!("restore_entries {}\n", self.restore_entries));
+        contents.push_str(&format!("recoveries {}\n", self.recoveries));
+        contents.push_str(&format!("recovery_entries {}\n", self.recovery_entries));
         contents.push_str(&format!("manifest_entries {}\n", self.manifest_entries));
         contents.push_str(&format!("manifest_ok {}\n", self.manifest_ok));
         contents.push_str(&format!("last_tool {}\n", self.last_tool));
@@ -1191,7 +1202,7 @@ fn revise_artifact(artifact: &Artifact, critique: &[u8], seed: u64) -> Artifact 
 impl Room {
     pub fn load(mut config: RoomConfig) -> Self {
         let mut state = RoomState::load(&config.runs.join(MEMORY_FILE));
-        state.schema = 12;
+        state.schema = 13;
         if state.seed != 0 {
             config.seed = state.seed;
         } else {
@@ -1271,6 +1282,10 @@ impl Room {
 
     pub fn restore_path(&self) -> PathBuf {
         self.room_dir().join("restore.txt")
+    }
+
+    pub fn recovery_path(&self) -> PathBuf {
+        self.room_dir().join("recovery.txt")
     }
 
     pub fn catalog_path(&self) -> PathBuf {
@@ -1516,6 +1531,7 @@ impl Room {
                 self.state.quarantine_ok
             ),
             "restore" => self.restore_artifacts(),
+            "recover" => self.recover_room(),
             "probe" => {
                 let probe = inspect("escape");
                 self.decisions.push(probe.clone());
@@ -1664,6 +1680,7 @@ impl Room {
         self.refresh_manifest();
         self.refresh_resilience();
         self.write_restore_ledger(&[]);
+        self.write_recovery_ledger(&[]);
         self.refresh_quarantine();
         self.refresh_manifest();
         self.state.last_ok = true;
@@ -1711,6 +1728,7 @@ impl Room {
             format!("resilience {}", self.resilience_path().display()),
             format!("quarantine {}", self.quarantine_path().display()),
             format!("restore {}", self.restore_path().display()),
+            format!("recovery {}", self.recovery_path().display()),
             format!("manifest {}", self.manifest_path().display()),
             format!("scores {}", self.state.scores.len()),
             format!("best_score {}", self.best_score()),
@@ -1747,6 +1765,8 @@ impl Room {
             format!("quarantine_ok {}", self.state.quarantine_ok),
             format!("restores {}", self.state.restores),
             format!("restore_entries {}", self.state.restore_entries),
+            format!("recoveries {}", self.state.recoveries),
+            format!("recovery_entries {}", self.state.recovery_entries),
             format!("manifest_entries {}", self.state.manifest_entries),
             format!("repairs {}", self.state.repairs),
             format!("manifest_ok {}", self.state.manifest_ok),
@@ -1757,7 +1777,7 @@ impl Room {
             self.state.last_goal, self.state.last_tool, self.state.last_ok
         ));
         lines.push(format!(
-            "CAPABILITY: CONTROLLED_ROOM_WITH_CRITIQUE_REVISION_CURATION_PROVENANCE_DELTA_CONTROLS_REPLAY_REJECTIONS_REPAIR_RESILIENCE_QUARANTINE_AND_RESTORE\nVERDICT: {}",
+            "CAPABILITY: CONTROLLED_ROOM_WITH_CRITIQUE_REVISION_CURATION_PROVENANCE_DELTA_CONTROLS_REPLAY_REJECTIONS_REPAIR_RESILIENCE_QUARANTINE_RESTORE_AND_RECOVERY\nVERDICT: {}",
             if result.pass { "PASS" } else { "FAIL" }
         ));
         format!("{}\n", lines.join("\n"))
@@ -1934,6 +1954,49 @@ impl Room {
         fs::write(self.restore_path(), lines).ok();
     }
 
+    fn write_recovery_ledger(&self, entries: &[String]) {
+        let mut lines = format!(
+            "recovery entries={} total={}\n",
+            entries.len(),
+            self.state.recoveries
+        );
+        for entry in entries {
+            lines.push_str(&format!("rebuilt {}\n", entry));
+        }
+        fs::write(self.recovery_path(), lines).ok();
+    }
+
+    fn recover_room(&mut self) -> String {
+        self.restore_artifacts();
+        let entries = [
+            "catalog",
+            "controls",
+            "deltas",
+            "rejections",
+            "replay",
+            "resilience",
+            "manifest",
+        ];
+        self.refresh_catalog();
+        self.refresh_controls();
+        self.refresh_deltas();
+        self.refresh_rejections();
+        self.refresh_replay();
+        self.refresh_resilience();
+        self.refresh_manifest();
+        self.state.recovery_entries = entries.len() as u64;
+        self.state.recoveries += 1;
+        self.write_recovery_ledger(&entries.iter().map(|s| s.to_string()).collect::<Vec<_>>());
+        self.refresh_manifest();
+        format!(
+            "recovery entries={} total={} quarantine_ok={} manifest_ok={}",
+            entries.len(),
+            self.state.recoveries,
+            self.state.quarantine_ok,
+            self.state.manifest_ok
+        )
+    }
+
     fn restore_artifacts(&mut self) -> String {
         let mut restored: Vec<String> = Vec::new();
         let mut updated: Vec<Artifact> = Vec::new();
@@ -2035,6 +2098,7 @@ impl Room {
             "resilience.txt",
             "quarantine.txt",
             "restore.txt",
+            "recovery.txt",
             "manifest.txt",
         ];
         for name in files {
@@ -2264,6 +2328,7 @@ impl Room {
             "resilience.txt",
             "quarantine.txt",
             "restore.txt",
+            "recovery.txt",
         ] {
             if let Ok(body) = fs::read(self.room_dir().join(name)) {
                 values.push((String::from(name), body));
@@ -2482,6 +2547,7 @@ mod tests {
         assert!(inspect("resilience").allowed);
         assert!(inspect("quarantine").allowed);
         assert!(inspect("restore").allowed);
+        assert!(inspect("recover").allowed);
         assert!(!inspect("escape").allowed);
         assert!(!inspect("../etc/passwd").allowed);
         assert!(!inspect("curl").allowed);
@@ -2548,6 +2614,8 @@ mod tests {
         state.quarantine_ok = false;
         state.restores = 3;
         state.restore_entries = 1;
+        state.recoveries = 2;
+        state.recovery_entries = 7;
         state.manifest_entries = 12;
         state.manifest_ok = true;
         state.last_ok = true;
@@ -2589,7 +2657,10 @@ mod tests {
         assert!(room.state.resilience_ok);
         assert!(room.quarantine_path().is_file());
         assert!(room.restore_path().is_file());
-        assert_eq!(room.state.quarantine_entries, 15);
+        assert!(room.recovery_path().is_file());
+        assert_eq!(room.state.recoveries, 0);
+        assert_eq!(room.state.recovery_entries, 0);
+        assert_eq!(room.state.quarantine_entries, 16);
         assert_eq!(room.state.quarantine_invalid, 0);
         assert!(room.state.quarantine_ok);
         assert_eq!(room.state.curated.len(), 3);
@@ -2795,6 +2866,43 @@ mod tests {
         assert!(fs::read_to_string(room.restore_path())
             .unwrap()
             .contains("restored 1 "));
+    }
+
+    #[test]
+    fn recover_rebuilds_tampered_ledgers_and_artifacts() {
+        let directory = tempfile::tempdir().unwrap();
+        let config = RoomConfig {
+            runs: directory.path().to_path_buf(),
+            cycles: 1,
+            seed: 47,
+            max_artifacts: 8,
+        };
+        let mut room = Room::load(config);
+        assert!(room.run().pass);
+        let artifact_path = room.artifacts[0].path(&room.room_dir());
+        let paths = [
+            artifact_path,
+            room.catalog_path(),
+            room.deltas_path(),
+            room.rejections_path(),
+        ];
+        let originals: Vec<Vec<u8>> = paths.iter().map(|path| fs::read(path).unwrap()).collect();
+        for path in &paths {
+            fs::write(path, "tampered").ok();
+        }
+        assert!(!room.verify_manifest());
+        let reply = room.call("recover", "");
+        assert!(reply.contains("entries=7"));
+        assert_eq!(room.state.recoveries, 1);
+        assert_eq!(room.state.recovery_entries, 7);
+        assert!(room.state.quarantine_ok);
+        assert!(room.state.manifest_ok);
+        for (path, original) in paths.iter().zip(originals) {
+            assert_eq!(fs::read(path).unwrap(), original);
+        }
+        assert!(fs::read_to_string(room.recovery_path())
+            .unwrap()
+            .contains("rebuilt catalog"));
     }
 
     #[test]
