@@ -283,6 +283,7 @@ pub struct RoomState {
     pub continuity: Vec<ContinuityEntry>,
     pub continuity_entries: u64,
     pub continuity_ok: bool,
+    pub continuity_field_ok: bool,
     pub manifest_entries: u64,
     pub manifest_ok: bool,
     pub last_tool: String,
@@ -347,7 +348,7 @@ impl Rng {
 impl RoomState {
     pub fn new(seed: u64) -> Self {
         Self {
-            schema: 27,
+            schema: 28,
             runs: 0,
             seed,
             artifacts: 0,
@@ -406,6 +407,7 @@ impl RoomState {
             continuity: Vec::new(),
             continuity_entries: 0,
             continuity_ok: false,
+            continuity_field_ok: false,
             manifest_entries: 0,
             manifest_ok: false,
             last_tool: String::from("none"),
@@ -569,6 +571,8 @@ impl RoomState {
                 state.continuity_entries = value.parse().unwrap_or(state.continuity_entries);
             } else if let Some(value) = line.strip_prefix("continuity_ok ") {
                 state.continuity_ok = value == "true";
+            } else if let Some(value) = line.strip_prefix("continuity_field_ok ") {
+                state.continuity_field_ok = value == "true";
             } else if let Some(value) = line.strip_prefix("score ") {
                 let fields: Vec<&str> = value.split_whitespace().collect();
                 if fields.len() >= 3 {
@@ -846,6 +850,10 @@ impl RoomState {
         }
         contents.push_str(&format!("continuity_entries {}\n", self.continuity_entries));
         contents.push_str(&format!("continuity_ok {}\n", self.continuity_ok));
+        contents.push_str(&format!(
+            "continuity_field_ok {}\n",
+            self.continuity_field_ok
+        ));
         contents.push_str(&format!("manifest_entries {}\n", self.manifest_entries));
         contents.push_str(&format!("manifest_ok {}\n", self.manifest_ok));
         contents.push_str(&format!("last_tool {}\n", self.last_tool));
@@ -1544,7 +1552,7 @@ fn revise_artifact(artifact: &Artifact, critique: &[u8], seed: u64) -> Artifact 
 impl Room {
     pub fn load(mut config: RoomConfig) -> Self {
         let mut state = RoomState::load(&config.runs.join(MEMORY_FILE));
-        state.schema = 27;
+        state.schema = 28;
         if state.seed != 0 {
             config.seed = state.seed;
         } else {
@@ -2289,6 +2297,7 @@ impl Room {
         self.state.capability_ok = true;
         self.state.drill_ok = true;
         self.state.continuity_ok = true;
+        self.state.continuity_field_ok = true;
         self.refresh_selfmodel();
         self.refresh_attestation();
         self.refresh_manifest();
@@ -2467,7 +2476,7 @@ impl Room {
                 "continuity_field_entries {}",
                 self.continuity_field_entries()
             ),
-            format!("continuity_field_ok {}", self.verify_continuity_fields()),
+            format!("continuity_field_ok {}", self.state.continuity_field_ok),
             format!("manifest_entries {}", self.state.manifest_entries),
             format!("repairs {}", self.state.repairs),
             format!("manifest_ok {}", self.state.manifest_ok),
@@ -2774,14 +2783,16 @@ impl Room {
         (self.state.continuity.len() * CONTINUITY_FIELDS.len()) as u64
     }
 
-    fn verify_continuity_fields(&self) -> bool {
+    fn verify_continuity_fields(&mut self) -> bool {
         let expected = format!(
             "continuity_fields entries={} ok=true",
             self.continuity_field_entries()
         );
-        fs::read_to_string(self.continuity_fields_path())
+        let ok = fs::read_to_string(self.continuity_fields_path())
             .map(|text| text.lines().next() == Some(expected.as_str()))
-            .unwrap_or(false)
+            .unwrap_or(false);
+        self.state.continuity_field_ok = ok;
+        ok
     }
 
     fn tamper_continuity_entry(entry: &mut ContinuityEntry, field: &str) {
@@ -2796,7 +2807,7 @@ impl Room {
         }
     }
 
-    fn refresh_continuity_fields(&self) {
+    fn refresh_continuity_fields(&mut self) {
         let scratch_runs = self.room_dir().join("continuity_fields");
         fs::remove_dir_all(&scratch_runs).ok();
         fs::create_dir_all(&scratch_runs).ok();
@@ -2833,6 +2844,7 @@ impl Room {
         }
         let ok = checks.len() as u64 == expected_entries
             && checks.iter().all(|(_, _, detected)| *detected);
+        self.state.continuity_field_ok = ok;
         let mut lines = vec![format!(
             "continuity_fields entries={} ok={}",
             checks.len(),
@@ -2901,7 +2913,7 @@ impl Room {
     fn capability_text(&self) -> String {
         let ok = CORE_TOOLS.len() >= 16
             && CAPABILITY.starts_with("CONTROLLED_ROOM_WITH_")
-            && self.state.schema == 27;
+            && self.state.schema == 28;
         vec![
             format!("capability entries=3 ok={}", ok),
             format!("tools {}", CORE_TOOLS.join(",")),
@@ -2915,7 +2927,7 @@ impl Room {
     fn refresh_capability(&mut self) {
         let ok = CORE_TOOLS.len() >= 16
             && CAPABILITY.starts_with("CONTROLLED_ROOM_WITH_")
-            && self.state.schema == 27;
+            && self.state.schema == 28;
         self.state.capability_entries = 3;
         self.state.capability_ok = ok;
         fs::write(self.capability_path(), self.capability_text()).ok();
@@ -3403,6 +3415,7 @@ impl Room {
             ("capability", self.state.capability_ok),
             ("drill", self.state.drill_ok),
             ("continuity", self.state.continuity_ok),
+            ("continuity_fields", self.state.continuity_field_ok),
             ("manifest", self.state.manifest_ok),
         ];
         let ok = checks.iter().all(|(_, value)| *value);
@@ -3450,6 +3463,7 @@ impl Room {
             && self.state.capability_ok
             && self.state.drill_ok
             && self.state.continuity_ok
+            && self.state.continuity_field_ok
             && self.state.manifest_ok
             && self.best_revision() >= self.best_control()
             && !self.state.curated.is_empty();
@@ -3480,6 +3494,7 @@ impl Room {
             format!("capability_ok {}", self.state.capability_ok),
             format!("drill_ok {}", self.state.drill_ok),
             format!("continuity_ok {}", self.state.continuity_ok),
+            format!("continuity_field_ok {}", self.state.continuity_field_ok),
             format!("manifest_ok {}", self.state.manifest_ok),
             String::from("network none"),
             String::from("outside_access denied"),
@@ -4287,6 +4302,7 @@ mod tests {
         });
         state.continuity_entries = 1;
         state.continuity_ok = true;
+        state.continuity_field_ok = true;
         state.manifest_entries = 12;
         state.manifest_ok = true;
         state.last_ok = true;
@@ -4342,7 +4358,7 @@ mod tests {
         assert!(room.state.tool_accounting_ok);
         assert!(room.state.tool_accounting_entries > 0);
         assert!(room.state.selfmodel_ok);
-        assert_eq!(room.state.selfmodel_entries, 27);
+        assert_eq!(room.state.selfmodel_entries, 28);
         assert!(room.state.decision_ok);
         assert!(room.state.decision_entries > 0);
         assert!(room.state.budget_ok);
@@ -4364,7 +4380,7 @@ mod tests {
         assert!(room.drill_path().is_file());
         assert!(room.state.drill_ok);
         assert_eq!(room.state.drill_entries, 13);
-        assert_eq!(room.state.attestation_entries, 20);
+        assert_eq!(room.state.attestation_entries, 21);
         assert_eq!(room.state.quarantine_entries, 31);
         assert_eq!(room.state.quarantine_invalid, 0);
         assert!(room.state.quarantine_ok);
