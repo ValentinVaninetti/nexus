@@ -1914,7 +1914,7 @@ impl Room {
                 )
             }
             "continuity" => {
-                self.refresh_continuity();
+                self.repair_continuity();
                 self.refresh_manifest();
                 format!(
                     "continuity entries={} ok={}",
@@ -2680,6 +2680,16 @@ impl Room {
             ));
         }
         lines.join("\n") + "\n"
+    }
+
+    fn repair_continuity(&mut self) {
+        let mut prev = String::from("0");
+        for entry in &mut self.state.continuity {
+            entry.prev = prev;
+            entry.chain = fingerprint(Self::continuity_body(entry).as_bytes());
+            prev = entry.chain.clone();
+        }
+        self.refresh_continuity();
     }
 
     fn refresh_continuity(&mut self) {
@@ -4578,6 +4588,13 @@ mod tests {
         let ledger = fs::read_to_string(room.continuity_path()).unwrap();
         assert!(ledger.contains("continuity entries=2 limit=8 ok=true"));
         assert_eq!(ledger.matches("chain=").count(), 2);
+        room.state.continuity[0].chain = String::from("deadbeef");
+        room.refresh_continuity();
+        assert!(!room.state.continuity_ok);
+        assert!(room.call("sweep", "").contains("ok=false"));
+        assert!(room.call("continuity", "").contains("ok=true"));
+        assert!(room.state.continuity_ok);
+        assert!(room.call("sweep", "").contains("ok=true"));
         fs::write(
             room.continuity_path(),
             b"continuity entries=0 limit=8 ok=false\n",
