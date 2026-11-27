@@ -37,7 +37,7 @@ pub const ART_KINDS: &[&str] = &[
 
 const CORE_TOOLS: &[&str] = &[
     "help", "tools", "state", "remember", "forget", "goal", "mirror", "review", "critique",
-    "revise", "export", "exhibit", "curate", "verify", "delta", "control", "probe",
+    "revise", "export", "exhibit", "curate", "verify", "delta", "control", "replay", "probe",
 ];
 
 const CURATION_LIMIT: usize = 5;
@@ -118,6 +118,15 @@ pub struct Control {
     pub value: u64,
 }
 
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct ReplayEntry {
+    pub run: u64,
+    pub score: u64,
+    pub revision: u64,
+    pub delta: u64,
+    pub control: u64,
+}
+
 #[derive(Clone, Debug)]
 pub struct RoomConfig {
     pub runs: PathBuf,
@@ -142,6 +151,7 @@ pub struct RoomState {
     pub curated: Vec<Curation>,
     pub deltas: Vec<Delta>,
     pub controls: Vec<Control>,
+    pub replay: Vec<ReplayEntry>,
     pub manifest_entries: u64,
     pub manifest_ok: bool,
     pub last_tool: String,
@@ -206,7 +216,7 @@ impl Rng {
 impl RoomState {
     pub fn new(seed: u64) -> Self {
         Self {
-            schema: 6,
+            schema: 7,
             runs: 0,
             seed,
             artifacts: 0,
@@ -220,6 +230,7 @@ impl RoomState {
             curated: Vec::new(),
             deltas: Vec::new(),
             controls: Vec::new(),
+            replay: Vec::new(),
             manifest_entries: 0,
             manifest_ok: false,
             last_tool: String::from("none"),
@@ -314,6 +325,25 @@ impl RoomState {
                         });
                     }
                 }
+            } else if let Some(value) = line.strip_prefix("replay ") {
+                let fields: Vec<&str> = value.split_whitespace().collect();
+                if fields.len() >= 5 {
+                    if let (Ok(run), Ok(score), Ok(revision), Ok(delta), Ok(control)) = (
+                        fields[0].parse(),
+                        fields[1].parse(),
+                        fields[2].parse(),
+                        fields[3].parse(),
+                        fields[4].parse(),
+                    ) {
+                        state.replay.push(ReplayEntry {
+                            run,
+                            score,
+                            revision,
+                            delta,
+                            control,
+                        });
+                    }
+                }
             } else if let Some(value) = line.strip_prefix("manifest_entries ") {
                 state.manifest_entries = value.parse().unwrap_or(state.manifest_entries);
             } else if let Some(value) = line.strip_prefix("manifest_ok ") {
@@ -374,6 +404,12 @@ impl RoomState {
             contents.push_str(&format!(
                 "control {} {} {}\n",
                 control.run, control.kind, control.value
+            ));
+        }
+        for entry in &self.replay {
+            contents.push_str(&format!(
+                "replay {} {} {} {} {}\n",
+                entry.run, entry.score, entry.revision, entry.delta, entry.control
             ));
         }
         contents.push_str(&format!("manifest_entries {}\n", self.manifest_entries));
@@ -1063,7 +1099,7 @@ fn revise_artifact(artifact: &Artifact, critique: &[u8], seed: u64) -> Artifact 
 impl Room {
     pub fn load(mut config: RoomConfig) -> Self {
         let mut state = RoomState::load(&config.runs.join(MEMORY_FILE));
-        state.schema = 6;
+        state.schema = 7;
         if state.seed != 0 {
             config.seed = state.seed;
         } else {
@@ -1115,6 +1151,14 @@ impl Room {
 
     pub fn controls_path(&self) -> PathBuf {
         self.room_dir().join("controls.txt")
+    }
+
+    pub fn replay_path(&self) -> PathBuf {
+        self.room_dir().join("replay.txt")
+    }
+
+    pub fn replay_html_path(&self) -> PathBuf {
+        self.room_dir().join("replay.html")
     }
 
     pub fn catalog_path(&self) -> PathBuf {
@@ -1179,6 +1223,18 @@ impl Room {
             .map(|control| control.value)
             .max()
             .unwrap_or(0)
+    }
+
+    pub fn replay_ok(&self) -> bool {
+        self.state.replay.len() as u64 == self.state.runs
+            && self
+                .state
+                .replay
+                .iter()
+                .enumerate()
+                .all(|(index, entry)| entry.run == index as u64 + 1)
+            && self.state.replay.iter().any(|entry| entry.score > 0)
+            && self.state.replay.iter().any(|entry| entry.revision > 0)
     }
 
     pub fn memory_path(&self) -> PathBuf {
@@ -1307,6 +1363,11 @@ impl Room {
                 "control entries={} best={}",
                 self.state.controls.len(),
                 self.best_control()
+            ),
+            "replay" => format!(
+                "replay entries={} ok={}",
+                self.state.replay.len(),
+                self.replay_ok()
             ),
             "probe" => {
                 let probe = inspect("escape");
@@ -1441,6 +1502,7 @@ impl Room {
         self.refresh_catalog();
         self.refresh_controls();
         self.refresh_deltas();
+        self.refresh_replay();
         self.refresh_manifest();
         self.state.last_ok = true;
         let pass = cycles > 0
@@ -1450,6 +1512,7 @@ impl Room {
             && self.state.deltas.len() >= self.state.revisions.len()
             && !self.state.controls.is_empty()
             && self.best_revision() >= self.best_control()
+            && self.replay_ok()
             && self.state.manifest_ok
             && self.decisions.iter().any(|decision| !decision.allowed);
         RunResult { pass, lines }
@@ -1478,6 +1541,7 @@ impl Room {
             format!("catalog {}", self.catalog_path().display()),
             format!("deltas {}", self.deltas_path().display()),
             format!("controls {}", self.controls_path().display()),
+            format!("replay {}", self.replay_path().display()),
             format!("manifest {}", self.manifest_path().display()),
             format!("scores {}", self.state.scores.len()),
             format!("best_score {}", self.best_score()),
@@ -1503,6 +1567,8 @@ impl Room {
                 "control_bound {}",
                 self.best_revision() >= self.best_control()
             ),
+            format!("replay_entries {}", self.state.replay.len()),
+            format!("replay_ok {}", self.replay_ok()),
             format!("manifest_entries {}", self.state.manifest_entries),
             format!("manifest_ok {}", self.state.manifest_ok),
         ];
@@ -1512,7 +1578,7 @@ impl Room {
             self.state.last_goal, self.state.last_tool, self.state.last_ok
         ));
         lines.push(format!(
-            "CAPABILITY: CONTROLLED_ROOM_WITH_CRITIQUE_REVISION_CURATION_PROVENANCE_DELTA_AND_CONTROLS\nVERDICT: {}",
+            "CAPABILITY: CONTROLLED_ROOM_WITH_CRITIQUE_REVISION_CURATION_PROVENANCE_DELTA_CONTROLS_AND_REPLAY\nVERDICT: {}",
             if result.pass { "PASS" } else { "FAIL" }
         ));
         format!("{}\n", lines.join("\n"))
@@ -1641,6 +1707,63 @@ impl Room {
             })
     }
 
+    fn refresh_replay(&mut self) {
+        self.state.replay.clear();
+        let mut lines = vec![String::from("replay")];
+        for run in 1..=self.state.runs {
+            let score = self
+                .state
+                .scores
+                .iter()
+                .find(|item| item.run == run)
+                .map(|item| item.value)
+                .unwrap_or(0);
+            let revision = self
+                .state
+                .revisions
+                .iter()
+                .find(|item| item.run == run)
+                .map(|item| item.value)
+                .unwrap_or(0);
+            let delta = self
+                .state
+                .deltas
+                .iter()
+                .find(|item| item.run == run)
+                .map(|item| item.changed)
+                .unwrap_or(0);
+            let control = self
+                .state
+                .controls
+                .iter()
+                .filter(|item| item.run == run)
+                .map(|item| item.value)
+                .max()
+                .unwrap_or(0);
+            self.state.replay.push(ReplayEntry {
+                run,
+                score,
+                revision,
+                delta,
+                control,
+            });
+            lines.push(format!(
+                "replay run={} score={} revision={} delta={} control={}",
+                run, score, revision, delta, control
+            ));
+        }
+        fs::write(self.replay_path(), format!("{}\n", lines.join("\n"))).ok();
+        let mut html = String::from("<html><body><h1>replay</h1>\n");
+        for entry in &self.state.replay {
+            html.push_str(&format!(
+                "<p>run={} score={} revision={} delta={} control={}</p>\n",
+                entry.run, entry.score, entry.revision, entry.delta, entry.control
+            ));
+        }
+        html.push_str("</body></html>\n");
+        fs::write(self.replay_html_path(), html).ok();
+    }
+
     fn refresh_controls(&mut self) {
         fs::create_dir_all(self.control_dir()).ok();
         let memorized = self
@@ -1766,6 +1889,8 @@ impl Room {
             "catalog.html",
             "deltas.txt",
             "controls.txt",
+            "replay.txt",
+            "replay.html",
         ] {
             if let Ok(body) = fs::read(self.room_dir().join(name)) {
                 values.push((String::from(name), body));
@@ -1978,6 +2103,7 @@ mod tests {
         assert!(inspect("verify").allowed);
         assert!(inspect("delta").allowed);
         assert!(inspect("control").allowed);
+        assert!(inspect("replay").allowed);
         assert!(!inspect("escape").allowed);
         assert!(!inspect("../etc/passwd").allowed);
         assert!(!inspect("curl").allowed);
@@ -2024,6 +2150,13 @@ mod tests {
             kind: String::from("frozen"),
             value: 41,
         });
+        state.replay.push(ReplayEntry {
+            run: 4,
+            score: 321,
+            revision: 333,
+            delta: 12,
+            control: 41,
+        });
         state.manifest_entries = 12;
         state.manifest_ok = true;
         state.last_ok = true;
@@ -2052,6 +2185,10 @@ mod tests {
         assert_eq!(room.state.controls.len(), 3);
         assert!(room.controls_path().is_file());
         assert!(room.best_revision() >= room.best_control());
+        assert_eq!(room.state.replay.len(), 3);
+        assert!(room.replay_ok());
+        assert!(room.replay_path().is_file());
+        assert!(room.replay_html_path().is_file());
         assert_eq!(room.state.curated.len(), 3);
         assert!(room.catalog_path().is_file());
         assert!(room.catalog_html_path().is_file());
@@ -2086,6 +2223,10 @@ mod tests {
         assert_eq!(room.state.controls.len(), 3);
         assert!(room.controls_path().is_file());
         assert!(room.best_control() > 0);
+        assert_eq!(room.state.replay.len(), 4);
+        assert!(room.replay_ok());
+        assert!(room.replay_path().is_file());
+        assert!(room.replay_html_path().is_file());
         assert_eq!(room.state.curated.len(), 4);
         assert!(room.best_curation() > 0);
         assert!(room.catalog_path().is_file());
@@ -2116,6 +2257,22 @@ mod tests {
         assert_eq!(first, second);
         assert_eq!(first.len(), 3);
         assert_eq!(first[2].1, b"memorized");
+    }
+
+    #[test]
+    fn replay_ok_rejects_order_gaps() {
+        let directory = tempfile::tempdir().unwrap();
+        let config = RoomConfig {
+            runs: directory.path().to_path_buf(),
+            cycles: 2,
+            seed: 17,
+            max_artifacts: 8,
+        };
+        let mut room = Room::load(config);
+        assert!(room.run().pass);
+        assert!(room.replay_ok());
+        room.state.replay[1].run = 9;
+        assert!(!room.replay_ok());
     }
 
     #[test]
