@@ -9,10 +9,11 @@ pub const INTERVENTION_BUDGET: u64 = 256;
 pub const TRANSCRIPT_LIMIT: usize = 64;
 pub const SNAPSHOT_LIMIT: usize = 3;
 pub const SNAPSHOT_RESTORE_LIMIT: usize = 8;
-pub const SWEEP_CHECKS: usize = 13;
-pub const DRILL_TARGETS: usize = 12;
+pub const SWEEP_CHECKS: usize = 14;
+pub const DRILL_TARGETS: usize = 13;
 pub const CONTINUITY_LIMIT: usize = 8;
-pub const CAPABILITY: &str = "CONTROLLED_ROOM_WITH_CRITIQUE_REVISION_CURATION_PROVENANCE_DELTA_CONTROLS_REPLAY_REJECTIONS_REPAIR_RESILIENCE_QUARANTINE_RESTORE_RECOVERY_TOOL_ACCOUNTING_SELF_MODEL_DECISION_LEDGER_INTERVENTION_BUDGET_DURABLE_ATTESTATION_BOUNDED_TRANSCRIPT_MEMORY_DIGEST_BOUNDED_SNAPSHOTS_SNAPSHOT_RESTORE_SNAPSHOT_INTEGRITY_AND_EVIDENCE_SWEEP_AND_CAPABILITY_RECEIPT_AND_LEDGER_DRILL_AND_CONTINUITY_CHAIN";
+pub const CONTINUITY_FIELDS: [&str; 6] = ["prev", "state", "sweep", "capability", "drill", "chain"];
+pub const CAPABILITY: &str = "CONTROLLED_ROOM_WITH_CRITIQUE_REVISION_CURATION_PROVENANCE_DELTA_CONTROLS_REPLAY_REJECTIONS_REPAIR_RESILIENCE_QUARANTINE_RESTORE_RECOVERY_TOOL_ACCOUNTING_SELF_MODEL_DECISION_LEDGER_INTERVENTION_BUDGET_DURABLE_ATTESTATION_BOUNDED_TRANSCRIPT_MEMORY_DIGEST_BOUNDED_SNAPSHOTS_SNAPSHOT_RESTORE_SNAPSHOT_INTEGRITY_AND_EVIDENCE_SWEEP_AND_CAPABILITY_RECEIPT_AND_LEDGER_DRILL_AND_CONTINUITY_CHAIN_AND_CONTINUITY_FIELD_SWEEP";
 
 pub const ART_KINDS: &[&str] = &[
     "architecture",
@@ -80,6 +81,7 @@ const CORE_TOOLS: &[&str] = &[
     "capability",
     "drill",
     "continuity",
+    "continuity_fields",
     "probe",
 ];
 
@@ -1688,6 +1690,10 @@ impl Room {
         self.room_dir().join("continuity.txt")
     }
 
+    pub fn continuity_fields_path(&self) -> PathBuf {
+        self.room_dir().join("continuity_fields.txt")
+    }
+
     pub fn catalog_path(&self) -> PathBuf {
         self.room_dir().join("catalog.txt")
     }
@@ -1920,6 +1926,16 @@ impl Room {
                     "continuity entries={} ok={}",
                     self.state.continuity_entries, self.state.continuity_ok
                 )
+            }
+            "continuity_fields" => {
+                self.refresh_continuity_fields();
+                self.refresh_manifest();
+                fs::read_to_string(self.continuity_fields_path())
+                    .unwrap_or_else(|_| String::from("continuity_fields entries=0 ok=false\n"))
+                    .lines()
+                    .next()
+                    .unwrap_or("continuity_fields entries=0 ok=false")
+                    .to_string()
             }
             "state" => format!(
                 "runs={} artifacts={} tools={} rejected={} scores={} best_score={} last_goal={} last_ok={}",
@@ -2257,6 +2273,11 @@ impl Room {
             "continuity entries=0 limit=8 ok=false\n",
         )
         .ok();
+        fs::write(
+            self.continuity_fields_path(),
+            "continuity_fields entries=0 ok=false\n",
+        )
+        .ok();
         self.refresh_transcript();
         self.refresh_digest();
         self.refresh_quarantine();
@@ -2277,6 +2298,7 @@ impl Room {
         self.refresh_capability();
         self.refresh_drill();
         self.append_continuity();
+        self.refresh_continuity_fields();
         self.refresh_manifest();
         self.refresh_sweep(false);
         self.refresh_selfmodel();
@@ -2362,6 +2384,10 @@ impl Room {
             format!("capability {}", self.capability_path().display()),
             format!("drill {}", self.drill_path().display()),
             format!("continuity {}", self.continuity_path().display()),
+            format!(
+                "continuity_fields {}",
+                self.continuity_fields_path().display()
+            ),
             format!("manifest {}", self.manifest_path().display()),
             format!("scores {}", self.state.scores.len()),
             format!("best_score {}", self.best_score()),
@@ -2437,6 +2463,11 @@ impl Room {
             format!("drill_ok {}", self.state.drill_ok),
             format!("continuity_entries {}", self.state.continuity_entries),
             format!("continuity_ok {}", self.state.continuity_ok),
+            format!(
+                "continuity_field_entries {}",
+                self.continuity_field_entries()
+            ),
+            format!("continuity_field_ok {}", self.verify_continuity_fields()),
             format!("manifest_entries {}", self.state.manifest_entries),
             format!("repairs {}", self.state.repairs),
             format!("manifest_ok {}", self.state.manifest_ok),
@@ -2739,6 +2770,80 @@ impl Room {
         self.repair_continuity();
     }
 
+    fn continuity_field_entries(&self) -> u64 {
+        (self.state.continuity.len() * CONTINUITY_FIELDS.len()) as u64
+    }
+
+    fn verify_continuity_fields(&self) -> bool {
+        let expected = format!(
+            "continuity_fields entries={} ok=true",
+            self.continuity_field_entries()
+        );
+        fs::read_to_string(self.continuity_fields_path())
+            .map(|text| text.lines().next() == Some(expected.as_str()))
+            .unwrap_or(false)
+    }
+
+    fn tamper_continuity_entry(entry: &mut ContinuityEntry, field: &str) {
+        match field {
+            "prev" => entry.prev = String::from("deadbeef"),
+            "state" => entry.state = String::from("deadbeef"),
+            "sweep" => entry.sweep = String::from("deadbeef"),
+            "capability" => entry.capability = String::from("deadbeef"),
+            "drill" => entry.drill = String::from("deadbeef"),
+            "chain" => entry.chain = String::from("deadbeef"),
+            _ => {}
+        }
+    }
+
+    fn refresh_continuity_fields(&self) {
+        let scratch_runs = self.room_dir().join("continuity_fields");
+        fs::remove_dir_all(&scratch_runs).ok();
+        fs::create_dir_all(&scratch_runs).ok();
+        let expected_entries = self.continuity_field_entries();
+        let mut checks = Vec::new();
+        for (index, entry) in self.state.continuity.iter().enumerate() {
+            for &field in CONTINUITY_FIELDS.iter() {
+                let mut scratch = self.clone();
+                scratch.config.runs = scratch_runs.clone();
+                for (name, body) in self.manifest_sources() {
+                    if name == "continuity_fields.txt" {
+                        continue;
+                    }
+                    let destination = scratch.room_dir().join(&name);
+                    if let Some(parent) = destination.parent() {
+                        fs::create_dir_all(parent).ok();
+                    }
+                    fs::write(destination, body).ok();
+                }
+                scratch
+                    .state
+                    .save(&scratch_runs.join("eva_room_memory.txt"));
+                fs::write(
+                    scratch.continuity_fields_path(),
+                    format!("continuity_fields entries={} ok=true\n", expected_entries),
+                )
+                .ok();
+                Self::tamper_continuity_entry(&mut scratch.state.continuity[index], field);
+                scratch.refresh_continuity();
+                scratch.refresh_manifest();
+                let detected = scratch.call("sweep", "").contains("ok=false");
+                checks.push((entry.run, field, detected));
+            }
+        }
+        let ok = checks.len() as u64 == expected_entries
+            && checks.iter().all(|(_, _, detected)| *detected);
+        let mut lines = vec![format!(
+            "continuity_fields entries={} ok={}",
+            checks.len(),
+            ok
+        )];
+        for (run, field, detected) in checks {
+            lines.push(format!("run={} field={} detected={}", run, field, detected));
+        }
+        fs::write(self.continuity_fields_path(), lines.join("\n") + "\n").ok();
+    }
+
     fn refresh_drill(&mut self) {
         let scratch_runs = self.room_dir().join("drill");
         fs::remove_dir_all(&scratch_runs).ok();
@@ -2770,6 +2875,7 @@ impl Room {
             "attestation.txt",
             "quarantine.txt",
             "continuity.txt",
+            "continuity_fields.txt",
         ];
         let mut checks = Vec::new();
         for target in targets {
@@ -2833,6 +2939,7 @@ impl Room {
             .map(|text| text.contains(&format!("drill entries={} ok=true", DRILL_TARGETS)))
             .unwrap_or(false);
         let continuity = self.verify_continuity();
+        let continuity_fields = self.verify_continuity_fields();
         let digest_expected = self.digest_text_with_tools(accounted);
         let digest = fs::read_to_string(self.digest_path())
             .map(|text| text == digest_expected)
@@ -2885,6 +2992,7 @@ impl Room {
             ("capability", capability),
             ("drill", drill),
             ("continuity", continuity),
+            ("continuity_fields", continuity_fields),
             ("digest", digest),
             ("snapshots", snapshots),
             ("snapshot_restore", snapshot_restore),
@@ -3047,6 +3155,7 @@ impl Room {
                 || name == "capability.txt"
                 || name == "drill.txt"
                 || name == "continuity.txt"
+                || name == "continuity_fields.txt"
             {
                 continue;
             }
@@ -3123,6 +3232,7 @@ impl Room {
                     && path != "capability.txt"
                     && path != "drill.txt"
                     && path != "continuity.txt"
+                    && path != "continuity_fields.txt"
             })
             .collect();
         let target = self.snapshot_dir().join(self.state.runs.to_string());
@@ -3574,6 +3684,7 @@ impl Room {
             "capability.txt",
             "drill.txt",
             "continuity.txt",
+            "continuity_fields.txt",
             "selfmodel.txt",
             "manifest.txt",
         ];
@@ -3818,6 +3929,7 @@ impl Room {
             "capability.txt",
             "drill.txt",
             "continuity.txt",
+            "continuity_fields.txt",
             "selfmodel.txt",
         ] {
             if let Ok(body) = fs::read(self.room_dir().join(name)) {
@@ -4051,6 +4163,7 @@ mod tests {
         assert!(inspect("capability").allowed);
         assert!(inspect("drill").allowed);
         assert!(inspect("continuity").allowed);
+        assert!(inspect("continuity_fields").allowed);
         assert!(!inspect("escape").allowed);
         assert!(!inspect("../etc/passwd").allowed);
         assert!(!inspect("curl").allowed);
@@ -4241,7 +4354,7 @@ mod tests {
         assert!(room.state.snapshot_integrity_ok);
         assert!(room.sweep_path().is_file());
         assert!(room.state.sweep_ok);
-        assert_eq!(room.state.sweep_entries, 13);
+        assert_eq!(room.state.sweep_entries, 14);
         assert!(room.continuity_path().is_file());
         assert_eq!(room.state.continuity_entries, 1);
         assert!(room.state.continuity_ok);
@@ -4250,9 +4363,9 @@ mod tests {
         assert_eq!(room.state.capability_entries, 3);
         assert!(room.drill_path().is_file());
         assert!(room.state.drill_ok);
-        assert_eq!(room.state.drill_entries, 12);
+        assert_eq!(room.state.drill_entries, 13);
         assert_eq!(room.state.attestation_entries, 20);
-        assert_eq!(room.state.quarantine_entries, 30);
+        assert_eq!(room.state.quarantine_entries, 31);
         assert_eq!(room.state.quarantine_invalid, 0);
         assert!(room.state.quarantine_ok);
         assert_eq!(room.state.curated.len(), 3);
@@ -4608,6 +4721,27 @@ mod tests {
     }
 
     #[test]
+    fn continuity_fields_detect_each_tampered_link() {
+        let directory = tempfile::tempdir().unwrap();
+        let config = RoomConfig {
+            runs: directory.path().to_path_buf(),
+            cycles: 1,
+            seed: 105,
+            max_artifacts: 8,
+        };
+        let mut room = Room::load(config);
+        assert!(room.run().pass);
+        let ledger = fs::read_to_string(room.continuity_fields_path()).unwrap();
+        assert!(ledger.contains("continuity_fields entries=6 ok=true"));
+        assert_eq!(ledger.matches("detected=true").count(), 6);
+        assert!(room.verify_continuity_fields());
+        assert!(room
+            .call("continuity_fields", "")
+            .contains("entries=6 ok=true"));
+        assert!(room.verify_manifest());
+    }
+
+    #[test]
     fn continuity_chain_trims_to_limit() {
         let directory = tempfile::tempdir().unwrap();
         let config = RoomConfig {
@@ -4642,10 +4776,10 @@ mod tests {
         let mut room = Room::load(config);
         assert!(room.run().pass);
         assert!(room.state.drill_ok);
-        assert_eq!(room.state.drill_entries, 12);
+        assert_eq!(room.state.drill_entries, 13);
         let ledger = fs::read_to_string(room.drill_path()).unwrap();
-        assert!(ledger.contains("drill entries=12 ok=true"));
-        assert_eq!(ledger.matches("detected=true").count(), 12);
+        assert!(ledger.contains("drill entries=13 ok=true"));
+        assert_eq!(ledger.matches("detected=true").count(), 13);
         fs::write(room.drill_path(), b"drill entries=0 ok=false\n").ok();
         assert!(room.call("sweep", "").contains("ok=false"));
         assert!(room.call("drill", "").contains("ok=true"));
@@ -4687,7 +4821,7 @@ mod tests {
         let mut room = Room::load(config);
         assert!(room.run().pass);
         assert!(room.state.sweep_ok);
-        assert_eq!(room.state.sweep_entries, 13);
+        assert_eq!(room.state.sweep_entries, 14);
         let digest = room.digest_path();
         fs::write(&digest, b"digest entries=0 ok=false\n").ok();
         assert!(room.call("sweep", "").contains("ok=false"));
