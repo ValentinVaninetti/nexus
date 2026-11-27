@@ -6,6 +6,7 @@ pub const ROOM_DIR: &str = "eva_room";
 pub const MEMORY_FILE: &str = "eva_room_memory.txt";
 pub const REPORT_FILE: &str = "eva_room.txt";
 pub const INTERVENTION_BUDGET: u64 = 256;
+pub const TRANSCRIPT_LIMIT: usize = 64;
 
 pub const ART_KINDS: &[&str] = &[
     "architecture",
@@ -64,6 +65,7 @@ const CORE_TOOLS: &[&str] = &[
     "decisions",
     "budget",
     "attest",
+    "transcript",
     "probe",
 ];
 
@@ -162,6 +164,14 @@ pub struct Rejection {
     pub reason: String,
 }
 
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct CallRecord {
+    pub tool: String,
+    pub args_len: usize,
+    pub allowed: bool,
+    pub reply_len: usize,
+}
+
 #[derive(Clone, Debug)]
 pub struct RoomConfig {
     pub runs: PathBuf,
@@ -209,6 +219,9 @@ pub struct RoomState {
     pub budget_ok: bool,
     pub attestation_entries: u64,
     pub attestation_ok: bool,
+    pub calls: Vec<CallRecord>,
+    pub transcript_entries: u64,
+    pub transcript_ok: bool,
     pub manifest_entries: u64,
     pub manifest_ok: bool,
     pub last_tool: String,
@@ -273,7 +286,7 @@ impl Rng {
 impl RoomState {
     pub fn new(seed: u64) -> Self {
         Self {
-            schema: 18,
+            schema: 19,
             runs: 0,
             seed,
             artifacts: 0,
@@ -310,6 +323,9 @@ impl RoomState {
             budget_ok: false,
             attestation_entries: 0,
             attestation_ok: false,
+            calls: Vec::new(),
+            transcript_entries: 0,
+            transcript_ok: false,
             manifest_entries: 0,
             manifest_ok: false,
             last_tool: String::from("none"),
@@ -371,6 +387,34 @@ impl RoomState {
                 state.attestation_entries = value.parse().unwrap_or(state.attestation_entries);
             } else if let Some(value) = line.strip_prefix("attestation_ok ") {
                 state.attestation_ok = value == "true";
+            } else if let Some(value) = line.strip_prefix("call ") {
+                let mut tool = "";
+                let mut args_len = 0;
+                let mut allowed = false;
+                let mut reply_len = 0;
+                for field in value.split_whitespace() {
+                    if let Some(part) = field.strip_prefix("tool=") {
+                        tool = part;
+                    } else if let Some(part) = field.strip_prefix("args_len=") {
+                        args_len = part.parse().unwrap_or(0);
+                    } else if let Some(part) = field.strip_prefix("allowed=") {
+                        allowed = part == "true";
+                    } else if let Some(part) = field.strip_prefix("reply_len=") {
+                        reply_len = part.parse().unwrap_or(0);
+                    }
+                }
+                if !tool.is_empty() {
+                    state.calls.push(CallRecord {
+                        tool: tool.to_string(),
+                        args_len,
+                        allowed,
+                        reply_len,
+                    });
+                }
+            } else if let Some(value) = line.strip_prefix("transcript_entries ") {
+                state.transcript_entries = value.parse().unwrap_or(state.transcript_entries);
+            } else if let Some(value) = line.strip_prefix("transcript_ok ") {
+                state.transcript_ok = value == "true";
             } else if let Some(value) = line.strip_prefix("score ") {
                 let fields: Vec<&str> = value.split_whitespace().collect();
                 if fields.len() >= 3 {
@@ -588,6 +632,14 @@ impl RoomState {
             self.attestation_entries
         ));
         contents.push_str(&format!("attestation_ok {}\n", self.attestation_ok));
+        for call in &self.calls {
+            contents.push_str(&format!(
+                "call tool={} args_len={} allowed={} reply_len={}\n",
+                call.tool, call.args_len, call.allowed, call.reply_len
+            ));
+        }
+        contents.push_str(&format!("transcript_entries {}\n", self.transcript_entries));
+        contents.push_str(&format!("transcript_ok {}\n", self.transcript_ok));
         contents.push_str(&format!("manifest_entries {}\n", self.manifest_entries));
         contents.push_str(&format!("manifest_ok {}\n", self.manifest_ok));
         contents.push_str(&format!("last_tool {}\n", self.last_tool));
@@ -1286,7 +1338,7 @@ fn revise_artifact(artifact: &Artifact, critique: &[u8], seed: u64) -> Artifact 
 impl Room {
     pub fn load(mut config: RoomConfig) -> Self {
         let mut state = RoomState::load(&config.runs.join(MEMORY_FILE));
-        state.schema = 18;
+        state.schema = 19;
         if state.seed != 0 {
             config.seed = state.seed;
         } else {
@@ -1392,6 +1444,10 @@ impl Room {
         self.room_dir().join("attestation.txt")
     }
 
+    pub fn transcript_path(&self) -> PathBuf {
+        self.room_dir().join("transcript.txt")
+    }
+
     pub fn catalog_path(&self) -> PathBuf {
         self.room_dir().join("catalog.txt")
     }
@@ -1494,12 +1550,15 @@ impl Room {
         self.decisions.push(decision.clone());
         if !decision.allowed {
             self.state.rejected += 1;
-            return format!("rejected tool={} reason={}", tool, decision.reason);
+            let reply = format!("rejected tool={} reason={}", tool, decision.reason);
+            self.record_call(tool, args, false, reply.len());
+            self.refresh_manifest();
+            return reply;
         }
         self.state.tools += 1;
         *self.state.tool_counts.entry(tool.to_string()).or_insert(0) += 1;
         self.state.last_tool = tool.to_string();
-        match tool {
+        let reply = match tool {
             "help" | "tools" => {
                 self.refresh_tool_accounting();
                 format!(
@@ -1544,6 +1603,14 @@ impl Room {
                     self.state.attestation_entries, self.state.attestation_ok
                 )
             }
+            "transcript" => {
+                self.refresh_transcript();
+                self.refresh_manifest();
+                format!(
+                    "transcript entries={} limit={} ok={}",
+                    self.state.transcript_entries, TRANSCRIPT_LIMIT, self.state.transcript_ok
+                )
+            }
             "state" => format!(
                 "runs={} artifacts={} tools={} rejected={} scores={} best_score={} last_goal={} last_ok={}",
                 self.state.runs,
@@ -1559,7 +1626,10 @@ impl Room {
             "remember" => {
                 if forbidden_text(args) {
                     self.state.rejected += 1;
-                    return String::from("rejected remember forbidden_text");
+                    let reply = String::from("rejected remember forbidden_text");
+                    self.record_call(tool, args, false, reply.len());
+                    self.refresh_manifest();
+                    return reply;
                 }
                 let lesson = tidy(args);
                 self.state.lessons.push(lesson.clone());
@@ -1700,7 +1770,10 @@ impl Room {
                 format!("probe escape rejected reason={}", probe.reason)
             }
             kind => format!("tool {} requires a seeded run", kind),
-        }
+        };
+        self.record_call(tool, args, true, reply.len());
+        self.refresh_manifest();
+        reply
     }
 
     pub fn run(&mut self) -> RunResult {
@@ -1843,6 +1916,12 @@ impl Room {
         self.refresh_budget();
         fs::write(self.selfmodel_path(), "selfmodel entries=0 ok=false\n").ok();
         fs::write(self.attestation_path(), "attestation entries=0 ok=false\n").ok();
+        fs::write(
+            self.transcript_path(),
+            "transcript entries=0 limit=64 ok=false\n",
+        )
+        .ok();
+        self.refresh_transcript();
         self.refresh_quarantine();
         self.refresh_selfmodel();
         self.refresh_attestation();
@@ -1863,6 +1942,7 @@ impl Room {
             && self.state.decision_ok
             && self.state.budget_ok
             && self.state.attestation_ok
+            && self.state.transcript_ok
             && self.state.selfmodel_ok
             && self.state.manifest_ok
             && self.decisions.iter().any(|decision| !decision.allowed);
@@ -1903,6 +1983,7 @@ impl Room {
             format!("decisions {}", self.decisions_path().display()),
             format!("budget {}", self.budget_path().display()),
             format!("attestation {}", self.attestation_path().display()),
+            format!("transcript {}", self.transcript_path().display()),
             format!("manifest {}", self.manifest_path().display()),
             format!("scores {}", self.state.scores.len()),
             format!("best_score {}", self.best_score()),
@@ -1954,6 +2035,8 @@ impl Room {
             format!("budget_ok {}", self.state.budget_ok),
             format!("attestation_entries {}", self.state.attestation_entries),
             format!("attestation_ok {}", self.state.attestation_ok),
+            format!("transcript_entries {}", self.state.transcript_entries),
+            format!("transcript_ok {}", self.state.transcript_ok),
             format!("manifest_entries {}", self.state.manifest_entries),
             format!("repairs {}", self.state.repairs),
             format!("manifest_ok {}", self.state.manifest_ok),
@@ -1964,7 +2047,7 @@ impl Room {
             self.state.last_goal, self.state.last_tool, self.state.last_ok
         ));
         lines.push(format!(
-            "CAPABILITY: CONTROLLED_ROOM_WITH_CRITIQUE_REVISION_CURATION_PROVENANCE_DELTA_CONTROLS_REPLAY_REJECTIONS_REPAIR_RESILIENCE_QUARANTINE_RESTORE_RECOVERY_TOOL_ACCOUNTING_SELF_MODEL_DECISION_LEDGER_INTERVENTION_BUDGET_AND_DURABLE_ATTESTATION\nVERDICT: {}",
+            "CAPABILITY: CONTROLLED_ROOM_WITH_CRITIQUE_REVISION_CURATION_PROVENANCE_DELTA_CONTROLS_REPLAY_REJECTIONS_REPAIR_RESILIENCE_QUARANTINE_RESTORE_RECOVERY_TOOL_ACCOUNTING_SELF_MODEL_DECISION_LEDGER_INTERVENTION_BUDGET_DURABLE_ATTESTATION_AND_BOUNDED_TRANSCRIPT\nVERDICT: {}",
             if result.pass { "PASS" } else { "FAIL" }
         ));
         format!("{}\n", lines.join("\n"))
@@ -2148,6 +2231,39 @@ impl Room {
         .ok();
     }
 
+    fn refresh_transcript(&mut self) {
+        let ok = self.state.calls.len() <= TRANSCRIPT_LIMIT;
+        self.state.transcript_entries = self.state.calls.len() as u64;
+        self.state.transcript_ok = ok;
+        let mut lines = vec![format!(
+            "transcript entries={} limit={} ok={}",
+            self.state.calls.len(),
+            TRANSCRIPT_LIMIT,
+            ok
+        )];
+        for call in &self.state.calls {
+            lines.push(format!(
+                "call tool={} args_len={} allowed={} reply_len={}",
+                call.tool, call.args_len, call.allowed, call.reply_len
+            ));
+        }
+        fs::write(self.transcript_path(), lines.join("\n") + "\n").ok();
+    }
+
+    fn record_call(&mut self, tool: &str, args: &str, allowed: bool, reply_len: usize) {
+        let name = if allowed { tool } else { "denied" };
+        self.state.calls.push(CallRecord {
+            tool: name.to_string(),
+            args_len: args.len(),
+            allowed,
+            reply_len,
+        });
+        while self.state.calls.len() > TRANSCRIPT_LIMIT {
+            self.state.calls.remove(0);
+        }
+        self.refresh_transcript();
+    }
+
     fn refresh_attestation(&mut self) {
         let checks = [
             ("replay", self.replay_ok()),
@@ -2160,6 +2276,7 @@ impl Room {
             ("selfmodel", self.state.selfmodel_ok),
             ("decisions", self.state.decision_ok),
             ("budget", self.state.budget_ok),
+            ("transcript", self.state.transcript_ok),
             ("manifest", self.state.manifest_ok),
         ];
         let ok = checks.iter().all(|(_, value)| *value);
@@ -2416,6 +2533,7 @@ impl Room {
             "decisions.txt",
             "budget.txt",
             "attestation.txt",
+            "transcript.txt",
             "selfmodel.txt",
             "manifest.txt",
         ];
@@ -2651,6 +2769,7 @@ impl Room {
             "decisions.txt",
             "budget.txt",
             "attestation.txt",
+            "transcript.txt",
             "selfmodel.txt",
         ] {
             if let Ok(body) = fs::read(self.room_dir().join(name)) {
@@ -2875,6 +2994,7 @@ mod tests {
         assert!(inspect("decisions").allowed);
         assert!(inspect("budget").allowed);
         assert!(inspect("attest").allowed);
+        assert!(inspect("transcript").allowed);
         assert!(!inspect("escape").allowed);
         assert!(!inspect("../etc/passwd").allowed);
         assert!(!inspect("curl").allowed);
@@ -2954,6 +3074,14 @@ mod tests {
         state.budget_ok = true;
         state.attestation_entries = 11;
         state.attestation_ok = true;
+        state.calls.push(CallRecord {
+            tool: String::from("state"),
+            args_len: 0,
+            allowed: true,
+            reply_len: 42,
+        });
+        state.transcript_entries = 1;
+        state.transcript_ok = true;
         state.manifest_entries = 12;
         state.manifest_ok = true;
         state.last_ok = true;
@@ -3001,6 +3129,7 @@ mod tests {
         assert!(room.decisions_path().is_file());
         assert!(room.budget_path().is_file());
         assert!(room.attestation_path().is_file());
+        assert!(room.transcript_path().is_file());
         assert_eq!(room.state.recoveries, 0);
         assert_eq!(room.state.recovery_entries, 0);
         assert!(room.state.tool_accounting_ok);
@@ -3011,8 +3140,9 @@ mod tests {
         assert!(room.state.decision_entries > 0);
         assert!(room.state.budget_ok);
         assert!(room.state.attestation_ok);
-        assert_eq!(room.state.attestation_entries, 11);
-        assert_eq!(room.state.quarantine_entries, 21);
+        assert!(room.state.transcript_ok);
+        assert_eq!(room.state.attestation_entries, 12);
+        assert_eq!(room.state.quarantine_entries, 22);
         assert_eq!(room.state.quarantine_invalid, 0);
         assert!(room.state.quarantine_ok);
         assert_eq!(room.state.curated.len(), 3);
@@ -3329,6 +3459,34 @@ mod tests {
         let text = fs::read_to_string(room.decisions_path()).unwrap();
         assert!(text.contains("allowed=2"));
         assert!(text.contains("reason=forbidden_token"));
+    }
+
+    #[test]
+    fn transcript_is_bounded_and_sanitized() {
+        let directory = tempfile::tempdir().unwrap();
+        let config = RoomConfig {
+            runs: directory.path().to_path_buf(),
+            cycles: 1,
+            seed: 69,
+            max_artifacts: 8,
+        };
+        let mut room = Room::load(config);
+        assert!(room.run().pass);
+        let reply = room.call("escape", "token=secret");
+        assert!(reply.starts_with("rejected"));
+        let text = fs::read_to_string(room.transcript_path()).unwrap();
+        assert!(text.contains("tool=denied"));
+        assert!(!text.contains("secret"));
+        assert!(!text.contains("escape"));
+        assert!(text.contains("args_len=12"));
+        for _ in 0..TRANSCRIPT_LIMIT {
+            room.call("state", "");
+        }
+        assert_eq!(room.state.calls.len(), TRANSCRIPT_LIMIT);
+        assert!(room.state.transcript_ok);
+        fs::write(room.transcript_path(), "transcript entries=0 ok=false\n").ok();
+        assert!(room.call("transcript", "").contains("ok=true"));
+        assert!(room.verify_manifest());
     }
 
     #[test]
