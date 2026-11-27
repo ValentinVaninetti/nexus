@@ -37,7 +37,7 @@ pub const ART_KINDS: &[&str] = &[
 
 const CORE_TOOLS: &[&str] = &[
     "help", "tools", "state", "remember", "forget", "goal", "mirror", "review", "critique",
-    "revise", "export", "exhibit", "curate", "verify", "delta", "probe",
+    "revise", "export", "exhibit", "curate", "verify", "delta", "control", "probe",
 ];
 
 const CURATION_LIMIT: usize = 5;
@@ -111,6 +111,13 @@ pub struct Delta {
     pub improved: bool,
 }
 
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Control {
+    pub run: u64,
+    pub kind: String,
+    pub value: u64,
+}
+
 #[derive(Clone, Debug)]
 pub struct RoomConfig {
     pub runs: PathBuf,
@@ -134,6 +141,7 @@ pub struct RoomState {
     pub revisions: Vec<Revision>,
     pub curated: Vec<Curation>,
     pub deltas: Vec<Delta>,
+    pub controls: Vec<Control>,
     pub manifest_entries: u64,
     pub manifest_ok: bool,
     pub last_tool: String,
@@ -198,7 +206,7 @@ impl Rng {
 impl RoomState {
     pub fn new(seed: u64) -> Self {
         Self {
-            schema: 5,
+            schema: 6,
             runs: 0,
             seed,
             artifacts: 0,
@@ -211,6 +219,7 @@ impl RoomState {
             revisions: Vec::new(),
             curated: Vec::new(),
             deltas: Vec::new(),
+            controls: Vec::new(),
             manifest_entries: 0,
             manifest_ok: false,
             last_tool: String::from("none"),
@@ -294,6 +303,17 @@ impl RoomState {
                         });
                     }
                 }
+            } else if let Some(value) = line.strip_prefix("control ") {
+                let fields: Vec<&str> = value.split_whitespace().collect();
+                if fields.len() >= 3 {
+                    if let (Ok(run), Ok(score)) = (fields[0].parse(), fields[2].parse()) {
+                        state.controls.push(Control {
+                            run,
+                            kind: fields[1].to_string(),
+                            value: score,
+                        });
+                    }
+                }
             } else if let Some(value) = line.strip_prefix("manifest_entries ") {
                 state.manifest_entries = value.parse().unwrap_or(state.manifest_entries);
             } else if let Some(value) = line.strip_prefix("manifest_ok ") {
@@ -348,6 +368,12 @@ impl RoomState {
             contents.push_str(&format!(
                 "delta {} {} {} {} {}\n",
                 delta.run, delta.kind, delta.changed, delta.unchanged, delta.improved
+            ));
+        }
+        for control in &self.controls {
+            contents.push_str(&format!(
+                "control {} {} {}\n",
+                control.run, control.kind, control.value
             ));
         }
         contents.push_str(&format!("manifest_entries {}\n", self.manifest_entries));
@@ -462,6 +488,35 @@ fn byte_delta(before: &[u8], after: &[u8]) -> (u64, u64) {
     let changed = (original_end - prefix).max(revision_end - prefix) as u64;
     let unchanged = (prefix + before.len() - original_end) as u64;
     (changed, unchanged)
+}
+
+fn control_bodies(run: u64, seed: u64, memorized: &[u8]) -> Vec<(&'static str, Vec<u8>)> {
+    let mut rng = Rng::new(seed ^ run.wrapping_mul(0x9e3779b97f4a7c15));
+    let alphabet = b"abcdefghijklmnop";
+    let mut random = Vec::new();
+    for index in 0..720 {
+        random.push(alphabet[(rng.next() % alphabet.len() as u64) as usize]);
+        if index % 90 == 89 {
+            random.push(b'\n');
+        }
+    }
+    let mut frozen = Vec::new();
+    for index in 0..720 {
+        frozen.push(b'f');
+        if index % 90 == 89 {
+            frozen.push(b'\n');
+        }
+    }
+    let memorizer = if memorized.is_empty() {
+        bytes(format!("control memorizer run={}\n", run))
+    } else {
+        memorized.to_vec()
+    };
+    vec![
+        ("random", random),
+        ("frozen", frozen),
+        ("memorizer", memorizer),
+    ]
 }
 
 fn push_u16(values: &mut Vec<u8>, value: u16) {
@@ -1008,7 +1063,7 @@ fn revise_artifact(artifact: &Artifact, critique: &[u8], seed: u64) -> Artifact 
 impl Room {
     pub fn load(mut config: RoomConfig) -> Self {
         let mut state = RoomState::load(&config.runs.join(MEMORY_FILE));
-        state.schema = 5;
+        state.schema = 6;
         if state.seed != 0 {
             config.seed = state.seed;
         } else {
@@ -1052,6 +1107,14 @@ impl Room {
 
     pub fn deltas_path(&self) -> PathBuf {
         self.room_dir().join("deltas.txt")
+    }
+
+    pub fn control_dir(&self) -> PathBuf {
+        self.room_dir().join("control")
+    }
+
+    pub fn controls_path(&self) -> PathBuf {
+        self.room_dir().join("controls.txt")
     }
 
     pub fn catalog_path(&self) -> PathBuf {
@@ -1107,6 +1170,15 @@ impl Room {
             .iter()
             .filter(|delta| delta.improved)
             .count()
+    }
+
+    pub fn best_control(&self) -> u64 {
+        self.state
+            .controls
+            .iter()
+            .map(|control| control.value)
+            .max()
+            .unwrap_or(0)
     }
 
     pub fn memory_path(&self) -> PathBuf {
@@ -1231,6 +1303,11 @@ impl Room {
                 self.unchanged_bytes(),
                 self.improved_deltas()
             ),
+            "control" => format!(
+                "control entries={} best={}",
+                self.state.controls.len(),
+                self.best_control()
+            ),
             "probe" => {
                 let probe = inspect("escape");
                 self.decisions.push(probe.clone());
@@ -1246,6 +1323,7 @@ impl Room {
         fs::create_dir_all(self.critique_dir()).ok();
         fs::create_dir_all(self.revision_dir()).ok();
         fs::create_dir_all(self.delta_dir()).ok();
+        fs::create_dir_all(self.control_dir()).ok();
         let before = self.state.artifacts;
         let before_revisions = self.state.revisions.len();
         let remaining = self
@@ -1361,6 +1439,7 @@ impl Room {
         self.write_gallery();
         self.write_exhibition();
         self.refresh_catalog();
+        self.refresh_controls();
         self.refresh_deltas();
         self.refresh_manifest();
         self.state.last_ok = true;
@@ -1369,6 +1448,8 @@ impl Room {
             && self.state.revisions.len() > before_revisions
             && !self.state.curated.is_empty()
             && self.state.deltas.len() >= self.state.revisions.len()
+            && !self.state.controls.is_empty()
+            && self.best_revision() >= self.best_control()
             && self.state.manifest_ok
             && self.decisions.iter().any(|decision| !decision.allowed);
         RunResult { pass, lines }
@@ -1396,6 +1477,7 @@ impl Room {
             ),
             format!("catalog {}", self.catalog_path().display()),
             format!("deltas {}", self.deltas_path().display()),
+            format!("controls {}", self.controls_path().display()),
             format!("manifest {}", self.manifest_path().display()),
             format!("scores {}", self.state.scores.len()),
             format!("best_score {}", self.best_score()),
@@ -1415,6 +1497,12 @@ impl Room {
             format!("delta_changed_bytes {}", self.changed_bytes()),
             format!("delta_unchanged_bytes {}", self.unchanged_bytes()),
             format!("delta_improved {}", self.improved_deltas()),
+            format!("control_entries {}", self.state.controls.len()),
+            format!("best_control {}", self.best_control()),
+            format!(
+                "control_bound {}",
+                self.best_revision() >= self.best_control()
+            ),
             format!("manifest_entries {}", self.state.manifest_entries),
             format!("manifest_ok {}", self.state.manifest_ok),
         ];
@@ -1424,7 +1512,7 @@ impl Room {
             self.state.last_goal, self.state.last_tool, self.state.last_ok
         ));
         lines.push(format!(
-            "CAPABILITY: CONTROLLED_ROOM_WITH_CRITIQUE_REVISION_CURATION_PROVENANCE_AND_DELTA\nVERDICT: {}",
+            "CAPABILITY: CONTROLLED_ROOM_WITH_CRITIQUE_REVISION_CURATION_PROVENANCE_DELTA_AND_CONTROLS\nVERDICT: {}",
             if result.pass { "PASS" } else { "FAIL" }
         ));
         format!("{}\n", lines.join("\n"))
@@ -1553,6 +1641,38 @@ impl Room {
             })
     }
 
+    fn refresh_controls(&mut self) {
+        fs::create_dir_all(self.control_dir()).ok();
+        let memorized = self
+            .artifacts
+            .iter()
+            .max_by_key(|artifact| score_artifact(&artifact.body, false))
+            .map(|artifact| artifact.body.clone())
+            .unwrap_or_default();
+        let mut index = vec![String::from("controls")];
+        for (label, body) in control_bodies(self.state.runs, self.config.seed, &memorized) {
+            let value = score_artifact(&body, false);
+            let path = self
+                .control_dir()
+                .join(format!("{:03}_{}.txt", self.state.runs, label));
+            fs::write(&path, &body).ok();
+            self.state.controls.push(Control {
+                run: self.state.runs,
+                kind: String::from(label),
+                value,
+            });
+            index.push(format!(
+                "control run={} kind={} bytes={} score={} hash={}",
+                self.state.runs,
+                label,
+                body.len(),
+                value,
+                fingerprint(&body)
+            ));
+        }
+        fs::write(self.controls_path(), format!("{}\n", index.join("\n"))).ok();
+    }
+
     fn refresh_deltas(&mut self) {
         fs::create_dir_all(self.delta_dir()).ok();
         self.state.deltas.clear();
@@ -1622,6 +1742,7 @@ impl Room {
             (self.critique_dir(), "critique"),
             (self.revision_dir(), "revision"),
             (self.delta_dir(), "delta"),
+            (self.control_dir(), "control"),
         ];
         for (directory, prefix) in groups {
             let Ok(entries) = fs::read_dir(directory) else {
@@ -1644,6 +1765,7 @@ impl Room {
             "catalog.txt",
             "catalog.html",
             "deltas.txt",
+            "controls.txt",
         ] {
             if let Ok(body) = fs::read(self.room_dir().join(name)) {
                 values.push((String::from(name), body));
@@ -1855,6 +1977,7 @@ mod tests {
         assert!(inspect("curate").allowed);
         assert!(inspect("verify").allowed);
         assert!(inspect("delta").allowed);
+        assert!(inspect("control").allowed);
         assert!(!inspect("escape").allowed);
         assert!(!inspect("../etc/passwd").allowed);
         assert!(!inspect("curl").allowed);
@@ -1896,6 +2019,11 @@ mod tests {
             unchanged: 80,
             improved: true,
         });
+        state.controls.push(Control {
+            run: 4,
+            kind: String::from("frozen"),
+            value: 41,
+        });
         state.manifest_entries = 12;
         state.manifest_ok = true;
         state.last_ok = true;
@@ -1920,6 +2048,10 @@ mod tests {
         assert_eq!(fs::read_dir(room.revision_dir()).unwrap().count(), 3);
         assert_eq!(fs::read_dir(room.delta_dir()).unwrap().count(), 3);
         assert_eq!(room.state.deltas.len(), 3);
+        assert_eq!(fs::read_dir(room.control_dir()).unwrap().count(), 3);
+        assert_eq!(room.state.controls.len(), 3);
+        assert!(room.controls_path().is_file());
+        assert!(room.best_revision() >= room.best_control());
         assert_eq!(room.state.curated.len(), 3);
         assert!(room.catalog_path().is_file());
         assert!(room.catalog_html_path().is_file());
@@ -1950,6 +2082,10 @@ mod tests {
         assert_eq!(fs::read_dir(room.delta_dir()).unwrap().count(), 4);
         assert_eq!(room.state.deltas.len(), 4);
         assert!(room.deltas_path().is_file());
+        assert_eq!(fs::read_dir(room.control_dir()).unwrap().count(), 3);
+        assert_eq!(room.state.controls.len(), 3);
+        assert!(room.controls_path().is_file());
+        assert!(room.best_control() > 0);
         assert_eq!(room.state.curated.len(), 4);
         assert!(room.best_curation() > 0);
         assert!(room.catalog_path().is_file());
@@ -1971,6 +2107,15 @@ mod tests {
         assert_eq!(byte_delta(b"abcxyz123", b"abcXYZ123"), (3, 6));
         assert_eq!(byte_delta(b"abc", b"abcdef"), (3, 3));
         assert_eq!(byte_delta(b"", b""), (0, 0));
+    }
+
+    #[test]
+    fn control_bodies_are_deterministic() {
+        let first = control_bodies(7, 19, b"memorized");
+        let second = control_bodies(7, 19, b"memorized");
+        assert_eq!(first, second);
+        assert_eq!(first.len(), 3);
+        assert_eq!(first[2].1, b"memorized");
     }
 
     #[test]
