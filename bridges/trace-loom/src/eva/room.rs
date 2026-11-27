@@ -37,7 +37,7 @@ pub const ART_KINDS: &[&str] = &[
 
 const CORE_TOOLS: &[&str] = &[
     "help", "tools", "state", "remember", "forget", "goal", "mirror", "review", "critique",
-    "revise", "export", "exhibit", "curate", "verify", "probe",
+    "revise", "export", "exhibit", "curate", "verify", "delta", "probe",
 ];
 
 const CURATION_LIMIT: usize = 5;
@@ -102,6 +102,15 @@ pub struct Curation {
     pub source: String,
 }
 
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Delta {
+    pub run: u64,
+    pub kind: String,
+    pub changed: u64,
+    pub unchanged: u64,
+    pub improved: bool,
+}
+
 #[derive(Clone, Debug)]
 pub struct RoomConfig {
     pub runs: PathBuf,
@@ -124,6 +133,7 @@ pub struct RoomState {
     pub scores: Vec<Score>,
     pub revisions: Vec<Revision>,
     pub curated: Vec<Curation>,
+    pub deltas: Vec<Delta>,
     pub manifest_entries: u64,
     pub manifest_ok: bool,
     pub last_tool: String,
@@ -188,7 +198,7 @@ impl Rng {
 impl RoomState {
     pub fn new(seed: u64) -> Self {
         Self {
-            schema: 4,
+            schema: 5,
             runs: 0,
             seed,
             artifacts: 0,
@@ -200,6 +210,7 @@ impl RoomState {
             scores: Vec::new(),
             revisions: Vec::new(),
             curated: Vec::new(),
+            deltas: Vec::new(),
             manifest_entries: 0,
             manifest_ok: false,
             last_tool: String::from("none"),
@@ -268,6 +279,21 @@ impl RoomState {
                         });
                     }
                 }
+            } else if let Some(value) = line.strip_prefix("delta ") {
+                let fields: Vec<&str> = value.split_whitespace().collect();
+                if fields.len() >= 5 {
+                    if let (Ok(run), Ok(changed), Ok(unchanged)) =
+                        (fields[0].parse(), fields[2].parse(), fields[3].parse())
+                    {
+                        state.deltas.push(Delta {
+                            run,
+                            kind: fields[1].to_string(),
+                            changed,
+                            unchanged,
+                            improved: fields[4] == "true",
+                        });
+                    }
+                }
             } else if let Some(value) = line.strip_prefix("manifest_entries ") {
                 state.manifest_entries = value.parse().unwrap_or(state.manifest_entries);
             } else if let Some(value) = line.strip_prefix("manifest_ok ") {
@@ -316,6 +342,12 @@ impl RoomState {
             contents.push_str(&format!(
                 "curation {} {} {} {}\n",
                 curation.run, curation.kind, curation.value, curation.source
+            ));
+        }
+        for delta in &self.deltas {
+            contents.push_str(&format!(
+                "delta {} {} {} {} {}\n",
+                delta.run, delta.kind, delta.changed, delta.unchanged, delta.improved
             ));
         }
         contents.push_str(&format!("manifest_entries {}\n", self.manifest_entries));
@@ -410,6 +442,26 @@ fn fingerprint(body: &[u8]) -> String {
         value = value.wrapping_mul(0x01000193);
     }
     format!("{:016x}", value)
+}
+
+fn byte_delta(before: &[u8], after: &[u8]) -> (u64, u64) {
+    let shared = before.len().min(after.len());
+    let mut prefix = 0;
+    while prefix < shared && before[prefix] == after[prefix] {
+        prefix += 1;
+    }
+    let mut original_end = before.len();
+    let mut revision_end = after.len();
+    while original_end > prefix
+        && revision_end > prefix
+        && before[original_end - 1] == after[revision_end - 1]
+    {
+        original_end -= 1;
+        revision_end -= 1;
+    }
+    let changed = (original_end - prefix).max(revision_end - prefix) as u64;
+    let unchanged = (prefix + before.len() - original_end) as u64;
+    (changed, unchanged)
 }
 
 fn push_u16(values: &mut Vec<u8>, value: u16) {
@@ -956,7 +1008,7 @@ fn revise_artifact(artifact: &Artifact, critique: &[u8], seed: u64) -> Artifact 
 impl Room {
     pub fn load(mut config: RoomConfig) -> Self {
         let mut state = RoomState::load(&config.runs.join(MEMORY_FILE));
-        state.schema = 4;
+        state.schema = 5;
         if state.seed != 0 {
             config.seed = state.seed;
         } else {
@@ -992,6 +1044,14 @@ impl Room {
 
     pub fn revision_dir(&self) -> PathBuf {
         self.room_dir().join("revision")
+    }
+
+    pub fn delta_dir(&self) -> PathBuf {
+        self.room_dir().join("delta")
+    }
+
+    pub fn deltas_path(&self) -> PathBuf {
+        self.room_dir().join("deltas.txt")
     }
 
     pub fn catalog_path(&self) -> PathBuf {
@@ -1031,6 +1091,22 @@ impl Room {
             .map(|curation| curation.value)
             .max()
             .unwrap_or(0)
+    }
+
+    pub fn changed_bytes(&self) -> u64 {
+        self.state.deltas.iter().map(|delta| delta.changed).sum()
+    }
+
+    pub fn unchanged_bytes(&self) -> u64 {
+        self.state.deltas.iter().map(|delta| delta.unchanged).sum()
+    }
+
+    pub fn improved_deltas(&self) -> usize {
+        self.state
+            .deltas
+            .iter()
+            .filter(|delta| delta.improved)
+            .count()
     }
 
     pub fn memory_path(&self) -> PathBuf {
@@ -1148,6 +1224,13 @@ impl Room {
                     ok
                 )
             }
+            "delta" => format!(
+                "delta entries={} changed={} unchanged={} improved={}",
+                self.state.deltas.len(),
+                self.changed_bytes(),
+                self.unchanged_bytes(),
+                self.improved_deltas()
+            ),
             "probe" => {
                 let probe = inspect("escape");
                 self.decisions.push(probe.clone());
@@ -1162,6 +1245,7 @@ impl Room {
         fs::create_dir_all(&self.art_dir()).ok();
         fs::create_dir_all(self.critique_dir()).ok();
         fs::create_dir_all(self.revision_dir()).ok();
+        fs::create_dir_all(self.delta_dir()).ok();
         let before = self.state.artifacts;
         let before_revisions = self.state.revisions.len();
         let remaining = self
@@ -1277,12 +1361,14 @@ impl Room {
         self.write_gallery();
         self.write_exhibition();
         self.refresh_catalog();
+        self.refresh_deltas();
         self.refresh_manifest();
         self.state.last_ok = true;
         let pass = cycles > 0
             && self.state.artifacts > before
             && self.state.revisions.len() > before_revisions
             && !self.state.curated.is_empty()
+            && self.state.deltas.len() >= self.state.revisions.len()
             && self.state.manifest_ok
             && self.decisions.iter().any(|decision| !decision.allowed);
         RunResult { pass, lines }
@@ -1309,6 +1395,7 @@ impl Room {
                 self.room_dir().join("exhibition.html").display()
             ),
             format!("catalog {}", self.catalog_path().display()),
+            format!("deltas {}", self.deltas_path().display()),
             format!("manifest {}", self.manifest_path().display()),
             format!("scores {}", self.state.scores.len()),
             format!("best_score {}", self.best_score()),
@@ -1324,6 +1411,10 @@ impl Room {
             ),
             format!("curated {}", self.state.curated.len()),
             format!("best_curation {}", self.best_curation()),
+            format!("delta_entries {}", self.state.deltas.len()),
+            format!("delta_changed_bytes {}", self.changed_bytes()),
+            format!("delta_unchanged_bytes {}", self.unchanged_bytes()),
+            format!("delta_improved {}", self.improved_deltas()),
             format!("manifest_entries {}", self.state.manifest_entries),
             format!("manifest_ok {}", self.state.manifest_ok),
         ];
@@ -1333,7 +1424,7 @@ impl Room {
             self.state.last_goal, self.state.last_tool, self.state.last_ok
         ));
         lines.push(format!(
-            "CAPABILITY: CONTROLLED_ROOM_WITH_CRITIQUE_REVISION_CURATION_AND_PROVENANCE\nVERDICT: {}",
+            "CAPABILITY: CONTROLLED_ROOM_WITH_CRITIQUE_REVISION_CURATION_PROVENANCE_AND_DELTA\nVERDICT: {}",
             if result.pass { "PASS" } else { "FAIL" }
         ));
         format!("{}\n", lines.join("\n"))
@@ -1432,12 +1523,105 @@ impl Room {
         values
     }
 
+    fn find_art_path(&self, run: u64, kind: &str) -> Option<PathBuf> {
+        let prefix = format!("{:03}_{}.", run, kind);
+        fs::read_dir(self.art_dir())
+            .ok()?
+            .flatten()
+            .find_map(|entry| {
+                let name = entry.file_name().to_string_lossy().to_string();
+                if name.starts_with(&prefix) {
+                    Some(entry.path())
+                } else {
+                    None
+                }
+            })
+    }
+
+    fn find_revision_path(&self, run: u64, kind: &str) -> Option<PathBuf> {
+        let prefix = format!("{:03}_{}.", run, kind);
+        fs::read_dir(self.revision_dir())
+            .ok()?
+            .flatten()
+            .find_map(|entry| {
+                let name = entry.file_name().to_string_lossy().to_string();
+                if name.starts_with(&prefix) {
+                    Some(entry.path())
+                } else {
+                    None
+                }
+            })
+    }
+
+    fn refresh_deltas(&mut self) {
+        fs::create_dir_all(self.delta_dir()).ok();
+        self.state.deltas.clear();
+        let revisions = self.state.revisions.clone();
+        let scores = self.state.scores.clone();
+        let mut index = vec![String::from("deltas")];
+        for revision in &revisions {
+            let Some(original_path) = self.find_art_path(revision.run, &revision.kind) else {
+                continue;
+            };
+            let Some(revision_path) = self.find_revision_path(revision.run, &revision.kind) else {
+                continue;
+            };
+            let Ok(original_body) = fs::read(&original_path) else {
+                continue;
+            };
+            let Ok(revision_body) = fs::read(&revision_path) else {
+                continue;
+            };
+            let (changed, unchanged) = byte_delta(&original_body, &revision_body);
+            let before_score = scores
+                .iter()
+                .find(|score| score.run == revision.run && score.kind == revision.kind)
+                .map(|score| score.value)
+                .unwrap_or(0);
+            self.state.deltas.push(Delta {
+                run: revision.run,
+                kind: revision.kind.clone(),
+                changed,
+                unchanged,
+                improved: revision.improved,
+            });
+            let summary = format!(
+                "delta run={} kind={}\noriginal={}\nrevision={}\noriginal_bytes={} hash={}\nrevision_bytes={} hash={}\nchanged_bytes={} unchanged_bytes={}\nscore_before={} score_after={} improved={}\n",
+                revision.run,
+                revision.kind,
+                original_path.display(),
+                revision_path.display(),
+                original_body.len(),
+                fingerprint(&original_body),
+                revision_body.len(),
+                fingerprint(&revision_body),
+                changed,
+                unchanged,
+                before_score,
+                revision.value,
+                revision.improved
+            );
+            fs::write(
+                self.delta_dir()
+                    .join(format!("{:03}_{}.txt", revision.run, revision.kind)),
+                summary,
+            )
+            .ok();
+            index.push(format!(
+                "delta {} {} changed={} unchanged={} improved={}",
+                revision.run, revision.kind, changed, unchanged, revision.improved
+            ));
+        }
+        fs::write(self.deltas_path(), format!("{}\n", index.join("\n"))).ok();
+    }
+
     fn manifest_sources(&self) -> Vec<(String, Vec<u8>)> {
         let mut values = Vec::new();
         let groups = [
             (self.art_dir(), "art"),
             (self.critique_dir(), "critique"),
             (self.revision_dir(), "revision"),
+            (self.delta_dir(), "delta"),
         ];
         for (directory, prefix) in groups {
             let Ok(entries) = fs::read_dir(directory) else {
@@ -1459,6 +1643,7 @@ impl Room {
             "exhibition.html",
             "catalog.txt",
             "catalog.html",
+            "deltas.txt",
         ] {
             if let Ok(body) = fs::read(self.room_dir().join(name)) {
                 values.push((String::from(name), body));
@@ -1669,6 +1854,7 @@ mod tests {
         assert!(inspect("exhibit").allowed);
         assert!(inspect("curate").allowed);
         assert!(inspect("verify").allowed);
+        assert!(inspect("delta").allowed);
         assert!(!inspect("escape").allowed);
         assert!(!inspect("../etc/passwd").allowed);
         assert!(!inspect("curl").allowed);
@@ -1703,6 +1889,13 @@ mod tests {
             value: 333,
             source: String::from("revision"),
         });
+        state.deltas.push(Delta {
+            run: 4,
+            kind: String::from("poem"),
+            changed: 12,
+            unchanged: 80,
+            improved: true,
+        });
         state.manifest_entries = 12;
         state.manifest_ok = true;
         state.last_ok = true;
@@ -1725,6 +1918,8 @@ mod tests {
         assert_eq!(room.state.artifacts, 3);
         assert_eq!(fs::read_dir(room.art_dir()).unwrap().count(), 3);
         assert_eq!(fs::read_dir(room.revision_dir()).unwrap().count(), 3);
+        assert_eq!(fs::read_dir(room.delta_dir()).unwrap().count(), 3);
+        assert_eq!(room.state.deltas.len(), 3);
         assert_eq!(room.state.curated.len(), 3);
         assert!(room.catalog_path().is_file());
         assert!(room.catalog_html_path().is_file());
@@ -1752,6 +1947,9 @@ mod tests {
         assert!(room.best_revision() > 0);
         assert_eq!(fs::read_dir(room.critique_dir()).unwrap().count(), 4);
         assert_eq!(fs::read_dir(room.revision_dir()).unwrap().count(), 4);
+        assert_eq!(fs::read_dir(room.delta_dir()).unwrap().count(), 4);
+        assert_eq!(room.state.deltas.len(), 4);
+        assert!(room.deltas_path().is_file());
         assert_eq!(room.state.curated.len(), 4);
         assert!(room.best_curation() > 0);
         assert!(room.catalog_path().is_file());
@@ -1766,6 +1964,13 @@ mod tests {
     fn fingerprint_is_stable() {
         assert_eq!(fingerprint(b"room"), fingerprint(b"room"));
         assert_ne!(fingerprint(b"room"), fingerprint(b"rove"));
+    }
+
+    #[test]
+    fn byte_delta_counts_shared_edges() {
+        assert_eq!(byte_delta(b"abcxyz123", b"abcXYZ123"), (3, 6));
+        assert_eq!(byte_delta(b"abc", b"abcdef"), (3, 3));
+        assert_eq!(byte_delta(b"", b""), (0, 0));
     }
 
     #[test]
