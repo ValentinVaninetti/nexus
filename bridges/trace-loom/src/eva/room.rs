@@ -2736,7 +2736,7 @@ impl Room {
         while self.state.continuity.len() > CONTINUITY_LIMIT {
             self.state.continuity.remove(0);
         }
-        self.refresh_continuity();
+        self.repair_continuity();
     }
 
     fn refresh_drill(&mut self) {
@@ -4605,6 +4605,29 @@ mod tests {
         assert!(room.state.continuity_ok);
         assert!(room.call("sweep", "").contains("ok=true"));
         assert!(room.verify_manifest());
+    }
+
+    #[test]
+    fn continuity_chain_trims_to_limit() {
+        let directory = tempfile::tempdir().unwrap();
+        let config = RoomConfig {
+            runs: directory.path().to_path_buf(),
+            cycles: 1,
+            seed: 104,
+            max_artifacts: 20,
+        };
+        let mut room = Room::load(config);
+        for _ in 0..10 {
+            assert!(room.run().pass);
+        }
+        assert_eq!(room.state.continuity_entries, 8);
+        assert_eq!(room.state.continuity.len(), 8);
+        assert_eq!(room.state.continuity.first().unwrap().run, 3);
+        assert_eq!(room.state.continuity.last().unwrap().run, 10);
+        let ledger = fs::read_to_string(room.continuity_path()).unwrap();
+        assert!(ledger.contains("continuity entries=8 limit=8 ok=true"));
+        assert_eq!(ledger.matches("chain=").count(), 8);
+        assert!(room.verify_continuity());
     }
 
     #[test]
