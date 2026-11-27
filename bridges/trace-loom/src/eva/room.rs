@@ -3569,6 +3569,13 @@ impl Room {
             "rejections",
             "replay",
             "resilience",
+            "capability",
+            "drill",
+            "continuity",
+            "continuity_fields",
+            "sweep",
+            "attestation",
+            "selfmodel",
             "manifest",
         ];
         self.refresh_catalog();
@@ -3577,6 +3584,12 @@ impl Room {
         self.refresh_rejections();
         self.refresh_replay();
         self.refresh_resilience();
+        self.refresh_capability();
+        self.refresh_drill();
+        self.repair_continuity();
+        self.refresh_continuity_fields();
+        self.refresh_sweep(false);
+        self.refresh_attestation();
         self.refresh_selfmodel();
         self.refresh_manifest();
         self.state.recovery_entries = entries.len() as u64;
@@ -4255,7 +4268,7 @@ mod tests {
         state.restores = 3;
         state.restore_entries = 1;
         state.recoveries = 2;
-        state.recovery_entries = 7;
+        state.recovery_entries = 14;
         state.tool_counts.insert(String::from("state"), 4);
         state.tool_accounting_entries = 1;
         state.tool_accounting_ok = true;
@@ -4615,6 +4628,8 @@ mod tests {
             room.catalog_path(),
             room.deltas_path(),
             room.rejections_path(),
+            room.continuity_path(),
+            room.continuity_fields_path(),
         ];
         let originals: Vec<Vec<u8>> = paths.iter().map(|path| fs::read(path).unwrap()).collect();
         for path in &paths {
@@ -4622,11 +4637,13 @@ mod tests {
         }
         assert!(!room.verify_manifest());
         let reply = room.call("recover", "");
-        assert!(reply.contains("entries=7"));
+        assert!(reply.contains("entries=14"));
         assert_eq!(room.state.recoveries, 1);
-        assert_eq!(room.state.recovery_entries, 7);
+        assert_eq!(room.state.recovery_entries, 14);
         assert!(room.state.quarantine_ok);
         assert!(room.state.manifest_ok);
+        assert!(room.state.continuity_ok);
+        assert!(room.state.continuity_field_ok);
         for (path, original) in paths.iter().zip(originals) {
             assert_eq!(fs::read(path).unwrap(), original);
         }
