@@ -2308,6 +2308,7 @@ impl Room {
         self.refresh_drill();
         self.append_continuity();
         self.refresh_continuity_fields();
+        self.refresh_digest();
         self.refresh_manifest();
         self.refresh_sweep(false);
         self.refresh_selfmodel();
@@ -3322,6 +3323,14 @@ impl Room {
             (
                 "transcript_entries".to_string(),
                 self.state.transcript_entries.to_string(),
+            ),
+            (
+                "continuity_entries".to_string(),
+                self.state.continuity_entries.to_string(),
+            ),
+            (
+                "continuity_field_entries".to_string(),
+                self.continuity_field_entries().to_string(),
             ),
         ]
     }
@@ -4970,7 +4979,7 @@ mod tests {
         let mut room = Room::load(config);
         assert!(room.run().pass);
         assert!(room.state.digest_ok);
-        assert_eq!(room.state.digest_entries, 18);
+        assert_eq!(room.state.digest_entries, 20);
         fs::write(room.digest_path(), "digest entries=0 ok=false\n").ok();
         assert!(!room.verify_digest());
         assert!(room.call("digest", "").contains("ok=true"));
