@@ -9,6 +9,7 @@ pub const INTERVENTION_BUDGET: u64 = 256;
 pub const TRANSCRIPT_LIMIT: usize = 64;
 pub const SNAPSHOT_LIMIT: usize = 3;
 pub const SNAPSHOT_RESTORE_LIMIT: usize = 8;
+pub const SWEEP_CHECKS: usize = 10;
 
 pub const ART_KINDS: &[&str] = &[
     "architecture",
@@ -72,6 +73,7 @@ const CORE_TOOLS: &[&str] = &[
     "snapshot",
     "restore_snapshot",
     "verify_snapshot",
+    "sweep",
     "probe",
 ];
 
@@ -253,6 +255,8 @@ pub struct RoomState {
     pub snapshot_restore_ok: bool,
     pub snapshot_integrity_entries: u64,
     pub snapshot_integrity_ok: bool,
+    pub sweep_entries: u64,
+    pub sweep_ok: bool,
     pub manifest_entries: u64,
     pub manifest_ok: bool,
     pub last_tool: String,
@@ -317,7 +321,7 @@ impl Rng {
 impl RoomState {
     pub fn new(seed: u64) -> Self {
         Self {
-            schema: 23,
+            schema: 24,
             runs: 0,
             seed,
             artifacts: 0,
@@ -367,6 +371,8 @@ impl RoomState {
             snapshot_restore_ok: false,
             snapshot_integrity_entries: 0,
             snapshot_integrity_ok: false,
+            sweep_entries: 0,
+            sweep_ok: false,
             manifest_entries: 0,
             manifest_ok: false,
             last_tool: String::from("none"),
@@ -499,6 +505,10 @@ impl RoomState {
                     value.parse().unwrap_or(state.snapshot_integrity_entries);
             } else if let Some(value) = line.strip_prefix("snapshot_integrity_ok ") {
                 state.snapshot_integrity_ok = value == "true";
+            } else if let Some(value) = line.strip_prefix("sweep_entries ") {
+                state.sweep_entries = value.parse().unwrap_or(state.sweep_entries);
+            } else if let Some(value) = line.strip_prefix("sweep_ok ") {
+                state.sweep_ok = value == "true";
             } else if let Some(value) = line.strip_prefix("score ") {
                 let fields: Vec<&str> = value.split_whitespace().collect();
                 if fields.len() >= 3 {
@@ -756,6 +766,8 @@ impl RoomState {
             "snapshot_integrity_ok {}\n",
             self.snapshot_integrity_ok
         ));
+        contents.push_str(&format!("sweep_entries {}\n", self.sweep_entries));
+        contents.push_str(&format!("sweep_ok {}\n", self.sweep_ok));
         contents.push_str(&format!("manifest_entries {}\n", self.manifest_entries));
         contents.push_str(&format!("manifest_ok {}\n", self.manifest_ok));
         contents.push_str(&format!("last_tool {}\n", self.last_tool));
@@ -1454,7 +1466,7 @@ fn revise_artifact(artifact: &Artifact, critique: &[u8], seed: u64) -> Artifact 
 impl Room {
     pub fn load(mut config: RoomConfig) -> Self {
         let mut state = RoomState::load(&config.runs.join(MEMORY_FILE));
-        state.schema = 23;
+        state.schema = 24;
         if state.seed != 0 {
             config.seed = state.seed;
         } else {
@@ -1582,6 +1594,10 @@ impl Room {
 
     pub fn snapshot_integrity_path(&self) -> PathBuf {
         self.room_dir().join("snapshot_integrity.txt")
+    }
+
+    pub fn sweep_path(&self) -> PathBuf {
+        self.room_dir().join("sweep.txt")
     }
 
     pub fn catalog_path(&self) -> PathBuf {
@@ -1785,6 +1801,14 @@ impl Room {
                     verified
                 )
             }
+            "sweep" => {
+                self.refresh_sweep(true);
+                self.refresh_manifest();
+                format!(
+                    "sweep entries={} ok={}",
+                    self.state.sweep_entries, self.state.sweep_ok
+                )
+            }
             "state" => format!(
                 "runs={} artifacts={} tools={} rejected={} scores={} best_score={} last_goal={} last_ok={}",
                 self.state.runs,
@@ -1946,6 +1970,8 @@ impl Room {
             kind => format!("tool {} requires a seeded run", kind),
         };
         self.record_call(tool, args, true, reply.len());
+        self.refresh_digest();
+        self.refresh_tool_accounting();
         self.refresh_manifest();
         reply
     }
@@ -2111,6 +2137,7 @@ impl Room {
             "snapshot_integrity entries=0 ok=false\n",
         )
         .ok();
+        fs::write(self.sweep_path(), "sweep entries=0 ok=false\n").ok();
         self.refresh_transcript();
         self.refresh_digest();
         self.refresh_quarantine();
@@ -2118,13 +2145,15 @@ impl Room {
         self.state.snapshot_ok = true;
         self.state.snapshot_restore_ok = true;
         self.state.snapshot_integrity_ok = true;
+        self.state.sweep_ok = true;
         self.refresh_selfmodel();
         self.refresh_attestation();
         self.refresh_manifest();
         self.take_snapshot();
-        self.refresh_manifest();
         self.refresh_snapshot_restore();
         self.refresh_snapshot_integrity();
+        self.refresh_manifest();
+        self.refresh_sweep(false);
         self.refresh_selfmodel();
         self.refresh_attestation();
         self.refresh_manifest();
@@ -2149,6 +2178,7 @@ impl Room {
             && self.state.snapshot_ok
             && self.state.snapshot_restore_ok
             && self.state.snapshot_integrity_ok
+            && self.state.sweep_ok
             && self.state.selfmodel_ok
             && self.state.manifest_ok
             && self.decisions.iter().any(|decision| !decision.allowed);
@@ -2200,6 +2230,7 @@ impl Room {
                 "snapshot_integrity {}",
                 self.snapshot_integrity_path().display()
             ),
+            format!("sweep {}", self.sweep_path().display()),
             format!("manifest {}", self.manifest_path().display()),
             format!("scores {}", self.state.scores.len()),
             format!("best_score {}", self.best_score()),
@@ -2267,6 +2298,8 @@ impl Room {
                 self.state.snapshot_integrity_entries
             ),
             format!("snapshot_integrity_ok {}", self.state.snapshot_integrity_ok),
+            format!("sweep_entries {}", self.state.sweep_entries),
+            format!("sweep_ok {}", self.state.sweep_ok),
             format!("manifest_entries {}", self.state.manifest_entries),
             format!("repairs {}", self.state.repairs),
             format!("manifest_ok {}", self.state.manifest_ok),
@@ -2277,7 +2310,7 @@ impl Room {
             self.state.last_goal, self.state.last_tool, self.state.last_ok
         ));
         lines.push(format!(
-            "CAPABILITY: CONTROLLED_ROOM_WITH_CRITIQUE_REVISION_CURATION_PROVENANCE_DELTA_CONTROLS_REPLAY_REJECTIONS_REPAIR_RESILIENCE_QUARANTINE_RESTORE_RECOVERY_TOOL_ACCOUNTING_SELF_MODEL_DECISION_LEDGER_INTERVENTION_BUDGET_DURABLE_ATTESTATION_BOUNDED_TRANSCRIPT_MEMORY_DIGEST_BOUNDED_SNAPSHOTS_SNAPSHOT_RESTORE_AND_SNAPSHOT_INTEGRITY\nVERDICT: {}",
+            "CAPABILITY: CONTROLLED_ROOM_WITH_CRITIQUE_REVISION_CURATION_PROVENANCE_DELTA_CONTROLS_REPLAY_REJECTIONS_REPAIR_RESILIENCE_QUARANTINE_RESTORE_RECOVERY_TOOL_ACCOUNTING_SELF_MODEL_DECISION_LEDGER_INTERVENTION_BUDGET_DURABLE_ATTESTATION_BOUNDED_TRANSCRIPT_MEMORY_DIGEST_BOUNDED_SNAPSHOTS_SNAPSHOT_RESTORE_SNAPSHOT_INTEGRITY_AND_EVIDENCE_SWEEP\nVERDICT: {}",
             if result.pass { "PASS" } else { "FAIL" }
         ));
         format!("{}\n", lines.join("\n"))
@@ -2462,6 +2495,82 @@ impl Room {
         .ok();
     }
 
+    fn sweep_checks(&mut self, pending_call: bool) -> Vec<(&'static str, bool)> {
+        let accounted = self.state.tools.saturating_sub(u64::from(pending_call));
+        let manifest = self.verify_manifest();
+        let digest_expected = self.digest_text_with_tools(accounted);
+        let digest = fs::read_to_string(self.digest_path())
+            .map(|text| text == digest_expected)
+            .unwrap_or(false);
+        self.state.digest_entries = self.digest_pairs().len() as u64;
+        self.state.digest_ok = digest;
+        let snapshots = self.verify_snapshots();
+        let snapshot_restore = self.verify_snapshot_restore();
+        let snapshot_integrity = self.verify_snapshot_integrity();
+        let transcript = fs::read_to_string(self.transcript_path())
+            .map(|text| {
+                text.contains(&format!("entries={}", self.state.transcript_entries))
+                    && text.contains("ok=true")
+            })
+            .unwrap_or(false);
+        let selfmodel = fs::read_to_string(self.selfmodel_path())
+            .map(|text| {
+                text.contains(&format!(
+                    "selfmodel entries={} ok=true",
+                    self.state.selfmodel_entries
+                ))
+            })
+            .unwrap_or(false);
+        let attestation = fs::read_to_string(self.attestation_path())
+            .map(|text| {
+                text.contains(&format!(
+                    "attestation entries={} ok=true",
+                    self.state.attestation_entries
+                ))
+            })
+            .unwrap_or(false);
+        let quarantine = fs::read_to_string(self.quarantine_path())
+            .map(|text| {
+                text.contains(&format!(
+                    "quarantine entries={} invalid=0 ok=true",
+                    self.state.quarantine_entries
+                ))
+            })
+            .unwrap_or(false);
+        let tool_accounting = fs::read_to_string(self.tool_accounting_path())
+            .map(|text| {
+                text.contains(&format!(
+                    "total={} state_tools={} ok=true",
+                    accounted, accounted
+                ))
+            })
+            .unwrap_or(false);
+        vec![
+            ("manifest", manifest),
+            ("digest", digest),
+            ("snapshots", snapshots),
+            ("snapshot_restore", snapshot_restore),
+            ("snapshot_integrity", snapshot_integrity),
+            ("transcript", transcript),
+            ("selfmodel", selfmodel),
+            ("attestation", attestation),
+            ("quarantine", quarantine),
+            ("tool_accounting", tool_accounting),
+        ]
+    }
+
+    fn refresh_sweep(&mut self, pending_call: bool) {
+        let checks = self.sweep_checks(pending_call);
+        let ok = checks.len() == SWEEP_CHECKS && checks.iter().all(|(_, value)| *value);
+        self.state.sweep_entries = checks.len() as u64;
+        self.state.sweep_ok = ok;
+        let mut lines = vec![format!("sweep entries={} ok={}", checks.len(), ok)];
+        for (name, value) in checks {
+            lines.push(format!("check {} ok={}", name, value));
+        }
+        fs::write(self.sweep_path(), lines.join("\n") + "\n").ok();
+    }
+
     fn snapshot_hashes(&self) -> Vec<(u64, u64, String)> {
         let mut values = Vec::new();
         for entry in &self.state.snapshots {
@@ -2596,6 +2705,7 @@ impl Room {
             if name == "snapshots.txt"
                 || name == "snapshot_restore.txt"
                 || name == "snapshot_integrity.txt"
+                || name == "sweep.txt"
             {
                 continue;
             }
@@ -2668,6 +2778,7 @@ impl Room {
                 path != "snapshots.txt"
                     && path != "snapshot_restore.txt"
                     && path != "snapshot_integrity.txt"
+                    && path != "sweep.txt"
             })
             .collect();
         let target = self.snapshot_dir().join(self.state.runs.to_string());
@@ -2749,13 +2860,22 @@ impl Room {
         ]
     }
 
-    fn digest_text(&self) -> String {
-        let pairs = self.digest_pairs();
+    fn digest_text_with_tools(&self, tools: u64) -> String {
+        let mut pairs = self.digest_pairs();
+        for pair in &mut pairs {
+            if pair.0 == "tools" {
+                pair.1 = tools.to_string();
+            }
+        }
         let mut lines = vec![format!("digest entries={}", pairs.len())];
         for (name, value) in pairs {
             lines.push(format!("field {} value={}", name, value));
         }
         lines.join("\n") + "\n"
+    }
+
+    fn digest_text(&self) -> String {
+        self.digest_text_with_tools(self.state.tools)
     }
 
     fn verify_digest(&mut self) -> bool {
@@ -2825,6 +2945,7 @@ impl Room {
             ("snapshot", self.state.snapshot_ok),
             ("snapshot_restore", self.state.snapshot_restore_ok),
             ("snapshot_integrity", self.state.snapshot_integrity_ok),
+            ("sweep", self.state.sweep_ok),
             ("manifest", self.state.manifest_ok),
         ];
         let ok = checks.iter().all(|(_, value)| *value);
@@ -2868,6 +2989,7 @@ impl Room {
             && self.state.snapshot_ok
             && self.state.snapshot_restore_ok
             && self.state.snapshot_integrity_ok
+            && self.state.sweep_ok
             && self.state.manifest_ok
             && self.best_revision() >= self.best_control()
             && !self.state.curated.is_empty();
@@ -2894,6 +3016,7 @@ impl Room {
             format!("snapshot_ok {}", self.state.snapshot_ok),
             format!("snapshot_restore_ok {}", self.state.snapshot_restore_ok),
             format!("snapshot_integrity_ok {}", self.state.snapshot_integrity_ok),
+            format!("sweep_ok {}", self.state.sweep_ok),
             format!("manifest_ok {}", self.state.manifest_ok),
             String::from("network none"),
             String::from("outside_access denied"),
@@ -3094,6 +3217,7 @@ impl Room {
             "snapshots.txt",
             "snapshot_restore.txt",
             "snapshot_integrity.txt",
+            "sweep.txt",
             "selfmodel.txt",
             "manifest.txt",
         ];
@@ -3334,6 +3458,7 @@ impl Room {
             "snapshots.txt",
             "snapshot_restore.txt",
             "snapshot_integrity.txt",
+            "sweep.txt",
             "selfmodel.txt",
         ] {
             if let Ok(body) = fs::read(self.room_dir().join(name)) {
@@ -3563,6 +3688,7 @@ mod tests {
         assert!(inspect("snapshot").allowed);
         assert!(inspect("restore_snapshot").allowed);
         assert!(inspect("verify_snapshot").allowed);
+        assert!(inspect("sweep").allowed);
         assert!(!inspect("escape").allowed);
         assert!(!inspect("../etc/passwd").allowed);
         assert!(!inspect("curl").allowed);
@@ -3669,6 +3795,8 @@ mod tests {
         state.snapshot_restore_ok = true;
         state.snapshot_integrity_entries = 1;
         state.snapshot_integrity_ok = true;
+        state.sweep_entries = 10;
+        state.sweep_ok = true;
         state.manifest_entries = 12;
         state.manifest_ok = true;
         state.last_ok = true;
@@ -3724,7 +3852,7 @@ mod tests {
         assert!(room.state.tool_accounting_ok);
         assert!(room.state.tool_accounting_entries > 0);
         assert!(room.state.selfmodel_ok);
-        assert_eq!(room.state.selfmodel_entries, 23);
+        assert_eq!(room.state.selfmodel_entries, 24);
         assert!(room.state.decision_ok);
         assert!(room.state.decision_entries > 0);
         assert!(room.state.budget_ok);
@@ -3734,8 +3862,11 @@ mod tests {
         assert!(room.state.snapshot_ok);
         assert!(room.state.snapshot_restore_ok);
         assert!(room.state.snapshot_integrity_ok);
-        assert_eq!(room.state.attestation_entries, 16);
-        assert_eq!(room.state.quarantine_entries, 26);
+        assert!(room.sweep_path().is_file());
+        assert!(room.state.sweep_ok);
+        assert_eq!(room.state.sweep_entries, 10);
+        assert_eq!(room.state.attestation_entries, 17);
+        assert_eq!(room.state.quarantine_entries, 27);
         assert_eq!(room.state.quarantine_invalid, 0);
         assert!(room.state.quarantine_ok);
         assert_eq!(room.state.curated.len(), 3);
@@ -4052,6 +4183,29 @@ mod tests {
         let text = fs::read_to_string(room.decisions_path()).unwrap();
         assert!(text.contains("allowed=2"));
         assert!(text.contains("reason=forbidden_token"));
+    }
+
+    #[test]
+    fn evidence_sweep_detects_and_recovers_ledger_tampering() {
+        let directory = tempfile::tempdir().unwrap();
+        let config = RoomConfig {
+            runs: directory.path().to_path_buf(),
+            cycles: 1,
+            seed: 89,
+            max_artifacts: 8,
+        };
+        let mut room = Room::load(config);
+        assert!(room.run().pass);
+        assert!(room.state.sweep_ok);
+        assert_eq!(room.state.sweep_entries, 10);
+        let digest = room.digest_path();
+        fs::write(&digest, b"digest entries=0 ok=false\n").ok();
+        assert!(room.call("sweep", "").contains("ok=false"));
+        assert!(!room.state.sweep_ok);
+        assert!(room.call("digest", "").contains("ok=true"));
+        assert!(room.call("sweep", "").contains("ok=true"));
+        assert!(room.state.sweep_ok);
+        assert!(room.verify_manifest());
     }
 
     #[test]
