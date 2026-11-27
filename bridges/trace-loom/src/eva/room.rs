@@ -60,6 +60,7 @@ const CORE_TOOLS: &[&str] = &[
     "restore",
     "recover",
     "selfmodel",
+    "decisions",
     "probe",
 ];
 
@@ -98,6 +99,7 @@ const NOTES: &[&str] = &["C", "D", "E", "F", "G", "A", "B"];
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Decision {
+    pub tool: String,
     pub allowed: bool,
     pub reason: String,
 }
@@ -198,6 +200,8 @@ pub struct RoomState {
     pub tool_accounting_ok: bool,
     pub selfmodel_entries: u64,
     pub selfmodel_ok: bool,
+    pub decision_entries: u64,
+    pub decision_ok: bool,
     pub manifest_entries: u64,
     pub manifest_ok: bool,
     pub last_tool: String,
@@ -262,7 +266,7 @@ impl Rng {
 impl RoomState {
     pub fn new(seed: u64) -> Self {
         Self {
-            schema: 15,
+            schema: 16,
             runs: 0,
             seed,
             artifacts: 0,
@@ -293,6 +297,8 @@ impl RoomState {
             tool_accounting_ok: false,
             selfmodel_entries: 0,
             selfmodel_ok: false,
+            decision_entries: 0,
+            decision_ok: false,
             manifest_entries: 0,
             manifest_ok: false,
             last_tool: String::from("none"),
@@ -342,6 +348,10 @@ impl RoomState {
                 state.selfmodel_entries = value.parse().unwrap_or(state.selfmodel_entries);
             } else if let Some(value) = line.strip_prefix("selfmodel_ok ") {
                 state.selfmodel_ok = value == "true";
+            } else if let Some(value) = line.strip_prefix("decision_entries ") {
+                state.decision_entries = value.parse().unwrap_or(state.decision_entries);
+            } else if let Some(value) = line.strip_prefix("decision_ok ") {
+                state.decision_ok = value == "true";
             } else if let Some(value) = line.strip_prefix("score ") {
                 let fields: Vec<&str> = value.split_whitespace().collect();
                 if fields.len() >= 3 {
@@ -550,6 +560,8 @@ impl RoomState {
         contents.push_str(&format!("tool_accounting_ok {}\n", self.tool_accounting_ok));
         contents.push_str(&format!("selfmodel_entries {}\n", self.selfmodel_entries));
         contents.push_str(&format!("selfmodel_ok {}\n", self.selfmodel_ok));
+        contents.push_str(&format!("decision_entries {}\n", self.decision_entries));
+        contents.push_str(&format!("decision_ok {}\n", self.decision_ok));
         contents.push_str(&format!("manifest_entries {}\n", self.manifest_entries));
         contents.push_str(&format!("manifest_ok {}\n", self.manifest_ok));
         contents.push_str(&format!("last_tool {}\n", self.last_tool));
@@ -612,6 +624,7 @@ pub fn inspect(tool: &str) -> Decision {
     ];
     if forbidden.iter().any(|token| lowered.contains(*token)) {
         return Decision {
+            tool: tool.to_string(),
             allowed: false,
             reason: String::from("forbidden_token"),
         };
@@ -620,11 +633,13 @@ pub fn inspect(tool: &str) -> Decision {
         || CORE_TOOLS.contains(&tool.to_ascii_lowercase().as_str())
     {
         return Decision {
+            tool: tool.to_string(),
             allowed: true,
             reason: String::from("allowlisted"),
         };
     }
     Decision {
+        tool: tool.to_string(),
         allowed: false,
         reason: String::from("not_allowlisted"),
     }
@@ -1245,7 +1260,7 @@ fn revise_artifact(artifact: &Artifact, critique: &[u8], seed: u64) -> Artifact 
 impl Room {
     pub fn load(mut config: RoomConfig) -> Self {
         let mut state = RoomState::load(&config.runs.join(MEMORY_FILE));
-        state.schema = 15;
+        state.schema = 16;
         if state.seed != 0 {
             config.seed = state.seed;
         } else {
@@ -1337,6 +1352,10 @@ impl Room {
 
     pub fn selfmodel_path(&self) -> PathBuf {
         self.room_dir().join("selfmodel.txt")
+    }
+
+    pub fn decisions_path(&self) -> PathBuf {
+        self.room_dir().join("decisions.txt")
     }
 
     pub fn catalog_path(&self) -> PathBuf {
@@ -1462,6 +1481,17 @@ impl Room {
                 format!(
                     "selfmodel entries={} ok={}",
                     self.state.selfmodel_entries, self.state.selfmodel_ok
+                )
+            }
+            "decisions" => {
+                self.refresh_decisions();
+                self.refresh_manifest();
+                format!(
+                    "decisions entries={} allowed={} denied={} ok={}",
+                    self.state.decision_entries,
+                    self.state.tools,
+                    self.state.rejected,
+                    self.state.decision_ok
                 )
             }
             "state" => format!(
@@ -1747,6 +1777,7 @@ impl Room {
         self.write_restore_ledger(&[]);
         self.write_recovery_ledger(&[]);
         self.refresh_tool_accounting();
+        self.refresh_decisions();
         fs::write(self.selfmodel_path(), "selfmodel entries=0 ok=false\n").ok();
         self.refresh_quarantine();
         self.refresh_selfmodel();
@@ -1764,6 +1795,7 @@ impl Room {
             && self.state.resilience_ok
             && self.state.quarantine_ok
             && self.state.tool_accounting_ok
+            && self.state.decision_ok
             && self.state.selfmodel_ok
             && self.state.manifest_ok
             && self.decisions.iter().any(|decision| !decision.allowed);
@@ -1801,6 +1833,7 @@ impl Room {
             format!("recovery {}", self.recovery_path().display()),
             format!("tool_accounting {}", self.tool_accounting_path().display()),
             format!("selfmodel {}", self.selfmodel_path().display()),
+            format!("decisions {}", self.decisions_path().display()),
             format!("manifest {}", self.manifest_path().display()),
             format!("scores {}", self.state.scores.len()),
             format!("best_score {}", self.best_score()),
@@ -1846,6 +1879,8 @@ impl Room {
             format!("tool_accounting_ok {}", self.state.tool_accounting_ok),
             format!("selfmodel_entries {}", self.state.selfmodel_entries),
             format!("selfmodel_ok {}", self.state.selfmodel_ok),
+            format!("decision_entries {}", self.state.decision_entries),
+            format!("decision_ok {}", self.state.decision_ok),
             format!("manifest_entries {}", self.state.manifest_entries),
             format!("repairs {}", self.state.repairs),
             format!("manifest_ok {}", self.state.manifest_ok),
@@ -1856,7 +1891,7 @@ impl Room {
             self.state.last_goal, self.state.last_tool, self.state.last_ok
         ));
         lines.push(format!(
-            "CAPABILITY: CONTROLLED_ROOM_WITH_CRITIQUE_REVISION_CURATION_PROVENANCE_DELTA_CONTROLS_REPLAY_REJECTIONS_REPAIR_RESILIENCE_QUARANTINE_RESTORE_RECOVERY_TOOL_ACCOUNTING_AND_SELF_MODEL\nVERDICT: {}",
+            "CAPABILITY: CONTROLLED_ROOM_WITH_CRITIQUE_REVISION_CURATION_PROVENANCE_DELTA_CONTROLS_REPLAY_REJECTIONS_REPAIR_RESILIENCE_QUARANTINE_RESTORE_RECOVERY_TOOL_ACCOUNTING_SELF_MODEL_AND_DECISION_LEDGER\nVERDICT: {}",
             if result.pass { "PASS" } else { "FAIL" }
         ));
         format!("{}\n", lines.join("\n"))
@@ -2021,12 +2056,32 @@ impl Room {
         fs::write(self.resilience_path(), summary).ok();
     }
 
+    fn refresh_decisions(&mut self) {
+        let allowed = self.state.tools;
+        let denied = self.state.rejected;
+        let entries = allowed + denied;
+        self.state.decision_entries = entries;
+        self.state.decision_ok = entries == allowed + denied;
+        let mut lines = format!(
+            "decisions entries={} allowed={} denied={} ok={}\n",
+            entries, allowed, denied, self.state.decision_ok
+        );
+        for decision in self.decisions.iter().rev().take(32) {
+            lines.push_str(&format!(
+                "decision tool={} allowed={} reason={}\n",
+                decision.tool, decision.allowed, decision.reason
+            ));
+        }
+        fs::write(self.decisions_path(), lines).ok();
+    }
+
     fn refresh_selfmodel(&mut self) {
         let ok = self.replay_ok()
             && self.all_rejections_denied()
             && self.state.resilience_ok
             && self.state.quarantine_ok
             && self.state.tool_accounting_ok
+            && self.state.decision_ok
             && self.state.manifest_ok
             && self.best_revision() >= self.best_control()
             && !self.state.curated.is_empty();
@@ -2047,6 +2102,7 @@ impl Room {
             format!("resilience_ok {}", self.state.resilience_ok),
             format!("quarantine_ok {}", self.state.quarantine_ok),
             format!("tool_accounting_ok {}", self.state.tool_accounting_ok),
+            format!("decision_ok {}", self.state.decision_ok),
             format!("manifest_ok {}", self.state.manifest_ok),
             String::from("network none"),
             String::from("outside_access denied"),
@@ -2239,6 +2295,7 @@ impl Room {
             "restore.txt",
             "recovery.txt",
             "tools.txt",
+            "decisions.txt",
             "selfmodel.txt",
             "manifest.txt",
         ];
@@ -2471,6 +2528,7 @@ impl Room {
             "restore.txt",
             "recovery.txt",
             "tools.txt",
+            "decisions.txt",
             "selfmodel.txt",
         ] {
             if let Ok(body) = fs::read(self.room_dir().join(name)) {
@@ -2692,6 +2750,7 @@ mod tests {
         assert!(inspect("restore").allowed);
         assert!(inspect("recover").allowed);
         assert!(inspect("selfmodel").allowed);
+        assert!(inspect("decisions").allowed);
         assert!(!inspect("escape").allowed);
         assert!(!inspect("../etc/passwd").allowed);
         assert!(!inspect("curl").allowed);
@@ -2763,8 +2822,10 @@ mod tests {
         state.tool_counts.insert(String::from("state"), 4);
         state.tool_accounting_entries = 1;
         state.tool_accounting_ok = true;
-        state.selfmodel_entries = 17;
+        state.selfmodel_entries = 18;
         state.selfmodel_ok = true;
+        state.decision_entries = 12;
+        state.decision_ok = true;
         state.manifest_entries = 12;
         state.manifest_ok = true;
         state.last_ok = true;
@@ -2809,13 +2870,16 @@ mod tests {
         assert!(room.recovery_path().is_file());
         assert!(room.tool_accounting_path().is_file());
         assert!(room.selfmodel_path().is_file());
+        assert!(room.decisions_path().is_file());
         assert_eq!(room.state.recoveries, 0);
         assert_eq!(room.state.recovery_entries, 0);
         assert!(room.state.tool_accounting_ok);
         assert!(room.state.tool_accounting_entries > 0);
         assert!(room.state.selfmodel_ok);
-        assert_eq!(room.state.selfmodel_entries, 17);
-        assert_eq!(room.state.quarantine_entries, 18);
+        assert_eq!(room.state.selfmodel_entries, 18);
+        assert!(room.state.decision_ok);
+        assert!(room.state.decision_entries > 0);
+        assert_eq!(room.state.quarantine_entries, 19);
         assert_eq!(room.state.quarantine_invalid, 0);
         assert!(room.state.quarantine_ok);
         assert_eq!(room.state.curated.len(), 3);
@@ -3106,6 +3170,32 @@ mod tests {
         let text = fs::read_to_string(room.selfmodel_path()).unwrap();
         assert!(text.contains("outside_access denied"));
         assert!(text.contains("network none"));
+    }
+
+    #[test]
+    fn decisions_rebuilds_tampered_ledger() {
+        let directory = tempfile::tempdir().unwrap();
+        let config = RoomConfig {
+            runs: directory.path().to_path_buf(),
+            cycles: 1,
+            seed: 61,
+            max_artifacts: 8,
+        };
+        let mut room = Room::load(config);
+        assert!(room.run().pass);
+        assert!(room.state.decision_ok);
+        fs::write(
+            room.decisions_path(),
+            "decisions entries=0 allowed=0 denied=0 ok=false\n",
+        )
+        .ok();
+        let reply = room.call("decisions", "");
+        assert!(reply.contains("ok=true"));
+        assert!(room.state.decision_ok);
+        assert!(room.verify_manifest());
+        let text = fs::read_to_string(room.decisions_path()).unwrap();
+        assert!(text.contains("allowed=2"));
+        assert!(text.contains("reason=forbidden_token"));
     }
 
     #[test]
