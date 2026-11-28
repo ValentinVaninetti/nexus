@@ -3692,6 +3692,7 @@ impl Room {
             "attestation",
             "selfmodel",
             "capability_selfmodel",
+            "capability_schema",
             "manifest",
         ];
         self.refresh_catalog();
@@ -4776,9 +4777,9 @@ mod tests {
         }
         assert!(!room.verify_manifest());
         let reply = room.call("recover", "");
-        assert!(reply.contains("entries=22"));
+        assert!(reply.contains("entries=23"));
         assert_eq!(room.state.recoveries, 1);
-        assert_eq!(room.state.recovery_entries, 22);
+        assert_eq!(room.state.recovery_entries, 23);
         assert!(room.state.quarantine_ok);
         assert!(room.state.manifest_ok);
         assert!(room.state.continuity_ok);
@@ -4794,9 +4795,15 @@ mod tests {
         assert!(fs::read_to_string(room.attestation_path())
             .unwrap()
             .contains("check capability_selfmodel ok=true"));
+        assert!(fs::read_to_string(room.attestation_path())
+            .unwrap()
+            .contains("check capability_schema ok=true"));
         assert!(fs::read_to_string(room.capability_path())
             .unwrap()
             .contains("selfmodel_entries 36"));
+        assert!(fs::read_to_string(room.capability_path())
+            .unwrap()
+            .contains(&format!("schema {}", room.state.schema)));
         for (path, original) in paths.iter().zip(originals) {
             assert_eq!(fs::read(path).unwrap(), original);
         }
