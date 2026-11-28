@@ -2239,7 +2239,7 @@ impl Room {
         self.write_gallery();
         self.write_exhibition();
         self.refresh_catalog();
-        self.refresh_controls();
+        self.refresh_controls(true);
         self.refresh_deltas();
         self.refresh_rejections();
         self.refresh_replay();
@@ -3638,7 +3638,7 @@ impl Room {
             "manifest",
         ];
         self.refresh_catalog();
-        self.refresh_controls();
+        self.refresh_controls(false);
         self.refresh_deltas();
         self.refresh_rejections();
         self.refresh_replay();
@@ -3887,7 +3887,7 @@ impl Room {
         fs::write(self.replay_html_path(), html).ok();
     }
 
-    fn refresh_controls(&mut self) {
+    fn refresh_controls(&mut self, record: bool) {
         fs::create_dir_all(self.control_dir()).ok();
         let memorized = self
             .artifacts
@@ -3902,11 +3902,13 @@ impl Room {
                 .control_dir()
                 .join(format!("{:03}_{}.txt", self.state.runs, label));
             fs::write(&path, &body).ok();
-            self.state.controls.push(Control {
-                run: self.state.runs,
-                kind: String::from(label),
-                value,
-            });
+            if record {
+                self.state.controls.push(Control {
+                    run: self.state.runs,
+                    kind: String::from(label),
+                    value,
+                });
+            }
             index.push(format!(
                 "control run={} kind={} bytes={} score={} hash={}",
                 self.state.runs,
@@ -4735,6 +4737,12 @@ mod tests {
         assert!(fs::read_to_string(room.recovery_path())
             .unwrap()
             .contains("rebuilt catalog"));
+        let controls = room.state.controls.len();
+        let second = room.call("recover", "");
+        assert!(second.contains("total=2"));
+        assert_eq!(room.state.controls.len(), controls);
+        assert!(room.state.attestation_ok);
+        assert!(room.verify_manifest());
     }
 
     #[test]
