@@ -3464,6 +3464,15 @@ impl Room {
             })
             .unwrap_or_default()
             == self.state.selfmodel_entries.to_string();
+        let capability_recovery_entries = fs::read_to_string(self.capability_path())
+            .ok()
+            .and_then(|text| {
+                text.lines()
+                    .find_map(|line| line.strip_prefix("recovery_entries "))
+                    .map(String::from)
+            })
+            .unwrap_or_default()
+            == self.state.recovery_entries.to_string();
         let selfmodel_text = fs::read_to_string(self.selfmodel_path()).unwrap_or_default();
         let selfmodel_recovery_entries = selfmodel_text
             .lines()
@@ -3496,6 +3505,7 @@ impl Room {
             ("sweep", self.state.sweep_ok),
             ("capability", self.state.capability_ok),
             ("capability_selfmodel", capability_selfmodel),
+            ("capability_recovery_entries", capability_recovery_entries),
             ("drill", self.state.drill_ok),
             ("continuity", self.state.continuity_ok),
             ("continuity_fields", self.state.continuity_field_ok),
@@ -4509,7 +4519,7 @@ mod tests {
         assert!(room.drill_path().is_file());
         assert!(room.state.drill_ok);
         assert_eq!(room.state.drill_entries, 13);
-        assert_eq!(room.state.attestation_entries, 25);
+        assert_eq!(room.state.attestation_entries, 26);
         assert_eq!(room.state.quarantine_entries, 31);
         assert_eq!(room.state.quarantine_invalid, 0);
         assert!(room.state.quarantine_ok);
