@@ -3464,6 +3464,11 @@ impl Room {
             .unwrap_or_default()
             == self.state.selfmodel_entries.to_string();
         let selfmodel_text = fs::read_to_string(self.selfmodel_path()).unwrap_or_default();
+        let selfmodel_recovery_entries = selfmodel_text
+            .lines()
+            .find_map(|line| line.strip_prefix("recovery_entries "))
+            .unwrap_or_default()
+            == self.state.recovery_entries.to_string();
         let interventions = selfmodel_text
             .contains(&format!("intervention_budget {}", INTERVENTION_BUDGET))
             && selfmodel_text.contains(&format!("repairs {}", self.state.repairs))
@@ -3481,6 +3486,7 @@ impl Room {
             ("decisions", self.state.decision_ok),
             ("budget", self.state.budget_ok),
             ("intervention_counts", interventions),
+            ("selfmodel_recovery_entries", selfmodel_recovery_entries),
             ("transcript", self.state.transcript_ok),
             ("digest", self.state.digest_ok),
             ("snapshot", self.state.snapshot_ok),
@@ -4502,7 +4508,7 @@ mod tests {
         assert!(room.drill_path().is_file());
         assert!(room.state.drill_ok);
         assert_eq!(room.state.drill_entries, 13);
-        assert_eq!(room.state.attestation_entries, 24);
+        assert_eq!(room.state.attestation_entries, 25);
         assert_eq!(room.state.quarantine_entries, 31);
         assert_eq!(room.state.quarantine_invalid, 0);
         assert!(room.state.quarantine_ok);
