@@ -4749,9 +4749,17 @@ mod tests {
             .unwrap()
             .contains("rebuilt catalog"));
         let controls = room.state.controls.len();
+        let deltas = room.state.deltas.len();
+        let replay = room.state.replay.len();
+        let rejections = room.state.rejections.len();
+        let curated = room.state.curated.len();
         let second = room.call("recover", "");
         assert!(second.contains("total=2"));
         assert_eq!(room.state.controls.len(), controls);
+        assert_eq!(room.state.deltas.len(), deltas);
+        assert_eq!(room.state.replay.len(), replay);
+        assert_eq!(room.state.rejections.len(), rejections);
+        assert_eq!(room.state.curated.len(), curated);
         assert!(room.state.attestation_ok);
         assert!(room.verify_manifest());
     }

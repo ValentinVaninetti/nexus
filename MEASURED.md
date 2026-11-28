@@ -3271,3 +3271,12 @@ Predictions before runs, corrections kept. Every claim needs a number.
 - **Result:** scoped checks and 81 library tests passed with no failed first attempt. The continuation loaded the prior `runs 394` memory, normalized it to `schema 31`, and reached runs 400 with attestation_entries 23, capability_ok true, sweep_ok true, manifest_entries 1704, and VERDICT PASS. `eva_room_memory.txt` recorded `schema 31`, and `eva_room_report_v400.txt` and `eva_room_memory_v400.txt` were written. The report still recorded network none, outside_access denied, and self_modification denied.
 - **Judgment:** prediction held. The schema bump seals the intervention-attestation invariant set without new tools, outside access, source mutation, adopted-evidence mutation, frozen-hash change, or final-report change.
 - **Evidence:** runs/eva_room.txt, runs/eva_room_memory.txt, runs/eva_room_report_v400.txt, runs/eva_room_memory_v400.txt, runs/eva_room/capability.txt, runs/eva_room/resilience.txt, bridges/trace-loom/src/eva/room.rs, `AGENTS.md`, `MEASURED.md`.
+
+## Room 50 broad recovery idempotence — prediction
+
+### Controlled room broad recovery idempotence — prediction
+- **Prediction:** a second recovery will preserve controls, deltas, replay, rejections, and curated counts exactly while remaining attested and manifest-valid.
+- **Implementation:** extend the recovery test to snapshot those five durable lengths before the second call and assert exact equality afterward.
+- **Result:** scoped checks and 81 library tests passed with no failed first attempt. The second recovery reported `total=2`, all five lengths stayed equal, `attestation_ok` remained true, and `verify_manifest()` remained true. The continuation loaded the prior `runs 400` memory and reached runs 406 with control_entries 162, delta_entries 374, replay_entries 406, rejection_entries 326, manifest_entries 1731, and VERDICT PASS. `eva_room_report_v406.txt` and `eva_room_memory_v406.txt` were written. The report still recorded network none, outside_access denied, and self_modification denied.
+- **Judgment:** prediction held. Repeated recovery now has explicit evidence that it does not inflate derived histories; no new tool, outside access, source mutation, adopted-evidence mutation, frozen-hash change, or final-report change was introduced.
+- **Evidence:** runs/eva_room.txt, runs/eva_room_memory.txt, runs/eva_room_report_v406.txt, runs/eva_room_memory_v406.txt, runs/eva_room/recovery.txt, bridges/trace-loom/src/eva/room.rs, `AGENTS.md`, `MEASURED.md`.
