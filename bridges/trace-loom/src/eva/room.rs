@@ -3659,6 +3659,7 @@ impl Room {
             "sweep",
             "attestation",
             "selfmodel",
+            "capability_selfmodel",
             "manifest",
         ];
         self.refresh_catalog();
@@ -4731,6 +4732,7 @@ mod tests {
             room.digest_path(),
             room.selfmodel_path(),
             room.attestation_path(),
+            room.capability_path(),
             room.transcript_path(),
         ];
         let originals: Vec<Vec<u8>> = paths.iter().map(|path| fs::read(path).unwrap()).collect();
@@ -4742,9 +4744,9 @@ mod tests {
         }
         assert!(!room.verify_manifest());
         let reply = room.call("recover", "");
-        assert!(reply.contains("entries=21"));
+        assert!(reply.contains("entries=22"));
         assert_eq!(room.state.recoveries, 1);
-        assert_eq!(room.state.recovery_entries, 21);
+        assert_eq!(room.state.recovery_entries, 22);
         assert!(room.state.quarantine_ok);
         assert!(room.state.manifest_ok);
         assert!(room.state.continuity_ok);
@@ -4753,9 +4755,16 @@ mod tests {
         assert!(room.state.selfmodel_ok);
         assert!(room.state.transcript_ok);
         assert!(room.state.attestation_ok);
+        assert!(room.state.capability_ok);
         assert!(fs::read_to_string(room.attestation_path())
             .unwrap()
             .contains("check continuity_head ok=true"));
+        assert!(fs::read_to_string(room.attestation_path())
+            .unwrap()
+            .contains("check capability_selfmodel ok=true"));
+        assert!(fs::read_to_string(room.capability_path())
+            .unwrap()
+            .contains("selfmodel_entries 35"));
         for (path, original) in paths.iter().zip(originals) {
             assert_eq!(fs::read(path).unwrap(), original);
         }
