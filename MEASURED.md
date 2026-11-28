@@ -3262,3 +3262,12 @@ Predictions before runs, corrections kept. Every claim needs a number.
 - **Result:** scoped checks and 81 library tests passed with no failed first attempt. The continuation loaded the prior `runs 388` memory and reached runs 394 with attestation_entries 23, attestation_ok true, selfmodel_entries 35, manifest_entries 1677, and VERDICT PASS. `eva_room_report_v394.txt` and `eva_room_memory_v394.txt` were written. The report still recorded network none, outside_access denied, and self_modification denied.
 - **Judgment:** prediction held. Attestation now cross-checks self-model intervention claims against durable counters; no new tool, outside access, source mutation, adopted-evidence mutation, frozen-hash change, or final-report change was introduced.
 - **Evidence:** runs/eva_room.txt, runs/eva_room_memory.txt, runs/eva_room_report_v394.txt, runs/eva_room_memory_v394.txt, runs/eva_room/attestation.txt, runs/eva_room/selfmodel.txt, bridges/trace-loom/src/eva/room.rs, `AGENTS.md`, `MEASURED.md`.
+
+## Room 49 schema 31 seals intervention attestation — prediction
+
+### Controlled room schema 31 seals intervention attestation — prediction
+- **Prediction:** advancing the durable room schema from 30 to 31 will bind memory, resilience copies, and capability receipt to the 23-verdict attestation set while preserving PASS.
+- **Implementation:** update the schema constant, load normalization, capability checks, and corrupted-state copy together, then rerun from prior memory.
+- **Result:** scoped checks and 81 library tests passed with no failed first attempt. The continuation loaded the prior `runs 394` memory, normalized it to `schema 31`, and reached runs 400 with attestation_entries 23, capability_ok true, sweep_ok true, manifest_entries 1704, and VERDICT PASS. `eva_room_memory.txt` recorded `schema 31`, and `eva_room_report_v400.txt` and `eva_room_memory_v400.txt` were written. The report still recorded network none, outside_access denied, and self_modification denied.
+- **Judgment:** prediction held. The schema bump seals the intervention-attestation invariant set without new tools, outside access, source mutation, adopted-evidence mutation, frozen-hash change, or final-report change.
+- **Evidence:** runs/eva_room.txt, runs/eva_room_memory.txt, runs/eva_room_report_v400.txt, runs/eva_room_memory_v400.txt, runs/eva_room/capability.txt, runs/eva_room/resilience.txt, bridges/trace-loom/src/eva/room.rs, `AGENTS.md`, `MEASURED.md`.
