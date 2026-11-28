@@ -3370,3 +3370,12 @@ Predictions before runs, corrections kept. Every claim needs a number.
 - **Result:** scoped checks and 81 library tests passed with no failed first attempt. The continuation loaded the prior `runs 460` memory and reached runs 466 with selfmodel_entries 36, attestation_entries 25, capability_ok true, attestation_ok true, manifest_entries 2001, and VERDICT PASS. `attestation.txt` recorded `check selfmodel_recovery_entries ok=true`, and `eva_room_report_v466.txt` and `eva_room_memory_v466.txt` were written. The report still recorded network none, outside_access denied, and self_modification denied.
 - **Judgment:** prediction held. The attestation now binds the self-model recovery-entry count without new tools, outside access, source mutation, adopted-evidence mutation, frozen-hash change, or final-report change.
 - **Evidence:** runs/eva_room.txt, runs/eva_room_memory.txt, runs/eva_room_report_v466.txt, runs/eva_room_memory_v466.txt, runs/eva_room/attestation.txt, runs/eva_room/selfmodel.txt, bridges/trace-loom/src/eva/room.rs, `AGENTS.md`, `MEASURED.md`.
+
+## Room 61 schema 36 seals self-model recovery attestation — prediction
+
+### Controlled room schema 36 seals self-model recovery attestation — prediction
+- **Prediction:** advancing the durable room schema from 35 to 36 will bind memory, resilience copies, and capability checks to the self-model recovery-entry attestation while preserving PASS.
+- **Implementation:** update the schema constant, load normalization, capability checks, and corrupted-state copy together, then rerun from prior memory.
+- **Result:** scoped checks and 81 library tests passed with no failed first attempt. The continuation loaded the prior `runs 466` memory, normalized it to `schema 36`, and reached runs 472 with attestation_entries 25, capability_ok true, attestation_ok true, sweep_ok true, manifest_entries 2028, and VERDICT PASS. `eva_room_memory.txt` recorded `schema 36`, and `eva_room_report_v472.txt` and `eva_room_memory_v472.txt` were written. The report still recorded network none, outside_access denied, and self_modification denied.
+- **Judgment:** prediction held. The schema bump seals the self-model recovery attestation without new tools, outside access, source mutation, adopted-evidence mutation, frozen-hash change, or final-report change.
+- **Evidence:** runs/eva_room.txt, runs/eva_room_memory.txt, runs/eva_room_report_v472.txt, runs/eva_room_memory_v472.txt, runs/eva_room/attestation.txt, runs/eva_room/resilience.txt, bridges/trace-loom/src/eva/room.rs, `AGENTS.md`, `MEASURED.md`.
