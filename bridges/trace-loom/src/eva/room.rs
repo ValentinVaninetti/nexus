@@ -3320,6 +3320,10 @@ impl Room {
             ("restores".to_string(), self.state.restores.to_string()),
             ("recoveries".to_string(), self.state.recoveries.to_string()),
             (
+                "recovery_entries".to_string(),
+                self.state.recovery_entries.to_string(),
+            ),
+            (
                 "tool_kinds".to_string(),
                 self.state.tool_counts.len().to_string(),
             ),
@@ -5143,7 +5147,7 @@ mod tests {
         let mut room = Room::load(config);
         assert!(room.run().pass);
         assert!(room.state.digest_ok);
-        assert_eq!(room.state.digest_entries, 21);
+        assert_eq!(room.state.digest_entries, 22);
         fs::write(room.digest_path(), "digest entries=0 ok=false\n").ok();
         assert!(!room.verify_digest());
         assert!(room.call("digest", "").contains("ok=true"));

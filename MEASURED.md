@@ -3334,3 +3334,12 @@ Predictions before runs, corrections kept. Every claim needs a number.
 - **Result:** scoped checks and 81 library tests passed with no failed first attempt. The continuation loaded the prior `runs 436` memory, normalized it to `schema 34`, and reached runs 442 with attestation_entries 24, capability_ok true, attestation_ok true, sweep_ok true, manifest_entries 1893, and VERDICT PASS. `eva_room_memory.txt` recorded `schema 34`, and `eva_room_report_v442.txt` and `eva_room_memory_v442.txt` were written. The report still recorded network none, outside_access denied, and self_modification denied.
 - **Judgment:** prediction held. The schema bump seals the expanded recovery contract without new tools, outside access, source mutation, adopted-evidence mutation, frozen-hash change, or final-report change.
 - **Evidence:** runs/eva_room.txt, runs/eva_room_memory.txt, runs/eva_room_report_v442.txt, runs/eva_room_memory_v442.txt, runs/eva_room/recovery.txt, runs/eva_room/resilience.txt, bridges/trace-loom/src/eva/room.rs, `AGENTS.md`, `MEASURED.md`.
+
+## Room 57 digest binds recovery entries — prediction
+
+### Controlled room digest binds recovery entries — prediction
+- **Prediction:** adding `recovery_entries` to the durable digest will bind the recovery ledger size to canonical memory while preserving PASS.
+- **Implementation:** append a `recovery_entries` field to `digest_pairs`, raise the digest target from 21 to 22, update the digest test and `AGENTS.md`, then rerun from prior memory.
+- **Result:** scoped checks and 81 library tests passed with no failed first attempt. The continuation loaded the prior `runs 442` memory and reached runs 448 with digest_entries 22, digest_ok true, attestation_ok true, manifest_entries 1920, and VERDICT PASS. `digest.txt` recorded `field recovery_entries value=0` during normal runs, and `eva_room_report_v448.txt` and `eva_room_memory_v448.txt` were written. The report still recorded network none, outside_access denied, and self_modification denied.
+- **Judgment:** prediction held. The digest now covers the recovery ledger size in addition to the recovery count without new tools, outside access, source mutation, adopted-evidence mutation, frozen-hash change, or final-report change.
+- **Evidence:** runs/eva_room.txt, runs/eva_room_memory.txt, runs/eva_room_report_v448.txt, runs/eva_room_memory_v448.txt, runs/eva_room/digest.txt, runs/eva_room/recovery.txt, bridges/trace-loom/src/eva/room.rs, `AGENTS.md`, `MEASURED.md`.
