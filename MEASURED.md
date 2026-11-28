@@ -3343,3 +3343,12 @@ Predictions before runs, corrections kept. Every claim needs a number.
 - **Result:** scoped checks and 81 library tests passed with no failed first attempt. The continuation loaded the prior `runs 442` memory and reached runs 448 with digest_entries 22, digest_ok true, attestation_ok true, manifest_entries 1920, and VERDICT PASS. `digest.txt` recorded `field recovery_entries value=0` during normal runs, and `eva_room_report_v448.txt` and `eva_room_memory_v448.txt` were written. The report still recorded network none, outside_access denied, and self_modification denied.
 - **Judgment:** prediction held. The digest now covers the recovery ledger size in addition to the recovery count without new tools, outside access, source mutation, adopted-evidence mutation, frozen-hash change, or final-report change.
 - **Evidence:** runs/eva_room.txt, runs/eva_room_memory.txt, runs/eva_room_report_v448.txt, runs/eva_room_memory_v448.txt, runs/eva_room/digest.txt, runs/eva_room/recovery.txt, bridges/trace-loom/src/eva/room.rs, `AGENTS.md`, `MEASURED.md`.
+
+## Room 58 schema 35 seals recovery digest binding — prediction
+
+### Controlled room schema 35 seals recovery digest binding — prediction
+- **Prediction:** advancing the durable room schema from 34 to 35 will bind memory, resilience copies, and capability checks to the recovery-entries digest field while preserving PASS.
+- **Implementation:** update the schema constant, load normalization, capability checks, and corrupted-state copy together, then rerun from prior memory.
+- **Result:** scoped checks and 81 library tests passed with no failed first attempt. The continuation loaded the prior `runs 448` memory, normalized it to `schema 35`, and reached runs 454 with digest_entries 22, digest_ok true, attestation_ok true, manifest_entries 1947, and VERDICT PASS. `eva_room_memory.txt` recorded `schema 35`, and `eva_room_report_v454.txt` and `eva_room_memory_v454.txt` were written. The report still recorded network none, outside_access denied, and self_modification denied.
+- **Judgment:** prediction held. The schema bump seals the recovery/digest binding without new tools, outside access, source mutation, adopted-evidence mutation, frozen-hash change, or final-report change.
+- **Evidence:** runs/eva_room.txt, runs/eva_room_memory.txt, runs/eva_room_report_v454.txt, runs/eva_room_memory_v454.txt, runs/eva_room/digest.txt, runs/eva_room/resilience.txt, bridges/trace-loom/src/eva/room.rs, `AGENTS.md`, `MEASURED.md`.
