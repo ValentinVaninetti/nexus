@@ -3539,6 +3539,10 @@ impl Room {
             format!("tool_accounting_ok {}", self.state.tool_accounting_ok),
             format!("decision_ok {}", self.state.decision_ok),
             format!("budget_ok {}", self.state.budget_ok),
+            format!("intervention_budget {}", INTERVENTION_BUDGET),
+            format!("repairs {}", self.state.repairs),
+            format!("restores {}", self.state.restores),
+            format!("recoveries {}", self.state.recoveries),
             format!("digest_ok {}", self.state.digest_ok),
             format!("snapshot_ok {}", self.state.snapshot_ok),
             format!("snapshot_restore_ok {}", self.state.snapshot_restore_ok),
@@ -4449,7 +4453,7 @@ mod tests {
         assert!(room.state.tool_accounting_ok);
         assert!(room.state.tool_accounting_entries > 0);
         assert!(room.state.selfmodel_ok);
-        assert_eq!(room.state.selfmodel_entries, 31);
+        assert_eq!(room.state.selfmodel_entries, 35);
         assert!(room.state.decision_ok);
         assert!(room.state.decision_entries > 0);
         assert!(room.state.budget_ok);
