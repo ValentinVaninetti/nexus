@@ -3567,6 +3567,7 @@ impl Room {
             format!("repairs {}", self.state.repairs),
             format!("restores {}", self.state.restores),
             format!("recoveries {}", self.state.recoveries),
+            format!("recovery_entries {}", self.state.recovery_entries),
             format!("digest_ok {}", self.state.digest_ok),
             format!("snapshot_ok {}", self.state.snapshot_ok),
             format!("snapshot_restore_ok {}", self.state.snapshot_restore_ok),
@@ -4479,7 +4480,7 @@ mod tests {
         assert!(room.state.tool_accounting_ok);
         assert!(room.state.tool_accounting_entries > 0);
         assert!(room.state.selfmodel_ok);
-        assert_eq!(room.state.selfmodel_entries, 35);
+        assert_eq!(room.state.selfmodel_entries, 36);
         assert!(room.state.decision_ok);
         assert!(room.state.decision_entries > 0);
         assert!(room.state.budget_ok);
@@ -4768,7 +4769,7 @@ mod tests {
             .contains("check capability_selfmodel ok=true"));
         assert!(fs::read_to_string(room.capability_path())
             .unwrap()
-            .contains("selfmodel_entries 35"));
+            .contains("selfmodel_entries 36"));
         for (path, original) in paths.iter().zip(originals) {
             assert_eq!(fs::read(path).unwrap(), original);
         }
