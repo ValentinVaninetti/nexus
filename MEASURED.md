@@ -3289,3 +3289,12 @@ Predictions before runs, corrections kept. Every claim needs a number.
 - **Result:** scoped checks and 81 library tests passed with no failed first attempt. The continuation loaded the prior `runs 406` memory and reached runs 412 with capability_entries 4, capability_ok true, selfmodel_entries 35, attestation_ok true, manifest_entries 1758, and VERDICT PASS. `capability.txt` recorded `selfmodel_entries 35`, and `eva_room_report_v412.txt` and `eva_room_memory_v412.txt` were written. The report still recorded network none, outside_access denied, and self_modification denied.
 - **Judgment:** prediction held. The capability receipt now binds the measured self-model size to the allowlisted tool set and schema; no new tool, outside access, source mutation, adopted-evidence mutation, frozen-hash change, or final-report change was introduced.
 - **Evidence:** runs/eva_room.txt, runs/eva_room_memory.txt, runs/eva_room_report_v412.txt, runs/eva_room_memory_v412.txt, runs/eva_room/capability.txt, bridges/trace-loom/src/eva/room.rs, `AGENTS.md`, `MEASURED.md`.
+
+## Room 52 schema 32 seals capability binding — prediction
+
+### Controlled room schema 32 seals capability binding — prediction
+- **Prediction:** advancing the durable room schema from 31 to 32 will bind memory, resilience copies, and capability receipt to the self-model-size binding while preserving PASS.
+- **Implementation:** update the schema constant, load normalization, capability checks, and corrupted-state copy together, then rerun from prior memory.
+- **Result:** scoped checks and 81 library tests passed with no failed first attempt. The continuation loaded the prior `runs 412` memory, normalized it to `schema 32`, and reached runs 418 with capability_entries 4, capability_ok true, attestation_ok true, sweep_ok true, manifest_entries 1785, and VERDICT PASS. `eva_room_memory.txt` recorded `schema 32`, and `eva_room_report_v418.txt` and `eva_room_memory_v418.txt` were written. The report still recorded network none, outside_access denied, and self_modification denied.
+- **Judgment:** prediction held. The schema bump seals the capability/self-model binding without new tools, outside access, source mutation, adopted-evidence mutation, frozen-hash change, or final-report change.
+- **Evidence:** runs/eva_room.txt, runs/eva_room_memory.txt, runs/eva_room_report_v418.txt, runs/eva_room_memory_v418.txt, runs/eva_room/capability.txt, runs/eva_room/resilience.txt, bridges/trace-loom/src/eva/room.rs, `AGENTS.md`, `MEASURED.md`.
