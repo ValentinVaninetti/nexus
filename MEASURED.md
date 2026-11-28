@@ -3415,3 +3415,12 @@ Predictions before runs, corrections kept. Every claim needs a number.
 - **Result:** scoped checks and 81 library tests passed with no failed first attempt. The continuation loaded the prior `runs 490` memory and reached runs 496 with attestation_entries 27, capability_ok true, attestation_ok true, manifest_entries 2136, and VERDICT PASS. `attestation.txt` recorded `check capability_schema ok=true`, and `eva_room_report_v496.txt` and `eva_room_memory_v496.txt` were written. The report still recorded network none, outside_access denied, and self_modification denied.
 - **Judgment:** prediction held. The attestation now binds the capability schema without new tools, outside access, source mutation, adopted-evidence mutation, frozen-hash change, or final-report change.
 - **Evidence:** runs/eva_room.txt, runs/eva_room_memory.txt, runs/eva_room_report_v496.txt, runs/eva_room_memory_v496.txt, runs/eva_room/attestation.txt, runs/eva_room/capability.txt, bridges/trace-loom/src/eva/room.rs, `AGENTS.md`, `MEASURED.md`.
+
+## Room 66 schema 38 seals capability schema attestation — prediction
+
+### Controlled room schema 38 seals capability schema attestation — prediction
+- **Prediction:** advancing the durable room schema from 37 to 38 will bind memory, resilience copies, and capability checks to the capability schema attestation while preserving PASS.
+- **Implementation:** update the schema constant, load normalization, capability checks, and corrupted-state copy together, then rerun from prior memory.
+- **Result:** scoped checks and 81 library tests passed with no failed first attempt. The continuation loaded the prior `runs 496` memory, normalized it to `schema 38`, and reached runs 502 with attestation_entries 27, capability_ok true, attestation_ok true, sweep_ok true, manifest_entries 2163, and VERDICT PASS. `eva_room_memory.txt` recorded `schema 38`, and `eva_room_report_v502.txt` and `eva_room_memory_v502.txt` were written. The report still recorded network none, outside_access denied, and self_modification denied.
+- **Judgment:** prediction held. The schema bump seals the capability schema attestation without new tools, outside access, source mutation, adopted-evidence mutation, frozen-hash change, or final-report change.
+- **Evidence:** runs/eva_room.txt, runs/eva_room_memory.txt, runs/eva_room_report_v502.txt, runs/eva_room_memory_v502.txt, runs/eva_room/attestation.txt, runs/eva_room/resilience.txt, bridges/trace-loom/src/eva/room.rs, `AGENTS.md`, `MEASURED.md`.
