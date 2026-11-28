@@ -3619,6 +3619,7 @@ impl Room {
             "rejections",
             "replay",
             "resilience",
+            "transcript",
             "quarantine",
             "tool_accounting",
             "decisions",
@@ -3638,6 +3639,7 @@ impl Room {
         self.refresh_rejections();
         self.refresh_replay();
         self.refresh_resilience();
+        self.refresh_transcript();
         self.refresh_quarantine();
         self.refresh_decisions();
         self.refresh_budget();
@@ -4329,7 +4331,7 @@ mod tests {
         state.restores = 3;
         state.restore_entries = 1;
         state.recoveries = 2;
-        state.recovery_entries = 18;
+        state.recovery_entries = 19;
         state.tool_counts.insert(String::from("state"), 4);
         state.tool_accounting_entries = 1;
         state.tool_accounting_ok = true;
@@ -4696,6 +4698,7 @@ mod tests {
             room.digest_path(),
             room.selfmodel_path(),
             room.attestation_path(),
+            room.transcript_path(),
         ];
         let originals: Vec<Vec<u8>> = paths.iter().map(|path| fs::read(path).unwrap()).collect();
         for path in &paths {
@@ -4706,15 +4709,16 @@ mod tests {
         }
         assert!(!room.verify_manifest());
         let reply = room.call("recover", "");
-        assert!(reply.contains("entries=18"));
+        assert!(reply.contains("entries=19"));
         assert_eq!(room.state.recoveries, 1);
-        assert_eq!(room.state.recovery_entries, 18);
+        assert_eq!(room.state.recovery_entries, 19);
         assert!(room.state.quarantine_ok);
         assert!(room.state.manifest_ok);
         assert!(room.state.continuity_ok);
         assert!(room.state.continuity_field_ok);
         assert!(room.state.digest_ok);
         assert!(room.state.selfmodel_ok);
+        assert!(room.state.transcript_ok);
         assert!(room.state.attestation_ok);
         assert!(fs::read_to_string(room.attestation_path())
             .unwrap()
