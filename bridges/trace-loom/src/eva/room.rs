@@ -3612,7 +3612,11 @@ impl Room {
 
     fn recover_room(&mut self) -> String {
         self.restore_artifacts();
+        self.write_gallery();
+        self.write_exhibition();
         let entries = [
+            "gallery",
+            "exhibition",
             "catalog",
             "controls",
             "deltas",
@@ -4331,7 +4335,7 @@ mod tests {
         state.restores = 3;
         state.restore_entries = 1;
         state.recoveries = 2;
-        state.recovery_entries = 19;
+        state.recovery_entries = 21;
         state.tool_counts.insert(String::from("state"), 4);
         state.tool_accounting_entries = 1;
         state.tool_accounting_ok = true;
@@ -4688,6 +4692,8 @@ mod tests {
         let artifact_path = room.artifacts[0].path(&room.room_dir());
         let paths = [
             artifact_path,
+            room.room_dir().join("gallery.txt"),
+            room.room_dir().join("exhibition.html"),
             room.catalog_path(),
             room.deltas_path(),
             room.rejections_path(),
@@ -4709,9 +4715,9 @@ mod tests {
         }
         assert!(!room.verify_manifest());
         let reply = room.call("recover", "");
-        assert!(reply.contains("entries=19"));
+        assert!(reply.contains("entries=21"));
         assert_eq!(room.state.recoveries, 1);
-        assert_eq!(room.state.recovery_entries, 19);
+        assert_eq!(room.state.recovery_entries, 21);
         assert!(room.state.quarantine_ok);
         assert!(room.state.manifest_ok);
         assert!(room.state.continuity_ok);
