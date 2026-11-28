@@ -2309,9 +2309,11 @@ impl Room {
         self.append_continuity();
         self.refresh_continuity_fields();
         self.refresh_digest();
+        self.refresh_selfmodel();
+        self.refresh_capability();
+        self.refresh_attestation();
         self.refresh_manifest();
         self.refresh_sweep(false);
-        self.refresh_selfmodel();
         self.refresh_attestation();
         self.refresh_manifest();
         self.state.last_ok = true;
@@ -3448,6 +3450,15 @@ impl Room {
                 ))
             })
             .unwrap_or(false);
+        let capability_selfmodel = fs::read_to_string(self.capability_path())
+            .ok()
+            .and_then(|text| {
+                text.lines()
+                    .find_map(|line| line.strip_prefix("selfmodel_entries "))
+                    .map(String::from)
+            })
+            .unwrap_or_default()
+            == self.state.selfmodel_entries.to_string();
         let selfmodel_text = fs::read_to_string(self.selfmodel_path()).unwrap_or_default();
         let interventions = selfmodel_text
             .contains(&format!("intervention_budget {}", INTERVENTION_BUDGET))
@@ -3473,6 +3484,7 @@ impl Room {
             ("snapshot_integrity", self.state.snapshot_integrity_ok),
             ("sweep", self.state.sweep_ok),
             ("capability", self.state.capability_ok),
+            ("capability_selfmodel", capability_selfmodel),
             ("drill", self.state.drill_ok),
             ("continuity", self.state.continuity_ok),
             ("continuity_fields", self.state.continuity_field_ok),
@@ -3670,6 +3682,7 @@ impl Room {
         self.refresh_digest();
         self.refresh_manifest();
         self.refresh_selfmodel();
+        self.refresh_capability();
         self.refresh_attestation();
         self.refresh_manifest();
         self.refresh_sweep(false);
@@ -4483,7 +4496,7 @@ mod tests {
         assert!(room.drill_path().is_file());
         assert!(room.state.drill_ok);
         assert_eq!(room.state.drill_entries, 13);
-        assert_eq!(room.state.attestation_entries, 23);
+        assert_eq!(room.state.attestation_entries, 24);
         assert_eq!(room.state.quarantine_entries, 31);
         assert_eq!(room.state.quarantine_invalid, 0);
         assert!(room.state.quarantine_ok);
