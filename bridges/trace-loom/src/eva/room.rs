@@ -3431,13 +3431,29 @@ impl Room {
             })
             .unwrap_or_default();
         let continuity_head = head == digest_head && head == selfmodel_head;
+        let recovery = fs::read_to_string(self.recovery_path())
+            .map(|text| {
+                text.contains(&format!(
+                    "recovery entries={} total={}",
+                    self.state.recovery_entries, self.state.recoveries
+                ))
+            })
+            .unwrap_or(false);
+        let restore = fs::read_to_string(self.restore_path())
+            .map(|text| {
+                text.contains(&format!(
+                    "restore entries={} total={}",
+                    self.state.restore_entries, self.state.restores
+                ))
+            })
+            .unwrap_or(false);
         let checks = [
             ("replay", self.replay_ok()),
             ("rejections", self.all_rejections_denied()),
             ("resilience", self.state.resilience_ok),
             ("quarantine", self.state.quarantine_ok),
-            ("restore", self.state.restore_entries == 0),
-            ("recovery", self.state.recovery_entries == 0),
+            ("restore", restore),
+            ("recovery", recovery),
             ("tool_accounting", self.state.tool_accounting_ok),
             ("selfmodel", self.state.selfmodel_ok),
             ("decisions", self.state.decision_ok),
@@ -3603,6 +3619,10 @@ impl Room {
             "rejections",
             "replay",
             "resilience",
+            "quarantine",
+            "tool_accounting",
+            "decisions",
+            "budget",
             "capability",
             "drill",
             "continuity",
@@ -3618,18 +3638,24 @@ impl Room {
         self.refresh_rejections();
         self.refresh_replay();
         self.refresh_resilience();
+        self.refresh_quarantine();
+        self.refresh_decisions();
+        self.refresh_budget();
+        self.refresh_tool_accounting();
         self.refresh_capability();
         self.refresh_drill();
         self.repair_continuity();
         self.refresh_continuity_fields();
-        self.refresh_sweep(false);
-        self.refresh_digest();
-        self.refresh_selfmodel();
-        self.refresh_attestation();
-        self.refresh_manifest();
         self.state.recovery_entries = entries.len() as u64;
         self.state.recoveries += 1;
         self.write_recovery_ledger(&entries.iter().map(|s| s.to_string()).collect::<Vec<_>>());
+        self.refresh_digest();
+        self.refresh_manifest();
+        self.refresh_selfmodel();
+        self.refresh_attestation();
+        self.refresh_manifest();
+        self.refresh_sweep(false);
+        self.refresh_attestation();
         self.refresh_manifest();
         format!(
             "recovery entries={} total={} quarantine_ok={} manifest_ok={}",
@@ -4303,7 +4329,7 @@ mod tests {
         state.restores = 3;
         state.restore_entries = 1;
         state.recoveries = 2;
-        state.recovery_entries = 14;
+        state.recovery_entries = 18;
         state.tool_counts.insert(String::from("state"), 4);
         state.tool_accounting_entries = 1;
         state.tool_accounting_ok = true;
@@ -4666,19 +4692,33 @@ mod tests {
             room.continuity_path(),
             room.continuity_fields_path(),
         ];
+        let cross_paths = [
+            room.digest_path(),
+            room.selfmodel_path(),
+            room.attestation_path(),
+        ];
         let originals: Vec<Vec<u8>> = paths.iter().map(|path| fs::read(path).unwrap()).collect();
         for path in &paths {
             fs::write(path, "tampered").ok();
         }
+        for path in &cross_paths {
+            fs::write(path, "tampered").ok();
+        }
         assert!(!room.verify_manifest());
         let reply = room.call("recover", "");
-        assert!(reply.contains("entries=14"));
+        assert!(reply.contains("entries=18"));
         assert_eq!(room.state.recoveries, 1);
-        assert_eq!(room.state.recovery_entries, 14);
+        assert_eq!(room.state.recovery_entries, 18);
         assert!(room.state.quarantine_ok);
         assert!(room.state.manifest_ok);
         assert!(room.state.continuity_ok);
         assert!(room.state.continuity_field_ok);
+        assert!(room.state.digest_ok);
+        assert!(room.state.selfmodel_ok);
+        assert!(room.state.attestation_ok);
+        assert!(fs::read_to_string(room.attestation_path())
+            .unwrap()
+            .contains("check continuity_head ok=true"));
         for (path, original) in paths.iter().zip(originals) {
             assert_eq!(fs::read(path).unwrap(), original);
         }
