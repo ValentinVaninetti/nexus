@@ -3379,3 +3379,12 @@ Predictions before runs, corrections kept. Every claim needs a number.
 - **Result:** scoped checks and 81 library tests passed with no failed first attempt. The continuation loaded the prior `runs 466` memory, normalized it to `schema 36`, and reached runs 472 with attestation_entries 25, capability_ok true, attestation_ok true, sweep_ok true, manifest_entries 2028, and VERDICT PASS. `eva_room_memory.txt` recorded `schema 36`, and `eva_room_report_v472.txt` and `eva_room_memory_v472.txt` were written. The report still recorded network none, outside_access denied, and self_modification denied.
 - **Judgment:** prediction held. The schema bump seals the self-model recovery attestation without new tools, outside access, source mutation, adopted-evidence mutation, frozen-hash change, or final-report change.
 - **Evidence:** runs/eva_room.txt, runs/eva_room_memory.txt, runs/eva_room_report_v472.txt, runs/eva_room_memory_v472.txt, runs/eva_room/attestation.txt, runs/eva_room/resilience.txt, bridges/trace-loom/src/eva/room.rs, `AGENTS.md`, `MEASURED.md`.
+
+## Room 62 capability receipt binds recovery entries — prediction
+
+### Controlled room capability receipt binds recovery entries — prediction
+- **Prediction:** adding `recovery_entries` to the capability receipt will bind the declared recovery contract size to durable memory while preserving PASS.
+- **Implementation:** append a `recovery_entries` line to `capability_text`, raise the capability target from 4 to 5 in receipt creation, verification, load normalization, and tests, then rerun from prior memory.
+- **Result:** scoped checks and 81 library tests passed with no failed first attempt. The continuation loaded the prior `runs 472` memory and reached runs 478 with capability_entries 5, capability_ok true, attestation_ok true, manifest_entries 2055, and VERDICT PASS. `capability.txt` recorded `recovery_entries 0` during normal runs, and `eva_room_report_v478.txt` and `eva_room_memory_v478.txt` were written. The report still recorded network none, outside_access denied, and self_modification denied.
+- **Judgment:** prediction held. The capability receipt now declares the recovery ledger size in addition to the self-model size without new tools, outside access, source mutation, adopted-evidence mutation, frozen-hash change, or final-report change.
+- **Evidence:** runs/eva_room.txt, runs/eva_room_memory.txt, runs/eva_room_report_v478.txt, runs/eva_room_memory_v478.txt, runs/eva_room/capability.txt, bridges/trace-loom/src/eva/room.rs, `AGENTS.md`, `MEASURED.md`.

@@ -2926,11 +2926,12 @@ impl Room {
             && CAPABILITY.starts_with("CONTROLLED_ROOM_WITH_")
             && self.state.schema == 36;
         vec![
-            format!("capability entries=4 ok={}", ok),
+            format!("capability entries=5 ok={}", ok),
             format!("tools {}", CORE_TOOLS.join(",")),
             format!("capability {}", CAPABILITY),
             format!("schema {}", self.state.schema),
             format!("selfmodel_entries {}", self.state.selfmodel_entries),
+            format!("recovery_entries {}", self.state.recovery_entries),
         ]
         .join("\n")
             + "\n"
@@ -2940,7 +2941,7 @@ impl Room {
         let ok = CORE_TOOLS.len() >= 16
             && CAPABILITY.starts_with("CONTROLLED_ROOM_WITH_")
             && self.state.schema == 36;
-        self.state.capability_entries = 4;
+        self.state.capability_entries = 5;
         self.state.capability_ok = ok;
         fs::write(self.capability_path(), self.capability_text()).ok();
     }
@@ -2950,7 +2951,7 @@ impl Room {
         let ok = fs::read_to_string(self.capability_path())
             .map(|text| text == expected)
             .unwrap_or(false);
-        self.state.capability_entries = 4;
+        self.state.capability_entries = 5;
         self.state.capability_ok = ok;
         ok
     }
@@ -4415,7 +4416,7 @@ mod tests {
         state.snapshot_integrity_ok = true;
         state.sweep_entries = 10;
         state.sweep_ok = true;
-        state.capability_entries = 4;
+        state.capability_entries = 5;
         state.capability_ok = true;
         state.drill_entries = 12;
         state.drill_ok = true;
@@ -4504,7 +4505,7 @@ mod tests {
         assert!(room.state.continuity_ok);
         assert!(room.capability_path().is_file());
         assert!(room.state.capability_ok);
-        assert_eq!(room.state.capability_entries, 4);
+        assert_eq!(room.state.capability_entries, 5);
         assert!(room.drill_path().is_file());
         assert!(room.state.drill_ok);
         assert_eq!(room.state.drill_entries, 13);
