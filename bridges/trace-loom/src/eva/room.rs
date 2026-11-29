@@ -3045,12 +3045,13 @@ impl Room {
             && CAPABILITY.starts_with("CONTROLLED_ROOM_WITH_")
             && self.state.schema == 43;
         vec![
-            format!("capability entries=5 ok={}", ok),
+            format!("capability entries=6 ok={}", ok),
             format!("tools {}", CORE_TOOLS.join(",")),
             format!("capability {}", CAPABILITY),
             format!("schema {}", self.state.schema),
             format!("selfmodel_entries {}", self.state.selfmodel_entries),
             format!("recovery_entries {}", self.state.recovery_entries),
+            format!("digest_entries {}", self.state.digest_entries),
         ]
         .join("\n")
             + "\n"
@@ -3060,7 +3061,7 @@ impl Room {
         let ok = CORE_TOOLS.len() >= 16
             && CAPABILITY.starts_with("CONTROLLED_ROOM_WITH_")
             && self.state.schema == 43;
-        self.state.capability_entries = 5;
+        self.state.capability_entries = 6;
         self.state.capability_ok = ok;
         fs::write(self.capability_path(), self.capability_text()).ok();
     }
@@ -3070,7 +3071,7 @@ impl Room {
         let ok = fs::read_to_string(self.capability_path())
             .map(|text| text == expected)
             .unwrap_or(false);
-        self.state.capability_entries = 5;
+        self.state.capability_entries = 6;
         self.state.capability_ok = ok;
         ok
     }
@@ -4658,7 +4659,7 @@ mod tests {
         assert!(room.state.continuity_ok);
         assert!(room.capability_path().is_file());
         assert!(room.state.capability_ok);
-        assert_eq!(room.state.capability_entries, 5);
+        assert_eq!(room.state.capability_entries, 6);
         assert!(room.drill_path().is_file());
         assert!(room.state.drill_ok);
         assert_eq!(room.state.drill_entries, 13);
@@ -4968,6 +4969,9 @@ mod tests {
         assert!(fs::read_to_string(room.capability_path())
             .unwrap()
             .contains("selfmodel_entries 38"));
+        assert!(fs::read_to_string(room.capability_path())
+            .unwrap()
+            .contains(&format!("digest_entries {}", room.state.digest_entries)));
         assert!(fs::read_to_string(room.capability_path())
             .unwrap()
             .contains(&format!("schema {}", room.state.schema)));

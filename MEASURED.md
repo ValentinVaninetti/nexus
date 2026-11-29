@@ -3523,3 +3523,12 @@ Predictions before runs, corrections kept. Every claim needs a number.
 - **Result:** scoped checks and 83 library tests passed with no failed first attempt. The capped continuation normalized memory to schema 43 and reported runs 512, selfmodel_entries 38, attestation_entries 28, digest_entries 23, capability_ok true, attestation_ok true, and VERDICT PASS. `attestation.txt` recorded `check selfmodel_digest_entries ok=true`; stable `recovery_entries` remained 0.
 - **Judgment:** prediction held. The self-model now exposes the digest ledger size and the attestation binds that exposure to durable state. No new tools, outside access, source mutation at runtime, adopted-evidence mutation, frozen-hash change, or final-report change were introduced.
 - **Evidence:** runs/eva_room.txt, runs/eva_room_memory.txt, runs/eva_room_report_v512.txt, runs/eva_room_memory_v512.txt, runs/eva_room_run77_stdout.txt, runs/eva_room/attestation.txt, bridges/trace-loom/src/eva/room.rs, `AGENTS.md`, `MEASURED.md`.
+
+## Room 78 bind digest entries in capability receipt — prediction
+
+### Controlled room bind digest entries in capability receipt — prediction
+- **Prediction:** adding `digest_entries` to the capability receipt will raise capability_entries to 6 while keeping schema 43, attestation_entries 28, capability_ok true, and the capped run PASS.
+- **Implementation:** include the digest ledger size in `capability_text`, set receipt counts to 6, and assert the field in the recovery test.
+- **Result:** scoped checks and 83 library tests passed with no failed first attempt. The capped continuation reported runs 512, capability_entries 6, attestation_entries 28, digest_entries 23, capability_ok true, and VERDICT PASS. `capability.txt` recorded `capability entries=6 ok=true` and `digest_entries 23`.
+- **Judgment:** prediction held. The capability receipt now declares the durable digest size, extending the same binding chain used for self-model and recovery entries. No schema change, new tools, outside access, runtime source mutation, adopted-evidence mutation, frozen-hash change, or final-report change were introduced.
+- **Evidence:** runs/eva_room.txt, runs/eva_room_memory.txt, runs/eva_room_report_v512.txt, runs/eva_room_memory_v512.txt, runs/eva_room_run78_stdout.txt, runs/eva_room/capability.txt, bridges/trace-loom/src/eva/room.rs, `MEASURED.md`.
