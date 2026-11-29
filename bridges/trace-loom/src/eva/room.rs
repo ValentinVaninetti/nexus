@@ -3606,6 +3606,15 @@ impl Room {
             })
             .unwrap_or_default()
             == self.state.schema.to_string();
+        let capability_digest_entries = fs::read_to_string(self.capability_path())
+            .ok()
+            .and_then(|text| {
+                text.lines()
+                    .find_map(|line| line.strip_prefix("digest_entries "))
+                    .map(String::from)
+            })
+            .unwrap_or_default()
+            == self.state.digest_entries.to_string();
         let selfmodel_text = fs::read_to_string(self.selfmodel_path()).unwrap_or_default();
         let selfmodel_recovery_entries = selfmodel_text
             .lines()
@@ -3646,6 +3655,7 @@ impl Room {
             ("capability_selfmodel", capability_selfmodel),
             ("capability_recovery_entries", capability_recovery_entries),
             ("capability_schema", capability_schema),
+            ("capability_digest_entries", capability_digest_entries),
             ("drill", self.state.drill_ok),
             ("continuity", self.state.continuity_ok),
             ("continuity_fields", self.state.continuity_field_ok),
@@ -4663,7 +4673,7 @@ mod tests {
         assert!(room.drill_path().is_file());
         assert!(room.state.drill_ok);
         assert_eq!(room.state.drill_entries, 13);
-        assert_eq!(room.state.attestation_entries, 28);
+        assert_eq!(room.state.attestation_entries, 29);
         assert_eq!(room.state.quarantine_entries, 31);
         assert_eq!(room.state.quarantine_invalid, 0);
         assert!(room.state.quarantine_ok);
@@ -4963,6 +4973,9 @@ mod tests {
         assert!(fs::read_to_string(room.attestation_path())
             .unwrap()
             .contains("check selfmodel_digest_entries ok=true"));
+        assert!(fs::read_to_string(room.attestation_path())
+            .unwrap()
+            .contains("check capability_digest_entries ok=true"));
         assert!(fs::read_to_string(room.attestation_path())
             .unwrap()
             .contains("check capability_schema ok=true"));
