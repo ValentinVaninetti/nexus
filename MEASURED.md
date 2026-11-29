@@ -3478,3 +3478,12 @@ Predictions before runs, corrections kept. Every claim needs a number.
 - **Result:** scoped checks and 83 library tests passed with no failed first attempt. The three `else if` branches were removed; a round-trip test now covers all four prefixes, including newline escaping. No artifact counts, schema fields, frozen hashes, adopted evidence, or final-report content changed.
 - **Judgment:** prediction held. The chat parser now follows the same structured table style as the room parser, with explicit handlers and simple line traversal. No new tools, outside access, source mutation, adopted-evidence mutation, frozen-hash change, or final-report change were introduced.
 - **Evidence:** bridges/trace-loom/src/eva/tools.rs, `MEASURED.md`, runs/eva_repro_report.txt, runs/eva_integrity_report.txt.
+
+## Room 73 structured call-field handlers — prediction
+
+### Controlled room structured call-field handlers — prediction
+- **Prediction:** replacing the three-branch `call` field parser with a `CallFields` struct and a prefix/handler table will preserve recorded tool names, argument lengths, allow/deny flags, reply lengths, and all capped-run counters.
+- **Implementation:** add `CallFields`, register four field handlers, parse each whitespace-separated field with prefix traversal, then push the assembled `CallRecord`.
+- **Result:** scoped checks and 83 library tests passed with no failed first attempt. The three `else if let Some(part)` branches were removed. The capped continuation still reported runs 512, selfmodel_entries 37, attestation_entries 27, capability_ok true, attestation_ok true, manifest_entries 2209, and VERDICT PASS. No schema, frozen hash, adopted evidence, or final-report content changed.
+- **Judgment:** prediction held. The call parser now uses the same explicit handler-table style as the memory and chat parsers, with a small struct assembling the record. No new tools, outside access, source mutation, adopted-evidence mutation, frozen-hash change, or final-report change were introduced.
+- **Evidence:** runs/eva_room.txt, runs/eva_room_memory.txt, runs/eva_room_report_v512.txt, runs/eva_room_memory_v512.txt, runs/eva_room_run74_stdout.txt, bridges/trace-loom/src/eva/room.rs, `AGENTS.md`, `MEASURED.md`.

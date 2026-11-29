@@ -353,6 +353,14 @@ fn flag(value: &str) -> bool {
     value == "true"
 }
 
+#[derive(Default)]
+struct CallFields {
+    tool: String,
+    args_len: usize,
+    allowed: bool,
+    reply_len: usize,
+}
+
 impl RoomState {
     pub fn new(seed: u64) -> Self {
         Self {
@@ -491,27 +499,31 @@ impl RoomState {
                 state.attestation_ok = flag(value)
             }),
             ("call ", |state, value| {
-                let mut tool = "";
-                let mut args_len = 0;
-                let mut allowed = false;
-                let mut reply_len = 0;
+                let mut fields = CallFields::default();
+                let field_handlers: &[(&str, fn(&mut CallFields, &str))] = &[
+                    ("tool=", |fields, part| fields.tool = part.to_string()),
+                    ("args_len=", |fields, part| {
+                        fields.args_len = parsed(part, 0)
+                    }),
+                    ("allowed=", |fields, part| fields.allowed = flag(part)),
+                    ("reply_len=", |fields, part| {
+                        fields.reply_len = parsed(part, 0)
+                    }),
+                ];
                 for field in value.split_whitespace() {
-                    if let Some(part) = field.strip_prefix("tool=") {
-                        tool = part;
-                    } else if let Some(part) = field.strip_prefix("args_len=") {
-                        args_len = part.parse().unwrap_or(0);
-                    } else if let Some(part) = field.strip_prefix("allowed=") {
-                        allowed = part == "true";
-                    } else if let Some(part) = field.strip_prefix("reply_len=") {
-                        reply_len = part.parse().unwrap_or(0);
+                    for (prefix, handler) in field_handlers {
+                        if let Some(part) = field.strip_prefix(prefix) {
+                            handler(&mut fields, part);
+                            break;
+                        }
                     }
                 }
-                if !tool.is_empty() {
+                if !fields.tool.is_empty() {
                     state.calls.push(CallRecord {
-                        tool: tool.to_string(),
-                        args_len,
-                        allowed,
-                        reply_len,
+                        tool: fields.tool,
+                        args_len: fields.args_len,
+                        allowed: fields.allowed,
+                        reply_len: fields.reply_len,
                     });
                 }
             }),
