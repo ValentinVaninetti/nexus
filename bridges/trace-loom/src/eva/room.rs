@@ -345,6 +345,14 @@ impl Rng {
     }
 }
 
+fn parsed<T: std::str::FromStr>(value: &str, fallback: T) -> T {
+    value.parse().unwrap_or(fallback)
+}
+
+fn flag(value: &str) -> bool {
+    value == "true"
+}
+
 impl RoomState {
     pub fn new(seed: u64) -> Self {
         Self {
@@ -422,54 +430,67 @@ impl RoomState {
         };
         let mut state = Self::new(0);
         state.schema = 0;
-        for line in contents.lines() {
-            if let Some(value) = line.strip_prefix("schema ") {
-                state.schema = value.parse().unwrap_or(0);
-            } else if let Some(value) = line.strip_prefix("runs ") {
-                state.runs = value.parse().unwrap_or(state.runs);
-            } else if let Some(value) = line.strip_prefix("seed ") {
-                state.seed = value.parse().unwrap_or(state.seed);
-            } else if let Some(value) = line.strip_prefix("artifacts ") {
-                state.artifacts = value.parse().unwrap_or(state.artifacts);
-            } else if let Some(value) = line.strip_prefix("tools ") {
-                state.tools = value.parse().unwrap_or(state.tools);
-            } else if let Some(value) = line.strip_prefix("rejected ") {
-                state.rejected = value.parse().unwrap_or(state.rejected);
-            } else if let Some(value) = line.strip_prefix("goal ") {
-                state.goals.push(value.to_string());
-            } else if let Some(value) = line.strip_prefix("signature ") {
-                state.signatures.push(value.to_string());
-            } else if let Some(value) = line.strip_prefix("lesson ") {
-                state.lessons.push(value.to_string());
-            } else if let Some(value) = line.strip_prefix("tool ") {
-                let fields: Vec<&str> = value.split_whitespace().collect();
-                if fields.len() >= 2 {
-                    if let Ok(count) = fields[1].parse() {
-                        state.tool_counts.insert(fields[0].to_string(), count);
+        let handlers: &[(&str, fn(&mut RoomState, &str))] = &[
+            ("schema ", |state, value| state.schema = parsed(value, 0)),
+            ("runs ", |state, value| {
+                state.runs = parsed(value, state.runs)
+            }),
+            ("seed ", |state, value| {
+                state.seed = parsed(value, state.seed)
+            }),
+            ("artifacts ", |state, value| {
+                state.artifacts = parsed(value, state.artifacts)
+            }),
+            ("tools ", |state, value| {
+                state.tools = parsed(value, state.tools)
+            }),
+            ("rejected ", |state, value| {
+                state.rejected = parsed(value, state.rejected)
+            }),
+            ("goal ", |state, value| state.goals.push(value.to_string())),
+            ("signature ", |state, value| {
+                state.signatures.push(value.to_string())
+            }),
+            ("lesson ", |state, value| {
+                state.lessons.push(value.to_string())
+            }),
+            ("tool ", |state, value| {
+                let mut fields = value.split_whitespace();
+                if let (Some(tool), Some(count)) = (fields.next(), fields.next()) {
+                    if let Ok(count) = count.parse() {
+                        state.tool_counts.insert(tool.to_string(), count);
                     }
                 }
-            } else if let Some(value) = line.strip_prefix("tool_accounting_entries ") {
-                state.tool_accounting_entries =
-                    value.parse().unwrap_or(state.tool_accounting_entries);
-            } else if let Some(value) = line.strip_prefix("tool_accounting_ok ") {
-                state.tool_accounting_ok = value == "true";
-            } else if let Some(value) = line.strip_prefix("selfmodel_entries ") {
-                state.selfmodel_entries = value.parse().unwrap_or(state.selfmodel_entries);
-            } else if let Some(value) = line.strip_prefix("selfmodel_ok ") {
-                state.selfmodel_ok = value == "true";
-            } else if let Some(value) = line.strip_prefix("decision_entries ") {
-                state.decision_entries = value.parse().unwrap_or(state.decision_entries);
-            } else if let Some(value) = line.strip_prefix("decision_ok ") {
-                state.decision_ok = value == "true";
-            } else if let Some(value) = line.strip_prefix("budget_entries ") {
-                state.budget_entries = value.parse().unwrap_or(state.budget_entries);
-            } else if let Some(value) = line.strip_prefix("budget_ok ") {
-                state.budget_ok = value == "true";
-            } else if let Some(value) = line.strip_prefix("attestation_entries ") {
-                state.attestation_entries = value.parse().unwrap_or(state.attestation_entries);
-            } else if let Some(value) = line.strip_prefix("attestation_ok ") {
-                state.attestation_ok = value == "true";
-            } else if let Some(value) = line.strip_prefix("call ") {
+            }),
+            ("tool_accounting_entries ", |state, value| {
+                state.tool_accounting_entries = parsed(value, state.tool_accounting_entries)
+            }),
+            ("tool_accounting_ok ", |state, value| {
+                state.tool_accounting_ok = flag(value)
+            }),
+            ("selfmodel_entries ", |state, value| {
+                state.selfmodel_entries = parsed(value, state.selfmodel_entries)
+            }),
+            ("selfmodel_ok ", |state, value| {
+                state.selfmodel_ok = flag(value)
+            }),
+            ("decision_entries ", |state, value| {
+                state.decision_entries = parsed(value, state.decision_entries)
+            }),
+            ("decision_ok ", |state, value| {
+                state.decision_ok = flag(value)
+            }),
+            ("budget_entries ", |state, value| {
+                state.budget_entries = parsed(value, state.budget_entries)
+            }),
+            ("budget_ok ", |state, value| state.budget_ok = flag(value)),
+            ("attestation_entries ", |state, value| {
+                state.attestation_entries = parsed(value, state.attestation_entries)
+            }),
+            ("attestation_ok ", |state, value| {
+                state.attestation_ok = flag(value)
+            }),
+            ("call ", |state, value| {
                 let mut tool = "";
                 let mut args_len = 0;
                 let mut allowed = false;
@@ -493,156 +514,218 @@ impl RoomState {
                         reply_len,
                     });
                 }
-            } else if let Some(value) = line.strip_prefix("transcript_entries ") {
-                state.transcript_entries = value.parse().unwrap_or(state.transcript_entries);
-            } else if let Some(value) = line.strip_prefix("transcript_ok ") {
-                state.transcript_ok = value == "true";
-            } else if let Some(value) = line.strip_prefix("digest_entries ") {
-                state.digest_entries = value.parse().unwrap_or(state.digest_entries);
-            } else if let Some(value) = line.strip_prefix("digest_ok ") {
-                state.digest_ok = value == "true";
-            } else if let Some(value) = line.strip_prefix("snapshot ") {
-                let fields: Vec<&str> = value.split_whitespace().collect();
-                if fields.len() >= 3 {
-                    if let (Ok(run), Ok(entries)) = (fields[0].parse(), fields[1].parse()) {
+            }),
+            ("transcript_entries ", |state, value| {
+                state.transcript_entries = parsed(value, state.transcript_entries)
+            }),
+            ("transcript_ok ", |state, value| {
+                state.transcript_ok = flag(value)
+            }),
+            ("digest_entries ", |state, value| {
+                state.digest_entries = parsed(value, state.digest_entries)
+            }),
+            ("digest_ok ", |state, value| state.digest_ok = flag(value)),
+            ("snapshot ", |state, value| {
+                let mut fields = value.split_whitespace();
+                if let (Some(run), Some(entries), Some(ok)) =
+                    (fields.next(), fields.next(), fields.next())
+                {
+                    if let (Ok(run), Ok(entries)) = (run.parse(), entries.parse()) {
                         state.snapshots.push(SnapshotEntry {
                             run,
                             entries,
-                            ok: fields[2] == "true",
+                            ok: flag(ok),
                         });
                     }
                 }
-            } else if let Some(value) = line.strip_prefix("snapshot_entries ") {
-                state.snapshot_entries = value.parse().unwrap_or(state.snapshot_entries);
-            } else if let Some(value) = line.strip_prefix("snapshot_ok ") {
-                state.snapshot_ok = value == "true";
-            } else if let Some(value) = line.strip_prefix("snapshot_restore ") {
-                let fields: Vec<&str> = value.split_whitespace().collect();
-                if fields.len() >= 4 {
+            }),
+            ("snapshot_entries ", |state, value| {
+                state.snapshot_entries = parsed(value, state.snapshot_entries)
+            }),
+            ("snapshot_ok ", |state, value| {
+                state.snapshot_ok = flag(value)
+            }),
+            ("snapshot_restore ", |state, value| {
+                let mut fields = value.split_whitespace();
+                if let (Some(run), Some(source_run), Some(entries), Some(ok)) =
+                    (fields.next(), fields.next(), fields.next(), fields.next())
+                {
                     if let (Ok(run), Ok(source_run), Ok(entries)) =
-                        (fields[0].parse(), fields[1].parse(), fields[2].parse())
+                        (run.parse(), source_run.parse(), entries.parse())
                     {
                         state.snapshot_restores.push(SnapshotRestore {
                             run,
                             source_run,
                             entries,
-                            ok: fields[3] == "true",
+                            ok: flag(ok),
                         });
                     }
                 }
-            } else if let Some(value) = line.strip_prefix("snapshot_restore_entries ") {
-                state.snapshot_restore_entries =
-                    value.parse().unwrap_or(state.snapshot_restore_entries);
-            } else if let Some(value) = line.strip_prefix("snapshot_restore_ok ") {
-                state.snapshot_restore_ok = value == "true";
-            } else if let Some(value) = line.strip_prefix("snapshot_integrity_entries ") {
-                state.snapshot_integrity_entries =
-                    value.parse().unwrap_or(state.snapshot_integrity_entries);
-            } else if let Some(value) = line.strip_prefix("snapshot_integrity_ok ") {
-                state.snapshot_integrity_ok = value == "true";
-            } else if let Some(value) = line.strip_prefix("sweep_entries ") {
-                state.sweep_entries = value.parse().unwrap_or(state.sweep_entries);
-            } else if let Some(value) = line.strip_prefix("sweep_ok ") {
-                state.sweep_ok = value == "true";
-            } else if let Some(value) = line.strip_prefix("capability_entries ") {
-                state.capability_entries = value.parse().unwrap_or(state.capability_entries);
-            } else if let Some(value) = line.strip_prefix("capability_ok ") {
-                state.capability_ok = value == "true";
-            } else if let Some(value) = line.strip_prefix("drill_entries ") {
-                state.drill_entries = value.parse().unwrap_or(state.drill_entries);
-            } else if let Some(value) = line.strip_prefix("drill_ok ") {
-                state.drill_ok = value == "true";
-            } else if let Some(value) = line.strip_prefix("continuity ") {
-                let parts: Vec<&str> = value.split_whitespace().collect();
-                if parts.len() == 7 {
-                    if let Ok(run) = parts[0].parse::<u64>() {
+            }),
+            ("snapshot_restore_entries ", |state, value| {
+                state.snapshot_restore_entries = parsed(value, state.snapshot_restore_entries)
+            }),
+            ("snapshot_restore_ok ", |state, value| {
+                state.snapshot_restore_ok = flag(value)
+            }),
+            ("snapshot_integrity_entries ", |state, value| {
+                state.snapshot_integrity_entries = parsed(value, state.snapshot_integrity_entries)
+            }),
+            ("snapshot_integrity_ok ", |state, value| {
+                state.snapshot_integrity_ok = flag(value)
+            }),
+            ("sweep_entries ", |state, value| {
+                state.sweep_entries = parsed(value, state.sweep_entries)
+            }),
+            ("sweep_ok ", |state, value| state.sweep_ok = flag(value)),
+            ("capability_entries ", |state, value| {
+                state.capability_entries = parsed(value, state.capability_entries)
+            }),
+            ("capability_ok ", |state, value| {
+                state.capability_ok = flag(value)
+            }),
+            ("drill_entries ", |state, value| {
+                state.drill_entries = parsed(value, state.drill_entries)
+            }),
+            ("drill_ok ", |state, value| state.drill_ok = flag(value)),
+            ("continuity ", |state, value| {
+                let mut fields = value.split_whitespace();
+                if let (
+                    Some(run),
+                    Some(prev),
+                    Some(chain_state),
+                    Some(sweep),
+                    Some(capability),
+                    Some(drill),
+                    Some(chain),
+                    None,
+                ) = (
+                    fields.next(),
+                    fields.next(),
+                    fields.next(),
+                    fields.next(),
+                    fields.next(),
+                    fields.next(),
+                    fields.next(),
+                    fields.next(),
+                ) {
+                    if let Ok(run) = run.parse::<u64>() {
                         state.continuity.push(ContinuityEntry {
                             run,
-                            prev: parts[1].to_string(),
-                            state: parts[2].to_string(),
-                            sweep: parts[3].to_string(),
-                            capability: parts[4].to_string(),
-                            drill: parts[5].to_string(),
-                            chain: parts[6].to_string(),
+                            prev: prev.to_string(),
+                            state: chain_state.to_string(),
+                            sweep: sweep.to_string(),
+                            capability: capability.to_string(),
+                            drill: drill.to_string(),
+                            chain: chain.to_string(),
                         });
                     }
                 }
-            } else if let Some(value) = line.strip_prefix("continuity_entries ") {
-                state.continuity_entries = value.parse().unwrap_or(state.continuity_entries);
-            } else if let Some(value) = line.strip_prefix("continuity_ok ") {
-                state.continuity_ok = value == "true";
-            } else if let Some(value) = line.strip_prefix("continuity_field_ok ") {
-                state.continuity_field_ok = value == "true";
-            } else if let Some(value) = line.strip_prefix("score ") {
-                let fields: Vec<&str> = value.split_whitespace().collect();
-                if fields.len() >= 3 {
-                    if let (Ok(run), Ok(score)) = (fields[0].parse(), fields[2].parse()) {
+            }),
+            ("continuity_entries ", |state, value| {
+                state.continuity_entries = parsed(value, state.continuity_entries)
+            }),
+            ("continuity_ok ", |state, value| {
+                state.continuity_ok = flag(value)
+            }),
+            ("continuity_field_ok ", |state, value| {
+                state.continuity_field_ok = flag(value)
+            }),
+            ("score ", |state, value| {
+                let mut fields = value.split_whitespace();
+                if let (Some(run), Some(kind), Some(score_value)) =
+                    (fields.next(), fields.next(), fields.next())
+                {
+                    if let (Ok(run), Ok(value)) = (run.parse(), score_value.parse()) {
                         state.scores.push(Score {
                             run,
-                            kind: fields[1].to_string(),
-                            value: score,
+                            kind: kind.to_string(),
+                            value,
                         });
                     }
                 }
-            } else if let Some(value) = line.strip_prefix("revision ") {
-                let fields: Vec<&str> = value.split_whitespace().collect();
-                if fields.len() >= 4 {
-                    if let (Ok(run), Ok(score)) = (fields[0].parse(), fields[2].parse()) {
+            }),
+            ("revision ", |state, value| {
+                let mut fields = value.split_whitespace();
+                if let (Some(run), Some(kind), Some(score_value), Some(improved)) =
+                    (fields.next(), fields.next(), fields.next(), fields.next())
+                {
+                    if let (Ok(run), Ok(value)) = (run.parse(), score_value.parse()) {
                         state.revisions.push(Revision {
                             run,
-                            kind: fields[1].to_string(),
-                            value: score,
-                            improved: fields[3] == "true",
+                            kind: kind.to_string(),
+                            value,
+                            improved: flag(improved),
                         });
                     }
                 }
-            } else if let Some(value) = line.strip_prefix("curation ") {
-                let fields: Vec<&str> = value.split_whitespace().collect();
-                if fields.len() >= 4 {
-                    if let (Ok(run), Ok(score)) = (fields[0].parse(), fields[2].parse()) {
+            }),
+            ("curation ", |state, value| {
+                let mut fields = value.split_whitespace();
+                if let (Some(run), Some(kind), Some(score_value), Some(source)) =
+                    (fields.next(), fields.next(), fields.next(), fields.next())
+                {
+                    if let (Ok(run), Ok(value)) = (run.parse(), score_value.parse()) {
                         state.curated.push(Curation {
                             run,
-                            kind: fields[1].to_string(),
-                            value: score,
-                            source: fields[3].to_string(),
+                            kind: kind.to_string(),
+                            value,
+                            source: source.to_string(),
                         });
                     }
                 }
-            } else if let Some(value) = line.strip_prefix("delta ") {
-                let fields: Vec<&str> = value.split_whitespace().collect();
-                if fields.len() >= 5 {
+            }),
+            ("delta ", |state, value| {
+                let mut fields = value.split_whitespace();
+                if let (Some(run), Some(kind), Some(changed), Some(unchanged), Some(improved)) = (
+                    fields.next(),
+                    fields.next(),
+                    fields.next(),
+                    fields.next(),
+                    fields.next(),
+                ) {
                     if let (Ok(run), Ok(changed), Ok(unchanged)) =
-                        (fields[0].parse(), fields[2].parse(), fields[3].parse())
+                        (run.parse(), changed.parse(), unchanged.parse())
                     {
                         state.deltas.push(Delta {
                             run,
-                            kind: fields[1].to_string(),
+                            kind: kind.to_string(),
                             changed,
                             unchanged,
-                            improved: fields[4] == "true",
+                            improved: flag(improved),
                         });
                     }
                 }
-            } else if let Some(value) = line.strip_prefix("control ") {
-                let fields: Vec<&str> = value.split_whitespace().collect();
-                if fields.len() >= 3 {
-                    if let (Ok(run), Ok(score)) = (fields[0].parse(), fields[2].parse()) {
+            }),
+            ("control ", |state, value| {
+                let mut fields = value.split_whitespace();
+                if let (Some(run), Some(kind), Some(score_value)) =
+                    (fields.next(), fields.next(), fields.next())
+                {
+                    if let (Ok(run), Ok(value)) = (run.parse(), score_value.parse()) {
                         state.controls.push(Control {
                             run,
-                            kind: fields[1].to_string(),
-                            value: score,
+                            kind: kind.to_string(),
+                            value,
                         });
                     }
                 }
-            } else if let Some(value) = line.strip_prefix("replay ") {
-                let fields: Vec<&str> = value.split_whitespace().collect();
-                if fields.len() >= 5 {
+            }),
+            ("replay ", |state, value| {
+                let mut fields = value.split_whitespace();
+                if let (Some(run), Some(score), Some(revision), Some(delta), Some(control)) = (
+                    fields.next(),
+                    fields.next(),
+                    fields.next(),
+                    fields.next(),
+                    fields.next(),
+                ) {
                     if let (Ok(run), Ok(score), Ok(revision), Ok(delta), Ok(control)) = (
-                        fields[0].parse(),
-                        fields[1].parse(),
-                        fields[2].parse(),
-                        fields[3].parse(),
-                        fields[4].parse(),
+                        run.parse(),
+                        score.parse(),
+                        revision.parse(),
+                        delta.parse(),
+                        control.parse(),
                     ) {
                         state.replay.push(ReplayEntry {
                             run,
@@ -653,47 +736,71 @@ impl RoomState {
                         });
                     }
                 }
-            } else if let Some(value) = line.strip_prefix("rejection ") {
-                let fields: Vec<&str> = value.splitn(3, ' ').collect();
-                if fields.len() >= 3 {
-                    if let Ok(run) = fields[0].parse() {
+            }),
+            ("rejection ", |state, value| {
+                let mut fields = value.splitn(3, ' ');
+                if let (Some(run), Some(tool), Some(reason)) =
+                    (fields.next(), fields.next(), fields.next())
+                {
+                    if let Ok(run) = run.parse() {
                         state.rejections.push(Rejection {
                             run,
-                            tool: fields[1].to_string(),
-                            reason: fields[2].to_string(),
+                            tool: tool.to_string(),
+                            reason: reason.to_string(),
                         });
                     }
                 }
-            } else if let Some(value) = line.strip_prefix("repairs ") {
-                state.repairs = value.parse().unwrap_or(state.repairs);
-            } else if let Some(value) = line.strip_prefix("resilience_entries ") {
-                state.resilience_entries = value.parse().unwrap_or(state.resilience_entries);
-            } else if let Some(value) = line.strip_prefix("resilience_ok ") {
-                state.resilience_ok = value == "true";
-            } else if let Some(value) = line.strip_prefix("quarantine_entries ") {
-                state.quarantine_entries = value.parse().unwrap_or(state.quarantine_entries);
-            } else if let Some(value) = line.strip_prefix("quarantine_invalid ") {
-                state.quarantine_invalid = value.parse().unwrap_or(state.quarantine_invalid);
-            } else if let Some(value) = line.strip_prefix("quarantine_ok ") {
-                state.quarantine_ok = value == "true";
-            } else if let Some(value) = line.strip_prefix("restores ") {
-                state.restores = value.parse().unwrap_or(state.restores);
-            } else if let Some(value) = line.strip_prefix("restore_entries ") {
-                state.restore_entries = value.parse().unwrap_or(state.restore_entries);
-            } else if let Some(value) = line.strip_prefix("recoveries ") {
-                state.recoveries = value.parse().unwrap_or(state.recoveries);
-            } else if let Some(value) = line.strip_prefix("recovery_entries ") {
-                state.recovery_entries = value.parse().unwrap_or(state.recovery_entries);
-            } else if let Some(value) = line.strip_prefix("manifest_entries ") {
-                state.manifest_entries = value.parse().unwrap_or(state.manifest_entries);
-            } else if let Some(value) = line.strip_prefix("manifest_ok ") {
-                state.manifest_ok = value == "true";
-            } else if let Some(value) = line.strip_prefix("last_tool ") {
-                state.last_tool = value.to_string();
-            } else if let Some(value) = line.strip_prefix("last_goal ") {
-                state.last_goal = value.to_string();
-            } else if let Some(value) = line.strip_prefix("last_ok ") {
-                state.last_ok = value == "true";
+            }),
+            ("repairs ", |state, value| {
+                state.repairs = parsed(value, state.repairs)
+            }),
+            ("resilience_entries ", |state, value| {
+                state.resilience_entries = parsed(value, state.resilience_entries)
+            }),
+            ("resilience_ok ", |state, value| {
+                state.resilience_ok = flag(value)
+            }),
+            ("quarantine_entries ", |state, value| {
+                state.quarantine_entries = parsed(value, state.quarantine_entries)
+            }),
+            ("quarantine_invalid ", |state, value| {
+                state.quarantine_invalid = parsed(value, state.quarantine_invalid)
+            }),
+            ("quarantine_ok ", |state, value| {
+                state.quarantine_ok = flag(value)
+            }),
+            ("restores ", |state, value| {
+                state.restores = parsed(value, state.restores)
+            }),
+            ("restore_entries ", |state, value| {
+                state.restore_entries = parsed(value, state.restore_entries)
+            }),
+            ("recoveries ", |state, value| {
+                state.recoveries = parsed(value, state.recoveries)
+            }),
+            ("recovery_entries ", |state, value| {
+                state.recovery_entries = parsed(value, state.recovery_entries)
+            }),
+            ("manifest_entries ", |state, value| {
+                state.manifest_entries = parsed(value, state.manifest_entries)
+            }),
+            ("manifest_ok ", |state, value| {
+                state.manifest_ok = flag(value)
+            }),
+            ("last_tool ", |state, value| {
+                state.last_tool = value.to_string()
+            }),
+            ("last_goal ", |state, value| {
+                state.last_goal = value.to_string()
+            }),
+            ("last_ok ", |state, value| state.last_ok = flag(value)),
+        ];
+        for line in contents.lines() {
+            for (prefix, handler) in handlers {
+                if let Some(value) = line.strip_prefix(prefix) {
+                    handler(&mut state, value);
+                    break;
+                }
             }
         }
         let known: u64 = state.tool_counts.values().sum();
