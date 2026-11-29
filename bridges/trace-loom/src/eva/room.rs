@@ -2317,9 +2317,9 @@ impl Room {
         self.refresh_attestation();
         self.refresh_manifest();
         self.state.last_ok = true;
-        let pass = cycles > 0
-            && self.state.artifacts > before
-            && self.state.revisions.len() > before_revisions
+        let progressed = cycles == 0
+            || (self.state.artifacts > before && self.state.revisions.len() > before_revisions);
+        let pass = progressed
             && !self.state.curated.is_empty()
             && self.state.deltas.len() >= self.state.revisions.len()
             && !self.state.controls.is_empty()
@@ -2343,7 +2343,7 @@ impl Room {
             && self.state.continuity_ok
             && self.state.selfmodel_ok
             && self.state.manifest_ok
-            && self.decisions.iter().any(|decision| !decision.allowed);
+            && (cycles == 0 || self.decisions.iter().any(|decision| !decision.allowed));
         RunResult { pass, lines }
     }
 
@@ -4541,6 +4541,35 @@ mod tests {
         assert!(room.state.manifest_ok);
         assert!(room.state.manifest_entries > 0);
         assert!(room.decisions.iter().any(|decision| !decision.allowed));
+    }
+
+    #[test]
+    fn artifact_cap_allows_stable_verification() {
+        let directory = tempfile::tempdir().unwrap();
+        let config = RoomConfig {
+            runs: directory.path().to_path_buf(),
+            cycles: 6,
+            seed: 13,
+            max_artifacts: 2,
+        };
+        let mut room = Room::load(config);
+        assert!(room.run().pass);
+        assert_eq!(room.state.artifacts, 2);
+        let runs = room.state.runs;
+        let revisions = room.state.revisions.len();
+        let mut room = Room::load(RoomConfig {
+            runs: directory.path().to_path_buf(),
+            cycles: 6,
+            seed: 13,
+            max_artifacts: 2,
+        });
+        let result = room.run();
+        assert!(result.pass);
+        assert_eq!(room.state.runs, runs);
+        assert_eq!(room.state.artifacts, 2);
+        assert_eq!(room.state.revisions.len(), revisions);
+        assert!(room.state.manifest_ok);
+        assert!(room.state.attestation_ok);
     }
 
     #[test]
