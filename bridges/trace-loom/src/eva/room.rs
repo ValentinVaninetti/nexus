@@ -12,7 +12,15 @@ pub const SNAPSHOT_RESTORE_LIMIT: usize = 8;
 pub const SWEEP_CHECKS: usize = 15;
 pub const DRILL_TARGETS: usize = 14;
 pub const CONTINUITY_LIMIT: usize = 8;
-pub const CONTINUITY_FIELDS: [&str; 6] = ["prev", "state", "sweep", "capability", "drill", "chain"];
+pub const CONTINUITY_FIELDS: [&str; 7] = [
+    "prev",
+    "state",
+    "sweep",
+    "capability",
+    "drill",
+    "goal",
+    "chain",
+];
 pub const GOAL_LIMIT: usize = 8;
 pub const CAPABILITY: &str = "CONTROLLED_ROOM_WITH_CRITIQUE_REVISION_CURATION_PROVENANCE_DELTA_CONTROLS_REPLAY_REJECTIONS_REPAIR_RESILIENCE_QUARANTINE_RESTORE_RECOVERY_TOOL_ACCOUNTING_SELF_MODEL_DECISION_LEDGER_INTERVENTION_BUDGET_DURABLE_ATTESTATION_BOUNDED_TRANSCRIPT_MEMORY_DIGEST_BOUNDED_SNAPSHOTS_SNAPSHOT_RESTORE_SNAPSHOT_INTEGRITY_AND_EVIDENCE_SWEEP_AND_CAPABILITY_RECEIPT_AND_LEDGER_DRILL_AND_CONTINUITY_CHAIN_AND_CONTINUITY_FIELD_SWEEP_AND_BOUNDED_GOAL_LEDGER";
 
@@ -221,6 +229,7 @@ pub struct ContinuityEntry {
     pub sweep: String,
     pub capability: String,
     pub drill: String,
+    pub goal: String,
     pub chain: String,
 }
 
@@ -392,7 +401,7 @@ struct GoalFields {
 impl RoomState {
     pub fn new(seed: u64) -> Self {
         Self {
-            schema: 47,
+            schema: 48,
             runs: 0,
             seed,
             artifacts: 0,
@@ -685,7 +694,7 @@ impl RoomState {
             }),
             ("drill_ok ", |state, value| state.drill_ok = flag(value)),
             ("continuity ", |state, value| {
-                let mut fields = value.split_whitespace();
+                let fields: Vec<&str> = value.split_whitespace().collect();
                 if let (
                     Some(run),
                     Some(prev),
@@ -694,27 +703,29 @@ impl RoomState {
                     Some(capability),
                     Some(drill),
                     Some(chain),
-                    None,
                 ) = (
-                    fields.next(),
-                    fields.next(),
-                    fields.next(),
-                    fields.next(),
-                    fields.next(),
-                    fields.next(),
-                    fields.next(),
-                    fields.next(),
+                    fields.first().copied(),
+                    fields.get(1).copied(),
+                    fields.get(2).copied(),
+                    fields.get(3).copied(),
+                    fields.get(4).copied(),
+                    fields.get(5).copied(),
+                    fields.last().copied(),
                 ) {
-                    if let Ok(run) = run.parse::<u64>() {
-                        state.continuity.push(ContinuityEntry {
-                            run,
-                            prev: prev.to_string(),
-                            state: chain_state.to_string(),
-                            sweep: sweep.to_string(),
-                            capability: capability.to_string(),
-                            drill: drill.to_string(),
-                            chain: chain.to_string(),
-                        });
+                    if fields.len() == 7 || fields.len() == 8 {
+                        if let Ok(run) = run.parse::<u64>() {
+                            let goal = if fields.len() == 8 { fields[6] } else { "0" };
+                            state.continuity.push(ContinuityEntry {
+                                run,
+                                prev: prev.to_string(),
+                                state: chain_state.to_string(),
+                                sweep: sweep.to_string(),
+                                capability: capability.to_string(),
+                                drill: drill.to_string(),
+                                goal: goal.to_string(),
+                                chain: chain.to_string(),
+                            });
+                        }
                     }
                 }
             }),
@@ -1059,13 +1070,14 @@ impl RoomState {
         contents.push_str(&format!("drill_ok {}\n", self.drill_ok));
         for entry in &self.continuity {
             contents.push_str(&format!(
-                "continuity {} {} {} {} {} {} {}\n",
+                "continuity {} {} {} {} {} {} {} {}\n",
                 entry.run,
                 entry.prev,
                 entry.state,
                 entry.sweep,
                 entry.capability,
                 entry.drill,
+                entry.goal,
                 entry.chain
             ));
         }
@@ -1773,7 +1785,7 @@ fn revise_artifact(artifact: &Artifact, critique: &[u8], seed: u64) -> Artifact 
 impl Room {
     pub fn load(mut config: RoomConfig) -> Self {
         let mut state = RoomState::load(&config.runs.join(MEMORY_FILE));
-        state.schema = 47;
+        state.schema = 48;
         if state.seed != 0 {
             config.seed = state.seed;
         } else {
@@ -3028,8 +3040,14 @@ impl Room {
 
     fn continuity_body(entry: &ContinuityEntry) -> String {
         format!(
-            "run={} prev={} state={} sweep={} capability={} drill={}",
-            entry.run, entry.prev, entry.state, entry.sweep, entry.capability, entry.drill
+            "run={} prev={} state={} sweep={} capability={} drill={} goal={}",
+            entry.run,
+            entry.prev,
+            entry.state,
+            entry.sweep,
+            entry.capability,
+            entry.drill,
+            entry.goal
         )
     }
 
@@ -3070,13 +3088,14 @@ impl Room {
         )];
         for entry in &self.state.continuity {
             lines.push(format!(
-                "run={} prev={} state={} sweep={} capability={} drill={} chain={}",
+                "run={} prev={} state={} sweep={} capability={} drill={} goal={} chain={}",
                 entry.run,
                 entry.prev,
                 entry.state,
                 entry.sweep,
                 entry.capability,
                 entry.drill,
+                entry.goal,
                 entry.chain
             ));
         }
@@ -3130,6 +3149,7 @@ impl Room {
             sweep: file_hash(&self.sweep_path()),
             capability: file_hash(&self.capability_path()),
             drill: file_hash(&self.drill_path()),
+            goal: file_hash(&self.goals_path()),
             chain: String::new(),
         };
         entry.chain = fingerprint(Self::continuity_body(&entry).as_bytes());
@@ -3163,6 +3183,7 @@ impl Room {
             "sweep" => entry.sweep = String::from("deadbeef"),
             "capability" => entry.capability = String::from("deadbeef"),
             "drill" => entry.drill = String::from("deadbeef"),
+            "goal" => entry.goal = String::from("deadbeef"),
             "chain" => entry.chain = String::from("deadbeef"),
             _ => {}
         }
@@ -3275,7 +3296,7 @@ impl Room {
     fn capability_text(&self) -> String {
         let ok = CORE_TOOLS.len() >= 16
             && CAPABILITY.starts_with("CONTROLLED_ROOM_WITH_")
-            && self.state.schema == 47;
+            && self.state.schema == 48;
         vec![
             format!("capability entries=7 ok={}", ok),
             format!("tools {}", CORE_TOOLS.join(",")),
@@ -3293,7 +3314,7 @@ impl Room {
     fn refresh_capability(&mut self) {
         let ok = CORE_TOOLS.len() >= 16
             && CAPABILITY.starts_with("CONTROLLED_ROOM_WITH_")
-            && self.state.schema == 47;
+            && self.state.schema == 48;
         self.state.capability_entries = 7;
         self.state.capability_ok = ok;
         fs::write(self.capability_path(), self.capability_text()).ok();
@@ -4865,6 +4886,7 @@ mod tests {
             sweep: String::from("sweep"),
             capability: String::from("capability"),
             drill: String::from("drill"),
+            goal: String::from("goal"),
             chain: String::from("chain"),
         });
         state.continuity_entries = 1;
@@ -5406,12 +5428,12 @@ mod tests {
         let mut room = Room::load(config);
         assert!(room.run().pass);
         let ledger = fs::read_to_string(room.continuity_fields_path()).unwrap();
-        assert!(ledger.contains("continuity_fields entries=6 ok=true"));
-        assert_eq!(ledger.matches("detected=true").count(), 6);
+        assert!(ledger.contains("continuity_fields entries=7 ok=true"));
+        assert_eq!(ledger.matches("detected=true").count(), 7);
         assert!(room.verify_continuity_fields());
         assert!(room
             .call("continuity_fields", "")
-            .contains("entries=6 ok=true"));
+            .contains("entries=7 ok=true"));
         assert!(room.verify_manifest());
         fs::write(
             room.continuity_fields_path(),
@@ -5421,7 +5443,7 @@ mod tests {
         assert!(room.call("sweep", "").contains("ok=false"));
         assert!(room
             .call("continuity_fields", "")
-            .contains("entries=6 ok=true"));
+            .contains("entries=7 ok=true"));
         assert!(room.state.continuity_field_ok);
         assert!(room.call("sweep", "").contains("ok=true"));
         assert!(room.verify_manifest());
