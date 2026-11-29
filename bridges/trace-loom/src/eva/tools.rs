@@ -30,21 +30,30 @@ impl ChatMemory {
             return Self::default();
         };
         let mut memory = Self::default();
-        for line in contents.lines() {
-            if let Some(text) = line.strip_prefix("turn user ") {
+        let handlers: &[(&str, fn(&mut ChatMemory, &str))] = &[
+            ("turn user ", |memory, text| {
                 memory.turns.push(Turn {
                     role: String::from("user"),
                     text: text.replace("\\n", "\n"),
                 });
-            } else if let Some(text) = line.strip_prefix("turn eva ") {
+            }),
+            ("turn eva ", |memory, text| {
                 memory.turns.push(Turn {
                     role: String::from("eva"),
                     text: text.replace("\\n", "\n"),
                 });
-            } else if let Some(fact) = line.strip_prefix("fact ") {
-                memory.facts.push(fact.to_string());
-            } else if let Some(report) = line.strip_prefix("report ") {
-                memory.last_report = report.to_string();
+            }),
+            ("fact ", |memory, fact| memory.facts.push(fact.to_string())),
+            ("report ", |memory, report| {
+                memory.last_report = report.to_string()
+            }),
+        ];
+        for line in contents.lines() {
+            for (prefix, handler) in handlers {
+                if let Some(value) = line.strip_prefix(prefix) {
+                    handler(&mut memory, value);
+                    break;
+                }
             }
         }
         memory
@@ -440,6 +449,35 @@ mod tests {
     #[test]
     fn normalize_handles_accents() {
         assert_eq!(normalize("  Mémoire  "), "memoire");
+    }
+
+    #[test]
+    fn chat_memory_roundtrip_loads_all_prefixes() {
+        let directory = tempfile::tempdir().unwrap();
+        let path = directory.path().join("chat_memory.txt");
+        let memory = ChatMemory {
+            turns: vec![
+                Turn {
+                    role: String::from("user"),
+                    text: String::from("first\nline"),
+                },
+                Turn {
+                    role: String::from("eva"),
+                    text: String::from("second line"),
+                },
+            ],
+            facts: vec![String::from("north star"), String::from("durable fact")],
+            last_report: String::from("report v1"),
+        };
+        memory.save(&path);
+        let loaded = ChatMemory::load(&path);
+        assert_eq!(loaded.turns.len(), 2);
+        assert_eq!(loaded.turns[0].role, "user");
+        assert_eq!(loaded.turns[0].text, "first\nline");
+        assert_eq!(loaded.turns[1].role, "eva");
+        assert_eq!(loaded.turns[1].text, "second line");
+        assert_eq!(loaded.facts, memory.facts);
+        assert_eq!(loaded.last_report, "report v1");
     }
 
     #[test]

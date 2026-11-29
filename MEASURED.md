@@ -3469,3 +3469,12 @@ Predictions before runs, corrections kept. Every claim needs a number.
 - **Result:** scoped checks and 82 library tests passed with no failed first attempt. The 64 repeated `else if let Some(value)` branches were removed; a single handler table now drives the load. The capped continuation still reported runs 512, selfmodel_entries 37, attestation_entries 27, capability_ok true, attestation_ok true, manifest_entries 2209, and VERDICT PASS. The report still recorded network none, outside_access denied, and self_modification denied.
 - **Judgment:** prediction held. The parser is now a uniform table of explicit field handlers with simpler per-line traversal, while malformed values keep their prior fallback behavior and the legacy tool-count reconciliation remains unchanged. No new tools, outside access, source mutation, adopted-evidence mutation, frozen-hash change, or final-report change were introduced.
 - **Evidence:** runs/eva_room.txt, runs/eva_room_memory.txt, runs/eva_room_report_v512.txt, runs/eva_room_memory_v512.txt, runs/eva_room_run73_stdout.txt, bridges/trace-loom/src/eva/room.rs, `AGENTS.md`, `MEASURED.md`.
+
+## Room 72 structured chat-memory load handlers — prediction
+
+### Controlled room structured chat-memory load handlers — prediction
+- **Prediction:** replacing the `turn user` / `turn eva` / `fact` / `report` branch chain with a prefix/handler table will preserve turn roles, escaped newlines, durable facts, and the last report while adding a direct round-trip test.
+- **Implementation:** add a four-entry handler table to `ChatMemory::load`, traverse prefixes per line, and keep `ChatMemory::save` output unchanged.
+- **Result:** scoped checks and 83 library tests passed with no failed first attempt. The three `else if` branches were removed; a round-trip test now covers all four prefixes, including newline escaping. No artifact counts, schema fields, frozen hashes, adopted evidence, or final-report content changed.
+- **Judgment:** prediction held. The chat parser now follows the same structured table style as the room parser, with explicit handlers and simple line traversal. No new tools, outside access, source mutation, adopted-evidence mutation, frozen-hash change, or final-report change were introduced.
+- **Evidence:** bridges/trace-loom/src/eva/tools.rs, `MEASURED.md`, runs/eva_repro_report.txt, runs/eva_integrity_report.txt.
