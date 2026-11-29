@@ -392,7 +392,7 @@ struct GoalFields {
 impl RoomState {
     pub fn new(seed: u64) -> Self {
         Self {
-            schema: 46,
+            schema: 47,
             runs: 0,
             seed,
             artifacts: 0,
@@ -1773,7 +1773,7 @@ fn revise_artifact(artifact: &Artifact, critique: &[u8], seed: u64) -> Artifact 
 impl Room {
     pub fn load(mut config: RoomConfig) -> Self {
         let mut state = RoomState::load(&config.runs.join(MEMORY_FILE));
-        state.schema = 46;
+        state.schema = 47;
         if state.seed != 0 {
             config.seed = state.seed;
         } else {
@@ -3275,7 +3275,7 @@ impl Room {
     fn capability_text(&self) -> String {
         let ok = CORE_TOOLS.len() >= 16
             && CAPABILITY.starts_with("CONTROLLED_ROOM_WITH_")
-            && self.state.schema == 46;
+            && self.state.schema == 47;
         vec![
             format!("capability entries=7 ok={}", ok),
             format!("tools {}", CORE_TOOLS.join(",")),
@@ -3293,7 +3293,7 @@ impl Room {
     fn refresh_capability(&mut self) {
         let ok = CORE_TOOLS.len() >= 16
             && CAPABILITY.starts_with("CONTROLLED_ROOM_WITH_")
-            && self.state.schema == 46;
+            && self.state.schema == 47;
         self.state.capability_entries = 7;
         self.state.capability_ok = ok;
         fs::write(self.capability_path(), self.capability_text()).ok();
@@ -4263,6 +4263,7 @@ impl Room {
             "drill.txt",
             "continuity.txt",
             "continuity_fields.txt",
+            "goals.txt",
             "selfmodel.txt",
             "manifest.txt",
         ];
@@ -4947,7 +4948,7 @@ mod tests {
         assert!(room.state.drill_ok);
         assert_eq!(room.state.drill_entries, 14);
         assert_eq!(room.state.attestation_entries, 30);
-        assert_eq!(room.state.quarantine_entries, 31);
+        assert_eq!(room.state.quarantine_entries, 32);
         assert_eq!(room.state.quarantine_invalid, 0);
         assert!(room.state.quarantine_ok);
         assert_eq!(room.state.curated.len(), 3);
