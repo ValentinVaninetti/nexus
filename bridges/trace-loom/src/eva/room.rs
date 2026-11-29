@@ -364,7 +364,7 @@ struct CallFields {
 impl RoomState {
     pub fn new(seed: u64) -> Self {
         Self {
-            schema: 40,
+            schema: 41,
             runs: 0,
             seed,
             artifacts: 0,
@@ -1671,7 +1671,7 @@ fn revise_artifact(artifact: &Artifact, critique: &[u8], seed: u64) -> Artifact 
 impl Room {
     pub fn load(mut config: RoomConfig) -> Self {
         let mut state = RoomState::load(&config.runs.join(MEMORY_FILE));
-        state.schema = 40;
+        state.schema = 41;
         if state.seed != 0 {
             config.seed = state.seed;
         } else {
@@ -3043,7 +3043,7 @@ impl Room {
     fn capability_text(&self) -> String {
         let ok = CORE_TOOLS.len() >= 16
             && CAPABILITY.starts_with("CONTROLLED_ROOM_WITH_")
-            && self.state.schema == 40;
+            && self.state.schema == 41;
         vec![
             format!("capability entries=5 ok={}", ok),
             format!("tools {}", CORE_TOOLS.join(",")),
@@ -3059,7 +3059,7 @@ impl Room {
     fn refresh_capability(&mut self) {
         let ok = CORE_TOOLS.len() >= 16
             && CAPABILITY.starts_with("CONTROLLED_ROOM_WITH_")
-            && self.state.schema == 40;
+            && self.state.schema == 41;
         self.state.capability_entries = 5;
         self.state.capability_ok = ok;
         fs::write(self.capability_path(), self.capability_text()).ok();
@@ -3458,6 +3458,10 @@ impl Room {
             (
                 "transcript_entries".to_string(),
                 self.state.transcript_entries.to_string(),
+            ),
+            (
+                "attestation_entries".to_string(),
+                self.state.attestation_entries.to_string(),
             ),
             (
                 "continuity_entries".to_string(),
@@ -5331,7 +5335,13 @@ mod tests {
         let mut room = Room::load(config);
         assert!(room.run().pass);
         assert!(room.state.digest_ok);
-        assert_eq!(room.state.digest_entries, 22);
+        assert_eq!(room.state.digest_entries, 23);
+        assert!(fs::read_to_string(room.digest_path())
+            .unwrap()
+            .contains(&format!(
+                "field attestation_entries value={}",
+                room.state.attestation_entries
+            )));
         fs::write(room.digest_path(), "digest entries=0 ok=false\n").ok();
         assert!(!room.verify_digest());
         assert!(room.call("digest", "").contains("ok=true"));
