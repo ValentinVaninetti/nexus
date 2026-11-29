@@ -364,7 +364,7 @@ struct CallFields {
 impl RoomState {
     pub fn new(seed: u64) -> Self {
         Self {
-            schema: 41,
+            schema: 42,
             runs: 0,
             seed,
             artifacts: 0,
@@ -1671,7 +1671,7 @@ fn revise_artifact(artifact: &Artifact, critique: &[u8], seed: u64) -> Artifact 
 impl Room {
     pub fn load(mut config: RoomConfig) -> Self {
         let mut state = RoomState::load(&config.runs.join(MEMORY_FILE));
-        state.schema = 41;
+        state.schema = 42;
         if state.seed != 0 {
             config.seed = state.seed;
         } else {
@@ -3043,7 +3043,7 @@ impl Room {
     fn capability_text(&self) -> String {
         let ok = CORE_TOOLS.len() >= 16
             && CAPABILITY.starts_with("CONTROLLED_ROOM_WITH_")
-            && self.state.schema == 41;
+            && self.state.schema == 42;
         vec![
             format!("capability entries=5 ok={}", ok),
             format!("tools {}", CORE_TOOLS.join(",")),
@@ -3059,7 +3059,7 @@ impl Room {
     fn refresh_capability(&mut self) {
         let ok = CORE_TOOLS.len() >= 16
             && CAPABILITY.starts_with("CONTROLLED_ROOM_WITH_")
-            && self.state.schema == 41;
+            && self.state.schema == 42;
         self.state.capability_entries = 5;
         self.state.capability_ok = ok;
         fs::write(self.capability_path(), self.capability_text()).ok();
@@ -3814,6 +3814,7 @@ impl Room {
             "continuity_fields",
             "sweep",
             "attestation",
+            "digest",
             "selfmodel",
             "capability_selfmodel",
             "capability_schema",
@@ -4930,9 +4931,12 @@ mod tests {
         }
         assert!(!room.verify_manifest());
         let reply = room.call("recover", "");
-        assert!(reply.contains("entries=23"));
+        assert!(reply.contains("entries=24"));
         assert_eq!(room.state.recoveries, 1);
-        assert_eq!(room.state.recovery_entries, 23);
+        assert_eq!(room.state.recovery_entries, 24);
+        assert!(fs::read_to_string(room.recovery_path())
+            .unwrap()
+            .contains("rebuilt digest"));
         assert!(room.state.quarantine_ok);
         assert!(room.state.manifest_ok);
         assert!(room.state.continuity_ok);
