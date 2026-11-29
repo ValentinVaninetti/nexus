@@ -197,6 +197,32 @@ fn command_output(program: &str, args: &[&str], dir: Option<&Path>) -> (bool, St
     }
 }
 
+fn gh_repo_private(name: &str) -> (bool, String) {
+    let mut last = (false, String::new());
+    for attempt in 0..4 {
+        last = command_output(
+            "gh",
+            &[
+                "repo",
+                "view",
+                name,
+                "--json",
+                "isPrivate",
+                "--jq",
+                ".isPrivate",
+            ],
+            None,
+        );
+        if last.0 && last.1 == "true" {
+            return last;
+        }
+        if attempt < 3 {
+            std::thread::sleep(std::time::Duration::from_millis(250));
+        }
+    }
+    last
+}
+
 fn sha256(path: &Path) -> Option<String> {
     let (ok, text) = command_output("sha256sum", &[path.to_string_lossy().as_ref()], None);
     if !ok {
@@ -425,19 +451,7 @@ fn main() {
         let head = command_output("git", &["-C", root, "rev-parse", "HEAD"], None);
         let upstream = command_output("git", &["-C", root, "rev-parse", "@{u}"], None);
         let status = command_output("git", &["-C", root, "status", "--porcelain"], None);
-        let private = command_output(
-            "gh",
-            &[
-                "repo",
-                "view",
-                &format!("ValentinVaninetti/{}", gh_name),
-                "--json",
-                "isPrivate",
-                "--jq",
-                ".isPrivate",
-            ],
-            None,
-        );
+        let private = gh_repo_private(&format!("ValentinVaninetti/{}", gh_name));
         let clean = status.1.is_empty();
         let matched = head.0 && upstream.0 && head.1 == upstream.1;
         let is_private = private.0 && private.1 == "true";
