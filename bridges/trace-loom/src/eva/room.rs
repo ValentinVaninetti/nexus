@@ -9,8 +9,8 @@ pub const INTERVENTION_BUDGET: u64 = 256;
 pub const TRANSCRIPT_LIMIT: usize = 64;
 pub const SNAPSHOT_LIMIT: usize = 3;
 pub const SNAPSHOT_RESTORE_LIMIT: usize = 8;
-pub const SWEEP_CHECKS: usize = 14;
-pub const DRILL_TARGETS: usize = 13;
+pub const SWEEP_CHECKS: usize = 15;
+pub const DRILL_TARGETS: usize = 14;
 pub const CONTINUITY_LIMIT: usize = 8;
 pub const CONTINUITY_FIELDS: [&str; 6] = ["prev", "state", "sweep", "capability", "drill", "chain"];
 pub const GOAL_LIMIT: usize = 8;
@@ -392,7 +392,7 @@ struct GoalFields {
 impl RoomState {
     pub fn new(seed: u64) -> Self {
         Self {
-            schema: 45,
+            schema: 46,
             runs: 0,
             seed,
             artifacts: 0,
@@ -1773,7 +1773,7 @@ fn revise_artifact(artifact: &Artifact, critique: &[u8], seed: u64) -> Artifact 
 impl Room {
     pub fn load(mut config: RoomConfig) -> Self {
         let mut state = RoomState::load(&config.runs.join(MEMORY_FILE));
-        state.schema = 45;
+        state.schema = 46;
         if state.seed != 0 {
             config.seed = state.seed;
         } else {
@@ -3239,6 +3239,7 @@ impl Room {
             "manifest.txt",
             "capability.txt",
             "digest.txt",
+            "goals.txt",
             "snapshots.txt",
             "snapshot_restore.txt",
             "snapshot_integrity.txt",
@@ -3274,7 +3275,7 @@ impl Room {
     fn capability_text(&self) -> String {
         let ok = CORE_TOOLS.len() >= 16
             && CAPABILITY.starts_with("CONTROLLED_ROOM_WITH_")
-            && self.state.schema == 45;
+            && self.state.schema == 46;
         vec![
             format!("capability entries=7 ok={}", ok),
             format!("tools {}", CORE_TOOLS.join(",")),
@@ -3292,7 +3293,7 @@ impl Room {
     fn refresh_capability(&mut self) {
         let ok = CORE_TOOLS.len() >= 16
             && CAPABILITY.starts_with("CONTROLLED_ROOM_WITH_")
-            && self.state.schema == 45;
+            && self.state.schema == 46;
         self.state.capability_entries = 7;
         self.state.capability_ok = ok;
         fs::write(self.capability_path(), self.capability_text()).ok();
@@ -3312,6 +3313,15 @@ impl Room {
         let accounted = self.state.tools.saturating_sub(u64::from(pending_call));
         let manifest = self.verify_manifest();
         let capability = self.verify_capability();
+        let goal_ledger = self.state.goal_ledger_ok
+            && fs::read_to_string(self.goals_path())
+                .map(|text| {
+                    text.contains(&format!(
+                        "goal_ledger entries={} ok=true",
+                        self.state.goal_ledger_entries
+                    ))
+                })
+                .unwrap_or(false);
         let drill = fs::read_to_string(self.drill_path())
             .map(|text| text.contains(&format!("drill entries={} ok=true", DRILL_TARGETS)))
             .unwrap_or(false);
@@ -3367,6 +3377,7 @@ impl Room {
         vec![
             ("manifest", manifest),
             ("capability", capability),
+            ("goal_ledger", goal_ledger),
             ("drill", drill),
             ("continuity", continuity),
             ("continuity_fields", continuity_fields),
@@ -4925,7 +4936,7 @@ mod tests {
         assert!(room.state.snapshot_integrity_ok);
         assert!(room.sweep_path().is_file());
         assert!(room.state.sweep_ok);
-        assert_eq!(room.state.sweep_entries, 14);
+        assert_eq!(room.state.sweep_entries, 15);
         assert!(room.continuity_path().is_file());
         assert_eq!(room.state.continuity_entries, 1);
         assert!(room.state.continuity_ok);
@@ -4934,7 +4945,7 @@ mod tests {
         assert_eq!(room.state.capability_entries, 7);
         assert!(room.drill_path().is_file());
         assert!(room.state.drill_ok);
-        assert_eq!(room.state.drill_entries, 13);
+        assert_eq!(room.state.drill_entries, 14);
         assert_eq!(room.state.attestation_entries, 30);
         assert_eq!(room.state.quarantine_entries, 31);
         assert_eq!(room.state.quarantine_invalid, 0);
@@ -5450,10 +5461,10 @@ mod tests {
         let mut room = Room::load(config);
         assert!(room.run().pass);
         assert!(room.state.drill_ok);
-        assert_eq!(room.state.drill_entries, 13);
+        assert_eq!(room.state.drill_entries, 14);
         let ledger = fs::read_to_string(room.drill_path()).unwrap();
-        assert!(ledger.contains("drill entries=13 ok=true"));
-        assert_eq!(ledger.matches("detected=true").count(), 13);
+        assert!(ledger.contains("drill entries=14 ok=true"));
+        assert_eq!(ledger.matches("detected=true").count(), 14);
         fs::write(room.drill_path(), b"drill entries=0 ok=false\n").ok();
         assert!(room.call("sweep", "").contains("ok=false"));
         assert!(room.call("drill", "").contains("ok=true"));
@@ -5495,7 +5506,7 @@ mod tests {
         let mut room = Room::load(config);
         assert!(room.run().pass);
         assert!(room.state.sweep_ok);
-        assert_eq!(room.state.sweep_entries, 14);
+        assert_eq!(room.state.sweep_entries, 15);
         let digest = room.digest_path();
         fs::write(&digest, b"digest entries=0 ok=false\n").ok();
         assert!(room.call("sweep", "").contains("ok=false"));
