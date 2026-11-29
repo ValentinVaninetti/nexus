@@ -3514,3 +3514,12 @@ Predictions before runs, corrections kept. Every claim needs a number.
 - **Result:** a direct 20-probe loop reproduced one `HTTP 504` among 20 successful `true` responses. Two repro runs failed only on `repo_trace private=false`; derived audits were contaminated and were reseeded from the latest PASS versions. Another repro attempt failed only because the retry fix was still uncommitted, so `repo_nexus clean=false`; after committing the fix and reseeding again, the final repro and integrity gates passed.
 - **Judgment:** prediction held. The integrity gate now tolerates transient GitHub gateway errors while preserving the private-repo boundary. No tool, outside-access, adopted-evidence, frozen-hash, or final-report behavior changed.
 - **Evidence:** bridges/trace-loom/src/bin/eva_integrity.rs, runs/eva_repro_run_room75_stdout.txt, runs/eva_repro_run_room75_retry_stdout.txt, runs/eva_repro_run_room75_reseed_retry3_stdout.txt, runs/eva_repro_run_room76_final4_stdout.txt, `MEASURED.md`.
+
+## Room 77 self-model reports digest entries and schema 43 — prediction
+
+### Controlled room self-model reports digest entries and schema 43 — prediction
+- **Prediction:** adding `digest_entries` to the self-model, attesting that line, and sealing with schema 43 will keep the capped run PASS with selfmodel_entries 38 and attestation_entries 28.
+- **Implementation:** add the self-model field, add the `selfmodel_digest_entries` attestation check, raise schema pins to 43, update count assertions, and document 28 invariant verdicts.
+- **Result:** scoped checks and 83 library tests passed with no failed first attempt. The capped continuation normalized memory to schema 43 and reported runs 512, selfmodel_entries 38, attestation_entries 28, digest_entries 23, capability_ok true, attestation_ok true, and VERDICT PASS. `attestation.txt` recorded `check selfmodel_digest_entries ok=true`; stable `recovery_entries` remained 0.
+- **Judgment:** prediction held. The self-model now exposes the digest ledger size and the attestation binds that exposure to durable state. No new tools, outside access, source mutation at runtime, adopted-evidence mutation, frozen-hash change, or final-report change were introduced.
+- **Evidence:** runs/eva_room.txt, runs/eva_room_memory.txt, runs/eva_room_report_v512.txt, runs/eva_room_memory_v512.txt, runs/eva_room_run77_stdout.txt, runs/eva_room/attestation.txt, bridges/trace-loom/src/eva/room.rs, `AGENTS.md`, `MEASURED.md`.

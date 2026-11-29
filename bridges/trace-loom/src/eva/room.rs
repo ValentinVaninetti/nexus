@@ -364,7 +364,7 @@ struct CallFields {
 impl RoomState {
     pub fn new(seed: u64) -> Self {
         Self {
-            schema: 42,
+            schema: 43,
             runs: 0,
             seed,
             artifacts: 0,
@@ -1671,7 +1671,7 @@ fn revise_artifact(artifact: &Artifact, critique: &[u8], seed: u64) -> Artifact 
 impl Room {
     pub fn load(mut config: RoomConfig) -> Self {
         let mut state = RoomState::load(&config.runs.join(MEMORY_FILE));
-        state.schema = 42;
+        state.schema = 43;
         if state.seed != 0 {
             config.seed = state.seed;
         } else {
@@ -3043,7 +3043,7 @@ impl Room {
     fn capability_text(&self) -> String {
         let ok = CORE_TOOLS.len() >= 16
             && CAPABILITY.starts_with("CONTROLLED_ROOM_WITH_")
-            && self.state.schema == 42;
+            && self.state.schema == 43;
         vec![
             format!("capability entries=5 ok={}", ok),
             format!("tools {}", CORE_TOOLS.join(",")),
@@ -3059,7 +3059,7 @@ impl Room {
     fn refresh_capability(&mut self) {
         let ok = CORE_TOOLS.len() >= 16
             && CAPABILITY.starts_with("CONTROLLED_ROOM_WITH_")
-            && self.state.schema == 42;
+            && self.state.schema == 43;
         self.state.capability_entries = 5;
         self.state.capability_ok = ok;
         fs::write(self.capability_path(), self.capability_text()).ok();
@@ -3611,6 +3611,11 @@ impl Room {
             .find_map(|line| line.strip_prefix("recovery_entries "))
             .unwrap_or_default()
             == self.state.recovery_entries.to_string();
+        let selfmodel_digest_entries = selfmodel_text
+            .lines()
+            .find_map(|line| line.strip_prefix("digest_entries "))
+            .unwrap_or_default()
+            == self.state.digest_entries.to_string();
         let interventions = selfmodel_text
             .contains(&format!("intervention_budget {}", INTERVENTION_BUDGET))
             && selfmodel_text.contains(&format!("repairs {}", self.state.repairs))
@@ -3629,6 +3634,7 @@ impl Room {
             ("budget", self.state.budget_ok),
             ("intervention_counts", interventions),
             ("selfmodel_recovery_entries", selfmodel_recovery_entries),
+            ("selfmodel_digest_entries", selfmodel_digest_entries),
             ("transcript", self.state.transcript_ok),
             ("digest", self.state.digest_ok),
             ("snapshot", self.state.snapshot_ok),
@@ -3720,6 +3726,7 @@ impl Room {
             format!("recovery_entries {}", self.state.recovery_entries),
             format!("capability_entries {}", self.state.capability_entries),
             format!("digest_ok {}", self.state.digest_ok),
+            format!("digest_entries {}", self.state.digest_entries),
             format!("snapshot_ok {}", self.state.snapshot_ok),
             format!("snapshot_restore_ok {}", self.state.snapshot_restore_ok),
             format!("snapshot_integrity_ok {}", self.state.snapshot_integrity_ok),
@@ -4633,7 +4640,7 @@ mod tests {
         assert!(room.state.tool_accounting_ok);
         assert!(room.state.tool_accounting_entries > 0);
         assert!(room.state.selfmodel_ok);
-        assert_eq!(room.state.selfmodel_entries, 37);
+        assert_eq!(room.state.selfmodel_entries, 38);
         assert!(room.state.decision_ok);
         assert!(room.state.decision_entries > 0);
         assert!(room.state.budget_ok);
@@ -4655,7 +4662,7 @@ mod tests {
         assert!(room.drill_path().is_file());
         assert!(room.state.drill_ok);
         assert_eq!(room.state.drill_entries, 13);
-        assert_eq!(room.state.attestation_entries, 27);
+        assert_eq!(room.state.attestation_entries, 28);
         assert_eq!(room.state.quarantine_entries, 31);
         assert_eq!(room.state.quarantine_invalid, 0);
         assert!(room.state.quarantine_ok);
@@ -4954,10 +4961,13 @@ mod tests {
             .contains("check capability_selfmodel ok=true"));
         assert!(fs::read_to_string(room.attestation_path())
             .unwrap()
+            .contains("check selfmodel_digest_entries ok=true"));
+        assert!(fs::read_to_string(room.attestation_path())
+            .unwrap()
             .contains("check capability_schema ok=true"));
         assert!(fs::read_to_string(room.capability_path())
             .unwrap()
-            .contains("selfmodel_entries 37"));
+            .contains("selfmodel_entries 38"));
         assert!(fs::read_to_string(room.capability_path())
             .unwrap()
             .contains(&format!("schema {}", room.state.schema)));
