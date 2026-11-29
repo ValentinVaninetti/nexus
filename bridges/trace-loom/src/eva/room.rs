@@ -348,7 +348,7 @@ impl Rng {
 impl RoomState {
     pub fn new(seed: u64) -> Self {
         Self {
-            schema: 39,
+            schema: 40,
             runs: 0,
             seed,
             artifacts: 0,
@@ -1552,7 +1552,7 @@ fn revise_artifact(artifact: &Artifact, critique: &[u8], seed: u64) -> Artifact 
 impl Room {
     pub fn load(mut config: RoomConfig) -> Self {
         let mut state = RoomState::load(&config.runs.join(MEMORY_FILE));
-        state.schema = 39;
+        state.schema = 40;
         if state.seed != 0 {
             config.seed = state.seed;
         } else {
@@ -2924,7 +2924,7 @@ impl Room {
     fn capability_text(&self) -> String {
         let ok = CORE_TOOLS.len() >= 16
             && CAPABILITY.starts_with("CONTROLLED_ROOM_WITH_")
-            && self.state.schema == 39;
+            && self.state.schema == 40;
         vec![
             format!("capability entries=5 ok={}", ok),
             format!("tools {}", CORE_TOOLS.join(",")),
@@ -2940,7 +2940,7 @@ impl Room {
     fn refresh_capability(&mut self) {
         let ok = CORE_TOOLS.len() >= 16
             && CAPABILITY.starts_with("CONTROLLED_ROOM_WITH_")
-            && self.state.schema == 39;
+            && self.state.schema == 40;
         self.state.capability_entries = 5;
         self.state.capability_ok = ok;
         fs::write(self.capability_path(), self.capability_text()).ok();
@@ -3595,6 +3595,7 @@ impl Room {
             format!("restores {}", self.state.restores),
             format!("recoveries {}", self.state.recoveries),
             format!("recovery_entries {}", self.state.recovery_entries),
+            format!("capability_entries {}", self.state.capability_entries),
             format!("digest_ok {}", self.state.digest_ok),
             format!("snapshot_ok {}", self.state.snapshot_ok),
             format!("snapshot_restore_ok {}", self.state.snapshot_restore_ok),
@@ -4508,7 +4509,7 @@ mod tests {
         assert!(room.state.tool_accounting_ok);
         assert!(room.state.tool_accounting_entries > 0);
         assert!(room.state.selfmodel_ok);
-        assert_eq!(room.state.selfmodel_entries, 36);
+        assert_eq!(room.state.selfmodel_entries, 37);
         assert!(room.state.decision_ok);
         assert!(room.state.decision_entries > 0);
         assert!(room.state.budget_ok);
@@ -4829,7 +4830,7 @@ mod tests {
             .contains("check capability_schema ok=true"));
         assert!(fs::read_to_string(room.capability_path())
             .unwrap()
-            .contains("selfmodel_entries 36"));
+            .contains("selfmodel_entries 37"));
         assert!(fs::read_to_string(room.capability_path())
             .unwrap()
             .contains(&format!("schema {}", room.state.schema)));
