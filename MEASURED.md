@@ -3541,3 +3541,12 @@ Predictions before runs, corrections kept. Every claim needs a number.
 - **Result:** scoped checks and 83 library tests passed with no failed first attempt. The capped continuation reported runs 512, attestation_entries 29, capability_entries 6, digest_entries 23, capability_ok true, attestation_ok true, and VERDICT PASS. `attestation.txt` recorded `check capability_digest_entries ok=true`.
 - **Judgment:** prediction held. The attestation now binds the capability receipt's digest-size claim to durable state, closing the same loop used for selfmodel and recovery entries. No schema change, new tools, outside access, runtime source mutation, adopted-evidence mutation, frozen-hash change, or final-report change were introduced.
 - **Evidence:** runs/eva_room.txt, runs/eva_room_memory.txt, runs/eva_room_report_v512.txt, runs/eva_room_memory_v512.txt, runs/eva_room_run79_stdout.txt, runs/eva_room/attestation.txt, bridges/trace-loom/src/eva/room.rs, `AGENTS.md`, `MEASURED.md`.
+
+## Room 80 seal capability digest attestation in schema 44 — prediction
+
+### Controlled room seal capability digest attestation in schema 44 — prediction
+- **Prediction:** raising schema pins to 44 will seal the new `capability_digest_entries` verdict while preserving all capped-run counts and PASS.
+- **Implementation:** update `RoomState::new`, `Room::load`, and capability schema checks to 44.
+- **Result:** scoped checks and 83 library tests passed with no failed first attempt. The capped continuation normalized memory to schema 44 and reported runs 512, attestation_entries 29, capability_entries 6, digest_entries 23, capability_ok true, attestation_ok true, and VERDICT PASS. The capability receipt recorded `schema 44`.
+- **Judgment:** prediction held. The schema now fully covers the capability-digest attestation chain. No new tools, outside access, runtime source mutation, adopted-evidence mutation, frozen-hash change, or final-report change were introduced.
+- **Evidence:** runs/eva_room.txt, runs/eva_room_memory.txt, runs/eva_room_report_v512.txt, runs/eva_room_memory_v512.txt, runs/eva_room_run80_stdout.txt, runs/eva_room/capability.txt, bridges/trace-loom/src/eva/room.rs, `MEASURED.md`.
