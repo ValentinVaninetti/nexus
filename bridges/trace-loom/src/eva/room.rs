@@ -13,7 +13,8 @@ pub const SWEEP_CHECKS: usize = 14;
 pub const DRILL_TARGETS: usize = 13;
 pub const CONTINUITY_LIMIT: usize = 8;
 pub const CONTINUITY_FIELDS: [&str; 6] = ["prev", "state", "sweep", "capability", "drill", "chain"];
-pub const CAPABILITY: &str = "CONTROLLED_ROOM_WITH_CRITIQUE_REVISION_CURATION_PROVENANCE_DELTA_CONTROLS_REPLAY_REJECTIONS_REPAIR_RESILIENCE_QUARANTINE_RESTORE_RECOVERY_TOOL_ACCOUNTING_SELF_MODEL_DECISION_LEDGER_INTERVENTION_BUDGET_DURABLE_ATTESTATION_BOUNDED_TRANSCRIPT_MEMORY_DIGEST_BOUNDED_SNAPSHOTS_SNAPSHOT_RESTORE_SNAPSHOT_INTEGRITY_AND_EVIDENCE_SWEEP_AND_CAPABILITY_RECEIPT_AND_LEDGER_DRILL_AND_CONTINUITY_CHAIN_AND_CONTINUITY_FIELD_SWEEP";
+pub const GOAL_LIMIT: usize = 8;
+pub const CAPABILITY: &str = "CONTROLLED_ROOM_WITH_CRITIQUE_REVISION_CURATION_PROVENANCE_DELTA_CONTROLS_REPLAY_REJECTIONS_REPAIR_RESILIENCE_QUARANTINE_RESTORE_RECOVERY_TOOL_ACCOUNTING_SELF_MODEL_DECISION_LEDGER_INTERVENTION_BUDGET_DURABLE_ATTESTATION_BOUNDED_TRANSCRIPT_MEMORY_DIGEST_BOUNDED_SNAPSHOTS_SNAPSHOT_RESTORE_SNAPSHOT_INTEGRITY_AND_EVIDENCE_SWEEP_AND_CAPABILITY_RECEIPT_AND_LEDGER_DRILL_AND_CONTINUITY_CHAIN_AND_CONTINUITY_FIELD_SWEEP_AND_BOUNDED_GOAL_LEDGER";
 
 pub const ART_KINDS: &[&str] = &[
     "architecture",
@@ -51,6 +52,7 @@ const CORE_TOOLS: &[&str] = &[
     "remember",
     "forget",
     "goal",
+    "wake",
     "mirror",
     "review",
     "critique",
@@ -223,6 +225,17 @@ pub struct ContinuityEntry {
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
+pub struct GoalRecord {
+    pub id: u64,
+    pub topic: String,
+    pub created_run: u64,
+    pub last_run: u64,
+    pub attempts: u64,
+    pub best_score: u64,
+    pub status: String,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
 pub struct RoomState {
     pub schema: u64,
     pub runs: u64,
@@ -231,6 +244,10 @@ pub struct RoomState {
     pub tools: u64,
     pub rejected: u64,
     pub goals: Vec<String>,
+    pub goal_ledger: Vec<GoalRecord>,
+    pub goal_ledger_entries: u64,
+    pub goal_ledger_ok: bool,
+    pub next_goal_id: u64,
     pub signatures: Vec<String>,
     pub lessons: Vec<String>,
     pub scores: Vec<Score>,
@@ -361,16 +378,31 @@ struct CallFields {
     reply_len: usize,
 }
 
+#[derive(Default)]
+struct GoalFields {
+    id: u64,
+    topic: String,
+    created_run: u64,
+    last_run: u64,
+    attempts: u64,
+    best_score: u64,
+    status: String,
+}
+
 impl RoomState {
     pub fn new(seed: u64) -> Self {
         Self {
-            schema: 44,
+            schema: 45,
             runs: 0,
             seed,
             artifacts: 0,
             tools: 0,
             rejected: 0,
             goals: Vec::new(),
+            goal_ledger: Vec::new(),
+            goal_ledger_entries: 0,
+            goal_ledger_ok: false,
+            next_goal_id: 0,
             signatures: Vec::new(),
             lessons: Vec::new(),
             scores: Vec::new(),
@@ -456,6 +488,58 @@ impl RoomState {
                 state.rejected = parsed(value, state.rejected)
             }),
             ("goal ", |state, value| state.goals.push(value.to_string())),
+            ("goal_record ", |state, value| {
+                let mut fields = GoalFields::default();
+                let handlers: &[(&str, fn(&mut GoalFields, &str))] = &[
+                    ("id=", |fields, value| fields.id = parsed(value, 0)),
+                    ("topic=", |fields, value| fields.topic = value.to_string()),
+                    ("created_run=", |fields, value| {
+                        fields.created_run = parsed(value, 0)
+                    }),
+                    ("last_run=", |fields, value| {
+                        fields.last_run = parsed(value, 0)
+                    }),
+                    ("attempts=", |fields, value| {
+                        fields.attempts = parsed(value, 0)
+                    }),
+                    ("best_score=", |fields, value| {
+                        fields.best_score = parsed(value, 0)
+                    }),
+                    ("status=", |fields, value| fields.status = value.to_string()),
+                ];
+                for part in value.split_whitespace() {
+                    for (prefix, handler) in handlers {
+                        if let Some(rest) = part.strip_prefix(prefix) {
+                            handler(&mut fields, rest);
+                            break;
+                        }
+                    }
+                }
+                if !fields.topic.is_empty() {
+                    state.goal_ledger.push(GoalRecord {
+                        id: fields.id,
+                        topic: fields.topic,
+                        created_run: fields.created_run,
+                        last_run: fields.last_run,
+                        attempts: fields.attempts,
+                        best_score: fields.best_score,
+                        status: if fields.status.is_empty() {
+                            String::from("open")
+                        } else {
+                            fields.status
+                        },
+                    });
+                }
+            }),
+            ("goal_ledger_entries ", |state, value| {
+                state.goal_ledger_entries = parsed(value, state.goal_ledger_entries)
+            }),
+            ("goal_ledger_ok ", |state, value| {
+                state.goal_ledger_ok = flag(value)
+            }),
+            ("next_goal_id ", |state, value| {
+                state.next_goal_id = parsed(value, state.next_goal_id)
+            }),
             ("signature ", |state, value| {
                 state.signatures.push(value.to_string())
             }),
@@ -832,6 +916,24 @@ impl RoomState {
         for goal in &self.goals {
             contents.push_str(&format!("goal {}\n", goal));
         }
+        for record in &self.goal_ledger {
+            contents.push_str(&format!(
+                "goal_record id={} topic={} created_run={} last_run={} attempts={} best_score={} status={}\n",
+                record.id,
+                record.topic,
+                record.created_run,
+                record.last_run,
+                record.attempts,
+                record.best_score,
+                record.status
+            ));
+        }
+        contents.push_str(&format!(
+            "goal_ledger_entries {}\n",
+            self.goal_ledger_entries
+        ));
+        contents.push_str(&format!("goal_ledger_ok {}\n", self.goal_ledger_ok));
+        contents.push_str(&format!("next_goal_id {}\n", self.next_goal_id));
         for signature in &self.signatures {
             contents.push_str(&format!("signature {}\n", signature));
         }
@@ -1671,7 +1773,7 @@ fn revise_artifact(artifact: &Artifact, critique: &[u8], seed: u64) -> Artifact 
 impl Room {
     pub fn load(mut config: RoomConfig) -> Self {
         let mut state = RoomState::load(&config.runs.join(MEMORY_FILE));
-        state.schema = 44;
+        state.schema = 45;
         if state.seed != 0 {
             config.seed = state.seed;
         } else {
@@ -1819,6 +1921,10 @@ impl Room {
 
     pub fn continuity_fields_path(&self) -> PathBuf {
         self.room_dir().join("continuity_fields.txt")
+    }
+
+    pub fn goals_path(&self) -> PathBuf {
+        self.room_dir().join("goals.txt")
     }
 
     pub fn catalog_path(&self) -> PathBuf {
@@ -2075,7 +2181,11 @@ impl Room {
                 self.state.last_goal,
                 self.state.last_ok
             ),
-            "goal" => self.choose_goal(),
+            "goal" => {
+                self.sync_goal_ledger();
+                self.choose_goal()
+            }
+            "wake" => self.wake(),
             "remember" => {
                 if forbidden_text(args) {
                     self.state.rejected += 1;
@@ -2237,6 +2347,7 @@ impl Room {
         fs::create_dir_all(self.revision_dir()).ok();
         fs::create_dir_all(self.delta_dir()).ok();
         fs::create_dir_all(self.control_dir()).ok();
+        self.sync_goal_ledger();
         let before = self.state.artifacts;
         let before_revisions = self.state.revisions.len();
         let remaining = self
@@ -2262,6 +2373,7 @@ impl Room {
                     "run={} goal={} guard=rejected reason={}",
                     self.state.runs, goal, decision.reason
                 ));
+                self.advance_goal(&goal, 0);
                 continue;
             }
             let artifact = self.make_artifact(&goal, seed);
@@ -2278,6 +2390,7 @@ impl Room {
                 kind: goal.clone(),
                 value: score,
             });
+            self.advance_goal(&goal, score);
             let critique_path = self
                 .critique_dir()
                 .join(format!("{:03}_{}.txt", self.state.runs, goal));
@@ -2557,6 +2670,8 @@ impl Room {
             format!("restore_entries {}", self.state.restore_entries),
             format!("recoveries {}", self.state.recoveries),
             format!("recovery_entries {}", self.state.recovery_entries),
+            format!("goal_ledger_entries {}", self.state.goal_ledger_entries),
+            format!("goal_ledger_ok {}", self.state.goal_ledger_ok),
             format!(
                 "tool_accounting_entries {}",
                 self.state.tool_accounting_entries
@@ -2616,28 +2731,123 @@ impl Room {
         format!("{}\n", lines.join("\n"))
     }
 
+    fn sync_goal_ledger(&mut self) {
+        if self.state.goal_ledger.is_empty() {
+            let offset = (self.config.seed % ART_KINDS.len() as u64) as usize;
+            for index in 0..GOAL_LIMIT {
+                self.state.next_goal_id += 1;
+                self.state.goal_ledger.push(GoalRecord {
+                    id: self.state.next_goal_id,
+                    topic: String::from(ART_KINDS[(offset + index) % ART_KINDS.len()]),
+                    created_run: self.state.runs,
+                    last_run: 0,
+                    attempts: 0,
+                    best_score: 0,
+                    status: String::from("open"),
+                });
+            }
+        }
+        self.state.goal_ledger.sort_by_key(|record| record.id);
+        self.state.goal_ledger.truncate(GOAL_LIMIT);
+        self.state.next_goal_id = self.state.next_goal_id.max(
+            self.state
+                .goal_ledger
+                .iter()
+                .map(|record| record.id)
+                .max()
+                .unwrap_or(0),
+        );
+        self.refresh_goal_ledger();
+    }
+
+    fn refresh_goal_ledger(&mut self) {
+        let mut ids: Vec<u64> = self
+            .state
+            .goal_ledger
+            .iter()
+            .map(|record| record.id)
+            .collect();
+        ids.sort_unstable();
+        let unique = ids.windows(2).all(|pair| pair[0] != pair[1]);
+        let ordered = self
+            .state
+            .goal_ledger
+            .windows(2)
+            .all(|pair| pair[0].id < pair[1].id);
+        let max_id = ids.last().copied().unwrap_or(0);
+        let ok = !self.state.goal_ledger.is_empty()
+            && self.state.goal_ledger.len() <= GOAL_LIMIT
+            && unique
+            && ordered
+            && self.state.next_goal_id >= max_id
+            && self
+                .state
+                .goal_ledger
+                .iter()
+                .all(|record| !record.topic.is_empty() && record.status == "open");
+        self.state.goal_ledger_entries = self.state.goal_ledger.len() as u64;
+        self.state.goal_ledger_ok = ok;
+        let mut lines = vec![format!(
+            "goal_ledger entries={} ok={}",
+            self.state.goal_ledger_entries, ok
+        )];
+        for record in &self.state.goal_ledger {
+            lines.push(format!(
+                "goal id={} topic={} created_run={} last_run={} attempts={} best_score={} status={}",
+                record.id,
+                record.topic,
+                record.created_run,
+                record.last_run,
+                record.attempts,
+                record.best_score,
+                record.status
+            ));
+        }
+        lines.push(format!("next_goal_id {}", self.state.next_goal_id));
+        fs::create_dir_all(self.room_dir()).ok();
+        fs::write(self.goals_path(), lines.join("\n") + "\n").ok();
+    }
+
+    fn selected_goal(&self) -> (String, u64) {
+        if let Some(record) = self.state.goal_ledger.iter().min_by_key(|record| {
+            (
+                record.attempts,
+                record.last_run,
+                record.best_score,
+                record.id,
+            )
+        }) {
+            return (record.topic.clone(), record.id);
+        }
+        (String::from("poem"), 0)
+    }
+
     fn choose_goal(&self) -> String {
-        let mut counts = BTreeMap::new();
-        let mut best = BTreeMap::new();
-        for kind in ART_KINDS {
-            counts.insert((*kind).to_string(), 0u64);
-            best.insert((*kind).to_string(), 0u64);
+        self.selected_goal().0
+    }
+
+    fn advance_goal(&mut self, goal: &str, score: u64) {
+        if let Some(record) = self
+            .state
+            .goal_ledger
+            .iter_mut()
+            .find(|record| record.topic == goal)
+        {
+            record.attempts += 1;
+            record.last_run = self.state.runs;
+            record.best_score = record.best_score.max(score);
         }
-        for goal in &self.state.goals {
-            *counts.entry(goal.clone()).or_insert(0) += 1;
-        }
-        for score in &self.state.scores {
-            let value = best.entry(score.kind.clone()).or_insert(0);
-            *value = (*value).max(score.value);
-        }
-        counts
-            .into_iter()
-            .min_by_key(|(kind, count)| {
-                let score = best.get(kind).copied().unwrap_or(0);
-                (*count, score, kind.clone())
-            })
-            .map(|(kind, _)| kind)
-            .unwrap_or_else(|| String::from("poem"))
+        self.refresh_goal_ledger();
+    }
+
+    fn wake(&mut self) -> String {
+        self.sync_goal_ledger();
+        let (goal, id) = self.selected_goal();
+        self.state.last_goal = goal.clone();
+        format!(
+            "wake goal={} id={} pending={} ok={}",
+            goal, id, self.state.goal_ledger_entries, self.state.goal_ledger_ok
+        )
     }
 
     fn artifact_recipe(kind: &str, seed: u64) -> (String, Vec<u8>) {
@@ -3043,15 +3253,16 @@ impl Room {
     fn capability_text(&self) -> String {
         let ok = CORE_TOOLS.len() >= 16
             && CAPABILITY.starts_with("CONTROLLED_ROOM_WITH_")
-            && self.state.schema == 44;
+            && self.state.schema == 45;
         vec![
-            format!("capability entries=6 ok={}", ok),
+            format!("capability entries=7 ok={}", ok),
             format!("tools {}", CORE_TOOLS.join(",")),
             format!("capability {}", CAPABILITY),
             format!("schema {}", self.state.schema),
             format!("selfmodel_entries {}", self.state.selfmodel_entries),
             format!("recovery_entries {}", self.state.recovery_entries),
             format!("digest_entries {}", self.state.digest_entries),
+            format!("goal_ledger_entries {}", self.state.goal_ledger_entries),
         ]
         .join("\n")
             + "\n"
@@ -3060,8 +3271,8 @@ impl Room {
     fn refresh_capability(&mut self) {
         let ok = CORE_TOOLS.len() >= 16
             && CAPABILITY.starts_with("CONTROLLED_ROOM_WITH_")
-            && self.state.schema == 44;
-        self.state.capability_entries = 6;
+            && self.state.schema == 45;
+        self.state.capability_entries = 7;
         self.state.capability_ok = ok;
         fs::write(self.capability_path(), self.capability_text()).ok();
     }
@@ -3071,7 +3282,7 @@ impl Room {
         let ok = fs::read_to_string(self.capability_path())
             .map(|text| text == expected)
             .unwrap_or(false);
-        self.state.capability_entries = 6;
+        self.state.capability_entries = 7;
         self.state.capability_ok = ok;
         ok
     }
@@ -3445,6 +3656,10 @@ impl Room {
                 self.state.recovery_entries.to_string(),
             ),
             (
+                "goal_ledger_entries".to_string(),
+                self.state.goal_ledger_entries.to_string(),
+            ),
+            (
                 "tool_kinds".to_string(),
                 self.state.tool_counts.len().to_string(),
             ),
@@ -3615,6 +3830,25 @@ impl Room {
             })
             .unwrap_or_default()
             == self.state.digest_entries.to_string();
+        let capability_goal_ledger_entries = fs::read_to_string(self.capability_path())
+            .ok()
+            .and_then(|text| {
+                text.lines()
+                    .find_map(|line| line.strip_prefix("goal_ledger_entries "))
+                    .map(String::from)
+            })
+            .unwrap_or_default()
+            == self.state.goal_ledger_entries.to_string();
+        let goal_ledger = capability_goal_ledger_entries
+            && self.state.goal_ledger_ok
+            && fs::read_to_string(self.goals_path())
+                .map(|text| {
+                    text.contains(&format!(
+                        "goal_ledger entries={} ok=true",
+                        self.state.goal_ledger_entries
+                    ))
+                })
+                .unwrap_or(false);
         let selfmodel_text = fs::read_to_string(self.selfmodel_path()).unwrap_or_default();
         let selfmodel_recovery_entries = selfmodel_text
             .lines()
@@ -3656,6 +3890,7 @@ impl Room {
             ("capability_recovery_entries", capability_recovery_entries),
             ("capability_schema", capability_schema),
             ("capability_digest_entries", capability_digest_entries),
+            ("goal_ledger", goal_ledger),
             ("drill", self.state.drill_ok),
             ("continuity", self.state.continuity_ok),
             ("continuity_fields", self.state.continuity_field_ok),
@@ -3709,6 +3944,7 @@ impl Room {
             && self.state.continuity_ok
             && self.state.continuity_field_ok
             && self.state.manifest_ok
+            && self.state.goal_ledger_ok
             && self.best_revision() >= self.best_control()
             && !self.state.curated.is_empty();
         let lines = vec![
@@ -3736,6 +3972,8 @@ impl Room {
             format!("recoveries {}", self.state.recoveries),
             format!("recovery_entries {}", self.state.recovery_entries),
             format!("capability_entries {}", self.state.capability_entries),
+            format!("goal_ledger_entries {}", self.state.goal_ledger_entries),
+            format!("goal_ledger_ok {}", self.state.goal_ledger_ok),
             format!("digest_ok {}", self.state.digest_ok),
             format!("digest_entries {}", self.state.digest_entries),
             format!("snapshot_ok {}", self.state.snapshot_ok),
@@ -3810,6 +4048,7 @@ impl Room {
 
     fn recover_room(&mut self) -> String {
         self.restore_artifacts();
+        self.sync_goal_ledger();
         self.write_gallery();
         self.write_exhibition();
         let entries = [
@@ -3833,6 +4072,7 @@ impl Room {
             "sweep",
             "attestation",
             "digest",
+            "goal_ledger",
             "selfmodel",
             "capability_selfmodel",
             "capability_schema",
@@ -4238,6 +4478,7 @@ impl Room {
             "drill.txt",
             "continuity.txt",
             "continuity_fields.txt",
+            "goals.txt",
             "selfmodel.txt",
         ] {
             if let Ok(body) = fs::read(self.room_dir().join(name)) {
@@ -4651,7 +4892,7 @@ mod tests {
         assert!(room.state.tool_accounting_ok);
         assert!(room.state.tool_accounting_entries > 0);
         assert!(room.state.selfmodel_ok);
-        assert_eq!(room.state.selfmodel_entries, 38);
+        assert_eq!(room.state.selfmodel_entries, 40);
         assert!(room.state.decision_ok);
         assert!(room.state.decision_entries > 0);
         assert!(room.state.budget_ok);
@@ -4669,11 +4910,11 @@ mod tests {
         assert!(room.state.continuity_ok);
         assert!(room.capability_path().is_file());
         assert!(room.state.capability_ok);
-        assert_eq!(room.state.capability_entries, 6);
+        assert_eq!(room.state.capability_entries, 7);
         assert!(room.drill_path().is_file());
         assert!(room.state.drill_ok);
         assert_eq!(room.state.drill_entries, 13);
-        assert_eq!(room.state.attestation_entries, 29);
+        assert_eq!(room.state.attestation_entries, 30);
         assert_eq!(room.state.quarantine_entries, 31);
         assert_eq!(room.state.quarantine_invalid, 0);
         assert!(room.state.quarantine_ok);
@@ -4949,9 +5190,9 @@ mod tests {
         }
         assert!(!room.verify_manifest());
         let reply = room.call("recover", "");
-        assert!(reply.contains("entries=24"));
+        assert!(reply.contains("entries=25"));
         assert_eq!(room.state.recoveries, 1);
-        assert_eq!(room.state.recovery_entries, 24);
+        assert_eq!(room.state.recovery_entries, 25);
         assert!(fs::read_to_string(room.recovery_path())
             .unwrap()
             .contains("rebuilt digest"));
@@ -4981,7 +5222,7 @@ mod tests {
             .contains("check capability_schema ok=true"));
         assert!(fs::read_to_string(room.capability_path())
             .unwrap()
-            .contains("selfmodel_entries 38"));
+            .contains("selfmodel_entries 40"));
         assert!(fs::read_to_string(room.capability_path())
             .unwrap()
             .contains(&format!("digest_entries {}", room.state.digest_entries)));
@@ -5366,7 +5607,7 @@ mod tests {
         let mut room = Room::load(config);
         assert!(room.run().pass);
         assert!(room.state.digest_ok);
-        assert_eq!(room.state.digest_entries, 23);
+        assert_eq!(room.state.digest_entries, 24);
         assert!(fs::read_to_string(room.digest_path())
             .unwrap()
             .contains(&format!(
@@ -5475,5 +5716,80 @@ mod tests {
         assert!(room.verify_manifest());
         fs::write(room.manifest_path(), "manifest\nentries=0\n").ok();
         assert!(!room.verify_manifest());
+    }
+
+    #[test]
+    fn goal_ledger_is_bounded_and_persistent() {
+        let directory = tempfile::tempdir().unwrap();
+        let config = RoomConfig {
+            runs: directory.path().to_path_buf(),
+            cycles: 2,
+            seed: 31,
+            max_artifacts: 8,
+        };
+        let mut room = Room::load(config);
+        assert!(room.run().pass);
+        assert_eq!(room.state.goal_ledger.len(), GOAL_LIMIT);
+        assert_eq!(room.state.goal_ledger_entries, GOAL_LIMIT as u64);
+        assert!(room.state.goal_ledger_ok);
+        let goals_text = fs::read_to_string(room.goals_path()).unwrap();
+        assert!(goals_text.contains(&format!("goal_ledger entries={} ok=true", GOAL_LIMIT)));
+        room.save();
+        let memory_text = fs::read_to_string(room.memory_path()).unwrap();
+        assert!(memory_text.contains("goal_record id=1 topic="));
+        assert!(memory_text.contains(&format!("next_goal_id {}", GOAL_LIMIT)));
+        let reloaded = RoomState::load(&room.memory_path());
+        assert_eq!(reloaded.goal_ledger, room.state.goal_ledger);
+        assert_eq!(reloaded.next_goal_id, room.state.next_goal_id);
+        assert_eq!(
+            room.state
+                .goal_ledger
+                .iter()
+                .map(|record| record.attempts)
+                .sum::<u64>(),
+            2
+        );
+        assert!(room.verify_manifest());
+    }
+
+    #[test]
+    fn wake_selects_a_goal_within_the_allowlist() {
+        let directory = tempfile::tempdir().unwrap();
+        let config = RoomConfig {
+            runs: directory.path().to_path_buf(),
+            cycles: 0,
+            seed: 91,
+            max_artifacts: 8,
+        };
+        let mut room = Room::load(config);
+        assert!(inspect("wake").allowed);
+        let reply = room.call("wake", "");
+        assert!(reply.starts_with("wake goal="));
+        assert!(reply.contains("id=1"));
+        assert_ne!(room.state.last_goal, "none");
+        assert_eq!(room.state.tool_counts.get("wake"), Some(&1));
+        assert!(!inspect("escape").allowed);
+        assert!(room.state.goal_ledger_ok);
+        assert!(room.verify_manifest());
+    }
+
+    #[test]
+    fn goal_ledger_tamper_is_attested() {
+        let directory = tempfile::tempdir().unwrap();
+        let config = RoomConfig {
+            runs: directory.path().to_path_buf(),
+            cycles: 1,
+            seed: 55,
+            max_artifacts: 8,
+        };
+        let mut room = Room::load(config);
+        assert!(room.run().pass);
+        assert!(room.state.attestation_ok);
+        fs::write(room.goals_path(), "goal_ledger entries=8 ok=false\n").ok();
+        room.refresh_attestation();
+        assert!(!room.state.attestation_ok);
+        assert!(fs::read_to_string(room.attestation_path())
+            .unwrap()
+            .contains("check goal_ledger ok=false"));
     }
 }
