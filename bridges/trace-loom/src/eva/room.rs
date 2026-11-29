@@ -2844,9 +2844,30 @@ impl Room {
         self.sync_goal_ledger();
         let (goal, id) = self.selected_goal();
         self.state.last_goal = goal.clone();
+        if self
+            .config
+            .max_artifacts
+            .saturating_sub(self.state.artifacts as usize)
+            == 0
+        {
+            return format!(
+                "wake goal={} id={} cycle_runs=0 cycle_ok=true pending={} ok={}",
+                goal, id, self.state.goal_ledger_entries, self.state.goal_ledger_ok
+            );
+        }
+        let configured_cycles = self.config.cycles;
+        let before_runs = self.state.runs;
+        self.config.cycles = 1;
+        let result = self.run();
+        self.config.cycles = configured_cycles;
         format!(
-            "wake goal={} id={} pending={} ok={}",
-            goal, id, self.state.goal_ledger_entries, self.state.goal_ledger_ok
+            "wake goal={} id={} cycle_runs={} cycle_ok={} pending={} ok={}",
+            goal,
+            id,
+            self.state.runs.saturating_sub(before_runs),
+            result.pass,
+            self.state.goal_ledger_entries,
+            self.state.goal_ledger_ok
         )
     }
 
@@ -5753,7 +5774,7 @@ mod tests {
     }
 
     #[test]
-    fn wake_selects_a_goal_within_the_allowlist() {
+    fn wake_runs_one_cycle_within_the_allowlist() {
         let directory = tempfile::tempdir().unwrap();
         let config = RoomConfig {
             runs: directory.path().to_path_buf(),
@@ -5766,9 +5787,42 @@ mod tests {
         let reply = room.call("wake", "");
         assert!(reply.starts_with("wake goal="));
         assert!(reply.contains("id=1"));
+        assert!(reply.contains("cycle_runs=1"));
+        assert!(reply.contains("cycle_ok=true"));
+        assert_eq!(room.config.cycles, 0);
+        assert_eq!(room.state.runs, 1);
+        assert_eq!(room.state.artifacts, 1);
         assert_ne!(room.state.last_goal, "none");
         assert_eq!(room.state.tool_counts.get("wake"), Some(&1));
+        assert_eq!(
+            room.state
+                .goal_ledger
+                .iter()
+                .map(|record| record.attempts)
+                .sum::<u64>(),
+            1
+        );
         assert!(!inspect("escape").allowed);
+        assert!(room.state.goal_ledger_ok);
+        assert!(room.verify_manifest());
+    }
+
+    #[test]
+    fn wake_respects_the_artifact_cap() {
+        let directory = tempfile::tempdir().unwrap();
+        let config = RoomConfig {
+            runs: directory.path().to_path_buf(),
+            cycles: 4,
+            seed: 91,
+            max_artifacts: 0,
+        };
+        let mut room = Room::load(config);
+        let reply = room.call("wake", "");
+        assert!(reply.contains("cycle_runs=0"));
+        assert!(reply.contains("cycle_ok=true"));
+        assert_eq!(room.config.cycles, 4);
+        assert_eq!(room.state.runs, 0);
+        assert_eq!(room.state.artifacts, 0);
         assert!(room.state.goal_ledger_ok);
         assert!(room.verify_manifest());
     }
