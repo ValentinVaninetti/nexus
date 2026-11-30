@@ -9,7 +9,7 @@ use trace_loom_bridge::eva::room::{Room, RoomConfig};
 #[command(
     name = "eva_room",
     version,
-    about = "Run a bounded controlled room with persistent memory, art tools, revision, curation, provenance verification, deltas, baseline controls, replay, rejection ledger, sandbox manifest repair, corrupt-state resilience drill, artifact quarantine audit, deterministic artifact restore, bounded ledger recovery, durable tool accounting, bounded self-model, durable decision ledger, intervention budget, durable attestation, and bounded call transcript, and durable memory digest, and bounded snapshots, and snapshot restore, snapshot integrity, bounded evidence sweep, capability receipt, ledger tamper drill, and repairable continuity chain with field tamper sweep, bounded persistent goal ledger, and wake tool"
+    about = "Run a bounded controlled room with persistent memory, art tools, revision, curation, provenance verification, deltas, baseline controls, replay, rejection ledger, sandbox manifest repair, corrupt-state resilience drill, artifact quarantine audit, deterministic artifact restore, bounded ledger recovery, durable tool accounting, bounded self-model, durable decision ledger, intervention budget, durable attestation, and bounded call transcript, and durable memory digest, and bounded snapshots, and snapshot restore, snapshot integrity, bounded evidence sweep, capability receipt, ledger tamper drill, and repairable continuity chain with field tamper sweep, bounded persistent goal ledger, wake tool, and goal/wake CLI actions"
 )]
 struct Cli {
     #[arg(long)]
@@ -22,6 +22,24 @@ struct Cli {
     max_artifacts: usize,
     #[arg(long)]
     reset: bool,
+    #[arg(long, conflicts_with = "wake")]
+    goals: bool,
+    #[arg(long, conflicts_with = "goals")]
+    wake: bool,
+}
+
+fn write_action(runs: &std::path::Path, name: &str, version: u64, report: &str) {
+    let path = runs.join(name);
+    fs::write(&path, report).ok();
+    fs::copy(
+        &path,
+        runs.join(format!(
+            "{}_v{}.txt",
+            name.trim_end_matches(".txt"),
+            version.max(1)
+        )),
+    )
+    .ok();
 }
 
 fn main() {
@@ -37,6 +55,41 @@ fn main() {
         Room::reset(&config);
     }
     let mut room = Room::load(config);
+    if cli.goals {
+        let selected = room.call("goal", "");
+        let ledger = fs::read_to_string(room.goals_path()).unwrap_or_default();
+        let report = format!("goal={}\n{}", selected, ledger);
+        write_action(
+            &room.config.runs,
+            "eva_room_goals.txt",
+            room.state.runs,
+            &report,
+        );
+        room.save();
+        print!("{}", report);
+        return;
+    }
+    if cli.wake {
+        let reply = room.call("wake", "");
+        let report = format!(
+            "{}\nruns={} artifacts={} goal_ledger_entries={} goal_ledger_ok={} last_goal={}\n",
+            reply,
+            room.state.runs,
+            room.state.artifacts,
+            room.state.goal_ledger_entries,
+            room.state.goal_ledger_ok,
+            room.state.last_goal
+        );
+        write_action(
+            &room.config.runs,
+            "eva_room_wake.txt",
+            room.state.runs,
+            &report,
+        );
+        room.save();
+        print!("{}", report);
+        return;
+    }
     let result = room.run();
     let report = room.render(&result);
     fs::write(room.report_path(), &report).ok();
