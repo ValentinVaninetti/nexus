@@ -9,8 +9,8 @@ pub const INTERVENTION_BUDGET: u64 = 256;
 pub const TRANSCRIPT_LIMIT: usize = 64;
 pub const SNAPSHOT_LIMIT: usize = 3;
 pub const SNAPSHOT_RESTORE_LIMIT: usize = 8;
-pub const SWEEP_CHECKS: usize = 16;
-pub const DRILL_TARGETS: usize = 15;
+pub const SWEEP_CHECKS: usize = 17;
+pub const DRILL_TARGETS: usize = 16;
 pub const CONTINUITY_LIMIT: usize = 8;
 pub const CONTINUITY_FIELDS: [&str; 7] = [
     "prev",
@@ -22,7 +22,7 @@ pub const CONTINUITY_FIELDS: [&str; 7] = [
     "chain",
 ];
 pub const GOAL_LIMIT: usize = 8;
-pub const CAPABILITY: &str = "CONTROLLED_ROOM_WITH_CRITIQUE_REVISION_CURATION_PROVENANCE_DELTA_CONTROLS_REPLAY_REJECTIONS_REPAIR_RESILIENCE_QUARANTINE_RESTORE_RECOVERY_TOOL_ACCOUNTING_SELF_MODEL_DECISION_LEDGER_INTERVENTION_BUDGET_DURABLE_ATTESTATION_BOUNDED_TRANSCRIPT_MEMORY_DIGEST_BOUNDED_SNAPSHOTS_SNAPSHOT_RESTORE_SNAPSHOT_INTEGRITY_AND_EVIDENCE_SWEEP_AND_CAPABILITY_RECEIPT_AND_LEDGER_DRILL_AND_CONTINUITY_CHAIN_AND_CONTINUITY_FIELD_SWEEP_AND_BOUNDED_GOAL_LEDGER_AND_BOUNDED_SELF_NARRATIVE";
+pub const CAPABILITY: &str = "CONTROLLED_ROOM_WITH_CRITIQUE_REVISION_CURATION_PROVENANCE_DELTA_CONTROLS_REPLAY_REJECTIONS_REPAIR_RESILIENCE_QUARANTINE_RESTORE_RECOVERY_TOOL_ACCOUNTING_SELF_MODEL_DECISION_LEDGER_INTERVENTION_BUDGET_DURABLE_ATTESTATION_BOUNDED_TRANSCRIPT_MEMORY_DIGEST_BOUNDED_SNAPSHOTS_SNAPSHOT_RESTORE_SNAPSHOT_INTEGRITY_AND_EVIDENCE_SWEEP_AND_CAPABILITY_RECEIPT_AND_LEDGER_DRILL_AND_CONTINUITY_CHAIN_AND_CONTINUITY_FIELD_SWEEP_AND_BOUNDED_GOAL_LEDGER_AND_BOUNDED_SELF_NARRATIVE_AND_BOUNDED_PREFERENCE_LEDGER";
 
 pub const ART_KINDS: &[&str] = &[
     "architecture",
@@ -307,6 +307,8 @@ pub struct RoomState {
     pub drill_entries: u64,
     pub drill_ok: bool,
     pub narrative_ok: bool,
+    pub preference_entries: u64,
+    pub preference_ok: bool,
     pub continuity: Vec<ContinuityEntry>,
     pub continuity_entries: u64,
     pub continuity_ok: bool,
@@ -402,7 +404,7 @@ struct GoalFields {
 impl RoomState {
     pub fn new(seed: u64) -> Self {
         Self {
-            schema: 49,
+            schema: 50,
             runs: 0,
             seed,
             artifacts: 0,
@@ -463,6 +465,8 @@ impl RoomState {
             drill_entries: 0,
             drill_ok: false,
             narrative_ok: false,
+            preference_entries: 0,
+            preference_ok: false,
             continuity: Vec::new(),
             continuity_entries: 0,
             continuity_ok: false,
@@ -697,6 +701,12 @@ impl RoomState {
             ("drill_ok ", |state, value| state.drill_ok = flag(value)),
             ("narrative_ok ", |state, value| {
                 state.narrative_ok = flag(value)
+            }),
+            ("preference_entries ", |state, value| {
+                state.preference_entries = parsed(value, state.preference_entries)
+            }),
+            ("preference_ok ", |state, value| {
+                state.preference_ok = flag(value)
             }),
             ("continuity ", |state, value| {
                 let fields: Vec<&str> = value.split_whitespace().collect();
@@ -1074,6 +1084,8 @@ impl RoomState {
         contents.push_str(&format!("drill_entries {}\n", self.drill_entries));
         contents.push_str(&format!("drill_ok {}\n", self.drill_ok));
         contents.push_str(&format!("narrative_ok {}\n", self.narrative_ok));
+        contents.push_str(&format!("preference_entries {}\n", self.preference_entries));
+        contents.push_str(&format!("preference_ok {}\n", self.preference_ok));
         for entry in &self.continuity {
             contents.push_str(&format!(
                 "continuity {} {} {} {} {} {} {} {}\n",
@@ -1791,7 +1803,7 @@ fn revise_artifact(artifact: &Artifact, critique: &[u8], seed: u64) -> Artifact 
 impl Room {
     pub fn load(mut config: RoomConfig) -> Self {
         let mut state = RoomState::load(&config.runs.join(MEMORY_FILE));
-        state.schema = 49;
+        state.schema = 50;
         if state.seed != 0 {
             config.seed = state.seed;
         } else {
@@ -1947,6 +1959,10 @@ impl Room {
 
     pub fn narrative_path(&self) -> PathBuf {
         self.room_dir().join("narrative.txt")
+    }
+
+    pub fn preferences_path(&self) -> PathBuf {
+        self.room_dir().join("preferences.txt")
     }
 
     pub fn catalog_path(&self) -> PathBuf {
@@ -2531,6 +2547,7 @@ impl Room {
         fs::write(self.capability_path(), "capability entries=0 ok=false\n").ok();
         fs::write(self.drill_path(), "drill entries=0 ok=false\n").ok();
         fs::write(self.narrative_path(), "self narrative ok=false\n").ok();
+        fs::write(self.preferences_path(), "preferences entries=0 ok=false\n").ok();
         fs::write(
             self.continuity_path(),
             "continuity entries=0 limit=8 ok=false\n",
@@ -2563,6 +2580,7 @@ impl Room {
         self.refresh_drill();
         self.append_continuity();
         self.refresh_continuity_fields();
+        self.refresh_preferences();
         self.refresh_narrative();
         self.refresh_digest();
         self.refresh_selfmodel();
@@ -2732,6 +2750,8 @@ impl Room {
             format!("drill_entries {}", self.state.drill_entries),
             format!("drill_ok {}", self.state.drill_ok),
             format!("narrative_ok {}", self.state.narrative_ok),
+            format!("preference_entries {}", self.state.preference_entries),
+            format!("preference_ok {}", self.state.preference_ok),
             format!("continuity_entries {}", self.state.continuity_entries),
             format!("continuity_ok {}", self.state.continuity_ok),
             format!(
@@ -3251,9 +3271,49 @@ impl Room {
         fs::write(self.continuity_fields_path(), lines.join("\n") + "\n").ok();
     }
 
+    fn preferences_text(&self) -> String {
+        let mut ranked = self.state.goal_ledger.clone();
+        ranked.sort_by(|left, right| {
+            right
+                .best_score
+                .cmp(&left.best_score)
+                .then(left.attempts.cmp(&right.attempts))
+                .then(left.id.cmp(&right.id))
+        });
+        let mut lines = vec![format!(
+            "preferences entries={} ok={}",
+            ranked.len(),
+            self.state.preference_ok
+        )];
+        for (index, record) in ranked.iter().enumerate() {
+            lines.push(format!(
+                "rank={} topic={} score={} attempts={} id={}",
+                index + 1,
+                record.topic,
+                record.best_score,
+                record.attempts,
+                record.id
+            ));
+        }
+        lines.join("\n") + "\n"
+    }
+
+    fn verify_preferences(&self) -> bool {
+        fs::read_to_string(self.preferences_path())
+            .map(|text| text == self.preferences_text())
+            .unwrap_or(false)
+    }
+
+    fn refresh_preferences(&mut self) {
+        self.state.preference_entries = self.state.goal_ledger.len() as u64;
+        self.state.preference_ok =
+            self.state.goal_ledger_ok && self.state.goal_ledger.len() == GOAL_LIMIT;
+        fs::write(self.preferences_path(), self.preferences_text()).ok();
+    }
+
     fn narrative_text(&self) -> String {
         format!(
-            "self narrative runs={} goals={} next_goal_id={} best_score={} last_goal={} selfmodel_ok={} continuity_ok={} ok={}\n",
+            "self narrative runs={} goals={} next_goal_id={} best_score={} last_goal={} selfmodel_ok={} continuity_ok={} preferences_ok={} ok={}\n",
             self.state.runs,
             self.state.goal_ledger_entries,
             self.state.next_goal_id,
@@ -3261,6 +3321,7 @@ impl Room {
             self.state.last_goal,
             self.state.selfmodel_ok,
             self.state.continuity_ok,
+            self.state.preference_ok,
             self.state.narrative_ok
         )
     }
@@ -3276,6 +3337,7 @@ impl Room {
             && self.state.selfmodel_ok
             && self.state.continuity_ok
             && self.state.continuity_field_ok
+            && self.state.preference_ok
             && self.state.quarantine_ok;
         fs::write(self.narrative_path(), self.narrative_text()).ok();
     }
@@ -3314,6 +3376,7 @@ impl Room {
             "continuity.txt",
             "continuity_fields.txt",
             "narrative.txt",
+            "preferences.txt",
         ];
         let mut checks = Vec::new();
         for target in targets {
@@ -3339,9 +3402,9 @@ impl Room {
     fn capability_text(&self) -> String {
         let ok = CORE_TOOLS.len() >= 16
             && CAPABILITY.starts_with("CONTROLLED_ROOM_WITH_")
-            && self.state.schema == 49;
+            && self.state.schema == 50;
         vec![
-            format!("capability entries=8 ok={}", ok),
+            format!("capability entries=9 ok={}", ok),
             format!("tools {}", CORE_TOOLS.join(",")),
             format!("capability {}", CAPABILITY),
             format!("schema {}", self.state.schema),
@@ -3350,6 +3413,7 @@ impl Room {
             format!("digest_entries {}", self.state.digest_entries),
             format!("goal_ledger_entries {}", self.state.goal_ledger_entries),
             format!("narrative_ok {}", self.state.narrative_ok),
+            format!("preference_ok {}", self.state.preference_ok),
         ]
         .join("\n")
             + "\n"
@@ -3358,8 +3422,8 @@ impl Room {
     fn refresh_capability(&mut self) {
         let ok = CORE_TOOLS.len() >= 16
             && CAPABILITY.starts_with("CONTROLLED_ROOM_WITH_")
-            && self.state.schema == 49;
-        self.state.capability_entries = 8;
+            && self.state.schema == 50;
+        self.state.capability_entries = 9;
         self.state.capability_ok = ok;
         fs::write(self.capability_path(), self.capability_text()).ok();
     }
@@ -3369,7 +3433,7 @@ impl Room {
         let ok = fs::read_to_string(self.capability_path())
             .map(|text| text == expected)
             .unwrap_or(false);
-        self.state.capability_entries = 8;
+        self.state.capability_entries = 9;
         self.state.capability_ok = ok;
         ok
     }
@@ -3388,6 +3452,7 @@ impl Room {
                 })
                 .unwrap_or(false);
         let narrative = self.verify_narrative();
+        let preferences = self.verify_preferences();
         let drill = fs::read_to_string(self.drill_path())
             .map(|text| text.contains(&format!("drill entries={} ok=true", DRILL_TARGETS)))
             .unwrap_or(false);
@@ -3445,6 +3510,7 @@ impl Room {
             ("capability", capability),
             ("goal_ledger", goal_ledger),
             ("narrative", narrative),
+            ("preferences", preferences),
             ("drill", drill),
             ("continuity", continuity),
             ("continuity_fields", continuity_fields),
@@ -3763,6 +3829,10 @@ impl Room {
                 self.state.narrative_ok.to_string(),
             ),
             (
+                "preference_ok".to_string(),
+                self.state.preference_ok.to_string(),
+            ),
+            (
                 "tool_kinds".to_string(),
                 self.state.tool_counts.len().to_string(),
             ),
@@ -3995,6 +4065,7 @@ impl Room {
             ("capability_digest_entries", capability_digest_entries),
             ("goal_ledger", goal_ledger),
             ("narrative", self.state.narrative_ok),
+            ("preferences", self.state.preference_ok),
             ("drill", self.state.drill_ok),
             ("continuity", self.state.continuity_ok),
             ("continuity_fields", self.state.continuity_field_ok),
@@ -4079,6 +4150,7 @@ impl Room {
             format!("goal_ledger_entries {}", self.state.goal_ledger_entries),
             format!("goal_ledger_ok {}", self.state.goal_ledger_ok),
             format!("narrative_ok {}", self.state.narrative_ok),
+            format!("preference_ok {}", self.state.preference_ok),
             format!("digest_ok {}", self.state.digest_ok),
             format!("digest_entries {}", self.state.digest_entries),
             format!("snapshot_ok {}", self.state.snapshot_ok),
@@ -4198,6 +4270,7 @@ impl Room {
         self.refresh_drill();
         self.repair_continuity();
         self.refresh_continuity_fields();
+        self.refresh_preferences();
         self.refresh_narrative();
         self.state.recovery_entries = entries.len() as u64;
         self.state.recoveries += 1;
@@ -4339,6 +4412,7 @@ impl Room {
             "continuity_fields.txt",
             "goals.txt",
             "narrative.txt",
+            "preferences.txt",
             "selfmodel.txt",
             "manifest.txt",
         ];
@@ -4588,6 +4662,7 @@ impl Room {
             "continuity_fields.txt",
             "goals.txt",
             "narrative.txt",
+            "preferences.txt",
             "selfmodel.txt",
         ] {
             if let Ok(body) = fs::read(self.room_dir().join(name)) {
@@ -4935,6 +5010,8 @@ mod tests {
         state.drill_entries = 12;
         state.drill_ok = true;
         state.narrative_ok = true;
+        state.preference_entries = 8;
+        state.preference_ok = true;
         state.continuity.push(ContinuityEntry {
             run: 4,
             prev: String::from("0"),
@@ -5003,7 +5080,7 @@ mod tests {
         assert!(room.state.tool_accounting_ok);
         assert!(room.state.tool_accounting_entries > 0);
         assert!(room.state.selfmodel_ok);
-        assert_eq!(room.state.selfmodel_entries, 41);
+        assert_eq!(room.state.selfmodel_entries, 42);
         assert!(room.state.decision_ok);
         assert!(room.state.decision_entries > 0);
         assert!(room.state.budget_ok);
@@ -5015,18 +5092,18 @@ mod tests {
         assert!(room.state.snapshot_integrity_ok);
         assert!(room.sweep_path().is_file());
         assert!(room.state.sweep_ok);
-        assert_eq!(room.state.sweep_entries, 16);
+        assert_eq!(room.state.sweep_entries, 17);
         assert!(room.continuity_path().is_file());
         assert_eq!(room.state.continuity_entries, 1);
         assert!(room.state.continuity_ok);
         assert!(room.capability_path().is_file());
         assert!(room.state.capability_ok);
-        assert_eq!(room.state.capability_entries, 8);
+        assert_eq!(room.state.capability_entries, 9);
         assert!(room.drill_path().is_file());
         assert!(room.state.drill_ok);
-        assert_eq!(room.state.drill_entries, 15);
-        assert_eq!(room.state.attestation_entries, 31);
-        assert_eq!(room.state.quarantine_entries, 33);
+        assert_eq!(room.state.drill_entries, 16);
+        assert_eq!(room.state.attestation_entries, 32);
+        assert_eq!(room.state.quarantine_entries, 34);
         assert_eq!(room.state.quarantine_invalid, 0);
         assert!(room.state.quarantine_ok);
         assert_eq!(room.state.curated.len(), 3);
@@ -5333,7 +5410,7 @@ mod tests {
             .contains("check capability_schema ok=true"));
         assert!(fs::read_to_string(room.capability_path())
             .unwrap()
-            .contains("selfmodel_entries 41"));
+            .contains("selfmodel_entries 42"));
         assert!(fs::read_to_string(room.capability_path())
             .unwrap()
             .contains(&format!("digest_entries {}", room.state.digest_entries)));
@@ -5540,10 +5617,10 @@ mod tests {
         let mut room = Room::load(config);
         assert!(room.run().pass);
         assert!(room.state.drill_ok);
-        assert_eq!(room.state.drill_entries, 15);
+        assert_eq!(room.state.drill_entries, 16);
         let ledger = fs::read_to_string(room.drill_path()).unwrap();
-        assert!(ledger.contains("drill entries=15 ok=true"));
-        assert_eq!(ledger.matches("detected=true").count(), 15);
+        assert!(ledger.contains("drill entries=16 ok=true"));
+        assert_eq!(ledger.matches("detected=true").count(), 16);
         fs::write(room.drill_path(), b"drill entries=0 ok=false\n").ok();
         assert!(room.call("sweep", "").contains("ok=false"));
         assert!(room.call("drill", "").contains("ok=true"));
@@ -5585,7 +5662,7 @@ mod tests {
         let mut room = Room::load(config);
         assert!(room.run().pass);
         assert!(room.state.sweep_ok);
-        assert_eq!(room.state.sweep_entries, 16);
+        assert_eq!(room.state.sweep_entries, 17);
         let digest = room.digest_path();
         fs::write(&digest, b"digest entries=0 ok=false\n").ok();
         assert!(room.call("sweep", "").contains("ok=false"));
@@ -5718,7 +5795,7 @@ mod tests {
         let mut room = Room::load(config);
         assert!(room.run().pass);
         assert!(room.state.digest_ok);
-        assert_eq!(room.state.digest_entries, 25);
+        assert_eq!(room.state.digest_entries, 26);
         assert!(fs::read_to_string(room.digest_path())
             .unwrap()
             .contains(&format!(
