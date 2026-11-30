@@ -11,6 +11,10 @@ Every component, binary, agent, experiment, and phase must:
 No ephemeral state as the sole source of truth. All memory is versioned and
 documented; every measurement records the memory file/state used.
 
+## Project intent
+- The aim is a bounded Samantha-like organism seed: persistent memory, self-proposed goals, continuity, self-model, language, and tool use inside strict sandbox limits. This is an architectural aspiration, not a consciousness or real-world agency claim.
+- Current limits stay in force until explicitly changed: no network, real credentials, host paths, daemon, runtime source mutation, adopted-evidence mutation, self-modification, or new doors without explicit authorization.
+
 ## Working rules
 - Glue only in `nexus/`. Do not touch `~/lab/loom/`. Never look at `loom/src/systems.rs`.
 - Predict before running, measure after, record in `MEASURED.md`.
