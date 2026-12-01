@@ -22,7 +22,7 @@ pub const CONTINUITY_FIELDS: [&str; 7] = [
     "chain",
 ];
 pub const GOAL_LIMIT: usize = 8;
-pub const CAPABILITY: &str = "CONTROLLED_ROOM_WITH_CRITIQUE_REVISION_CURATION_PROVENANCE_DELTA_CONTROLS_REPLAY_REJECTIONS_REPAIR_RESILIENCE_QUARANTINE_RESTORE_RECOVERY_TOOL_ACCOUNTING_SELF_MODEL_DECISION_LEDGER_INTERVENTION_BUDGET_DURABLE_ATTESTATION_BOUNDED_TRANSCRIPT_MEMORY_DIGEST_BOUNDED_SNAPSHOTS_SNAPSHOT_RESTORE_SNAPSHOT_INTEGRITY_AND_EVIDENCE_SWEEP_AND_CAPABILITY_RECEIPT_AND_LEDGER_DRILL_AND_CONTINUITY_CHAIN_AND_CONTINUITY_FIELD_SWEEP_AND_BOUNDED_GOAL_LEDGER_AND_BOUNDED_SELF_NARRATIVE_AND_BOUNDED_PREFERENCE_LEDGER_AND_PREFERENCE_GUIDED_SELECTION_AND_SELECTION_AUDIT_AND_WAKE_PREFERENCE_RANK";
+pub const CAPABILITY: &str = "CONTROLLED_ROOM_WITH_CRITIQUE_REVISION_CURATION_PROVENANCE_DELTA_CONTROLS_REPLAY_REJECTIONS_REPAIR_RESILIENCE_QUARANTINE_RESTORE_RECOVERY_TOOL_ACCOUNTING_SELF_MODEL_DECISION_LEDGER_INTERVENTION_BUDGET_DURABLE_ATTESTATION_BOUNDED_TRANSCRIPT_MEMORY_DIGEST_BOUNDED_SNAPSHOTS_SNAPSHOT_RESTORE_SNAPSHOT_INTEGRITY_AND_EVIDENCE_SWEEP_AND_CAPABILITY_RECEIPT_AND_LEDGER_DRILL_AND_CONTINUITY_CHAIN_AND_CONTINUITY_FIELD_SWEEP_AND_BOUNDED_GOAL_LEDGER_AND_BOUNDED_SELF_NARRATIVE_AND_BOUNDED_PREFERENCE_LEDGER_AND_PREFERENCE_GUIDED_SELECTION_AND_SELECTION_AUDIT_AND_WAKE_PREFERENCE_RANK_AND_NARRATIVE_SELECTION";
 
 pub const ART_KINDS: &[&str] = &[
     "architecture",
@@ -404,7 +404,7 @@ struct GoalFields {
 impl RoomState {
     pub fn new(seed: u64) -> Self {
         Self {
-            schema: 53,
+            schema: 54,
             runs: 0,
             seed,
             artifacts: 0,
@@ -1803,7 +1803,7 @@ fn revise_artifact(artifact: &Artifact, critique: &[u8], seed: u64) -> Artifact 
 impl Room {
     pub fn load(mut config: RoomConfig) -> Self {
         let mut state = RoomState::load(&config.runs.join(MEMORY_FILE));
-        state.schema = 53;
+        state.schema = 54;
         if state.seed != 0 {
             config.seed = state.seed;
         } else {
@@ -2546,7 +2546,11 @@ impl Room {
         fs::write(self.sweep_path(), "sweep entries=0 ok=false\n").ok();
         fs::write(self.capability_path(), "capability entries=0 ok=false\n").ok();
         fs::write(self.drill_path(), "drill entries=0 ok=false\n").ok();
-        fs::write(self.narrative_path(), "self narrative ok=false\n").ok();
+        fs::write(
+            self.narrative_path(),
+            "self narrative selected=poem rank=0 ok=false\n",
+        )
+        .ok();
         fs::write(
             self.preferences_path(),
             "preferences selected=poem rank=0 entries=0 ok=false\n",
@@ -3345,13 +3349,18 @@ impl Room {
     }
 
     fn narrative_text(&self) -> String {
+        let ranked = self.ranked_goals();
+        let (selected, _) = self.selected_goal();
+        let rank = self.preference_rank(&ranked);
         format!(
-            "self narrative runs={} goals={} next_goal_id={} best_score={} last_goal={} selfmodel_ok={} continuity_ok={} preferences_ok={} ok={}\n",
+            "self narrative runs={} goals={} next_goal_id={} best_score={} last_goal={} selected={} rank={} selfmodel_ok={} continuity_ok={} preferences_ok={} ok={}\n",
             self.state.runs,
             self.state.goal_ledger_entries,
             self.state.next_goal_id,
             self.best_score(),
             self.state.last_goal,
+            selected,
+            rank,
             self.state.selfmodel_ok,
             self.state.continuity_ok,
             self.state.preference_ok,
@@ -3435,7 +3444,7 @@ impl Room {
     fn capability_text(&self) -> String {
         let ok = CORE_TOOLS.len() >= 16
             && CAPABILITY.starts_with("CONTROLLED_ROOM_WITH_")
-            && self.state.schema == 53;
+            && self.state.schema == 54;
         vec![
             format!("capability entries=9 ok={}", ok),
             format!("tools {}", CORE_TOOLS.join(",")),
@@ -3455,7 +3464,7 @@ impl Room {
     fn refresh_capability(&mut self) {
         let ok = CORE_TOOLS.len() >= 16
             && CAPABILITY.starts_with("CONTROLLED_ROOM_WITH_")
-            && self.state.schema == 53;
+            && self.state.schema == 54;
         self.state.capability_entries = 9;
         self.state.capability_ok = ok;
         fs::write(self.capability_path(), self.capability_text()).ok();
@@ -5998,6 +6007,9 @@ mod tests {
             "preferences selected={} rank=1 entries=8 ok=true",
             target
         )));
+        room.refresh_narrative();
+        let narrative = fs::read_to_string(room.narrative_path()).unwrap();
+        assert!(narrative.contains(&format!("selected={} rank=1", target)));
     }
 
     #[test]
