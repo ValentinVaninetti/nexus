@@ -22,7 +22,7 @@ pub const CONTINUITY_FIELDS: [&str; 7] = [
     "chain",
 ];
 pub const GOAL_LIMIT: usize = 8;
-pub const CAPABILITY: &str = "CONTROLLED_ROOM_WITH_CRITIQUE_REVISION_CURATION_PROVENANCE_DELTA_CONTROLS_REPLAY_REJECTIONS_REPAIR_RESILIENCE_QUARANTINE_RESTORE_RECOVERY_TOOL_ACCOUNTING_SELF_MODEL_DECISION_LEDGER_INTERVENTION_BUDGET_DURABLE_ATTESTATION_BOUNDED_TRANSCRIPT_MEMORY_DIGEST_BOUNDED_SNAPSHOTS_SNAPSHOT_RESTORE_SNAPSHOT_INTEGRITY_AND_EVIDENCE_SWEEP_AND_CAPABILITY_RECEIPT_AND_LEDGER_DRILL_AND_CONTINUITY_CHAIN_AND_CONTINUITY_FIELD_SWEEP_AND_BOUNDED_GOAL_LEDGER_AND_BOUNDED_SELF_NARRATIVE_AND_BOUNDED_PREFERENCE_LEDGER_AND_PREFERENCE_GUIDED_SELECTION";
+pub const CAPABILITY: &str = "CONTROLLED_ROOM_WITH_CRITIQUE_REVISION_CURATION_PROVENANCE_DELTA_CONTROLS_REPLAY_REJECTIONS_REPAIR_RESILIENCE_QUARANTINE_RESTORE_RECOVERY_TOOL_ACCOUNTING_SELF_MODEL_DECISION_LEDGER_INTERVENTION_BUDGET_DURABLE_ATTESTATION_BOUNDED_TRANSCRIPT_MEMORY_DIGEST_BOUNDED_SNAPSHOTS_SNAPSHOT_RESTORE_SNAPSHOT_INTEGRITY_AND_EVIDENCE_SWEEP_AND_CAPABILITY_RECEIPT_AND_LEDGER_DRILL_AND_CONTINUITY_CHAIN_AND_CONTINUITY_FIELD_SWEEP_AND_BOUNDED_GOAL_LEDGER_AND_BOUNDED_SELF_NARRATIVE_AND_BOUNDED_PREFERENCE_LEDGER_AND_PREFERENCE_GUIDED_SELECTION_AND_SELECTION_AUDIT";
 
 pub const ART_KINDS: &[&str] = &[
     "architecture",
@@ -404,7 +404,7 @@ struct GoalFields {
 impl RoomState {
     pub fn new(seed: u64) -> Self {
         Self {
-            schema: 51,
+            schema: 52,
             runs: 0,
             seed,
             artifacts: 0,
@@ -1803,7 +1803,7 @@ fn revise_artifact(artifact: &Artifact, critique: &[u8], seed: u64) -> Artifact 
 impl Room {
     pub fn load(mut config: RoomConfig) -> Self {
         let mut state = RoomState::load(&config.runs.join(MEMORY_FILE));
-        state.schema = 51;
+        state.schema = 52;
         if state.seed != 0 {
             config.seed = state.seed;
         } else {
@@ -2547,7 +2547,11 @@ impl Room {
         fs::write(self.capability_path(), "capability entries=0 ok=false\n").ok();
         fs::write(self.drill_path(), "drill entries=0 ok=false\n").ok();
         fs::write(self.narrative_path(), "self narrative ok=false\n").ok();
-        fs::write(self.preferences_path(), "preferences entries=0 ok=false\n").ok();
+        fs::write(
+            self.preferences_path(),
+            "preferences selected=poem rank=0 entries=0 ok=false\n",
+        )
+        .ok();
         fs::write(
             self.continuity_path(),
             "continuity entries=0 limit=8 ok=false\n",
@@ -3271,7 +3275,7 @@ impl Room {
         fs::write(self.continuity_fields_path(), lines.join("\n") + "\n").ok();
     }
 
-    fn preferences_text(&self) -> String {
+    fn ranked_goals(&self) -> Vec<GoalRecord> {
         let mut ranked = self.state.goal_ledger.clone();
         ranked.sort_by(|left, right| {
             right
@@ -3280,8 +3284,26 @@ impl Room {
                 .then(left.attempts.cmp(&right.attempts))
                 .then(left.id.cmp(&right.id))
         });
+        ranked
+    }
+
+    fn preference_rank(&self, ranked: &[GoalRecord]) -> usize {
+        let (selected, id) = self.selected_goal();
+        ranked
+            .iter()
+            .position(|record| record.id == id && record.topic == selected)
+            .map(|index| index + 1)
+            .unwrap_or(0)
+    }
+
+    fn preferences_text(&self) -> String {
+        let ranked = self.ranked_goals();
+        let (selected, _) = self.selected_goal();
+        let rank = self.preference_rank(&ranked);
         let mut lines = vec![format!(
-            "preferences entries={} ok={}",
+            "preferences selected={} rank={} entries={} ok={}",
+            selected,
+            rank,
             ranked.len(),
             self.state.preference_ok
         )];
@@ -3305,9 +3327,11 @@ impl Room {
     }
 
     fn refresh_preferences(&mut self) {
+        let ranked = self.ranked_goals();
         self.state.preference_entries = self.state.goal_ledger.len() as u64;
-        self.state.preference_ok =
-            self.state.goal_ledger_ok && self.state.goal_ledger.len() == GOAL_LIMIT;
+        self.state.preference_ok = self.state.goal_ledger_ok
+            && self.state.goal_ledger.len() == GOAL_LIMIT
+            && self.preference_rank(&ranked) > 0;
         fs::write(self.preferences_path(), self.preferences_text()).ok();
     }
 
@@ -3402,7 +3426,7 @@ impl Room {
     fn capability_text(&self) -> String {
         let ok = CORE_TOOLS.len() >= 16
             && CAPABILITY.starts_with("CONTROLLED_ROOM_WITH_")
-            && self.state.schema == 51;
+            && self.state.schema == 52;
         vec![
             format!("capability entries=9 ok={}", ok),
             format!("tools {}", CORE_TOOLS.join(",")),
@@ -3422,7 +3446,7 @@ impl Room {
     fn refresh_capability(&mut self) {
         let ok = CORE_TOOLS.len() >= 16
             && CAPABILITY.starts_with("CONTROLLED_ROOM_WITH_")
-            && self.state.schema == 51;
+            && self.state.schema == 52;
         self.state.capability_entries = 9;
         self.state.capability_ok = ok;
         fs::write(self.capability_path(), self.capability_text()).ok();
@@ -5959,6 +5983,12 @@ mod tests {
         room.state.goal_ledger[1].best_score = 99;
         let target = room.state.goal_ledger[1].topic.clone();
         assert_eq!(room.call("goal", ""), target);
+        room.refresh_preferences();
+        let preferences = fs::read_to_string(room.preferences_path()).unwrap();
+        assert!(preferences.starts_with(&format!(
+            "preferences selected={} rank=1 entries=8 ok=true",
+            target
+        )));
     }
 
     #[test]
