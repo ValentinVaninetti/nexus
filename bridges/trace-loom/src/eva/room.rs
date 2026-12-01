@@ -22,7 +22,7 @@ pub const CONTINUITY_FIELDS: [&str; 7] = [
     "chain",
 ];
 pub const GOAL_LIMIT: usize = 8;
-pub const CAPABILITY: &str = "CONTROLLED_ROOM_WITH_CRITIQUE_REVISION_CURATION_PROVENANCE_DELTA_CONTROLS_REPLAY_REJECTIONS_REPAIR_RESILIENCE_QUARANTINE_RESTORE_RECOVERY_TOOL_ACCOUNTING_SELF_MODEL_DECISION_LEDGER_INTERVENTION_BUDGET_DURABLE_ATTESTATION_BOUNDED_TRANSCRIPT_MEMORY_DIGEST_BOUNDED_SNAPSHOTS_SNAPSHOT_RESTORE_SNAPSHOT_INTEGRITY_AND_EVIDENCE_SWEEP_AND_CAPABILITY_RECEIPT_AND_LEDGER_DRILL_AND_CONTINUITY_CHAIN_AND_CONTINUITY_FIELD_SWEEP_AND_BOUNDED_GOAL_LEDGER_AND_BOUNDED_SELF_NARRATIVE_AND_BOUNDED_PREFERENCE_LEDGER_AND_PREFERENCE_GUIDED_SELECTION_AND_SELECTION_AUDIT";
+pub const CAPABILITY: &str = "CONTROLLED_ROOM_WITH_CRITIQUE_REVISION_CURATION_PROVENANCE_DELTA_CONTROLS_REPLAY_REJECTIONS_REPAIR_RESILIENCE_QUARANTINE_RESTORE_RECOVERY_TOOL_ACCOUNTING_SELF_MODEL_DECISION_LEDGER_INTERVENTION_BUDGET_DURABLE_ATTESTATION_BOUNDED_TRANSCRIPT_MEMORY_DIGEST_BOUNDED_SNAPSHOTS_SNAPSHOT_RESTORE_SNAPSHOT_INTEGRITY_AND_EVIDENCE_SWEEP_AND_CAPABILITY_RECEIPT_AND_LEDGER_DRILL_AND_CONTINUITY_CHAIN_AND_CONTINUITY_FIELD_SWEEP_AND_BOUNDED_GOAL_LEDGER_AND_BOUNDED_SELF_NARRATIVE_AND_BOUNDED_PREFERENCE_LEDGER_AND_PREFERENCE_GUIDED_SELECTION_AND_SELECTION_AUDIT_AND_WAKE_PREFERENCE_RANK";
 
 pub const ART_KINDS: &[&str] = &[
     "architecture",
@@ -404,7 +404,7 @@ struct GoalFields {
 impl RoomState {
     pub fn new(seed: u64) -> Self {
         Self {
-            schema: 52,
+            schema: 53,
             runs: 0,
             seed,
             artifacts: 0,
@@ -1803,7 +1803,7 @@ fn revise_artifact(artifact: &Artifact, critique: &[u8], seed: u64) -> Artifact 
 impl Room {
     pub fn load(mut config: RoomConfig) -> Self {
         let mut state = RoomState::load(&config.runs.join(MEMORY_FILE));
-        state.schema = 52;
+        state.schema = 53;
         if state.seed != 0 {
             config.seed = state.seed;
         } else {
@@ -2892,6 +2892,7 @@ impl Room {
     fn wake(&mut self) -> String {
         self.sync_goal_ledger();
         let (goal, id) = self.selected_goal();
+        let rank = self.preference_rank(&self.ranked_goals());
         self.state.last_goal = goal.clone();
         if self
             .config
@@ -2899,9 +2900,15 @@ impl Room {
             .saturating_sub(self.state.artifacts as usize)
             == 0
         {
+            self.refresh_preferences();
             return format!(
-                "wake goal={} id={} cycle_runs=0 cycle_ok=true pending={} ok={}",
-                goal, id, self.state.goal_ledger_entries, self.state.goal_ledger_ok
+                "wake goal={} id={} rank={} cycle_runs=0 cycle_ok=true pending={} preference_ok={} ok={}",
+                goal,
+                id,
+                rank,
+                self.state.goal_ledger_entries,
+                self.state.preference_ok,
+                self.state.goal_ledger_ok
             );
         }
         let configured_cycles = self.config.cycles;
@@ -2910,12 +2917,14 @@ impl Room {
         let result = self.run();
         self.config.cycles = configured_cycles;
         format!(
-            "wake goal={} id={} cycle_runs={} cycle_ok={} pending={} ok={}",
+            "wake goal={} id={} rank={} cycle_runs={} cycle_ok={} pending={} preference_ok={} ok={}",
             goal,
             id,
+            rank,
             self.state.runs.saturating_sub(before_runs),
             result.pass,
             self.state.goal_ledger_entries,
+            self.state.preference_ok,
             self.state.goal_ledger_ok
         )
     }
@@ -3426,7 +3435,7 @@ impl Room {
     fn capability_text(&self) -> String {
         let ok = CORE_TOOLS.len() >= 16
             && CAPABILITY.starts_with("CONTROLLED_ROOM_WITH_")
-            && self.state.schema == 52;
+            && self.state.schema == 53;
         vec![
             format!("capability entries=9 ok={}", ok),
             format!("tools {}", CORE_TOOLS.join(",")),
@@ -3446,7 +3455,7 @@ impl Room {
     fn refresh_capability(&mut self) {
         let ok = CORE_TOOLS.len() >= 16
             && CAPABILITY.starts_with("CONTROLLED_ROOM_WITH_")
-            && self.state.schema == 52;
+            && self.state.schema == 53;
         self.state.capability_entries = 9;
         self.state.capability_ok = ok;
         fs::write(self.capability_path(), self.capability_text()).ok();
@@ -6005,8 +6014,10 @@ mod tests {
         let reply = room.call("wake", "");
         assert!(reply.starts_with("wake goal="));
         assert!(reply.contains("id=1"));
+        assert!(reply.contains("rank="));
         assert!(reply.contains("cycle_runs=1"));
         assert!(reply.contains("cycle_ok=true"));
+        assert!(reply.contains("preference_ok=true"));
         assert_eq!(room.config.cycles, 0);
         assert_eq!(room.state.runs, 1);
         assert_eq!(room.state.artifacts, 1);
@@ -6036,8 +6047,10 @@ mod tests {
         };
         let mut room = Room::load(config);
         let reply = room.call("wake", "");
+        assert!(reply.contains("rank="));
         assert!(reply.contains("cycle_runs=0"));
         assert!(reply.contains("cycle_ok=true"));
+        assert!(reply.contains("preference_ok=true"));
         assert_eq!(room.config.cycles, 4);
         assert_eq!(room.state.runs, 0);
         assert_eq!(room.state.artifacts, 0);
