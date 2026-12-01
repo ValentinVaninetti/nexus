@@ -22,7 +22,7 @@ pub const CONTINUITY_FIELDS: [&str; 7] = [
     "chain",
 ];
 pub const GOAL_LIMIT: usize = 8;
-pub const CAPABILITY: &str = "CONTROLLED_ROOM_WITH_CRITIQUE_REVISION_CURATION_PROVENANCE_DELTA_CONTROLS_REPLAY_REJECTIONS_REPAIR_RESILIENCE_QUARANTINE_RESTORE_RECOVERY_TOOL_ACCOUNTING_SELF_MODEL_DECISION_LEDGER_INTERVENTION_BUDGET_DURABLE_ATTESTATION_BOUNDED_TRANSCRIPT_MEMORY_DIGEST_BOUNDED_SNAPSHOTS_SNAPSHOT_RESTORE_SNAPSHOT_INTEGRITY_AND_EVIDENCE_SWEEP_AND_CAPABILITY_RECEIPT_AND_LEDGER_DRILL_AND_CONTINUITY_CHAIN_AND_CONTINUITY_FIELD_SWEEP_AND_BOUNDED_GOAL_LEDGER_AND_BOUNDED_SELF_NARRATIVE_AND_BOUNDED_PREFERENCE_LEDGER";
+pub const CAPABILITY: &str = "CONTROLLED_ROOM_WITH_CRITIQUE_REVISION_CURATION_PROVENANCE_DELTA_CONTROLS_REPLAY_REJECTIONS_REPAIR_RESILIENCE_QUARANTINE_RESTORE_RECOVERY_TOOL_ACCOUNTING_SELF_MODEL_DECISION_LEDGER_INTERVENTION_BUDGET_DURABLE_ATTESTATION_BOUNDED_TRANSCRIPT_MEMORY_DIGEST_BOUNDED_SNAPSHOTS_SNAPSHOT_RESTORE_SNAPSHOT_INTEGRITY_AND_EVIDENCE_SWEEP_AND_CAPABILITY_RECEIPT_AND_LEDGER_DRILL_AND_CONTINUITY_CHAIN_AND_CONTINUITY_FIELD_SWEEP_AND_BOUNDED_GOAL_LEDGER_AND_BOUNDED_SELF_NARRATIVE_AND_BOUNDED_PREFERENCE_LEDGER_AND_PREFERENCE_GUIDED_SELECTION";
 
 pub const ART_KINDS: &[&str] = &[
     "architecture",
@@ -404,7 +404,7 @@ struct GoalFields {
 impl RoomState {
     pub fn new(seed: u64) -> Self {
         Self {
-            schema: 50,
+            schema: 51,
             runs: 0,
             seed,
             artifacts: 0,
@@ -1803,7 +1803,7 @@ fn revise_artifact(artifact: &Artifact, critique: &[u8], seed: u64) -> Artifact 
 impl Room {
     pub fn load(mut config: RoomConfig) -> Self {
         let mut state = RoomState::load(&config.runs.join(MEMORY_FILE));
-        state.schema = 50;
+        state.schema = 51;
         if state.seed != 0 {
             config.seed = state.seed;
         } else {
@@ -2858,7 +2858,7 @@ impl Room {
             (
                 record.attempts,
                 record.last_run,
-                record.best_score,
+                std::cmp::Reverse(record.best_score),
                 record.id,
             )
         }) {
@@ -3402,7 +3402,7 @@ impl Room {
     fn capability_text(&self) -> String {
         let ok = CORE_TOOLS.len() >= 16
             && CAPABILITY.starts_with("CONTROLLED_ROOM_WITH_")
-            && self.state.schema == 50;
+            && self.state.schema == 51;
         vec![
             format!("capability entries=9 ok={}", ok),
             format!("tools {}", CORE_TOOLS.join(",")),
@@ -3422,7 +3422,7 @@ impl Room {
     fn refresh_capability(&mut self) {
         let ok = CORE_TOOLS.len() >= 16
             && CAPABILITY.starts_with("CONTROLLED_ROOM_WITH_")
-            && self.state.schema == 50;
+            && self.state.schema == 51;
         self.state.capability_entries = 9;
         self.state.capability_ok = ok;
         fs::write(self.capability_path(), self.capability_text()).ok();
@@ -5938,6 +5938,27 @@ mod tests {
             2
         );
         assert!(room.verify_manifest());
+    }
+
+    #[test]
+    fn preferences_guide_goal_selection() {
+        let directory = tempfile::tempdir().unwrap();
+        let config = RoomConfig {
+            runs: directory.path().to_path_buf(),
+            cycles: 1,
+            seed: 31,
+            max_artifacts: 8,
+        };
+        let mut room = Room::load(config);
+        assert!(room.run().pass);
+        for record in &mut room.state.goal_ledger {
+            record.attempts = 0;
+            record.last_run = 0;
+            record.best_score = 0;
+        }
+        room.state.goal_ledger[1].best_score = 99;
+        let target = room.state.goal_ledger[1].topic.clone();
+        assert_eq!(room.call("goal", ""), target);
     }
 
     #[test]
