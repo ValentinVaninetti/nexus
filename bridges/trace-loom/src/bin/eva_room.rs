@@ -9,7 +9,7 @@ use trace_loom_bridge::eva::room::{Room, RoomConfig};
 #[command(
     name = "eva_room",
     version,
-    about = "Run a bounded controlled room with persistent memory, art tools, revision, curation, provenance verification, deltas, baseline controls, replay, rejection ledger, sandbox manifest repair, corrupt-state resilience drill, artifact quarantine audit, deterministic artifact restore, bounded ledger recovery, durable tool accounting, bounded self-model, durable decision ledger, intervention budget, durable attestation, and bounded call transcript, and durable memory digest, and bounded snapshots, and snapshot restore, snapshot integrity, bounded evidence sweep, capability receipt, ledger tamper drill, and repairable continuity chain with field tamper sweep, bounded persistent goal ledger, wake tool, and goal/wake CLI actions"
+    about = "Run a bounded controlled room with persistent memory, art tools, revision, curation, provenance verification, deltas, baseline controls, replay, rejection ledger, sandbox manifest repair, corrupt-state resilience drill, artifact quarantine audit, deterministic artifact restore, bounded ledger recovery, durable tool accounting, bounded self-model, durable decision ledger, intervention budget, durable attestation, and bounded call transcript, and durable memory digest, and bounded snapshots, and snapshot restore, snapshot integrity, bounded evidence sweep, capability receipt, ledger tamper drill, and repairable continuity chain with field tamper sweep, bounded persistent goal ledger, bounded preference ledger, wake tool, and goal/preferences/wake CLI actions"
 )]
 struct Cli {
     #[arg(long)]
@@ -22,9 +22,11 @@ struct Cli {
     max_artifacts: usize,
     #[arg(long)]
     reset: bool,
-    #[arg(long, conflicts_with = "wake")]
+    #[arg(long, conflicts_with_all = ["wake", "preferences"])]
     goals: bool,
-    #[arg(long, conflicts_with = "goals")]
+    #[arg(long, conflicts_with_all = ["goals", "wake"])]
+    preferences: bool,
+    #[arg(long, conflicts_with_all = ["goals", "preferences"])]
     wake: bool,
 }
 
@@ -55,6 +57,18 @@ fn main() {
         Room::reset(&config);
     }
     let mut room = Room::load(config);
+    if cli.preferences {
+        let ledger = fs::read_to_string(room.preferences_path()).unwrap_or_default();
+        let report = format!("runs={}\n{}", room.state.runs, ledger);
+        write_action(
+            &room.config.runs,
+            "eva_room_preferences.txt",
+            room.state.runs,
+            &report,
+        );
+        print!("{}", report);
+        return;
+    }
     if cli.goals {
         let selected = room.call("goal", "");
         let ledger = fs::read_to_string(room.goals_path()).unwrap_or_default();
