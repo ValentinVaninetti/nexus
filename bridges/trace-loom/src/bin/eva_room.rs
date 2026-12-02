@@ -77,11 +77,13 @@ fn main() {
         let reply = room.call("goal", topic);
         let ledger = fs::read_to_string(room.goals_path()).unwrap_or_default();
         let report = format!(
-            "{}\nruns={} goal_ledger_entries={} goal_ledger_ok={}\n{}",
+            "{}\nruns={} goal_ledger_entries={} goal_ledger_ok={} goal_creations={} last_created_goal={}\n{}",
             reply,
             room.state.runs,
             room.state.goal_ledger_entries,
             room.state.goal_ledger_ok,
+            room.state.goal_creations,
+            room.state.last_created_goal,
             ledger
         );
         write_action(
@@ -109,7 +111,14 @@ fn main() {
     if cli.goals {
         let selected = room.call("goal", "");
         let ledger = fs::read_to_string(room.goals_path()).unwrap_or_default();
-        let report = format!("goal={}\n{}", selected, ledger);
+        let report = format!(
+            "goal={}\nruns={} goal_creations={} last_created_goal={}\n{}",
+            selected,
+            room.state.runs,
+            room.state.goal_creations,
+            room.state.last_created_goal,
+            ledger
+        );
         write_action(
             &room.config.runs,
             "eva_room_goals.txt",
