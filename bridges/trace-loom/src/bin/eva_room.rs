@@ -9,7 +9,7 @@ use trace_loom_bridge::eva::room::{Room, RoomConfig};
 #[command(
     name = "eva_room",
     version,
-    about = "Run a bounded controlled room with persistent memory, art tools, revision, curation, provenance verification, deltas, baseline controls, replay, rejection ledger, sandbox manifest repair, corrupt-state resilience drill, artifact quarantine audit, deterministic artifact restore, bounded ledger recovery, durable tool accounting, bounded self-model, durable decision ledger, intervention budget, durable attestation, and bounded call transcript, and durable memory digest, and bounded snapshots, and snapshot restore, snapshot integrity, bounded evidence sweep, capability receipt, ledger tamper drill, and repairable continuity chain with field tamper sweep, bounded persistent goal ledger, bounded preference ledger, bounded wake ledger, wake tool, and goal/preferences/wakes/wake/create-goal CLI actions"
+    about = "Run a bounded controlled room with persistent memory, art tools, revision, curation, provenance verification, deltas, baseline controls, replay, rejection ledger, sandbox manifest repair, corrupt-state resilience drill, artifact quarantine audit, deterministic artifact restore, bounded ledger recovery, durable tool accounting, bounded self-model, durable decision ledger, intervention budget, durable attestation, and bounded call transcript, and durable memory digest, and bounded snapshots, and snapshot restore, snapshot integrity, bounded evidence sweep, capability receipt, ledger tamper drill, and repairable continuity chain with field tamper sweep, bounded persistent goal ledger, bounded preference ledger, bounded wake ledger, wake tool, and goal/preferences/wakes/bare-or-targeted-wake/create-goal CLI actions"
 )]
 struct Cli {
     #[arg(long)]
@@ -28,8 +28,8 @@ struct Cli {
     preferences: bool,
     #[arg(long, conflicts_with_all = ["goals", "preferences", "wake", "goal"])]
     wakes: bool,
-    #[arg(long, conflicts_with_all = ["goals", "preferences", "wakes", "goal"])]
-    wake: bool,
+    #[arg(long, num_args = 0..=1, default_missing_value = "", value_name = "TOPIC", conflicts_with_all = ["goals", "preferences", "wakes", "goal"])]
+    wake: Option<String>,
     #[arg(long, value_name = "TOPIC", conflicts_with_all = ["goals", "preferences", "wakes", "wake"])]
     goal: Option<String>,
 }
@@ -129,8 +129,8 @@ fn main() {
         print!("{}", report);
         return;
     }
-    if cli.wake {
-        let reply = room.call("wake", "");
+    if let Some(topic) = cli.wake.as_deref() {
+        let reply = room.call("wake", topic);
         let report = format!(
             "{}\nruns={} artifacts={} goal_ledger_entries={} goal_ledger_ok={} last_goal={}\n",
             reply,
