@@ -463,7 +463,7 @@ struct WakeFields {
 impl RoomState {
     pub fn new(seed: u64) -> Self {
         Self {
-            schema: 65,
+            schema: 66,
             runs: 0,
             seed,
             artifacts: 0,
@@ -1994,7 +1994,7 @@ fn revise_artifact(artifact: &Artifact, critique: &[u8], seed: u64) -> Artifact 
 impl Room {
     pub fn load(mut config: RoomConfig) -> Self {
         let mut state = RoomState::load(&config.runs.join(MEMORY_FILE));
-        state.schema = 65;
+        state.schema = 66;
         if state.seed != 0 {
             config.seed = state.seed;
         } else {
@@ -3177,6 +3177,7 @@ impl Room {
         self.refresh_preferences();
         self.refresh_narrative();
         self.refresh_selfmodel();
+        self.refresh_capability();
         format!(
             "goal created id={} topic={} replaced={}",
             id, topic, replaced
@@ -3911,9 +3912,9 @@ impl Room {
     fn capability_text(&self) -> String {
         let ok = CORE_TOOLS.len() >= 16
             && CAPABILITY.starts_with("CONTROLLED_ROOM_WITH_")
-            && self.state.schema == 65;
+            && self.state.schema == 66;
         vec![
-            format!("capability entries=10 ok={}", ok),
+            format!("capability entries=11 ok={}", ok),
             format!("tools {}", CORE_TOOLS.join(",")),
             format!("capability {}", CAPABILITY),
             format!("schema {}", self.state.schema),
@@ -3921,6 +3922,7 @@ impl Room {
             format!("recovery_entries {}", self.state.recovery_entries),
             format!("digest_entries {}", self.state.digest_entries),
             format!("goal_ledger_entries {}", self.state.goal_ledger_entries),
+            format!("creation_entries {}", self.state.creation_entries),
             format!("narrative_ok {}", self.state.narrative_ok),
             format!("preference_ok {}", self.state.preference_ok),
             format!("wake_ok {}", self.state.wake_ok),
@@ -3932,8 +3934,8 @@ impl Room {
     fn refresh_capability(&mut self) {
         let ok = CORE_TOOLS.len() >= 16
             && CAPABILITY.starts_with("CONTROLLED_ROOM_WITH_")
-            && self.state.schema == 65;
-        self.state.capability_entries = 10;
+            && self.state.schema == 66;
+        self.state.capability_entries = 11;
         self.state.capability_ok = ok;
         fs::write(self.capability_path(), self.capability_text()).ok();
     }
@@ -3943,7 +3945,7 @@ impl Room {
         let ok = fs::read_to_string(self.capability_path())
             .map(|text| text == expected)
             .unwrap_or(false);
-        self.state.capability_entries = 10;
+        self.state.capability_entries = 11;
         self.state.capability_ok = ok;
         ok
     }
@@ -4356,6 +4358,10 @@ impl Room {
             (
                 "creation_ok".to_string(),
                 self.state.creation_ok.to_string(),
+            ),
+            (
+                "last_created_goal".to_string(),
+                self.state.last_created_goal.clone(),
             ),
             (
                 "narrative_ok".to_string(),
@@ -5656,7 +5662,7 @@ mod tests {
         assert!(room.state.continuity_ok);
         assert!(room.capability_path().is_file());
         assert!(room.state.capability_ok);
-        assert_eq!(room.state.capability_entries, 10);
+        assert_eq!(room.state.capability_entries, 11);
         assert!(room.drill_path().is_file());
         assert!(room.state.drill_ok);
         assert_eq!(room.state.drill_entries, 18);
@@ -6359,7 +6365,7 @@ mod tests {
         let mut room = Room::load(config);
         assert!(room.run().pass);
         assert!(room.state.digest_ok);
-        assert_eq!(room.state.digest_entries, 32);
+        assert_eq!(room.state.digest_entries, 33);
         assert!(fs::read_to_string(room.digest_path())
             .unwrap()
             .contains(&format!(
