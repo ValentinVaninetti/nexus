@@ -463,7 +463,7 @@ struct WakeFields {
 impl RoomState {
     pub fn new(seed: u64) -> Self {
         Self {
-            schema: 66,
+            schema: 67,
             runs: 0,
             seed,
             artifacts: 0,
@@ -1994,7 +1994,7 @@ fn revise_artifact(artifact: &Artifact, critique: &[u8], seed: u64) -> Artifact 
 impl Room {
     pub fn load(mut config: RoomConfig) -> Self {
         let mut state = RoomState::load(&config.runs.join(MEMORY_FILE));
-        state.schema = 66;
+        state.schema = 67;
         if state.seed != 0 {
             config.seed = state.seed;
         } else {
@@ -3912,7 +3912,7 @@ impl Room {
     fn capability_text(&self) -> String {
         let ok = CORE_TOOLS.len() >= 16
             && CAPABILITY.starts_with("CONTROLLED_ROOM_WITH_")
-            && self.state.schema == 66;
+            && self.state.schema == 67;
         vec![
             format!("capability entries=11 ok={}", ok),
             format!("tools {}", CORE_TOOLS.join(",")),
@@ -3934,7 +3934,7 @@ impl Room {
     fn refresh_capability(&mut self) {
         let ok = CORE_TOOLS.len() >= 16
             && CAPABILITY.starts_with("CONTROLLED_ROOM_WITH_")
-            && self.state.schema == 66;
+            && self.state.schema == 67;
         self.state.capability_entries = 11;
         self.state.capability_ok = ok;
         fs::write(self.capability_path(), self.capability_text()).ok();
@@ -4560,6 +4560,15 @@ impl Room {
             })
             .unwrap_or_default()
             == self.state.goal_ledger_entries.to_string();
+        let capability_creation_entries = fs::read_to_string(self.capability_path())
+            .ok()
+            .and_then(|text| {
+                text.lines()
+                    .find_map(|line| line.strip_prefix("creation_entries "))
+                    .map(String::from)
+            })
+            .unwrap_or_default()
+            == self.state.creation_entries.to_string();
         let goal_ledger = capability_goal_ledger_entries
             && self.state.goal_ledger_ok
             && fs::read_to_string(self.goals_path())
@@ -4567,6 +4576,16 @@ impl Room {
                     text.contains(&format!(
                         "goal_ledger entries={} ok=true",
                         self.state.goal_ledger_entries
+                    ))
+                })
+                .unwrap_or(false);
+        let creation_ledger = capability_creation_entries
+            && self.state.creation_ok
+            && fs::read_to_string(self.creations_path())
+                .map(|text| {
+                    text.contains(&format!(
+                        "creations entries={} ok=true",
+                        self.state.creation_entries
                     ))
                 })
                 .unwrap_or(false);
@@ -4612,6 +4631,7 @@ impl Room {
             ("capability_schema", capability_schema),
             ("capability_digest_entries", capability_digest_entries),
             ("goal_ledger", goal_ledger),
+            ("creation_ledger", creation_ledger),
             ("narrative", self.state.narrative_ok),
             ("preferences", self.state.preference_ok),
             ("wake_ledger", self.verify_wakes()),
@@ -5666,7 +5686,7 @@ mod tests {
         assert!(room.drill_path().is_file());
         assert!(room.state.drill_ok);
         assert_eq!(room.state.drill_entries, 18);
-        assert_eq!(room.state.attestation_entries, 33);
+        assert_eq!(room.state.attestation_entries, 34);
         assert_eq!(room.state.quarantine_entries, 36);
         assert_eq!(room.state.quarantine_invalid, 0);
         assert!(room.state.quarantine_ok);
@@ -6716,6 +6736,26 @@ mod tests {
         assert_eq!(room.state.artifacts, 0);
         assert!(room.state.goal_ledger_ok);
         assert!(room.verify_manifest());
+    }
+
+    #[test]
+    fn creation_ledger_tamper_is_attested() {
+        let directory = tempfile::tempdir().unwrap();
+        let config = RoomConfig {
+            runs: directory.path().to_path_buf(),
+            cycles: 1,
+            seed: 56,
+            max_artifacts: 8,
+        };
+        let mut room = Room::load(config);
+        assert!(room.run().pass);
+        assert!(room.state.attestation_ok);
+        fs::write(room.creations_path(), "creations entries=0 ok=false\n").ok();
+        room.refresh_attestation();
+        assert!(!room.state.attestation_ok);
+        assert!(fs::read_to_string(room.attestation_path())
+            .unwrap()
+            .contains("check creation_ledger ok=false"));
     }
 
     #[test]
