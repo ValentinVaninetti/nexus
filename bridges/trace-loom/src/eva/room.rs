@@ -24,7 +24,7 @@ pub const CONTINUITY_FIELDS: [&str; 8] = [
 ];
 pub const GOAL_LIMIT: usize = 8;
 pub const WAKE_LIMIT: usize = 8;
-pub const CAPABILITY: &str = "CONTROLLED_ROOM_WITH_CRITIQUE_REVISION_CURATION_PROVENANCE_DELTA_CONTROLS_REPLAY_REJECTIONS_REPAIR_RESILIENCE_QUARANTINE_RESTORE_RECOVERY_TOOL_ACCOUNTING_SELF_MODEL_DECISION_LEDGER_INTERVENTION_BUDGET_DURABLE_ATTESTATION_BOUNDED_TRANSCRIPT_MEMORY_DIGEST_BOUNDED_SNAPSHOTS_SNAPSHOT_RESTORE_SNAPSHOT_INTEGRITY_AND_EVIDENCE_SWEEP_AND_CAPABILITY_RECEIPT_AND_LEDGER_DRILL_AND_CONTINUITY_CHAIN_AND_CONTINUITY_FIELD_SWEEP_AND_BOUNDED_GOAL_LEDGER_AND_BOUNDED_SELF_NARRATIVE_AND_BOUNDED_PREFERENCE_LEDGER_AND_PREFERENCE_GUIDED_SELECTION_AND_SELECTION_AUDIT_AND_WAKE_PREFERENCE_RANK_AND_NARRATIVE_SELECTION_AND_BOUNDED_WAKE_LEDGER_AND_WAKE_SCORE_MEMORY";
+pub const CAPABILITY: &str = "CONTROLLED_ROOM_WITH_CRITIQUE_REVISION_CURATION_PROVENANCE_DELTA_CONTROLS_REPLAY_REJECTIONS_REPAIR_RESILIENCE_QUARANTINE_RESTORE_RECOVERY_TOOL_ACCOUNTING_SELF_MODEL_DECISION_LEDGER_INTERVENTION_BUDGET_DURABLE_ATTESTATION_BOUNDED_TRANSCRIPT_MEMORY_DIGEST_BOUNDED_SNAPSHOTS_SNAPSHOT_RESTORE_SNAPSHOT_INTEGRITY_AND_EVIDENCE_SWEEP_AND_CAPABILITY_RECEIPT_AND_LEDGER_DRILL_AND_CONTINUITY_CHAIN_AND_CONTINUITY_FIELD_SWEEP_AND_BOUNDED_GOAL_LEDGER_AND_BOUNDED_SELF_NARRATIVE_AND_BOUNDED_PREFERENCE_LEDGER_AND_PREFERENCE_GUIDED_SELECTION_AND_SELECTION_AUDIT_AND_WAKE_PREFERENCE_RANK_AND_NARRATIVE_SELECTION_AND_BOUNDED_WAKE_LEDGER_AND_BOUNDED_GOAL_CREATION";
 
 pub const ART_KINDS: &[&str] = &[
     "architecture",
@@ -435,7 +435,7 @@ struct WakeFields {
 impl RoomState {
     pub fn new(seed: u64) -> Self {
         Self {
-            schema: 59,
+            schema: 60,
             runs: 0,
             seed,
             artifacts: 0,
@@ -1901,7 +1901,7 @@ fn revise_artifact(artifact: &Artifact, critique: &[u8], seed: u64) -> Artifact 
 impl Room {
     pub fn load(mut config: RoomConfig) -> Self {
         let mut state = RoomState::load(&config.runs.join(MEMORY_FILE));
-        state.schema = 59;
+        state.schema = 60;
         if state.seed != 0 {
             config.seed = state.seed;
         } else {
@@ -2323,7 +2323,12 @@ impl Room {
             ),
             "goal" => {
                 self.sync_goal_ledger();
-                self.choose_goal()
+                let topic = args.trim().to_ascii_lowercase();
+                if topic.is_empty() {
+                    self.choose_goal()
+                } else {
+                    self.create_goal(&topic)
+                }
             }
             "wake" => self.wake(),
             "remember" => {
@@ -2966,6 +2971,57 @@ impl Room {
         lines.push(format!("next_goal_id {}", self.state.next_goal_id));
         fs::create_dir_all(self.room_dir()).ok();
         fs::write(self.goals_path(), lines.join("\n") + "\n").ok();
+    }
+
+    fn create_goal(&mut self, topic: &str) -> String {
+        if !ART_KINDS.contains(&topic) {
+            return format!("goal rejected topic={}", topic);
+        }
+        if self
+            .state
+            .goal_ledger
+            .iter()
+            .any(|record| record.topic == topic)
+        {
+            return format!("goal exists topic={}", topic);
+        }
+        let replaced = if self.state.goal_ledger.len() >= GOAL_LIMIT {
+            let id = self
+                .state
+                .goal_ledger
+                .iter()
+                .min_by_key(|record| {
+                    (
+                        record.best_score,
+                        record.attempts,
+                        std::cmp::Reverse(record.id),
+                    )
+                })
+                .map(|record| record.id)
+                .unwrap_or(0);
+            self.state.goal_ledger.retain(|record| record.id != id);
+            id
+        } else {
+            0
+        };
+        self.state.next_goal_id += 1;
+        let id = self.state.next_goal_id;
+        self.state.goal_ledger.push(GoalRecord {
+            id,
+            topic: topic.to_string(),
+            created_run: self.state.runs,
+            last_run: 0,
+            attempts: 0,
+            best_score: 0,
+            status: String::from("open"),
+        });
+        self.refresh_goal_ledger();
+        self.refresh_preferences();
+        self.refresh_narrative();
+        format!(
+            "goal created id={} topic={} replaced={}",
+            id, topic, replaced
+        )
     }
 
     fn selected_goal(&self) -> (String, u64) {
@@ -3647,7 +3703,7 @@ impl Room {
     fn capability_text(&self) -> String {
         let ok = CORE_TOOLS.len() >= 16
             && CAPABILITY.starts_with("CONTROLLED_ROOM_WITH_")
-            && self.state.schema == 59;
+            && self.state.schema == 60;
         vec![
             format!("capability entries=10 ok={}", ok),
             format!("tools {}", CORE_TOOLS.join(",")),
@@ -3668,7 +3724,7 @@ impl Room {
     fn refresh_capability(&mut self) {
         let ok = CORE_TOOLS.len() >= 16
             && CAPABILITY.starts_with("CONTROLLED_ROOM_WITH_")
-            && self.state.schema == 59;
+            && self.state.schema == 60;
         self.state.capability_entries = 10;
         self.state.capability_ok = ok;
         fs::write(self.capability_path(), self.capability_text()).ok();
@@ -6233,6 +6289,46 @@ mod tests {
         room.refresh_narrative();
         let narrative = fs::read_to_string(room.narrative_path()).unwrap();
         assert!(narrative.contains(&format!("selected={} rank=1", target)));
+    }
+
+    #[test]
+    fn goal_creation_is_bounded_and_validated() {
+        let directory = tempfile::tempdir().unwrap();
+        let config = RoomConfig {
+            runs: directory.path().to_path_buf(),
+            cycles: 1,
+            seed: 19,
+            max_artifacts: 8,
+        };
+        let mut room = Room::load(config);
+        assert!(room.run().pass);
+        assert!(room
+            .call("goal", "not-a-topic")
+            .starts_with("goal rejected"));
+        let topic = ART_KINDS
+            .iter()
+            .find(|topic| {
+                !room
+                    .state
+                    .goal_ledger
+                    .iter()
+                    .any(|record| record.topic == **topic)
+            })
+            .copied()
+            .unwrap();
+        let reply = room.call("goal", topic);
+        assert!(reply.starts_with("goal created"));
+        assert!(reply.contains(&format!("topic={}", topic)));
+        assert_eq!(room.state.goal_ledger.len(), GOAL_LIMIT);
+        assert!(room
+            .state
+            .goal_ledger
+            .iter()
+            .any(|record| record.topic == topic));
+        assert!(room.state.goal_ledger_ok);
+        assert!(room.state.preference_ok);
+        assert!(room.state.narrative_ok);
+        assert!(room.verify_manifest());
     }
 
     #[test]
