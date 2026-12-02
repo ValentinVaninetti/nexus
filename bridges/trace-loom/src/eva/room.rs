@@ -24,7 +24,7 @@ pub const CONTINUITY_FIELDS: [&str; 8] = [
 ];
 pub const GOAL_LIMIT: usize = 8;
 pub const WAKE_LIMIT: usize = 8;
-pub const CAPABILITY: &str = "CONTROLLED_ROOM_WITH_CRITIQUE_REVISION_CURATION_PROVENANCE_DELTA_CONTROLS_REPLAY_REJECTIONS_REPAIR_RESILIENCE_QUARANTINE_RESTORE_RECOVERY_TOOL_ACCOUNTING_SELF_MODEL_DECISION_LEDGER_INTERVENTION_BUDGET_DURABLE_ATTESTATION_BOUNDED_TRANSCRIPT_MEMORY_DIGEST_BOUNDED_SNAPSHOTS_SNAPSHOT_RESTORE_SNAPSHOT_INTEGRITY_AND_EVIDENCE_SWEEP_AND_CAPABILITY_RECEIPT_AND_LEDGER_DRILL_AND_CONTINUITY_CHAIN_AND_CONTINUITY_FIELD_SWEEP_AND_BOUNDED_GOAL_LEDGER_AND_BOUNDED_SELF_NARRATIVE_AND_BOUNDED_PREFERENCE_LEDGER_AND_PREFERENCE_GUIDED_SELECTION_AND_SELECTION_AUDIT_AND_WAKE_PREFERENCE_RANK_AND_NARRATIVE_SELECTION_AND_BOUNDED_WAKE_LEDGER_AND_LEDGER_COUNT_DIGEST";
+pub const CAPABILITY: &str = "CONTROLLED_ROOM_WITH_CRITIQUE_REVISION_CURATION_PROVENANCE_DELTA_CONTROLS_REPLAY_REJECTIONS_REPAIR_RESILIENCE_QUARANTINE_RESTORE_RECOVERY_TOOL_ACCOUNTING_SELF_MODEL_DECISION_LEDGER_INTERVENTION_BUDGET_DURABLE_ATTESTATION_BOUNDED_TRANSCRIPT_MEMORY_DIGEST_BOUNDED_SNAPSHOTS_SNAPSHOT_RESTORE_SNAPSHOT_INTEGRITY_AND_EVIDENCE_SWEEP_AND_CAPABILITY_RECEIPT_AND_LEDGER_DRILL_AND_CONTINUITY_CHAIN_AND_CONTINUITY_FIELD_SWEEP_AND_BOUNDED_GOAL_LEDGER_AND_BOUNDED_SELF_NARRATIVE_AND_BOUNDED_PREFERENCE_LEDGER_AND_PREFERENCE_GUIDED_SELECTION_AND_SELECTION_AUDIT_AND_WAKE_PREFERENCE_RANK_AND_NARRATIVE_SELECTION_AND_BOUNDED_WAKE_LEDGER_AND_WAKE_SCORE_MEMORY";
 
 pub const ART_KINDS: &[&str] = &[
     "architecture",
@@ -254,6 +254,7 @@ pub struct WakeRecord {
     pub goal_id: u64,
     pub rank: usize,
     pub runs: u64,
+    pub score: u64,
     pub pass: bool,
     pub preference_ok: bool,
 }
@@ -426,6 +427,7 @@ struct WakeFields {
     goal_id: u64,
     rank: usize,
     runs: u64,
+    score: u64,
     pass: bool,
     preference_ok: bool,
 }
@@ -433,7 +435,7 @@ struct WakeFields {
 impl RoomState {
     pub fn new(seed: u64) -> Self {
         Self {
-            schema: 58,
+            schema: 59,
             runs: 0,
             seed,
             artifacts: 0,
@@ -751,6 +753,7 @@ impl RoomState {
                     }),
                     ("rank=", |fields, value| fields.rank = parsed(value, 0)),
                     ("runs=", |fields, value| fields.runs = parsed(value, 0)),
+                    ("score=", |fields, value| fields.score = parsed(value, 0)),
                     ("pass=", |fields, value| fields.pass = flag(value)),
                     ("preference_ok=", |fields, value| {
                         fields.preference_ok = flag(value)
@@ -771,6 +774,7 @@ impl RoomState {
                         goal_id: fields.goal_id,
                         rank: fields.rank,
                         runs: fields.runs,
+                        score: fields.score,
                         pass: fields.pass,
                         preference_ok: fields.preference_ok,
                     });
@@ -1165,12 +1169,13 @@ impl RoomState {
         contents.push_str(&format!("preference_ok {}\n", self.preference_ok));
         for record in &self.wake_ledger {
             contents.push_str(&format!(
-                "wake_record id={} goal={} goal_id={} rank={} runs={} pass={} preference_ok={}\n",
+                "wake_record id={} goal={} goal_id={} rank={} runs={} score={} pass={} preference_ok={}\n",
                 record.id,
                 record.goal,
                 record.goal_id,
                 record.rank,
                 record.runs,
+                record.score,
                 record.pass,
                 record.preference_ok
             ));
@@ -1896,7 +1901,7 @@ fn revise_artifact(artifact: &Artifact, critique: &[u8], seed: u64) -> Artifact 
 impl Room {
     pub fn load(mut config: RoomConfig) -> Self {
         let mut state = RoomState::load(&config.runs.join(MEMORY_FILE));
-        state.schema = 58;
+        state.schema = 59;
         if state.seed != 0 {
             config.seed = state.seed;
         } else {
@@ -3467,12 +3472,13 @@ impl Room {
         )];
         for record in &self.state.wake_ledger {
             lines.push(format!(
-                "wake id={} goal={} goal_id={} rank={} runs={} pass={} preference_ok={}",
+                "wake id={} goal={} goal_id={} rank={} runs={} score={} pass={} preference_ok={}",
                 record.id,
                 record.goal,
                 record.goal_id,
                 record.rank,
                 record.runs,
+                record.score,
                 record.pass,
                 record.preference_ok
             ));
@@ -3506,6 +3512,13 @@ impl Room {
     }
 
     fn record_wake(&mut self, goal: &str, goal_id: u64, rank: usize, runs: u64, pass: bool) {
+        let score = self
+            .state
+            .goal_ledger
+            .iter()
+            .find(|record| record.topic == goal)
+            .map(|record| record.best_score)
+            .unwrap_or(0);
         self.state.next_wake_id += 1;
         self.state.wake_ledger.push(WakeRecord {
             id: self.state.next_wake_id,
@@ -3513,6 +3526,7 @@ impl Room {
             goal_id,
             rank,
             runs,
+            score,
             pass,
             preference_ok: self.state.preference_ok,
         });
@@ -3527,14 +3541,14 @@ impl Room {
         let ranked = self.ranked_goals();
         let (selected, _) = self.selected_goal();
         let rank = self.preference_rank(&ranked);
-        let (last_wake, last_wake_rank, last_wake_pass) = self
+        let (last_wake, last_wake_rank, last_wake_score, last_wake_pass) = self
             .state
             .wake_ledger
             .last()
-            .map(|record| (record.goal.clone(), record.rank, record.pass))
-            .unwrap_or((String::from("none"), 0, false));
+            .map(|record| (record.goal.clone(), record.rank, record.score, record.pass))
+            .unwrap_or((String::from("none"), 0, 0, false));
         format!(
-            "self narrative runs={} goals={} next_goal_id={} best_score={} last_goal={} selected={} rank={} selfmodel_ok={} continuity_ok={} preferences_ok={} wakes={} wakes_ok={} last_wake={} last_wake_rank={} last_wake_pass={} ok={}\n",
+            "self narrative runs={} goals={} next_goal_id={} best_score={} last_goal={} selected={} rank={} selfmodel_ok={} continuity_ok={} preferences_ok={} wakes={} wakes_ok={} last_wake={} last_wake_rank={} last_wake_score={} last_wake_pass={} ok={}\n",
             self.state.runs,
             self.state.goal_ledger_entries,
             self.state.next_goal_id,
@@ -3549,6 +3563,7 @@ impl Room {
             self.state.wake_ok,
             last_wake,
             last_wake_rank,
+            last_wake_score,
             last_wake_pass,
             self.state.narrative_ok
         )
@@ -3632,7 +3647,7 @@ impl Room {
     fn capability_text(&self) -> String {
         let ok = CORE_TOOLS.len() >= 16
             && CAPABILITY.starts_with("CONTROLLED_ROOM_WITH_")
-            && self.state.schema == 58;
+            && self.state.schema == 59;
         vec![
             format!("capability entries=10 ok={}", ok),
             format!("tools {}", CORE_TOOLS.join(",")),
@@ -3653,7 +3668,7 @@ impl Room {
     fn refresh_capability(&mut self) {
         let ok = CORE_TOOLS.len() >= 16
             && CAPABILITY.starts_with("CONTROLLED_ROOM_WITH_")
-            && self.state.schema == 58;
+            && self.state.schema == 59;
         self.state.capability_entries = 10;
         self.state.capability_ok = ok;
         fs::write(self.capability_path(), self.capability_text()).ok();
@@ -6284,8 +6299,8 @@ mod tests {
         let last = room.state.wake_ledger.last().unwrap();
         let narrative = fs::read_to_string(room.narrative_path()).unwrap();
         assert!(narrative.contains(&format!(
-            "wakes={} wakes_ok=true last_wake={} last_wake_rank={} last_wake_pass={}",
-            WAKE_LIMIT, last.goal, last.rank, last.pass
+            "wakes={} wakes_ok=true last_wake={} last_wake_rank={} last_wake_score={} last_wake_pass={}",
+            WAKE_LIMIT, last.goal, last.rank, last.score, last.pass
         )));
         assert!(room.verify_manifest());
     }

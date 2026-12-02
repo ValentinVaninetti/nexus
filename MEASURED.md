@@ -3716,3 +3716,13 @@ Predictions before runs, corrections kept. Every claim needs a number.
 - **Result:** scoped checks and 89 library tests passed. The capped continuation normalized memory and capability to schema 58 and reported runs 512, digest_entries 29, wake_entries 0, narrative_ok true, quarantine_entries 544, selfmodel_entries 44, attestation_entries 33, sweep_entries 18, capability_entries 10, drill_entries 17, continuity_field_entries 64, manifest_entries 2213, and VERDICT PASS. The digest recorded `field preference_entries value=8` and `field wake_entries value=0`.
 - **Judgment:** prediction held. The digest now binds both ledger counts without changing any other ledger count or the pass verdict. The full repro after commit bb43a0d reported `REPRO_OK` and `INTEGRITY_OK`.
 - **Evidence:** runs/eva_room_run98_stdout.txt, runs/eva_repro_run_room98_stdout.txt, runs/eva_repro_report.txt, runs/eva_integrity_report.txt, runs/eva_room/digest.txt, runs/eva_room/wakes.txt, runs/eva_room/preferences.txt, runs/eva_room/capability.txt, runs/eva_room_memory.txt, bridges/trace-loom/src/eva/room.rs, `AGENTS.md`, `MEASURED.md`.
+
+## Room 99 wake score memory — prediction
+
+### Wake records retain the selected goal score — prediction
+- **Prediction:** storing the selected goal best score in each wake record and surfacing it in the narrative, sealed in schema 59, will keep the capped run PASS while making wake history score-aware.
+- **Implementation:** extend `WakeRecord`, load/render, record the selected goal best score, extend narrative reflection, update the wake test and docs.
+- **Expected counts:** schema 59, wake_entries 0, wake_ok true, narrative_ok true, digest_entries 29, all other counts unchanged, VERDICT PASS.
+- **Result:** scoped checks and 89 library tests passed after updating the wake ledger renderer. The isolated wake run wrote `wake id=1 goal=calligraphy goal_id=1 rank=1 runs=1 score=290 pass=true preference_ok=true` and the narrative reported `last_wake_score=290`. The capped continuation stayed at schema 59 with runs 512, wake_entries 0, wake_ok true, narrative_ok true, digest_entries 29, quarantine_entries 544, selfmodel_entries 44, attestation_entries 33, sweep_entries 18, capability_entries 10, drill_entries 17, continuity_field_entries 64, manifest_entries 2213, and VERDICT PASS.
+- **Judgment:** prediction held. Wake history now retains the selected goal best score and the narrative reflects it, with no change to ledger counts or access.
+- **Evidence:** runs/eva_room_wake_room99_stdout.txt, runs/eva_room_run99_stdout.txt, runs/eva_room/wakes.txt, runs/eva_room/narrative.txt, runs/eva_room/digest.txt, runs/eva_room/capability.txt, runs/eva_room_memory.txt, bridges/trace-loom/src/eva/room.rs, `AGENTS.md`, `MEASURED.md`.
