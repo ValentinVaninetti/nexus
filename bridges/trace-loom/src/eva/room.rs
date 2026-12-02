@@ -463,7 +463,7 @@ struct WakeFields {
 impl RoomState {
     pub fn new(seed: u64) -> Self {
         Self {
-            schema: 67,
+            schema: 68,
             runs: 0,
             seed,
             artifacts: 0,
@@ -1994,7 +1994,7 @@ fn revise_artifact(artifact: &Artifact, critique: &[u8], seed: u64) -> Artifact 
 impl Room {
     pub fn load(mut config: RoomConfig) -> Self {
         let mut state = RoomState::load(&config.runs.join(MEMORY_FILE));
-        state.schema = 67;
+        state.schema = 68;
         if state.seed != 0 {
             config.seed = state.seed;
         } else {
@@ -3912,9 +3912,9 @@ impl Room {
     fn capability_text(&self) -> String {
         let ok = CORE_TOOLS.len() >= 16
             && CAPABILITY.starts_with("CONTROLLED_ROOM_WITH_")
-            && self.state.schema == 67;
+            && self.state.schema == 68;
         vec![
-            format!("capability entries=11 ok={}", ok),
+            format!("capability entries=14 ok={}", ok),
             format!("tools {}", CORE_TOOLS.join(",")),
             format!("capability {}", CAPABILITY),
             format!("schema {}", self.state.schema),
@@ -3923,6 +3923,9 @@ impl Room {
             format!("digest_entries {}", self.state.digest_entries),
             format!("goal_ledger_entries {}", self.state.goal_ledger_entries),
             format!("creation_entries {}", self.state.creation_entries),
+            format!("attestation_entries {}", self.state.attestation_entries),
+            format!("sweep_entries {}", self.state.sweep_entries),
+            format!("continuity_entries {}", self.state.continuity_entries),
             format!("narrative_ok {}", self.state.narrative_ok),
             format!("preference_ok {}", self.state.preference_ok),
             format!("wake_ok {}", self.state.wake_ok),
@@ -3934,8 +3937,8 @@ impl Room {
     fn refresh_capability(&mut self) {
         let ok = CORE_TOOLS.len() >= 16
             && CAPABILITY.starts_with("CONTROLLED_ROOM_WITH_")
-            && self.state.schema == 67;
-        self.state.capability_entries = 11;
+            && self.state.schema == 68;
+        self.state.capability_entries = 14;
         self.state.capability_ok = ok;
         fs::write(self.capability_path(), self.capability_text()).ok();
     }
@@ -3945,7 +3948,7 @@ impl Room {
         let ok = fs::read_to_string(self.capability_path())
             .map(|text| text == expected)
             .unwrap_or(false);
-        self.state.capability_entries = 11;
+        self.state.capability_entries = 14;
         self.state.capability_ok = ok;
         ok
     }
@@ -4059,6 +4062,7 @@ impl Room {
             lines.push(format!("check {} ok={}", name, value));
         }
         fs::write(self.sweep_path(), lines.join("\n") + "\n").ok();
+        self.refresh_capability();
     }
 
     fn snapshot_hashes(&self) -> Vec<(u64, u64, String)> {
@@ -5682,7 +5686,7 @@ mod tests {
         assert!(room.state.continuity_ok);
         assert!(room.capability_path().is_file());
         assert!(room.state.capability_ok);
-        assert_eq!(room.state.capability_entries, 11);
+        assert_eq!(room.state.capability_entries, 14);
         assert!(room.drill_path().is_file());
         assert!(room.state.drill_ok);
         assert_eq!(room.state.drill_entries, 18);
