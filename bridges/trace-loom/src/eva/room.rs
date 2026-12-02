@@ -23,7 +23,7 @@ pub const CONTINUITY_FIELDS: [&str; 7] = [
 ];
 pub const GOAL_LIMIT: usize = 8;
 pub const WAKE_LIMIT: usize = 8;
-pub const CAPABILITY: &str = "CONTROLLED_ROOM_WITH_CRITIQUE_REVISION_CURATION_PROVENANCE_DELTA_CONTROLS_REPLAY_REJECTIONS_REPAIR_RESILIENCE_QUARANTINE_RESTORE_RECOVERY_TOOL_ACCOUNTING_SELF_MODEL_DECISION_LEDGER_INTERVENTION_BUDGET_DURABLE_ATTESTATION_BOUNDED_TRANSCRIPT_MEMORY_DIGEST_BOUNDED_SNAPSHOTS_SNAPSHOT_RESTORE_SNAPSHOT_INTEGRITY_AND_EVIDENCE_SWEEP_AND_CAPABILITY_RECEIPT_AND_LEDGER_DRILL_AND_CONTINUITY_CHAIN_AND_CONTINUITY_FIELD_SWEEP_AND_BOUNDED_GOAL_LEDGER_AND_BOUNDED_SELF_NARRATIVE_AND_BOUNDED_PREFERENCE_LEDGER_AND_PREFERENCE_GUIDED_SELECTION_AND_SELECTION_AUDIT_AND_WAKE_PREFERENCE_RANK_AND_NARRATIVE_SELECTION_AND_BOUNDED_WAKE_LEDGER";
+pub const CAPABILITY: &str = "CONTROLLED_ROOM_WITH_CRITIQUE_REVISION_CURATION_PROVENANCE_DELTA_CONTROLS_REPLAY_REJECTIONS_REPAIR_RESILIENCE_QUARANTINE_RESTORE_RECOVERY_TOOL_ACCOUNTING_SELF_MODEL_DECISION_LEDGER_INTERVENTION_BUDGET_DURABLE_ATTESTATION_BOUNDED_TRANSCRIPT_MEMORY_DIGEST_BOUNDED_SNAPSHOTS_SNAPSHOT_RESTORE_SNAPSHOT_INTEGRITY_AND_EVIDENCE_SWEEP_AND_CAPABILITY_RECEIPT_AND_LEDGER_DRILL_AND_CONTINUITY_CHAIN_AND_CONTINUITY_FIELD_SWEEP_AND_BOUNDED_GOAL_LEDGER_AND_BOUNDED_SELF_NARRATIVE_AND_BOUNDED_PREFERENCE_LEDGER_AND_PREFERENCE_GUIDED_SELECTION_AND_SELECTION_AUDIT_AND_WAKE_PREFERENCE_RANK_AND_NARRATIVE_SELECTION_AND_BOUNDED_WAKE_LEDGER_AND_LAST_WAKE_REFLECTION";
 
 pub const ART_KINDS: &[&str] = &[
     "architecture",
@@ -431,7 +431,7 @@ struct WakeFields {
 impl RoomState {
     pub fn new(seed: u64) -> Self {
         Self {
-            schema: 55,
+            schema: 56,
             runs: 0,
             seed,
             artifacts: 0,
@@ -1891,7 +1891,7 @@ fn revise_artifact(artifact: &Artifact, critique: &[u8], seed: u64) -> Artifact 
 impl Room {
     pub fn load(mut config: RoomConfig) -> Self {
         let mut state = RoomState::load(&config.runs.join(MEMORY_FILE));
-        state.schema = 55;
+        state.schema = 56;
         if state.seed != 0 {
             config.seed = state.seed;
         } else {
@@ -3511,14 +3511,21 @@ impl Room {
             self.state.wake_ledger.remove(0);
         }
         self.refresh_wakes();
+        self.refresh_narrative();
     }
 
     fn narrative_text(&self) -> String {
         let ranked = self.ranked_goals();
         let (selected, _) = self.selected_goal();
         let rank = self.preference_rank(&ranked);
+        let (last_wake, last_wake_rank, last_wake_pass) = self
+            .state
+            .wake_ledger
+            .last()
+            .map(|record| (record.goal.clone(), record.rank, record.pass))
+            .unwrap_or((String::from("none"), 0, false));
         format!(
-            "self narrative runs={} goals={} next_goal_id={} best_score={} last_goal={} selected={} rank={} selfmodel_ok={} continuity_ok={} preferences_ok={} wakes={} wakes_ok={} ok={}\n",
+            "self narrative runs={} goals={} next_goal_id={} best_score={} last_goal={} selected={} rank={} selfmodel_ok={} continuity_ok={} preferences_ok={} wakes={} wakes_ok={} last_wake={} last_wake_rank={} last_wake_pass={} ok={}\n",
             self.state.runs,
             self.state.goal_ledger_entries,
             self.state.next_goal_id,
@@ -3531,6 +3538,9 @@ impl Room {
             self.state.preference_ok,
             self.state.wake_entries,
             self.state.wake_ok,
+            last_wake,
+            last_wake_rank,
+            last_wake_pass,
             self.state.narrative_ok
         )
     }
@@ -3613,7 +3623,7 @@ impl Room {
     fn capability_text(&self) -> String {
         let ok = CORE_TOOLS.len() >= 16
             && CAPABILITY.starts_with("CONTROLLED_ROOM_WITH_")
-            && self.state.schema == 55;
+            && self.state.schema == 56;
         vec![
             format!("capability entries=10 ok={}", ok),
             format!("tools {}", CORE_TOOLS.join(",")),
@@ -3634,7 +3644,7 @@ impl Room {
     fn refresh_capability(&mut self) {
         let ok = CORE_TOOLS.len() >= 16
             && CAPABILITY.starts_with("CONTROLLED_ROOM_WITH_")
-            && self.state.schema == 55;
+            && self.state.schema == 56;
         self.state.capability_entries = 10;
         self.state.capability_ok = ok;
         fs::write(self.capability_path(), self.capability_text()).ok();
@@ -6253,6 +6263,12 @@ mod tests {
         let reloaded = RoomState::load(&room.memory_path());
         assert_eq!(reloaded.wake_ledger, room.state.wake_ledger);
         assert_eq!(reloaded.next_wake_id, room.state.next_wake_id);
+        let last = room.state.wake_ledger.last().unwrap();
+        let narrative = fs::read_to_string(room.narrative_path()).unwrap();
+        assert!(narrative.contains(&format!(
+            "wakes={} wakes_ok=true last_wake={} last_wake_rank={} last_wake_pass={}",
+            WAKE_LIMIT, last.goal, last.rank, last.pass
+        )));
         assert!(room.verify_manifest());
     }
 
