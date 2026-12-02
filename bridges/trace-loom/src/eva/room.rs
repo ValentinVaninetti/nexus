@@ -12,7 +12,7 @@ pub const SNAPSHOT_RESTORE_LIMIT: usize = 8;
 pub const SWEEP_CHECKS: usize = 19;
 pub const DRILL_TARGETS: usize = 18;
 pub const CONTINUITY_LIMIT: usize = 8;
-pub const CONTINUITY_FIELDS: [&str; 8] = [
+pub const CONTINUITY_FIELDS: [&str; 9] = [
     "prev",
     "state",
     "sweep",
@@ -20,12 +20,13 @@ pub const CONTINUITY_FIELDS: [&str; 8] = [
     "drill",
     "goal",
     "wake",
+    "creations",
     "chain",
 ];
 pub const GOAL_LIMIT: usize = 8;
 pub const WAKE_LIMIT: usize = 8;
 pub const CREATION_LIMIT: usize = 8;
-pub const CAPABILITY: &str = "CONTROLLED_ROOM_WITH_CRITIQUE_REVISION_CURATION_PROVENANCE_DELTA_CONTROLS_REPLAY_REJECTIONS_REPAIR_RESILIENCE_QUARANTINE_RESTORE_RECOVERY_TOOL_ACCOUNTING_SELF_MODEL_DECISION_LEDGER_INTERVENTION_BUDGET_DURABLE_ATTESTATION_BOUNDED_TRANSCRIPT_MEMORY_DIGEST_BOUNDED_SNAPSHOTS_SNAPSHOT_RESTORE_SNAPSHOT_INTEGRITY_AND_EVIDENCE_SWEEP_AND_CAPABILITY_RECEIPT_AND_LEDGER_DRILL_AND_CONTINUITY_CHAIN_AND_CONTINUITY_FIELD_SWEEP_AND_BOUNDED_GOAL_LEDGER_AND_BOUNDED_SELF_NARRATIVE_AND_BOUNDED_PREFERENCE_LEDGER_AND_PREFERENCE_GUIDED_SELECTION_AND_SELECTION_AUDIT_AND_WAKE_PREFERENCE_RANK_AND_NARRATIVE_SELECTION_AND_BOUNDED_WAKE_LEDGER_AND_TARGETED_WAKE_MEMORY_AND_BOUNDED_GOAL_CREATION_LEDGER";
+pub const CAPABILITY: &str = "CONTROLLED_ROOM_WITH_CRITIQUE_REVISION_CURATION_PROVENANCE_DELTA_CONTROLS_REPLAY_REJECTIONS_REPAIR_RESILIENCE_QUARANTINE_RESTORE_RECOVERY_TOOL_ACCOUNTING_SELF_MODEL_DECISION_LEDGER_INTERVENTION_BUDGET_DURABLE_ATTESTATION_BOUNDED_TRANSCRIPT_MEMORY_DIGEST_BOUNDED_SNAPSHOTS_SNAPSHOT_RESTORE_SNAPSHOT_INTEGRITY_AND_EVIDENCE_SWEEP_AND_CAPABILITY_RECEIPT_AND_LEDGER_DRILL_AND_CONTINUITY_CHAIN_AND_CONTINUITY_FIELD_SWEEP_AND_BOUNDED_GOAL_LEDGER_AND_BOUNDED_SELF_NARRATIVE_AND_BOUNDED_PREFERENCE_LEDGER_AND_PREFERENCE_GUIDED_SELECTION_AND_SELECTION_AUDIT_AND_WAKE_PREFERENCE_RANK_AND_NARRATIVE_SELECTION_AND_BOUNDED_WAKE_LEDGER_AND_TARGETED_WAKE_MEMORY_AND_BOUNDED_GOAL_CREATION_LEDGER_AND_CREATION_CONTINUITY_LINK";
 
 pub const ART_KINDS: &[&str] = &[
     "architecture",
@@ -234,6 +235,7 @@ pub struct ContinuityEntry {
     pub drill: String,
     pub goal: String,
     pub wake: String,
+    pub creations: String,
     pub chain: String,
 }
 
@@ -461,7 +463,7 @@ struct WakeFields {
 impl RoomState {
     pub fn new(seed: u64) -> Self {
         Self {
-            schema: 64,
+            schema: 65,
             runs: 0,
             seed,
             artifacts: 0,
@@ -882,10 +884,11 @@ impl RoomState {
                     fields.get(5).copied(),
                     fields.last().copied(),
                 ) {
-                    if fields.len() == 7 || fields.len() == 8 || fields.len() == 9 {
+                    if (7..=10).contains(&fields.len()) {
                         if let Ok(run) = run.parse::<u64>() {
                             let goal = if fields.len() >= 8 { fields[6] } else { "0" };
                             let wake = if fields.len() >= 9 { fields[7] } else { "0" };
+                            let creations = if fields.len() >= 10 { fields[8] } else { "0" };
                             state.continuity.push(ContinuityEntry {
                                 run,
                                 prev: prev.to_string(),
@@ -895,6 +898,7 @@ impl RoomState {
                                 drill: drill.to_string(),
                                 goal: goal.to_string(),
                                 wake: wake.to_string(),
+                                creations: creations.to_string(),
                                 chain: chain.to_string(),
                             });
                         }
@@ -1273,7 +1277,7 @@ impl RoomState {
         contents.push_str(&format!("next_wake_id {}\n", self.next_wake_id));
         for entry in &self.continuity {
             contents.push_str(&format!(
-                "continuity {} {} {} {} {} {} {} {} {}\n",
+                "continuity {} {} {} {} {} {} {} {} {} {}\n",
                 entry.run,
                 entry.prev,
                 entry.state,
@@ -1282,6 +1286,7 @@ impl RoomState {
                 entry.drill,
                 entry.goal,
                 entry.wake,
+                entry.creations,
                 entry.chain
             ));
         }
@@ -1989,7 +1994,7 @@ fn revise_artifact(artifact: &Artifact, critique: &[u8], seed: u64) -> Artifact 
 impl Room {
     pub fn load(mut config: RoomConfig) -> Self {
         let mut state = RoomState::load(&config.runs.join(MEMORY_FILE));
-        state.schema = 64;
+        state.schema = 65;
         if state.seed != 0 {
             config.seed = state.seed;
         } else {
@@ -3434,7 +3439,7 @@ impl Room {
 
     fn continuity_body(entry: &ContinuityEntry) -> String {
         format!(
-            "run={} prev={} state={} sweep={} capability={} drill={} goal={} wake={}",
+            "run={} prev={} state={} sweep={} capability={} drill={} goal={} wake={} creations={}",
             entry.run,
             entry.prev,
             entry.state,
@@ -3442,7 +3447,8 @@ impl Room {
             entry.capability,
             entry.drill,
             entry.goal,
-            entry.wake
+            entry.wake,
+            entry.creations
         )
     }
 
@@ -3483,7 +3489,7 @@ impl Room {
         )];
         for entry in &self.state.continuity {
             lines.push(format!(
-                "run={} prev={} state={} sweep={} capability={} drill={} goal={} wake={} chain={}",
+                "run={} prev={} state={} sweep={} capability={} drill={} goal={} wake={} creations={} chain={}",
                 entry.run,
                 entry.prev,
                 entry.state,
@@ -3492,6 +3498,7 @@ impl Room {
                 entry.drill,
                 entry.goal,
                 entry.wake,
+                entry.creations,
                 entry.chain
             ));
         }
@@ -3547,6 +3554,7 @@ impl Room {
             drill: file_hash(&self.drill_path()),
             goal: file_hash(&self.goals_path()),
             wake: file_hash(&self.wakes_path()),
+            creations: file_hash(&self.creations_path()),
             chain: String::new(),
         };
         entry.chain = fingerprint(Self::continuity_body(&entry).as_bytes());
@@ -3582,6 +3590,7 @@ impl Room {
             "drill" => entry.drill = String::from("deadbeef"),
             "goal" => entry.goal = String::from("deadbeef"),
             "wake" => entry.wake = String::from("deadbeef"),
+            "creations" => entry.creations = String::from("deadbeef"),
             "chain" => entry.chain = String::from("deadbeef"),
             _ => {}
         }
@@ -3902,7 +3911,7 @@ impl Room {
     fn capability_text(&self) -> String {
         let ok = CORE_TOOLS.len() >= 16
             && CAPABILITY.starts_with("CONTROLLED_ROOM_WITH_")
-            && self.state.schema == 64;
+            && self.state.schema == 65;
         vec![
             format!("capability entries=10 ok={}", ok),
             format!("tools {}", CORE_TOOLS.join(",")),
@@ -3923,7 +3932,7 @@ impl Room {
     fn refresh_capability(&mut self) {
         let ok = CORE_TOOLS.len() >= 16
             && CAPABILITY.starts_with("CONTROLLED_ROOM_WITH_")
-            && self.state.schema == 64;
+            && self.state.schema == 65;
         self.state.capability_entries = 10;
         self.state.capability_ok = ok;
         fs::write(self.capability_path(), self.capability_text()).ok();
@@ -5568,6 +5577,7 @@ mod tests {
             drill: String::from("drill"),
             goal: String::from("goal"),
             wake: String::from("wake"),
+            creations: String::from("creations"),
             chain: String::from("chain"),
         });
         state.continuity_entries = 1;
@@ -6109,12 +6119,18 @@ mod tests {
         let mut room = Room::load(config);
         assert!(room.run().pass);
         let ledger = fs::read_to_string(room.continuity_fields_path()).unwrap();
-        assert!(ledger.contains("continuity_fields entries=8 ok=true"));
-        assert_eq!(ledger.matches("detected=true").count(), 8);
+        assert!(ledger.contains(&format!(
+            "continuity_fields entries={} ok=true",
+            CONTINUITY_FIELDS.len()
+        )));
+        assert_eq!(
+            ledger.matches("detected=true").count(),
+            CONTINUITY_FIELDS.len()
+        );
         assert!(room.verify_continuity_fields());
         assert!(room
             .call("continuity_fields", "")
-            .contains("entries=8 ok=true"));
+            .contains(&format!("entries={} ok=true", CONTINUITY_FIELDS.len())));
         assert!(room.verify_manifest());
         fs::write(
             room.continuity_fields_path(),
@@ -6124,7 +6140,7 @@ mod tests {
         assert!(room.call("sweep", "").contains("ok=false"));
         assert!(room
             .call("continuity_fields", "")
-            .contains("entries=8 ok=true"));
+            .contains(&format!("entries={} ok=true", CONTINUITY_FIELDS.len())));
         assert!(room.state.continuity_field_ok);
         assert!(room.call("sweep", "").contains("ok=true"));
         assert!(room.verify_manifest());
