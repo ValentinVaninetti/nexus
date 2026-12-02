@@ -24,7 +24,7 @@ pub const CONTINUITY_FIELDS: [&str; 8] = [
 ];
 pub const GOAL_LIMIT: usize = 8;
 pub const WAKE_LIMIT: usize = 8;
-pub const CAPABILITY: &str = "CONTROLLED_ROOM_WITH_CRITIQUE_REVISION_CURATION_PROVENANCE_DELTA_CONTROLS_REPLAY_REJECTIONS_REPAIR_RESILIENCE_QUARANTINE_RESTORE_RECOVERY_TOOL_ACCOUNTING_SELF_MODEL_DECISION_LEDGER_INTERVENTION_BUDGET_DURABLE_ATTESTATION_BOUNDED_TRANSCRIPT_MEMORY_DIGEST_BOUNDED_SNAPSHOTS_SNAPSHOT_RESTORE_SNAPSHOT_INTEGRITY_AND_EVIDENCE_SWEEP_AND_CAPABILITY_RECEIPT_AND_LEDGER_DRILL_AND_CONTINUITY_CHAIN_AND_CONTINUITY_FIELD_SWEEP_AND_BOUNDED_GOAL_LEDGER_AND_BOUNDED_SELF_NARRATIVE_AND_BOUNDED_PREFERENCE_LEDGER_AND_PREFERENCE_GUIDED_SELECTION_AND_SELECTION_AUDIT_AND_WAKE_PREFERENCE_RANK_AND_NARRATIVE_SELECTION_AND_BOUNDED_WAKE_LEDGER_AND_WAKE_CHAIN_LINK";
+pub const CAPABILITY: &str = "CONTROLLED_ROOM_WITH_CRITIQUE_REVISION_CURATION_PROVENANCE_DELTA_CONTROLS_REPLAY_REJECTIONS_REPAIR_RESILIENCE_QUARANTINE_RESTORE_RECOVERY_TOOL_ACCOUNTING_SELF_MODEL_DECISION_LEDGER_INTERVENTION_BUDGET_DURABLE_ATTESTATION_BOUNDED_TRANSCRIPT_MEMORY_DIGEST_BOUNDED_SNAPSHOTS_SNAPSHOT_RESTORE_SNAPSHOT_INTEGRITY_AND_EVIDENCE_SWEEP_AND_CAPABILITY_RECEIPT_AND_LEDGER_DRILL_AND_CONTINUITY_CHAIN_AND_CONTINUITY_FIELD_SWEEP_AND_BOUNDED_GOAL_LEDGER_AND_BOUNDED_SELF_NARRATIVE_AND_BOUNDED_PREFERENCE_LEDGER_AND_PREFERENCE_GUIDED_SELECTION_AND_SELECTION_AUDIT_AND_WAKE_PREFERENCE_RANK_AND_NARRATIVE_SELECTION_AND_BOUNDED_WAKE_LEDGER_AND_LEDGER_COUNT_DIGEST";
 
 pub const ART_KINDS: &[&str] = &[
     "architecture",
@@ -433,7 +433,7 @@ struct WakeFields {
 impl RoomState {
     pub fn new(seed: u64) -> Self {
         Self {
-            schema: 57,
+            schema: 58,
             runs: 0,
             seed,
             artifacts: 0,
@@ -1896,7 +1896,7 @@ fn revise_artifact(artifact: &Artifact, critique: &[u8], seed: u64) -> Artifact 
 impl Room {
     pub fn load(mut config: RoomConfig) -> Self {
         let mut state = RoomState::load(&config.runs.join(MEMORY_FILE));
-        state.schema = 57;
+        state.schema = 58;
         if state.seed != 0 {
             config.seed = state.seed;
         } else {
@@ -3632,7 +3632,7 @@ impl Room {
     fn capability_text(&self) -> String {
         let ok = CORE_TOOLS.len() >= 16
             && CAPABILITY.starts_with("CONTROLLED_ROOM_WITH_")
-            && self.state.schema == 57;
+            && self.state.schema == 58;
         vec![
             format!("capability entries=10 ok={}", ok),
             format!("tools {}", CORE_TOOLS.join(",")),
@@ -3653,7 +3653,7 @@ impl Room {
     fn refresh_capability(&mut self) {
         let ok = CORE_TOOLS.len() >= 16
             && CAPABILITY.starts_with("CONTROLLED_ROOM_WITH_")
-            && self.state.schema == 57;
+            && self.state.schema == 58;
         self.state.capability_entries = 10;
         self.state.capability_ok = ok;
         fs::write(self.capability_path(), self.capability_text()).ok();
@@ -4065,7 +4065,15 @@ impl Room {
                 "preference_ok".to_string(),
                 self.state.preference_ok.to_string(),
             ),
+            (
+                "preference_entries".to_string(),
+                self.state.preference_entries.to_string(),
+            ),
             ("wake_ok".to_string(), self.state.wake_ok.to_string()),
+            (
+                "wake_entries".to_string(),
+                self.state.wake_entries.to_string(),
+            ),
             (
                 "tool_kinds".to_string(),
                 self.state.tool_counts.len().to_string(),
@@ -6037,7 +6045,7 @@ mod tests {
         let mut room = Room::load(config);
         assert!(room.run().pass);
         assert!(room.state.digest_ok);
-        assert_eq!(room.state.digest_entries, 27);
+        assert_eq!(room.state.digest_entries, 29);
         assert!(fs::read_to_string(room.digest_path())
             .unwrap()
             .contains(&format!(
