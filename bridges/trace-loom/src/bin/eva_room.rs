@@ -9,7 +9,7 @@ use trace_loom_bridge::eva::room::{Room, RoomConfig};
 #[command(
     name = "eva_room",
     version,
-    about = "Run a bounded controlled room with persistent memory, art tools, revision, curation, provenance verification, deltas, baseline controls, replay, rejection ledger, sandbox manifest repair, corrupt-state resilience drill, artifact quarantine audit, deterministic artifact restore, bounded ledger recovery, durable tool accounting, bounded self-model, durable decision ledger, intervention budget, durable attestation, and bounded call transcript, and durable memory digest, and bounded snapshots, and snapshot restore, snapshot integrity, bounded evidence sweep, capability receipt, ledger tamper drill, and repairable continuity chain with field tamper sweep, bounded persistent goal ledger, bounded preference ledger, bounded wake ledger, wake tool, and goal/preferences/wakes/wake CLI actions"
+    about = "Run a bounded controlled room with persistent memory, art tools, revision, curation, provenance verification, deltas, baseline controls, replay, rejection ledger, sandbox manifest repair, corrupt-state resilience drill, artifact quarantine audit, deterministic artifact restore, bounded ledger recovery, durable tool accounting, bounded self-model, durable decision ledger, intervention budget, durable attestation, and bounded call transcript, and durable memory digest, and bounded snapshots, and snapshot restore, snapshot integrity, bounded evidence sweep, capability receipt, ledger tamper drill, and repairable continuity chain with field tamper sweep, bounded persistent goal ledger, bounded preference ledger, bounded wake ledger, wake tool, and goal/preferences/wakes/wake/create-goal CLI actions"
 )]
 struct Cli {
     #[arg(long)]
@@ -22,14 +22,16 @@ struct Cli {
     max_artifacts: usize,
     #[arg(long)]
     reset: bool,
-    #[arg(long, conflicts_with_all = ["wake", "preferences", "wakes"])]
+    #[arg(long, conflicts_with_all = ["wake", "preferences", "wakes", "goal"])]
     goals: bool,
-    #[arg(long, conflicts_with_all = ["goals", "wake", "wakes"])]
+    #[arg(long, conflicts_with_all = ["goals", "wake", "wakes", "goal"])]
     preferences: bool,
-    #[arg(long, conflicts_with_all = ["goals", "preferences", "wake"])]
+    #[arg(long, conflicts_with_all = ["goals", "preferences", "wake", "goal"])]
     wakes: bool,
-    #[arg(long, conflicts_with_all = ["goals", "preferences", "wakes"])]
+    #[arg(long, conflicts_with_all = ["goals", "preferences", "wakes", "goal"])]
     wake: bool,
+    #[arg(long, value_name = "TOPIC", conflicts_with_all = ["goals", "preferences", "wakes", "wake"])]
+    goal: Option<String>,
 }
 
 fn write_action(runs: &std::path::Path, name: &str, version: u64, report: &str) {
@@ -68,6 +70,27 @@ fn main() {
             room.state.runs,
             &report,
         );
+        print!("{}", report);
+        return;
+    }
+    if let Some(topic) = cli.goal.as_deref() {
+        let reply = room.call("goal", topic);
+        let ledger = fs::read_to_string(room.goals_path()).unwrap_or_default();
+        let report = format!(
+            "{}\nruns={} goal_ledger_entries={} goal_ledger_ok={}\n{}",
+            reply,
+            room.state.runs,
+            room.state.goal_ledger_entries,
+            room.state.goal_ledger_ok,
+            ledger
+        );
+        write_action(
+            &room.config.runs,
+            "eva_room_goal.txt",
+            room.state.runs,
+            &report,
+        );
+        room.save();
         print!("{}", report);
         return;
     }
